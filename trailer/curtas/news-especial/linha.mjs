@@ -123,7 +123,8 @@ bloco('materia', 'OS 8 LÍDERES');
 const f12 = fala('f12', 'machoke', '67-determined', 'E dá pra enfrentar os oito líderes de Kanto.', { manchete: true });
 bloco('vemai', 'VEM AÍ');
 // v3 (Miguel, 26/11: "ele tá falando sobre alguma coisa de gelo"): sai o gelo, ficam as cartas especiais de Natal
-const f13 = fala('f13', 'raichu', '26-inspired', ['No dia 15 teremos o evento de Natal,', 'com cartas especiais de Natal nos pacotes.'], { manchete: true });
+// v7 (Miguel, 26/11): o evento de Natal adiantado pra 07/12 (era 15/12), junto com o Desafio de Natal
+const f13 = fala('f13', 'raichu', '26-inspired', ['No dia 7 teremos o evento de Natal,', 'com cartas especiais de Natal nos pacotes.'], { manchete: true });
 beat('bNeve', 0.7, 'a carta do evento na neve');
 const f14 = fala('f14', 'raichu', '26-happy', 'Boa noite, e bons pacotes.');
 M.fecha = f14.s;
