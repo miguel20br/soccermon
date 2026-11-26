@@ -41,7 +41,7 @@ const { M, FALAS, FIM, CARTELAS, VARRIDAS, CORTES } = LINHA;
 const F = Object.fromEntries(FALAS.map((f) => [f.id, f]));
 
 /** O chiado do telão (0,45 s): ruído em 6 degraus (o steps(6) da cena) e um estalo quando a imagem abre. */
-const chiado = som(
+export const chiado = som(
     0.5,
     (_p, r) => {
         let lp = 0;
@@ -55,6 +55,24 @@ const chiado = som(
     },
     { pk: 0.4, corte: 7000 },
 );
+
+/** O abaixamento da banda no segundo `t` (1 = cheio): −3 dB enquanto a caixa digita e mais −2 dB debaixo das falas
+ *  inteiras, menos na tela final (o tema). A v6 (news-especial/trilha.mjs) aplica o mesmo na Trenó. */
+export function abaixamento() {
+    const janela = (t, a, z, sobe, desce) =>
+        Math.min(1, Math.max(0, (t - a) / sobe)) * Math.min(1, Math.max(0, (z - t) / desce));
+    const DIGITANDO = FALAS.flatMap((f) => f.paginas.map((p) => [p.ini - 0.05, p.fim + 0.1]));
+    const TEMAS = [[M.final, FIM]];
+    const DK = Float32Array.from({ length: Math.ceil(FIM * 1000) + 3000 }, (_, i) => {
+        const t = i / 1000;
+        const fala = FALAS.reduce((g, f) => Math.max(g, janela(t, f.s + 0.1, f.z, 0.15, 0.15)), 0);
+        const tema = TEMAS.reduce((g, [a, z]) => Math.max(g, janela(t, a - 0.1, z, 0.1, 0.2)), 0);
+        const g0 = 1 - 0.21 * fala * (1 - tema);
+        return DIGITANDO.reduce((g, [a, z]) => g * (1 - 0.3 * janela(t, a, z, 0.08, 0.25)), g0);
+    });
+    const duck = (t) => DK[Math.min(DK.length - 1, Math.max(0, Math.round(t * 1000)))];
+    return duck;
+}
 
 export default function especial() {
     const S = new Song({ bpm: 120, bars: Math.ceil(FIM / 2) + 1, swing: 0.06, tail: 2.5 });
@@ -419,18 +437,7 @@ export default function especial() {
     // a banda abaixa 3 dB enquanto a caixa digita (os blips ficam audíveis por cima, baixinhos) e mais 2 dB debaixo das
     // falas inteiras (o groove é mais cheio que o da v9; assim os beats sem texto e os temas sobressaem), menos onde o
     // tema toca: o SOC-CER-MON no E MAIS e o tema inteiro na f19
-    const janela = (t, a, z, sobe, desce) =>
-        Math.min(1, Math.max(0, (t - a) / sobe)) * Math.min(1, Math.max(0, (z - t) / desce));
-    const DIGITANDO = FALAS.flatMap((f) => f.paginas.map((p) => [p.ini - 0.05, p.fim + 0.1]));
-    const TEMAS = [[M.final, FIM]];
-    const DK = Float32Array.from({ length: Math.ceil(FIM * 1000) + 3000 }, (_, i) => {
-        const t = i / 1000;
-        const fala = FALAS.reduce((g, f) => Math.max(g, janela(t, f.s + 0.1, f.z, 0.15, 0.15)), 0);
-        const tema = TEMAS.reduce((g, [a, z]) => Math.max(g, janela(t, a - 0.1, z, 0.1, 0.2)), 0);
-        const g0 = 1 - 0.21 * fala * (1 - tema);
-        return DIGITANDO.reduce((g, [a, z]) => g * (1 - 0.3 * janela(t, a, z, 0.08, 0.25)), g0);
-    });
-    const duck = (t) => DK[Math.min(DK.length - 1, Math.max(0, Math.round(t * 1000)))];
+    const duck = abaixamento();
     for (const p of S.parts) {
         const g0 = p.gainAt;
         p.gainAt = g0 ? (t) => g0(t) * duck(t) : duck;

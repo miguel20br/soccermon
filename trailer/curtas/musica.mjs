@@ -36,6 +36,11 @@ function recortar(S, mapa) {
     const tail = ult.len / SR - (ult.t1 - ult.t0);
     S.recorte = mapa;
     S.bars = mapa.length;
+    if (BPM) {
+        // andamento novo (a peça cabe em compassos inteiros na linha do tempo do vídeo)
+        S.bpm = BPM;
+        S.row = 60 / BPM / 4;
+    }
     const ob = (b) => mapa[Math.min(Math.max(b, 0), mapa.length - 1)];
     if (S.bpmAt) {
         const f = S.bpmAt;
@@ -63,6 +68,16 @@ function recortar(S, mapa) {
 
 const partOrig = Song.prototype.part;
 let MAPA = null;
+let BPM = null;
+/** A peça editada na partitura pelo `mapa` (compassos da original, na ordem nova), opcionalmente noutro andamento. */
+export function editar(peca, mapa, bpm = null) {
+    [MAPA, BPM] = [mapa, bpm];
+    try {
+        return peca();
+    } finally {
+        [MAPA, BPM] = [null, null];
+    }
+}
 Song.prototype.part = function (...args) {
     if (MAPA && !this.recorte) recortar(this, MAPA);
     const p = partOrig.apply(this, args);
