@@ -31,6 +31,7 @@ import { fieldKit, lookOfCupClub, lookOfProfile, matchLooks } from '../../store/
 import { coachSeen, relampagoJogoDue } from '../../store/coach';
 import { liveOf, type PlaybackSpeed, playerTeam, useGame } from '../../store/game-store';
 import { isFinalStage, isLong, titleCeremony } from '../../store/long-cup';
+import { isNatalCup } from '../../store/natal-cup';
 import { rivalColor, tagFromName } from '../../store/profile';
 import { matchSecrets } from '../../store/secret-links';
 import { ordersLocked, ultimateRun } from '../../store/ultimate/ultimate';
@@ -826,18 +827,22 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     /** O conteúdo de cada aba do técnico (no painel ou na sheet do ?lab=hud). */
     const pane = (k: CoachTab) =>
         k === 'board' ? (
-            <Prancheta
-                match={match}
-                setups={[lockedSetup, opponent]}
-                side={0}
-                tick={clock.tick}
-                names={teamNames}
-                selectedUid={subOut}
-                onMine={(_, idx) => idx !== null && EventBus.emit('match:inspect-request', idx)}
-                onSub={canSub ? orderSub : undefined}
-                subs={subOrders.filter((o) => !subsDone.includes(o.inUid))}
-                edit={{ enabled: canChangeTactic, pending: pendingBoard, onConfirm: orderBoard, over }}
-            />
+            <>
+                {/* partida do UT retomada: a prancheta abre pra ver, mas avisa que as ordens estão travadas */}
+                {locked && <span className="error-text">{t('ultimate.match.locked')}</span>}
+                <Prancheta
+                    match={match}
+                    setups={[lockedSetup, opponent]}
+                    side={0}
+                    tick={clock.tick}
+                    names={teamNames}
+                    selectedUid={subOut}
+                    onMine={(_, idx) => idx !== null && EventBus.emit('match:inspect-request', idx)}
+                    onSub={canSub ? orderSub : undefined}
+                    subs={subOrders.filter((o) => !subsDone.includes(o.inUid))}
+                    edit={{ enabled: canChangeTactic, pending: pendingBoard, onConfirm: orderBoard, over }}
+                />
+            </>
         ) : k === 'team' ? (
             <>
                 <div className="bc-teamctl">
@@ -872,6 +877,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                     ready={sceneReady}
                     onDone={() => playMoment('bola', finishIntro)}
                     onRetry={() => setSceneKey((k) => k + 1)}
+                    natalCup={!solo && !!cupRun?.daily && isNatalCup(cupRun.daily)}
                 />
             )}
             <div className={`bc${hud ? ' bc-hud' : ''}`}>

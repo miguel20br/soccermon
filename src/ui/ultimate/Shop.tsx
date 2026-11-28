@@ -174,7 +174,13 @@ export function Shop() {
                                     <MonIcon id={id} />
                                     {species(id).name}
                                     <b>{overallOf(id)}</b>
-                                    {metal === 'ouro' && <small>{cardPrice(id)}</small>}
+                                    {metal === 'ouro' && (
+                                        // o ícone da Ficha separa o preço da nota (antes era "91 4800")
+                                        <small className="ut-chip-price">
+                                            <HudIcon kind="coin" />
+                                            {cardPrice(id)}
+                                        </small>
+                                    )}
                                 </button>
                             ))}
                         </div>

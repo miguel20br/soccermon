@@ -66,6 +66,9 @@
 - Escolher golpes: golpe sem poder mostra o tipo dele (Fortalecimento, Especial, Cura) em vez de "Status"
 - O selo de craque no fim da copa e a nota "fora de posição" na escalação não saem mais da borda
 - Celular deitado: Copa Relâmpago e Copa do Dia mostram o nome no Estádio
+- Time Ultimate: na partida retomada, a tela Trocar também avisa que dá pra assistir ou pular, sem mexer no time
+- Time Ultimate: na Loja, o preço das cartas Ouro aparece com o ícone da Ficha, separado da nota
+- Copa de Natal: os treinadores rivais têm fala de Natal
 
 ## 0.9.53.7 · Ajustes na partida do Time Ultimate e na Copa do Dia (2026-11-27)
 

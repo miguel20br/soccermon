@@ -275,6 +275,7 @@ export function VersusIntro({
     awayLook,
     startsIn,
     onRetry,
+    natalCup,
 }: {
     home: TeamSetup;
     away: TeamSetup;
@@ -296,6 +297,8 @@ export function VersusIntro({
     onDone: () => void;
     /** Recarrega a quadra (remonta o Phaser) quando ela passa de `SLOW_MS` sem ficar pronta. */
     onRetry?: () => void;
+    /** Copa de Natal: rivais de Gelo, o treinador troca a fala de sempre pela de Natal. */
+    natalCup?: boolean;
 }) {
     // a função pode mudar a cada render da tela; o timer não pode reiniciar por isso
     const done = useRef(onDone);
@@ -378,7 +381,13 @@ export function VersusIntro({
     const hostText = host ? d.match.leaders[host as keyof typeof d.match.leaders] : undefined;
     // rival de monotipo (raro): o treinador avisa no lugar da fala de sempre
     const mono = host ? computeSynergies(away.lineup, away.bench).find((s) => s.mono) : undefined;
-    const quote = mono ? t('match.vs.mono', { type: typeName(mono.type) }) : hostText?.pre;
+    // Copa de Natal: os rivais são de Gelo, e a fala de sempre ("encare os dragões") não servia
+    const quote =
+        natalCup && host
+            ? t('match.vs.natal')
+            : mono
+              ? t('match.vs.mono', { type: typeName(mono.type) })
+              : hostText?.pre;
     // GIF em pixel exato no tamanho pensado (pixelFit)
     const scene = useRef<HTMLDivElement>(null);
     usePixelFit(scene);

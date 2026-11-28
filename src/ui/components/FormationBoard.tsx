@@ -173,7 +173,7 @@ export function FormationBoard({
                         {r && (
                             <span className={`slot-rating ${r.fit}`}>
                                 {r.display}
-                                {r.fit === 'off' && t('team.board.off')}
+                                {r.fit === 'off' && <span className="slot-off">{t('team.board.off')}</span>}
                             </span>
                         )}
                         {inst?.item && <img className="pixel slot-item" src={itemSprite(inst.item)} alt="" />}

@@ -7538,6 +7538,12 @@ body {
     /* o respiro da vaga aqui é de 2px */
     max-width: calc(100% + 4px);
 }
+/* 320: nem "56 · fora" cabe na vaga (virava "56 · ···"): fica só a nota, e o laranja já diz que está fora */
+@media (max-width: 359px) and (orientation: portrait) {
+    .prancheta .slot .slot-off {
+        display: none;
+    }
+}
 .prancheta .slot .pos-badge,
 .prancheta .slot .slot-item,
 .prancheta .slot .slot-evo {

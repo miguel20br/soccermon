@@ -467,6 +467,7 @@ export const match = {
         host: '{leader} · {city}',
         elite: 'Elite dos Quatro',
         mono: 'Hoje o time é todo {type}. Boa sorte.',
+        natal: 'Na Copa de Natal meu time vem do frio. Trouxe casaco?',
         final: 'Grande final',
         aria: '{home} contra {away}',
         start: 'Começar!',

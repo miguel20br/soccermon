@@ -40,4 +40,32 @@ describe('QA da 0.10.0, rodada 2', () => {
             /MOVES\[m\]\.power > 0 \? MOVES\[m\]\.power : d\.team\.modal\.kindName\[moveProfile\(m\)\.kind\]/,
         );
     });
+
+    it('partida do UT retomada: a prancheta (Trocar) também avisa que as ordens estão travadas, como a Tática', () => {
+        expect(src('../screens/Match.tsx')).toMatch(
+            /\{locked && <span className="error-text">\{t\('ultimate\.match\.locked'\)\}/,
+        );
+    });
+
+    it('prancheta da partida em 320: só a nota (laranja), sem o " · fora" que virava "56 · ···"', () => {
+        expect(src('../components/FormationBoard.tsx')).toContain(
+            '<span className="slot-off">{t(\'team.board.off\')}</span>',
+        );
+        expect(src('../styles.css')).toMatch(
+            /max-width: 359px\) and \(orientation: portrait\) \{\s+\.prancheta \.slot \.slot-off \{\s+display: none;/,
+        );
+    });
+
+    it('Loja, aba Ouro: o preço leva o ícone da Ficha (antes "91 4800", dois números colados)', () => {
+        expect(src('./Shop.tsx')).toMatch(
+            /<small className="ut-chip-price">\s+<HudIcon kind="coin" \/>\s+\{cardPrice\(id\)\}/,
+        );
+    });
+
+    it('Copa de Natal: o treinador rival fala de Gelo, não a fala de sempre ("encare os dragões")', () => {
+        expect(src('../screens/Match.tsx')).toContain(
+            'natalCup={!solo && !!cupRun?.daily && isNatalCup(cupRun.daily)}',
+        );
+        expect(src('../components/VersusIntro.tsx')).toMatch(/natalCup && host\s+\? t\('match\.vs\.natal'\)/);
+    });
 });

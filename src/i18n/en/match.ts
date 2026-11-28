@@ -435,6 +435,7 @@ export const match: typeof pt = {
         host: '{leader} · {city}',
         elite: 'Elite Four',
         mono: 'All {type} today. Good luck.',
+        natal: 'For the Christmas Cup my team comes from the cold. Brought a coat?',
         final: 'Grand final',
         aria: '{home} vs {away}',
         start: 'Kick off!',
