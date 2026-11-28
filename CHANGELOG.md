@@ -56,6 +56,16 @@
 - Gol contra com os efeitos cinematográficos desligados mostra "GOL CONTRA!" em vez de "GOL!"
 - Golpedex e Professor Carvalho dizem quantos dos golpes que faltam só chegam por MT (recompensa de ginásio)
 - Duelo da bicuda: o goleiro de quem chutou fica de pé, em posição, em vez de congelado no meio do mergulho, e a 1ª vez que acontece com você um aviso explica
+- Duelo: a escolha do capitão mostra o golpe máximo de cada um, como na Copa
+- Botões dourados pequenos ("Pronto pro jogo", "Começar o 2º tempo") com o texto legível
+- O minuto do gol na narração aparece também quando o time que marcou tem cor clara
+- Celular pequeno: a narração não corta mais a 2ª linha, e na escalação nenhuma vaga fica por cima da outra
+- Time Ultimate: depois do teto de Fichas do dia, o prêmio explica que amanhã as partidas voltam a pagar
+- Time Ultimate: as duas cartas das Evoluções cabem na tela do celular pequeno
+- Time Ultimate: com o Desafio de Montagem cheio, o aviso diz pra tocar numa carta de cima pra tirar
+- Escolher golpes: golpe sem poder mostra o tipo dele (Fortalecimento, Especial, Cura) em vez de "Status"
+- O selo de craque no fim da copa e a nota "fora de posição" na escalação não saem mais da borda
+- Celular deitado: Copa Relâmpago e Copa do Dia mostram o nome no Estádio
 
 ## 0.9.53.7 · Ajustes na partida do Time Ultimate e na Copa do Dia (2026-11-27)
 
