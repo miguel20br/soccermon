@@ -859,7 +859,8 @@
     height: 22px;
     color: var(--yellow);
 }
-.ut-evo-cards .fut-wrap {
+/* .sm no seletor: o `.fut-wrap.sm` (140px) do styles.css vem depois no bundle e ganhava, e em 320 a 2ª carta vazava */
+.ut-evo-cards .fut-wrap.sm {
     --fut-w: min(130px, calc((100 * var(--vw) - 110px) / 2));
 }
 .ut-evo-info {
