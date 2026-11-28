@@ -30,6 +30,8 @@ export const CODE_TITLES: Readonly<Record<string, string>> = {
     '6d2ea5093108bf15709f80a91e5a9a7dc33845d236d77fd9df98d29c2dc54594': 'torcidaBreno',
     // LeeGengar: código da audiência do canal (kit dos creators, 19/10/2026)
     ace5d6b207e92e9543d5f58befc7f82ee5efb6bbd5e55491efee9d446f99d701: 'torcidaLeeGengar',
+    // playtester que mandou a lista de ideias aprovada inteira (27/11/2026)
+    '47ed79e2bee6d2920e76ade3742631d1aaa080e7c947af3efbefdbf0cc045f59': 'repositor',
 };
 
 /**
@@ -88,6 +90,7 @@ export const CUSTOM_TITLES: Readonly<
     torcidaFarmando: { pt: 'Torcida do Farmando Dungeons', en: 'Farmando Dungeons Supporter' },
     torcidaBreno: { pt: 'Torcida do Breno Menezes', en: 'Breno Menezes Supporter' },
     torcidaLeeGengar: { pt: 'Torcida do LeeGengar', en: 'LeeGengar Supporter' },
+    repositor: { pt: 'Repositor Supremo', en: 'Supreme Restocker', look: 'shine' },
     // Natal (natal.md): sai pelo degrau 4 do Desafio de Natal (3.000 gols) ou ganhando a Copa de Natal nos dois dias
     natal2026: {
         pt: 'Natal 2026',
