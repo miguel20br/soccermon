@@ -3108,7 +3108,8 @@ button,
 }
 .slot.sc .slot-rating {
     padding: 0 6px;
-    max-width: 100%;
+    /* pode ocupar o respiro da vaga (4px de cada lado): só 100% cortava o "56 · fora" em "56 · f…" no 390 */
+    max-width: calc(100% + 8px);
     box-sizing: border-box;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3126,6 +3127,7 @@ button,
 /* 320: a vaga tem 62 px e a pílula "61 · fora" encostava nas bordas dela */
 @media (max-width: 359px) and (orientation: portrait) {
     .slot.sc .slot-rating {
+        max-width: 100%;
         padding-inline: 3px;
     }
 }
@@ -7533,6 +7535,8 @@ body {
     font-size: 11px;
     line-height: 1.1;
     padding-inline: 3px;
+    /* o respiro da vaga aqui é de 2px */
+    max-width: calc(100% + 4px);
 }
 .prancheta .slot .pos-badge,
 .prancheta .slot .slot-item,

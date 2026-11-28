@@ -12,4 +12,20 @@ describe('QA da 0.10.0, rodada 2', () => {
         // mesma especificidade perdia pro styles.css, que vem depois no bundle
         expect(src('./ultimate.css')).toMatch(/\n\.ut-evo-cards \.fut-wrap\.sm \{\s+--fut-w: min\(130px/);
     });
+
+    it('pílula "NN · fora" no 390: usa o respiro da vaga e não vira "56 · f…"', () => {
+        const css = src('../styles.css');
+        const rule = (sel: string) => {
+            const i = css.indexOf(`\n${sel} {`);
+            expect(i, sel).toBeGreaterThan(-1);
+            return css.slice(i, css.indexOf('}', i));
+        };
+        // a vaga tem 4px de respiro de cada lado (2px na prancheta da partida); 100% cortava o texto em 1 px
+        expect(rule('.slot.sc .slot-rating')).toContain('max-width: calc(100% + 8px)');
+        expect(rule('.prancheta .slot .slot-rating')).toContain('max-width: calc(100% + 4px)');
+        // no 320 a vaga quase não tem respiro: continua no 100%
+        expect(css).toMatch(
+            /max-width: 359px\) and \(orientation: portrait\) \{\s+\.slot\.sc \.slot-rating \{\s+max-width: 100%;/,
+        );
+    });
 });

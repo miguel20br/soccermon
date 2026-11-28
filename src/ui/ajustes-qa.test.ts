@@ -25,10 +25,11 @@ describe('ajustes do QA da 0.10.0', () => {
 
     it('pílula "NN · fora": cabe na vaga (320 e prancheta compacta) e o item não fica por cima dela', () => {
         const css = src('./styles.css');
-        expect(rule(css, '.slot.sc .slot-rating')).toContain('max-width: 100%');
+        // rodada 2: a pílula usa o respiro da vaga (no 390, só 100% cortava "56 · fora" em "56 · f…")
+        expect(rule(css, '.slot.sc .slot-rating')).toContain('max-width: calc(100% + 8px)');
         expect(rule(css, '.prancheta .slot .slot-rating')).toContain('padding-inline: 3px');
         expect(css).toMatch(
-            /max-width: 359px\) and \(orientation: portrait\) \{\s+\.slot\.sc \.slot-rating \{\s+padding-inline: 3px/,
+            /max-width: 359px\) and \(orientation: portrait\) \{\s+\.slot\.sc \.slot-rating \{\s+max-width: 100%;\s+padding-inline: 3px/,
         );
         // o item sai do canto de baixo (onde a pílula fica): sobe pro pé do sprite
         expect(Number(/bottom: (\d+)px/.exec(rule(css, '.slot img.slot-item'))?.[1])).toBeGreaterThanOrEqual(30);
