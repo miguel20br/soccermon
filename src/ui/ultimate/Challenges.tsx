@@ -212,7 +212,10 @@ function Build({ id, onClose, onDone }: { id: string; onClose: () => void; onDon
                     {can ? t('ultimate.sbc.deliver') : t('ultimate.sbc.missing')}
                 </button>
                 <span className="bc-lbl">{t('ultimate.sbc.add')}</span>
-                {options.length === 0 ? (
+                {st.have >= st.need ? (
+                    // cheio: o "nenhuma carta serve" mentia (servem, mas não cabem)
+                    <small className="muted">{t('ultimate.sbc.full')}</small>
+                ) : options.length === 0 ? (
                     <small className="muted">{t('ultimate.sbc.none')}</small>
                 ) : (
                     <ul className="ut-sbc-opts">

@@ -28,4 +28,8 @@ describe('QA da 0.10.0, rodada 2', () => {
             /max-width: 359px\) and \(orientation: portrait\) \{\s+\.slot\.sc \.slot-rating \{\s+max-width: 100%;/,
         );
     });
+
+    it('Desafio de Montagem cheio: diz que está cheio (antes "Nenhuma carta sua serve agora", que não era verdade)', () => {
+        expect(src('./Challenges.tsx')).toMatch(/st\.have >= st\.need \? \([\s\S]{0,300}ultimate\.sbc\.full/);
+    });
 });

@@ -100,6 +100,7 @@ export const ultimate: typeof pt = {
         slots: 'Challenge cards',
         add: 'Cards that fit',
         none: 'None of your cards fit right now.',
+        full: 'Challenge full. Tap a card above to take it out.',
         put: 'Add',
         take: 'Remove',
         deliver: 'Hand in',

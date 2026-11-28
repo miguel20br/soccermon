@@ -100,6 +100,7 @@ export const ultimate = {
         slots: 'Cartas do desafio',
         add: 'Cartas que servem',
         none: 'Nenhuma carta sua serve agora.',
+        full: 'Desafio cheio. Toque numa carta de cima pra tirar.',
         put: 'Pôr',
         take: 'Tirar',
         deliver: 'Entregar',
