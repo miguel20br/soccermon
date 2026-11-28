@@ -32,4 +32,12 @@ describe('QA da 0.10.0, rodada 2', () => {
     it('Desafio de Montagem cheio: diz que está cheio (antes "Nenhuma carta sua serve agora", que não era verdade)', () => {
         expect(src('./Challenges.tsx')).toMatch(/st\.have >= st\.need \? \([\s\S]{0,300}ultimate\.sbc\.full/);
     });
+
+    it('escolher golpes: golpe sem poder mostra o tipo dele (Horn Drill é golpe físico, não "Status")', () => {
+        const picker = src('../components/MovePicker.tsx');
+        expect(picker).not.toContain('pickStatus');
+        expect(picker).toMatch(
+            /MOVES\[m\]\.power > 0 \? MOVES\[m\]\.power : d\.team\.modal\.kindName\[moveProfile\(m\)\.kind\]/,
+        );
+    });
 });

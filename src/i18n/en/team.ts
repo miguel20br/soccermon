@@ -206,7 +206,6 @@ export const team: typeof pt = {
         uses: '{n} use|{n} uses',
         perMatch: ' per match',
         pickTitle: 'Choose moves',
-        pickStatus: 'Status',
         pickHint: 'Tap a slot, then the move that comes in. The signature stays.',
         pickLocked: 'signature',
         power: ' · power {n}',

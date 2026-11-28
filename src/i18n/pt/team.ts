@@ -209,7 +209,6 @@ export const team = {
         uses: '{n} uso|{n} usos',
         perMatch: ' por partida',
         pickTitle: 'Escolher golpes',
-        pickStatus: 'Status',
         pickHint: 'Toque numa vaga e depois no golpe que entra. A assinatura fica.',
         pickLocked: 'assinatura',
         power: ' · poder {n}',

@@ -63,7 +63,9 @@ export function MovePicker({ inst }: { inst: PokemonInstance }) {
                     >
                         {moveName(m)}
                         <small>
-                            {MOVES[m].power > 0 ? MOVES[m].power : t('team.modal.pickStatus')} · {moveUses(inst, m)}x
+                            {/* sem poder: o tipo dele, como nas vagas (Horn Drill saía "Status" e é golpe físico) */}
+                            {MOVES[m].power > 0 ? MOVES[m].power : d.team.modal.kindName[moveProfile(m).kind]} ·{' '}
+                            {moveUses(inst, m)}x
                         </small>
                     </button>
                 ))}
