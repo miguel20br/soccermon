@@ -123,6 +123,11 @@ async function tomada(nome, { url, dpr = 2.6667, prep, alvo = TELA, seg, cada, v
 /** Partida de um demo que abre na escalação: "Voltar pra partida" e o resume (como no News #2). */
 const volta = async ({ page, ate, anda }) => {
     await ate(() => [...document.querySelectorAll('button')].some((b) => /Voltar pra partida/.test(b.textContent)));
+    // v2: sem os nomes em quadra (o "Ekans" ficava em cima da Jigglypuff): a opção Nomes na quadra = nenhum
+    await page.evaluate(async () => {
+        const { useGame } = await import('/src/store/game-store.ts');
+        useGame.setState((s) => ({ settings: { ...s.settings, namesOnField: 'none' } }));
+    });
     await page.getByText('Voltar pra partida').first().click();
     await anda(1500);
     await page.evaluate(() => window.__soccermonBus.emit('match:resume'));

@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Soccermon News #3 (9:16, vai ao ar em 30/11 às 19h, com a 0.10.0): o pacote da edição especial (a vinheta C, a bancada de
-  Natal, PLANTÃO, AO VIVO, VESTIÁRIO, VEM AÍ e NOTA PÉ). A linha do tempo sai de linha.mjs (midia/som/news3-falas.js); os
+  Natal, PLANTÃO, AO VIVO, VESTIÁRIO, VEM AÍ e o boa noite). A linha do tempo sai de linha.mjs (midia/som/news3-falas.js); os
   clipes do jogo (midia/n3/) foram gravados headless da v010 (capturar.mjs + clipes.mjs) com o Natal ligado.
   Render (de trailer/curtas): ../../scripts/pesado.sh npx hyperframes render news-03 -q high -w 1 --no-browser-gpu -o news-03/render/v1.mp4
 -->
@@ -401,8 +401,8 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="112.6">
-  <div id="cena" class="clip" data-start="0" data-duration="112.6">
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="84.95">
+  <div id="cena" class="clip" data-start="0" data-duration="84.95">
     <!-- a vinheta de abertura (a C do News #2: a cartinha girando e virando o logo), com a faixa EDIÇÃO ESPECIAL -->
     <div id="vin" class="cena vinheta-n"><div class="raios" id="raios-vin"></div>
       <div class="vin-alt" id="vinA"><div class="bolapx" id="bolapx"></div></div>
@@ -467,17 +467,17 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
 
   <!-- os clipes do jogo (v010, gravados headless); os tempos saem do linha.mjs (CLIPES) -->
   <video id="v-gancho" class="painel" src="midia/n3/gancho.mp4" muted playsinline data-start="0" data-duration="2.5" data-media-start="0" style="left:0;top:0;width:1080px;height:1920px;border-radius:0;z-index:84"></video>
-  <video id="v-menu" class="painel" src="midia/n3/menu.mp4" muted playsinline data-start="22.5" data-duration="5.25" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-secreta" class="painel" src="midia/n3/secreta.mp4" muted playsinline data-start="49.7" data-duration="5.88" data-media-start="0" style="left:72px;top:352px;width:856px;height:634px;object-fit:cover"></video>
+  <video id="v-menu" class="painel" src="midia/n3/menu.mp4" muted playsinline data-start="18.75" data-duration="2.05" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
+  <video id="v-secreta" class="painel" src="midia/n3/secreta.mp4" muted playsinline data-start="36.8" data-duration="3.28" data-media-start="0" style="left:72px;top:352px;width:856px;height:634px;object-fit:cover"></video>
   <!-- o Meowth na frente da faixa (f9): uma cópia dele por cima do clipe, na mesma câmera da quadra -->
   <div id="frente" class="cena" style="z-index:30;visibility:visible;pointer-events:none"><div class="zoom"><div id="frente-cam" class="camada"></div></div></div>
-  <video id="v-vt" class="painel" src="midia/n3/vt.mp4" muted playsinline data-start="62" data-duration="4.78" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-volt" class="painel" src="midia/n3/voltorb.mp4" muted playsinline data-start="66.53" data-duration="3.95" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-slow" class="painel" src="midia/n3/slowpoke.mp4" muted playsinline data-start="70.22" data-duration="7.85" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-jig" class="painel" src="midia/n3/jiggly.mp4" muted playsinline data-start="80.63" data-duration="5.13" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
+  <video id="v-vt" class="painel" src="midia/n3/vt.mp4" muted playsinline data-start="46.25" data-duration="3.38" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
+  <video id="v-volt" class="painel" src="midia/n3/voltorb.mp4" muted playsinline data-start="49.38" data-duration="3.65" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
+  <video id="v-slow" class="painel" src="midia/n3/slowpoke.mp4" muted playsinline data-start="52.77" data-duration="7.85" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
+  <video id="v-jig" class="painel" src="midia/n3/jiggly.mp4" muted playsinline data-start="60.38" data-duration="4.63" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
 
-  <audio id="a-musica" class="clip" src="midia/som/news3-14.wav" data-start="0" data-duration="112.6" data-media-start="0" data-fade-out="0.4"></audio>
-  <audio id="a-voz" class="clip" src="midia/som/news3-voz.wav" data-start="0" data-duration="112.6" data-media-start="0"></audio>
+  <audio id="a-musica" class="clip" src="midia/som/news3-14.wav" data-start="0" data-duration="84.95" data-media-start="0" data-fade-out="0.4"></audio>
+  <audio id="a-voz" class="clip" src="midia/som/news3-voz.wav" data-start="0" data-duration="84.95" data-media-start="0"></audio>
 
   <script>
     const { div, ator, anim, quadro, flash, estouro, telaFinal, piscada, quadra, treme, torcida, torcidaPulo, torcidaAnim } = C;
@@ -1193,10 +1193,6 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     plano(F.f3.s, 'ABERTO', M.escalada - F.f3.s, true);
     telao('#t-ver', M.ver - 0.05);
     estouro(tl, CAM, 540, 610, M.ver + 0.05, { tam: 380, dur: 0.35 });
-    // bDupla: os dois se olham e acenam com a cabeça
-    VIRA[RA.id].push([1, false, M.bDupla + 0.05, M.escalada - 0.1]);
-    VIRA[MA.id].push([7, false, M.bDupla + 0.05, M.escalada - 0.1]);
-    for (const [k, a] of [RA, MA].entries()) tl.to(a.corpo, { keyframes: { y: [0, 12, 0] }, duration: 0.35, ease: 'sine.inOut' }, M.bDupla + 0.35 + 0.1 * k);
 
     // ===================== ESCALADA (HOJE NO SOCCERMON NEWS): 4 cartelas de 1,5 s =====================
     {
@@ -1212,7 +1208,7 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
         const t = CARTELAS[i];
         tl.set(c, { opacity: 1 }, t);
         tl.fromTo(c, { x: 1100, rotation: 4 }, { x: 0, rotation: 0, duration: 0.26, ease: 'back.out(1.4)', immediateRender: false }, t);
-        tl.fromTo(`${c} .img > img`, { scale: 1 }, { scale: 1.08, duration: 1.5, ease: 'sine.out', immediateRender: false }, t);
+        tl.fromTo(`${c} .img > img`, { scale: 1 }, { scale: 1.08, duration: 1.0, ease: 'sine.out', immediateRender: false }, t);
         if (i < 3) {
           tl.to(c, { x: -1100, rotation: -4, duration: 0.22, ease: 'power2.in' }, CARTELAS[i + 1] - 0.18);
           tl.set(c, { opacity: 0 }, CARTELAS[i + 1] + 0.04);
@@ -1233,11 +1229,14 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: nova ? SAIDA : 0.12, ease: 'power2.out', immediateRender: false }, t);
       tl.to(id, { opacity: 0, duration: 0.12, ease: 'power2.in' }, z);
     };
-    // f4 · o Estádio nevando (o menu da 0.10.0)
-    vt('#v-menu', F.f4.s, M.gorro);
+    // f4 · o Estádio nevando (o menu da 0.10.0) e, no "título", o título Natal 2026 de gelo no telão (quadro a quadro)
+    vt('#v-menu', F.f4.s, M.titulo);
     corta('#fundo', F.f4.s);
     paineis(F.f4.s, '#m-vt');
     entra('#m-vt', F.f4.s, 0.95);
+    estudio(M.titulo, 'TELAO', '#t-tit', M.gorro - M.titulo);
+    estouro(tl, CAM, 540, 610, M.titulo + 0.1, { tam: 380, dur: 0.35, cor: '#bfeaff' });
+    for (let k = 0; M.titulo + k / 30 < M.gorro + SAIDA; k++) tl.set('#tit-img', { attr: { src: `midia/n3/titulo/${String(k % 120).padStart(4, '0')}.png` } }, M.titulo + k / 30);
     // bGorro · a varrida passa e o Machoke volta de gorro, todo orgulhoso (estufa o peito, faíscas na cabeça)
     estudio(M.gorro, 'CLOSE_M', '#t-marca', F.f5.z - M.gorro);
     tl.set(MA.segue.el, { autoAlpha: 0 }, 0);
@@ -1245,16 +1244,9 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     tl.to(MA.corpo, { keyframes: { scaleX: [1, 1.08, 1], scaleY: [1, 1.1, 1], y: [0, -14, 0] }, duration: 0.6, ease: 'sine.inOut' }, M.gorro + 0.25);
     faisca(CAM, MX - 90, 760, M.gorro + 0.35, 1.1);
     faisca(CAM, MX + 100, 730, M.gorro + 0.5, 0.9);
-    // bOlha · o Raichu, sem gorro, olha pro gorro do Machoke, parado
-    estudio(M.bOlha, 'ABERTO', '#t-marca', F.f6.s - M.bOlha);
-    VIRA[RA.id].push([1, false, M.bOlha + 0.1, F.f6.s - 0.05]);
-    // f6 · o telão: as 3 notas (as músicas) e o título Natal 2026 de gelo (quadro a quadro da galeria)
-    estudio(F.f6.s, 'TELAO', '#t-mus', M.bRua - F.f6.s);
-    document.querySelectorAll('#t-mus i').forEach((n, k) => tl.fromTo(n, { scale: 0, y: 40 }, { scale: 1, y: 0, duration: 0.25, ease: 'back.out(2.5)', immediateRender: false }, F.f6.a + 0.5 + 0.25 * k));
-    for (let t = F.f6.a + 1.4; t < M.titulo - 0.3; t += 0.5) tl.to('#t-mus i', { keyframes: { y: [0, -16, 0] }, duration: 0.4, ease: 'sine.inOut', stagger: 0.1 }, t);
-    telao('#t-tit', M.titulo);
-    estouro(tl, CAM, 540, 610, M.titulo + 0.05, { tam: 380, dur: 0.35, cor: '#bfeaff' });
-    for (let k = 0; M.titulo + k / 30 < M.bRua + SAIDA; k++) tl.set('#tit-img', { attr: { src: `midia/n3/titulo/${String(k % 120).padStart(4, '0')}.png` } }, M.titulo + k / 30);
+    // bOlha · o Raichu, sem gorro, olha pro gorro do Machoke, parado (o plano aberto: os dois na tela)
+    estudio(M.bOlha, 'ABERTO', '#t-marca', M.bRua - M.bOlha);
+    VIRA[RA.id].push([1, false, M.bOlha + 0.05, M.bRua + 0.3]);
 
     // ===================== AO VIVO: a quadra, o Meowth e as sinergias secretas =====================
     // beat bRua: o telão chia e abre na quadra com o Meowth acenando
@@ -1293,8 +1285,8 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     tl.set('#rota', { clipPath: 'inset(0px 0px 0px 540px)' }, M.aovivo);
     tl.fromTo(RC, { x: 110, scale: 1 }, { x: 110, scale: 1, duration: 0.01, immediateRender: false }, M.aovivo);
     tl.fromTo('#divide', { autoAlpha: 1, scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: 'power3.out', immediateRender: false }, M.aovivo);
-    anim(tl, MR, 'Pose', 0, letra(F.f7, 'Boa noite, Meowth'), letra(F.f7, 'Boa noite, Meowth') + 0.6, { loop: false });
-    anim(tl, MR, 'Idle', 0, letra(F.f7, 'Boa noite, Meowth') + 0.6, F.f8.s);
+    anim(tl, MR, 'Pose', 0, letra(F.f7, 'Meowth'), letra(F.f7, 'Meowth') + 0.6, { loop: false });
+    anim(tl, MR, 'Idle', 0, letra(F.f7, 'Meowth') + 0.6, F.f8.s);
     // f8 · a quadra abre em tela cheia
     corta('#rota', M.cheia);
     tl.to('#rota', { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.35, ease: 'power3.inOut' }, M.cheia);
@@ -1308,8 +1300,9 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     faisca(RC, MRX + 110, MRY - 420, letra(F.f8, '27') + 0.15, 0.9);
     // f9 · a sinergia secreta se revelando em quadra (o clipe do jogo na moldura larga, atrás do Meowth: a cópia dele vai
     // na camada #frente, por cima do clipe, com a mesma câmera e os mesmos quadros)
-    paineis(F.f9.s, '#m-sec');
-    entra('#m-sec', F.f9.s, 0.95);
+    // v2: a moldura só na 2ª página ("A secreta só mostra o nome..."), sem o "QUE DEFESA!" do começo do clipe
+    paineis(M.secreta, '#m-sec');
+    entra('#m-sec', M.secreta, 0.95);
     {
       const FC = $('frente-cam');
       const MF = ator(FC, 52, { escala: 19, z: 20, x: MRX, y: MRY });
@@ -1319,13 +1312,13 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       gsap.set(FC, { transformOrigin: `${MRX}px ${MRY}px` });
       tl.fromTo(FC, { scale: 1 }, { scale: 1.035, duration: F.f10.s - M.cheia - 0.4, ease: 'sine.out', immediateRender: false }, M.cheia + 0.4);
       tl.set('#frente', { autoAlpha: 0 }, 0);
-      tl.fromTo('#frente', { autoAlpha: 1 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, F.f9.s);
+      tl.fromTo('#frente', { autoAlpha: 1 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, M.secreta);
       tl.to('#frente', { autoAlpha: 0, duration: 0.15, ease: 'power2.in' }, F.f10.s);
       // o original some enquanto a cópia está na frente (um Meowth só na tela)
-      tl.set(MR.el, { autoAlpha: 0 }, F.f9.s);
+      tl.set(MR.el, { autoAlpha: 0 }, M.secreta);
       tl.set(MR.el, { autoAlpha: 1 }, F.f10.s + SAIDA);
     }
-    tl.fromTo('#v-secreta', { opacity: 0 }, { opacity: 1, duration: SAIDA, ease: 'power2.out', immediateRender: false }, F.f9.s);
+    tl.fromTo('#v-secreta', { opacity: 0 }, { opacity: 1, duration: SAIDA, ease: 'power2.out', immediateRender: false }, M.secreta);
     tl.to('#v-secreta', { opacity: 0, duration: SAIDA, ease: 'power2.in' }, F.f10.s);
     // f10 · "E quais são?": o Raichu de perto
     estudio(F.f10.s, 'CLOSE_R', '#t-meo', F.f11.s - F.f10.s);
@@ -1344,9 +1337,9 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     vt('#v-volt', F.f13.s, F.f14.s);
     vt('#v-slow', F.f14.s, F.f16.s);
     // f16 · "E o caso da Jigglypuff?": o Raichu de perto, sério
-    estudio(F.f16.s, 'CLOSE_R', '#t-marca', M.bCaso - F.f16.s);
+
     // bCaso · o VT inteiro: ela canta, fica brava e rabisca o rival; a tarja CASO ENCERRADO carimba
-    vt('#v-jig', M.bCaso, M.vemai - 0.12, true);
+    vt('#v-jig', F.f16.s, M.vemai - 0.12, true); // v2: o VT já entra na pergunta do Raichu
     tl.set('#tarja', { autoAlpha: 0 }, 0);
     tl.set('#tarja', { autoAlpha: 1 }, M.encerrado);
     tl.fromTo('#tarja', { scale: 2.4, rotation: -20 }, { scale: 1, rotation: -8, duration: 0.2, ease: 'back.out(2.5)', immediateRender: false }, M.encerrado);
@@ -1382,13 +1375,13 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       chapeu(SN);
       // o quadro 0 do Idle (olhos fechados; os outros abrem a boca) e a respiração lenta no corpo
       quadro(tl, SN, 'Idle', 0, 0, 0);
-      tl.fromTo(SN.corpo, { scaleY: 1 }, { scaleY: 1.03, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: Math.ceil((M.notape - F.f19.s) / 0.8), immediateRender: false }, F.f19.s);
+      tl.fromTo(SN.corpo, { scaleY: 1 }, { scaleY: 1.03, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: Math.ceil((M.fecha - F.f19.s) / 0.8), immediateRender: false }, F.f19.s);
       const c = div(SN.corpo, 'faixa-c', 'z-index:5');
       c.textContent = 'C';
       gsap.set(c, { x: 150, y: -330, scale: 1.6 });
-      neve(P, 18, F.f19.s, M.notape + SAIDA, 1080, 1920, 0, 25);
+      neve(P, 18, F.f19.s, M.fecha + SAIDA, 1080, 1920, 0, 25);
       // os Z subindo (3 de cada vez), maiores no ronco
-      for (let t = F.f19.s + 0.3, k = 0; t < M.notape; t += 0.45, k++) {
+      for (let t = F.f19.s + 0.3, k = 0; t < M.fecha; t += 0.45, k++) {
         const z = div(P, 'zz', 'z-index:24');
         z.textContent = 'Z';
         const g = t >= M.bRonco ? 1.6 : 1;
@@ -1397,8 +1390,7 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       tl.to(SN.corpo, { keyframes: { scaleX: [1, 1.1, 1], scaleY: [1, 1.08, 1] }, duration: 1.0, ease: 'sine.inOut' }, M.bRonco);
     }
 
-    // ===================== NOTA PÉ: os menus, o boa noite e o "Temos que chutar!" =====================
-    estudio(M.notape, 'CLOSE_M', '#t-marca', F.f21.s - M.notape);
+    // ===================== o boa noite e o "Temos que chutar!" (v2: sem a NOTA PÉ dos menus) =====================
     estudio(F.f21.s, 'RAICHU', '#t-marca', F.f22.s - F.f21.s);
     faisca(CAM, RX - 80, 900, M.boaNoite + 0.2);
     faisca(CAM, RX + 90, 900, M.boaNoite + 0.28);

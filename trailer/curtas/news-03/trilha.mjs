@@ -77,7 +77,7 @@ const DK = Float32Array.from({ length: Math.ceil(FIM * 1000) + 3000 }, (_, i) =>
     const tema = janela(t, M.final - 0.1, FIM, 0.1, 0.2);
     const g0 = 1 - 0.21 * fala * (1 - tema);
     // os beats cômicos: a banda murcha (−5 dB no Raichu olhando o gorro, −8 dB no Slowpoke parado)
-    const murcha = Math.max(0.44 * janela(t, M.bOlha, F.f6.s, 0.12, 0.3), 0.6 * janela(t, F.f14.a, F.f15.z, 0.2, 0.3));
+    const murcha = Math.max(0.44 * janela(t, M.bOlha, M.bRua, 0.12, 0.3), 0.6 * janela(t, F.f14.a, F.f15.z, 0.2, 0.3));
     return DIGITANDO.reduce((g, [a, z]) => g * (1 - 0.3 * janela(t, a, z, 0.08, 0.25)), g0) * (1 - murcha);
 });
 const duck = (t) => DK[Math.min(DK.length - 1, Math.max(0, Math.round(t * 1000)))];
@@ -164,15 +164,14 @@ N(ap, M.gorro + 0.2, 5, 0, 0.8);
 for (const [k, m] of [82, 86, 89, 94].entries()) N(sino, M.gorro + 0.3 + 0.09 * k, m, 2, 0.35 + 0.05 * k);
 // o Raichu olhando o gorro: a gota (um plim agudo e a tuba)
 N(tuba, M.bOlha + 0.45, 34, 3, 0.5);
-// as notas e o título de gelo
-for (let k = 0; k < 3; k++) N(sino, F.f6.a + 0.5 + 0.25 * k, [86, 89, 93][k], 2, 0.3);
+// o título de gelo
 N(ap, M.titulo, 7, 0, 0.8);
 for (const [k, m] of [98, 101, 105, 110].entries()) N(sino, M.titulo + 0.05 + 0.06 * k, m, 2, 0.3);
 // a quadra: o telão chia, a tela divide e abre
 N(ch, M.bRua + 0.05, 0, 0, 1);
 N(vr, M.cheia - 0.05, 3, 0, 0.4);
-N(sino, F.f8.paginas[1].ini + 1.1, 94, 2, 0.35); // o 27
-N(ap, F.f9.s, 3, 0, 0.7);
+N(sino, F.f8.paginas[0].chars[F.f8.paginas[0].texto.indexOf('27')], 94, 2, 0.35); // o 27
+N(ap, M.secreta, 3, 0, 0.7); // a moldura da sinergia secreta
 N(pl, M.bSegredo + 0.2, 4, 0, 0.6);
 // o VT das comemorações: o fogo do Charizard, a água do Squirtle e as moedas do Meowth
 const VT = LINHA.VT ?? {};

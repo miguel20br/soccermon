@@ -2,7 +2,7 @@
 // tempo em cada instante e monta as folhas com o tempo escrito embaixo de cada quadro. Confere também cada página da
 // caixa de fala (no máximo 2 linhas, nada saindo da caixa).
 //   scripts/pesado.sh node trailer/curtas/news-03/previa.mjs <pasta de saída> [--cada 0.5]
-//   → <pasta>/news-03-v1-previa.png, news-03-v1-safezones.png, news-03-v1-capa.png e, com --cada, news-03-v1-cada.png
+//   → <pasta>/news-03-${V}-previa.png, news-03-${V}-safezones.png, news-03-${V}-capa.png e, com --cada, news-03-${V}-cada.png
 import { createRequire } from 'node:module';
 import { BEATS, CARTELAS, FALAS, FIM, M } from './linha.mjs';
 
@@ -10,6 +10,7 @@ const sharp = createRequire(import.meta.url)('sharp');
 const NPX_PLAYWRIGHT = '/home/bartolomeu/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright').catch(() => import(NPX_PLAYWRIGHT));
 const SAIDA = process.argv[2] ?? '.';
+const V = process.env.V ?? 'v2'; // a versão no nome dos arquivos
 const HTML = new URL('./index.html', import.meta.url).pathname;
 const F = Object.fromEntries(FALAS.map((f) => [f.id, f]));
 const meio = (f) => +(f.paginas.at(-1).fim + 0.4).toFixed(2); // a fala inteira na caixa
@@ -21,21 +22,21 @@ const beat = (n, d = 0.55) => {
 export const CAPA_S = 2.2;
 
 const QUADROS = [
-  ['gancho', 0.4], ['gancho rabisco', 1.6], ['gancho (capa)', CAPA_S], ['vinheta', M.vinheta + 1.95], ['f1', meio(F.f1)], ['f3 0.10.0', meio(F.f3)], beat('bDupla', 0.5),
-  ['escalada 1', CARTELAS[0] + 0.8], ['escalada 2', CARTELAS[1] + 0.8], ['escalada 3', CARTELAS[2] + 0.8], ['escalada 4', CARTELAS[3] + 0.8],
-  ['PLANTÃO f4 menu', meio(F.f4)], beat('bGorro', 0.8), ['f5 gorro', meio(F.f5)], beat('bOlha', 0.6), ['f6 notas', F.f6.paginas[0].fim + 0.3], ['f6 título', meio(F.f6)], beat('bRua', 0.6),
+  ['gancho', 0.4], ['gancho rabisco', 1.6], ['gancho (capa)', CAPA_S], ['vinheta', M.vinheta + 1.95], ['f1', meio(F.f1)], ['f3 0.10.0', meio(F.f3)],
+  ['escalada 1', CARTELAS[0] + 0.6], ['escalada 2', CARTELAS[1] + 0.6], ['escalada 3', CARTELAS[2] + 0.6], ['escalada 4', CARTELAS[3] + 0.6],
+  ['PLANTÃO f4 menu', M.titulo - 0.3], ['f4 título', meio(F.f4)], beat('bGorro', 0.6), ['f5 gorro', meio(F.f5)], beat('bOlha', 0.6), beat('bRua', 0.6),
   ['AO VIVO f7 dividida', meio(F.f7)], ['f8 quadra', meio(F.f8)], ['f9 p1', F.f9.paginas[0].fim + 0.3], ['f9 faixa', meio(F.f9)], ['f10', meio(F.f10)], ['f11', meio(F.f11)], beat('bSegredo', 0.4),
-  ['VESTIÁRIO f12 fogo', M.vt[0] + 0.5], ['VT óculos', M.vt[1] + 0.5], ['VT moedas', M.vt[2] + 0.4], ['f13 Voltorb', meio(F.f13)], ['f14 Slowpoke', meio(F.f14)], beat('bSlow', 1.0), ['f15', meio(F.f15)],
-  ['f16', meio(F.f16)], beat('bCaso', 1.5), beat('bCaso', 3.0), beat('bCaso', 4.0),
-  ['VEM AÍ f17 p1', F.f17.paginas[0].fim + 0.3], ['f17 dia 7', meio(F.f17)], ['f18 24 e 25', meio(F.f18)], ['f19 Snorlax', meio(F.f19)], beat('bRonco', 0.5),
-  ['NOTA PÉ f20', meio(F.f20)], ['f21', meio(F.f21)], ['f22 chutar', F.f22.a + 0.8], ['f22 Jigglypuff', F.f22.z - 0.6], ['tela final 0,6', M.final + 0.6], ['tela final 2,2', M.final + 2.2],
+  ['VESTIÁRIO f12 fogo', M.vt[0] + 0.4], ['VT óculos', M.vt[1] + 0.5], ['VT moedas', M.vt[2] + 0.4], ['f13 Voltorb', meio(F.f13)], ['f14 Slowpoke', meio(F.f14)], beat('bSlow', 1.0), ['f15', meio(F.f15)],
+  ['f16 VT', meio(F.f16)], beat('bCaso', 0.5), ['tarja', M.encerrado + 0.4],
+  ['VEM AÍ f17 p1', F.f17.paginas[0].fim + 0.3], ['f17 p2', meio(F.f17)], ['f18 24 e 25', meio(F.f18)], ['f19 Snorlax', meio(F.f19)], beat('bRonco', 0.5),
+  ['f21', meio(F.f21)], ['f22 chutar', F.f22.a + 0.8], ['f22 Jigglypuff', F.f22.z - 0.6], ['tela final 0,6', M.final + 0.6], ['tela final 2,0', M.final + 2.0],
 ];
 // as safe zones (1080 x 1920, valores conservadores de TikTok, Reels e Shorts): a faixa de cima (abas e busca), a de
 // baixo (legenda, nome e música) e a coluna da direita (curtir, comentar, compartilhar, perfil) da altura dela pra baixo
 export const ZONAS = { cima: 120, baixo: 320, direita: 130, direitaDe: 640 };
 const SAFE = [
-  ['gancho', CAPA_S], ['f3 bancada', meio(F.f3)], ['f4 VT', meio(F.f4)], ['f5 close', meio(F.f5)], ['f7 dividida', meio(F.f7)], ['f9 faixa', meio(F.f9)],
-  ['f12 VT', M.vt[0] + 0.5], ['bCaso tarja', M.encerrado + 0.5], ['f17 calendário', meio(F.f17)], ['f19 Snorlax', meio(F.f19)], ['f22 todos', F.f22.a + 0.8], ['tela final', M.final + 1.5],
+  ['gancho', CAPA_S], ['f3 bancada', meio(F.f3)], ['f4 VT', M.titulo - 0.3], ['f5 close', meio(F.f5)], ['f7 dividida', meio(F.f7)], ['f9 faixa', meio(F.f9)],
+  ['f12 VT', M.vt[0] + 0.4], ['tarja', M.encerrado + 0.4], ['f17 calendário', meio(F.f17)], ['f19 Snorlax', meio(F.f19)], ['f22 todos', F.f22.a + 0.8], ['tela final', M.final + 1.5],
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -120,8 +121,8 @@ const folha = async (lista, cols, arq, W = 360, H = 640) => {
   await sharp({ create: { width: G + cols * (W + G), height: G + linhas * (R + G), channels: 4, background: '#0e1430' } }).composite(camadas).png().toFile(arq);
   console.log(`ok: ${arq}`);
 };
-await folha(fotos, 8, `${SAIDA}/news-03-v1-previa.png`);
-if (todas.length) await folha(todas, 12, `${SAIDA}/news-03-v1-cada.png`, 216, 384);
+await folha(fotos, 8, `${SAIDA}/news-03-${V}-previa.png`);
+if (todas.length) await folha(todas, 12, `${SAIDA}/news-03-${V}-cada.png`, 216, 384);
 
 // as safe zones desenhadas por cima de cada quadro (em 1080 x 1920 e reduzido pra 540 x 960)
 const Z = ZONAS;
@@ -134,7 +135,7 @@ const zonas = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" 
     <text x="${1080 - Z.direita + 12}" y="${Z.direitaDe + 50}" font-size="28">${Z.direita} px</text><text x="${1080 - Z.direita + 12}" y="${Z.direitaDe + 86}" font-size="24">botões</text></g></svg>`);
 const safeImgs = [];
 for (const [rot, b] of safe) safeImgs.push([rot, await sharp(await sharp(b).composite([{ input: zonas }]).png().toBuffer()).resize(540, 960).png().toBuffer()]);
-await folha(safeImgs, 3, `${SAIDA}/news-03-v1-safezones.png`, 540, 960);
+await folha(safeImgs, 3, `${SAIDA}/news-03-${V}-safezones.png`, 540, 960);
 
-await sharp(capa).png().toFile(`${SAIDA}/news-03-v1-capa.png`);
-console.log(`ok: ${SAIDA}/news-03-v1-capa.png (CAPA_MS=${Math.round(CAPA_S * 1000)})`);
+await sharp(capa).png().toFile(`${SAIDA}/news-03-${V}-capa.png`);
+console.log(`ok: ${SAIDA}/news-03-${V}-capa.png (CAPA_MS=${Math.round(CAPA_S * 1000)})`);
