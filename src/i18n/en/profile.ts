@@ -230,8 +230,8 @@ export const profile: typeof pt = {
         more: 'Records',
         bestStreak: 'Titles in a row',
         score: '{a}-{b}',
-        note: 'Matches and wins add up the cups and Ultimate Team. Goals, only the cups.',
-        split: 'Cups: {c} · Ultimate Team: {u}',
+        note: 'Matches and wins add up the cups and Team Ultimate. Goals, only the cups.',
+        split: 'Cups: {c} · Team Ultimate: {u}',
     },
     numbers: {
         emptyTitle: 'Your story starts with your first cup',
