@@ -25,6 +25,12 @@ export function useHydrated() {
     return ok;
 }
 
+/** Topo da barra fixa embaixo (a do polegar, as abas do Time Ultimate), em px da janela; sem barra, a altura da janela. */
+function barTop() {
+    const bar = document.querySelector('.bc-thumbbar, .ut-nav');
+    return bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().top : window.innerHeight;
+}
+
 const sameBox = (a: Box | null, b: Box | null) =>
     a === b || (!!a && !!b && a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height);
 
@@ -144,9 +150,14 @@ function Balloon({
             setRect((prev) => (sameBox(prev, box) ? prev : box));
             raf = requestAnimationFrame(tick);
         };
+        // atrás da barra fixa conta como fora da tela: rola até o meio, senão o 'nearest' para embaixo dela
         const r0 = el.getBoundingClientRect();
-        if (needsScroll(r0, window.innerHeight))
-            el.scrollIntoView({ block: 'nearest', behavior: reduceMotionOn() ? 'auto' : 'smooth' });
+        const floor = barTop();
+        if (needsScroll(r0, floor))
+            el.scrollIntoView({
+                block: floor < window.innerHeight ? 'center' : 'nearest',
+                behavior: reduceMotionOn() ? 'auto' : 'smooth',
+            });
         tick();
         return () => cancelAnimationFrame(raf);
     }, [el]);
@@ -214,9 +225,8 @@ function Balloon({
     const vw = window.innerWidth / uiZoom();
     const vh = window.innerHeight / uiZoom();
     // a barra do polegar (fixa embaixo no celular) não conta como tela livre: a linha não tapa o botão de jogar
-    const bar = document.querySelector('.bc-thumbbar');
-    const barTop = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().top / uiZoom() : vh;
-    const p = placeBalloon(rect, size, vw, rect.top + rect.height <= barTop ? barTop : vh, FINGER_GAP);
+    const floor = barTop() / uiZoom();
+    const p = placeBalloon(rect, size, vw, rect.top + rect.height <= floor ? floor : vh, FINGER_GAP);
     const text = lines[i];
     // o dedo fica no vão entre a linha e o alvo, apontando pra ele (no `inside`, a linha está dentro do alvo)
     const finger =

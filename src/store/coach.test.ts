@@ -12,6 +12,7 @@ import {
     ambLit,
     COACH_GROUPS,
     COACH_IDS,
+    COACH_REPLAY,
     coachSeen,
     isFirstVisit,
     modeMenuDue,
@@ -89,6 +90,13 @@ describe('balões do tutorial: o que já foi jogado não aparece', () => {
 
     it('todo id tem grupo e Pular vale pro grupo do próprio id', () => {
         for (const id of COACH_IDS) expect(COACH_GROUPS[id]).toContain(id);
+    });
+
+    it('Time Ultimate: Pular vale pros 3 balões (Início, Clube, Jogar), a repetida fica de fora, e volta pela Ajuda', () => {
+        for (const id of ['ut', 'utClube', 'utJogar'] as const)
+            expect(COACH_GROUPS[id]).toEqual(['ut', 'utClube', 'utJogar']);
+        expect(COACH_GROUPS.utRepetida).toEqual(['utRepetida']);
+        expect(COACH_REPLAY).toContain('ut');
     });
 });
 

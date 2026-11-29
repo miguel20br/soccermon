@@ -360,11 +360,24 @@ export const help: typeof pt = {
         golpe: ["Bar at L1: your captain's max move is unlocked.", 'Tap as the green circle closes.'],
         bicuda: ['Bicuda duel: their keeper stopped your N3 and sends it back.'],
         utRepetida: ["A duplicate doesn't join the Club: sell it or swap it for the one you have."],
+        ut: [
+            'Your team comes from packs. A free Mini arrives every 12 h.',
+            'Objectives pay Coins. In the Store, Coins buy packs and cards.',
+        ],
+        utClube: [
+            'Tap a starter to swap their spot or see their chemistry.',
+            'Chemistry comes from type, history and the right position, and raises stats.',
+        ],
+        utJogar: [
+            'Tap to play. In Level, just above, harder pays more Coins.',
+            'The 8 leaders play on Hard with their own rule. Beating one earns the badge.',
+        ],
         replayLine: {
             intro: 'The home screen: pick a mode and play.',
             rota: 'A long cup across Kanto, gym by gym.',
             rotaGrupo: 'The end of the Road: a 3-game group and the Final.',
             relampago: '4-game knockout: lose and you are out.',
+            ut: 'Open packs, build the season team and play.',
             golpe: "The captain's special shot, in 3 levels.",
             duelo: 'Live against a friend, by link. No account needed.',
             dia: 'The same cup for everyone today, with a ranking.',
@@ -378,6 +391,7 @@ export const help: typeof pt = {
             rota: 'Indigo Road',
             rotaGrupo: 'Plateau',
             relampago: 'Lightning Cup',
+            ut: 'Team Ultimate',
             duelo: 'Duel',
             dia: 'Daily Cup',
             liga: 'League',

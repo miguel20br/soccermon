@@ -8,6 +8,7 @@ import { chemistry, chemTotal, chemWhy, diamondsOf } from '../../store/ultimate/
 import { STARTERS, TEAM_SIZE } from '../../store/ultimate/rules';
 import { homeTeam, orderIndex, teamAverage, teamStrength, type UltimateSave } from '../../store/ultimate/ultimate';
 import { useCardModal } from '../card-modal';
+import { Coach } from '../coach/Coach';
 import { FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
 import { MonIcon } from '../components/MonIcon';
@@ -126,6 +127,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
     return (
         <>
             {!wide && <TeamCard u={u} />}
+            <Coach id="utClube" targets={['.ut-panel .court .slot.filled:last-of-type', '.ut-teamcard']} />
             <LineupEditor
                 title={t('team.lineup.title', { team: clubName || t('ultimate.title') })}
                 formation={u.team.formation}

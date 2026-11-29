@@ -16,6 +16,7 @@ import {
     ultimateRival,
     ultimateSeed,
 } from '../../store/ultimate/ultimate';
+import { Coach } from '../coach/Coach';
 import { KantoBadge } from '../components/BadgeCase';
 import { HudIcon } from '../components/MatchHud';
 import { cardSprite } from '../components/PokeCard';
@@ -147,6 +148,7 @@ export function Play({ onPacks }: { onPacks: () => void }) {
 
     return (
         <div className="ut-modes">
+            <Coach id="utJogar" targets={['.ut-go', '.ut-mode-gyms']} when={!!rival && !battleLive} />
             <section className="panel bc-surface bc-stripe ut-mode is-battles">
                 <span className="ut-mode-art">
                     {art ? (

@@ -50,6 +50,7 @@ export const PATCH_NOTES: PatchNotes[] = [
             {
                 title: 'Time Ultimate',
                 lines: [
+                    'Tutorial na primeira vez: balões no Início, no Clube e no Jogar (e o Time Ultimate em Ajuda, Como funciona)',
                     'Desafios de Montagem: troque cartas por pacotes e Picks montando times com regra',
                     'Duelo com o time do Time Ultimate: cada um joga com o próprio time, sem draft',
                     'Carta do passe: +2 ⇒ +1 em todos os atributos por subida',
@@ -3294,6 +3295,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
             {
                 title: 'Ultimate Team',
                 lines: [
+                    'First-time tutorial: balloons on Home, Club and Play (and Team Ultimate in Help, How it works)',
                     'Build Challenges: trade cards for packs and Picks by building teams that follow a rule',
                     'Duel with your Ultimate Team: each player brings their own team, no draft',
                     'Pass card: +2 ⇒ +1 to all stats per level-up',

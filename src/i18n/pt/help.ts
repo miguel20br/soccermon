@@ -383,12 +383,25 @@ export const help = {
         golpe: ['Barra no N1: o golpe máximo do capitão liberou.', 'Toque quando o círculo verde fechar.'],
         bicuda: ['Duelo da bicuda: o goleiro dele segurou o seu N3 e devolve.'],
         utRepetida: ['Repetida não entra no Clube: venda ou troque pela que você já tem.'],
+        ut: [
+            'Seu time sai dos pacotes. Chega um Mini de graça a cada 12 h.',
+            'Objetivos pagam Fichas. Na Loja, Fichas viram pacotes e cartas.',
+        ],
+        utClube: [
+            'Toque num titular pra trocar de vaga ou ver a química dele.',
+            'Química vem do tipo, da história e da posição certa, e sobe os atributos.',
+        ],
+        utJogar: [
+            'Toque pra jogar. Em Nível, logo acima, mais difícil paga mais Fichas.',
+            'Os 8 líderes jogam no Difícil, com regra própria. Vencer dá a insígnia.',
+        ],
         /** "Como funciona" na Ajuda: o que cada um é, numa linha (embaixo do nome). */
         replayLine: {
             intro: 'A tela inicial: escolha o modo e jogue.',
             rota: 'Copa longa por Kanto, de ginásio em ginásio.',
             rotaGrupo: 'O fim da Rota: grupo de 3 jogos e a Final.',
             relampago: 'Mata-mata de 4 jogos: perdeu, acabou.',
+            ut: 'Abra pacotes, monte o time da temporada e jogue.',
             golpe: 'O chute especial do capitão, em 3 níveis.',
             duelo: 'Ao vivo contra um amigo, pelo link. Sem conta.',
             dia: 'A mesma copa pra todo mundo hoje, com ranking.',
@@ -402,6 +415,7 @@ export const help = {
             rota: 'Rota Índigo',
             rotaGrupo: 'Planalto',
             relampago: 'Copa Relâmpago',
+            ut: 'Time Ultimate',
             duelo: 'Duelo',
             dia: 'Copa do Dia',
             liga: 'Liga',

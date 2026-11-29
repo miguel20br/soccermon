@@ -21,10 +21,15 @@ export const COACH_IDS = [
     'golpe',
     'utRepetida',
     'bicuda',
+    'ut',
+    'utClube',
+    'utJogar',
 ] as const;
 export type CoachId = (typeof COACH_IDS)[number];
 
 const RELAMPAGO: readonly CoachId[] = ['relampago', 'relampagoDraft', 'relampagoVestiario', 'relampagoJogo'];
+/** Time Ultimate: Início, Clube e Jogar (a repetida fica de fora: aparece quando chega a 1ª). */
+const UT: readonly CoachId[] = ['ut', 'utClube', 'utJogar'];
 
 /** "Pular" vale pro grupo inteiro (os balões do mesmo modo em telas diferentes). */
 export const COACH_GROUPS: Record<CoachId, readonly CoachId[]> = {
@@ -43,6 +48,9 @@ export const COACH_GROUPS: Record<CoachId, readonly CoachId[]> = {
     golpe: ['golpe'],
     utRepetida: ['utRepetida'],
     bicuda: ['bicuda'],
+    ut: UT,
+    utClube: UT,
+    utJogar: UT,
 };
 
 /** Botões da Ajuda ("Como funciona"): um por modo, na ordem. */
@@ -51,6 +59,7 @@ export const COACH_REPLAY: readonly CoachId[] = [
     'rota',
     'rotaGrupo',
     'relampago',
+    'ut',
     'golpe',
     'duelo',
     'dia',

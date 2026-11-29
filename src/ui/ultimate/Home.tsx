@@ -29,6 +29,7 @@ import { BIG, SMALL, sceneScale, useMq } from '../ambientes/sprite-scale';
 import { useWild, WildZone } from '../ambientes/WildZone';
 import type { Wild } from '../ambientes/wild';
 import '../ambientes/ambientes.css';
+import { Coach } from '../coach/Coach';
 import { KantoBadge } from '../components/BadgeCase';
 import { PackArt } from '../components/CardPack';
 import { CountUp } from '../components/CountUp';
@@ -177,6 +178,7 @@ export function Home({
                 </button>
             )}
             <Highlights onTab={onTab} />
+            <Coach id="ut" targets={['#ut-tab-shop', '#ut-tab-goals']} />
             {/* o JOGAR do Estádio (PlayBar), fixo embaixo; sem time, o convite pro pacote no lugar dele */}
             <div className="ut-home-go">
                 {versus ? (

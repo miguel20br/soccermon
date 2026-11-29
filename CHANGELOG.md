@@ -28,6 +28,7 @@
 - Pokédex: cada Pokémon mostra as sinergias de que participa (as secretas ficam em ???)
 
 ### Time Ultimate
+- Tutorial na primeira vez: balões no Início, no Clube e no Jogar (e o Time Ultimate em Ajuda, Como funciona)
 - Desafios de Montagem: troque cartas por pacotes e Picks montando times com regra
 - Duelo com o time do Time Ultimate: cada um joga com o próprio time, sem draft
 - Carta do passe: +2 ⇒ +1 em todos os atributos por subida
