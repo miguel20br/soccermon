@@ -17,7 +17,7 @@ nesse dia é o que vai ao ar.**
 | seg 16/11 00:00 (no ar ao subir) a dom 22/11/2026 23:59 | Semana Fora da Lei (semana do GTA 6, só visual): céu neon, palmeiras, os "da rua" no Estádio, capa em painéis com cronômetro, estrelas de procurado, MISSÃO CUMPRIDA / PERDEU, fundo neon só na carta Evento Fora da Lei. Prévia: `?tema=neon` (`off` desliga) | `NEON_FROM`/`NEON_TO` em `src/ui/tema.ts` |
 | sex 27/11/2026 00:00 | Time Ultimate abre pra todo mundo, Temporada 1 começa | `ULTIMATE_OPENS_AT` em `src/ui/ultimate/flag.ts` |
 | ter 12/01/2027 00:00 | Liga abre (adiada em 07/11; era 01/12) | `LIGA_OPENS_AT` em `src/league/rules.ts` |
-| ter 15/12/2026 a 05/01/2027 | Evento de Natal do Time Ultimate (cartas Evento de Gelo, objetivos, enfeite) | `EVENTS` em `src/store/ultimate/rules.ts` |
+| seg 07/12/2026 a 05/01/2027 | Evento de Natal do Time Ultimate (cartas Evento de Gelo, objetivos, enfeite) | `EVENTS` em `src/store/ultimate/rules.ts` |
 | ter 01/06/2027 00:00 | Fim da Temporada 1 (zera o Time Ultimate), começa a T2 "Líderes" | `SEASONS` em `src/store/ultimate/rules.ts` |
 
 ## Jogo

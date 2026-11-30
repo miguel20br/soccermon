@@ -83,6 +83,20 @@ Mockumentary **sem plateia** (sem risada gravada), inclusive no ep. 2.
 
 Pra aprovar: "ok 20–22" (ou "ok 20, 22" se a 0.9.51 não tiver data).
 
+## Semana de 30/11 a 07/12 (aprovada pelo Miguel em 30/11: "legal legal, apoio"): os curtas voltam
+
+Ele sentia falta dos curtas (desde 18/11 só saíam o News e os posts do Time Ultimate). Nas 3 redes pelo Buffer, comentário
+do link no TikTok, vídeo pronto 2 dias antes pra ele ver. Ele também quer um vídeo antes do News de 30/11 (a definir, item 24a).
+
+| # | Quando | Série | O quê | Status |
+|---|---|---|---|---|
+| 24a | seg 30/11, antes das 19h | a definir | vídeo extra pedido pelo Miguel | proposta |
+| 24 | seg 30/11 19h | Soccermon News #3 | a 0.10.0 (v2, 85 s) | espera a revisão dele (30/11 à tarde) |
+| 25 | qua 02/12 19h | Lance da semana #3 | comemoração nova da Jigglypuff (gol e ela rabisca a cara do rival), 10–12 s | aprovado |
+| 26 | sex 04/12 19h | Vestiário do Pallet FC ep. 3 | **Amigo secreto:** o Ditto tira ele mesmo e se dá de presente; o Snorlax dorme na hora de entregar (mockumentary, 40–50 s) | aprovado |
+| 27 | dom 06/12 19h | Teaser | "Amanhã começa o Evento de Natal" (cartas de Natal, Desafio, Copa de Natal), 10 s | aprovado |
+| 28 | seg 07/12 19h | Soccermon News #4 | a 0.10.1, o Evento de Natal | aprovado |
+
 ## Registro (toda segunda)
 
 | Semana | Post | Views | Assistiu tudo | Compart. | Cliques no site | Nota |

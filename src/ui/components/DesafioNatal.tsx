@@ -2,14 +2,38 @@ import { type CSSProperties, useEffect, useState } from 'react';
 import { useCloud } from '../../cloud/cloud';
 import { CACHE_MS, desafioNow, refreshDesafio, useDesafio } from '../../cloud/desafio';
 import { useT } from '../../i18n/react';
-import { DEGRAUS, DESAFIO_TO, type DesafioPhase, daysToOpen, degrausBatidos } from '../../store/desafio-natal';
+import {
+    DEGRAUS,
+    DESAFIO_FROM,
+    DESAFIO_TO,
+    type DesafioPhase,
+    daysToOpen,
+    degrausBatidos,
+} from '../../store/desafio-natal';
 import { utNow } from '../../store/ultimate/clock';
 import { Sheet } from '../kit/Sheet';
+import { hms, useNow } from '../ultimate/clock';
 import { HudIcon } from './MatchHud';
 import { fmtInt, PrizeArt, prizeText } from './RewardReveal';
 import '../desafio.css';
 
 const GOAL = DEGRAUS[DEGRAUS.length - 1].gols;
+
+/** A contagem até 07/12, como placar: "6d 13:08:05" (o dia some no último). */
+export function dhms(ms: number) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    const p = (n: number) => String(n).padStart(2, '0');
+    const d = Math.floor(s / 86400);
+    const clock = `${p(Math.floor((s % 86400) / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+    return d ? `${d}d ${clock}` : clock;
+}
+
+/** O timer do Evento de Natal, andando a cada segundo. */
+function Countdown({ label }: { label?: boolean }) {
+    const { t } = useT();
+    const time = dhms(DESAFIO_FROM - useNow());
+    return <>{label ? t('natal.panel.teaser', { time }) : time}</>;
+}
 /** Depois de fechar, a faixa fica uma semana (o "Encerrado" com a meta final) e some. */
 const SHOW_AFTER_MS = 7 * 86_400_000;
 
@@ -98,7 +122,14 @@ export function DesafioStrip({ variant }: { variant: 'home' | 'led' }) {
             >
                 <HudIcon kind="star" className="dn-strip-ic" />
                 {teaser ? (
-                    <span className="dn-strip-txt">{tn('natal.teaser', v.days)}</span>
+                    <span className="dn-strip-body">
+                        <span className="dn-strip-top">
+                            <b>{t('natal.teaser')}</b>
+                            <span className="cb-num">
+                                <Countdown />
+                            </span>
+                        </span>
+                    </span>
                 ) : (
                     <span className="dn-strip-body">
                         <span className="dn-strip-top">
@@ -122,12 +153,12 @@ export function DesafioStrip({ variant }: { variant: 'home' | 'led' }) {
     );
 }
 
-/** O texto do Desafio de Natal no letreiro de LED do Estádio (null = nada a dizer). */
+/** O texto do Desafio de Natal no letreiro de LED do Estádio (null = nada a dizer); a contagem sem segundos (o letreiro não redesenha a cada segundo). */
 export function useDesafioLed(): string | null {
-    const { t, tn, lang } = useT();
+    const { t, lang } = useT();
     const total = useDesafio((s) => s.total);
     const phase = desafioNow();
-    if (phase === 'teaser') return tn('natal.ledTeaser', daysToOpen(utNow())).toUpperCase();
+    if (phase === 'teaser') return t('natal.ledTeaser', { time: hms(DESAFIO_FROM - utNow()) }).toUpperCase();
     if (phase === 'open' && total !== null)
         return t('natal.led', { total: fmtInt(total, lang), goal: fmtInt(GOAL, lang) }).toUpperCase();
     return null;
@@ -149,7 +180,9 @@ export function DesafioPanel({ open, onClose, view: v }: { open: boolean; onClos
             <p className="dn-intro">{t('natal.panel.intro')}</p>
             <div className="dn-head bc-surface">
                 {teaser ? (
-                    <b className="dn-count">{tn('natal.panel.teaser', v.days)}</b>
+                    <b className="dn-count cb-num">
+                        <Countdown label />
+                    </b>
                 ) : (
                     <>
                         <b className="dn-count cb-num">

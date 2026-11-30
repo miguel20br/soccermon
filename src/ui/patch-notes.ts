@@ -16,6 +16,7 @@ export const PATCH_NOTES: PatchNotes[] = [
             {
                 title: 'Natal (de 30/11 a 06/01)',
                 lines: [
+                    'Timer do Evento de Natal na tela inicial e no Estádio, até a abertura em 07/12',
                     'Neve e luzes de Natal nos menus e na quadra da partida',
                     'Treinadores de gorro, festão nas telas e o logo com gorrinho',
                     'Três músicas de menu de Natal em rodízio (Noite Feliz, Trenó e Luzes da árvore) e uma música de partida de Natal',
@@ -3261,6 +3262,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
             {
                 title: 'Christmas (Nov 30 to Jan 6)',
                 lines: [
+                    'Christmas Event timer on the home screen and in the Stadium, until it opens on Dec 7',
                     'Christmas snow and lights in the menus and on the match court',
                     'Trainers in Santa hats, garlands on the screens and the logo with a little hat',
                     'Three Christmas menu songs in rotation (Silent Night, Sleigh and Tree Lights) and a Christmas match song',

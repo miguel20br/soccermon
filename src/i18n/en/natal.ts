@@ -2,7 +2,7 @@ import type { natal as pt } from '../pt/natal';
 
 export const natal: typeof pt = {
     name: 'Christmas Challenge',
-    teaser: 'Christmas Challenge opens in {n} day|Christmas Challenge opens in {n} days',
+    teaser: 'Christmas Event',
     progress: '{total} of {goal} goals',
     done: 'Goal complete: {total} goals',
     closed: 'Over',
@@ -13,10 +13,10 @@ export const natal: typeof pt = {
     offline: 'Online only',
     open: 'See the rewards',
     led: 'Christmas Challenge {total} of {goal} goals',
-    ledTeaser: 'Christmas Challenge in {n} day|Christmas Challenge in {n} days',
+    ledTeaser: 'Christmas Event in {time}',
     panel: {
         intro: "From Dec 7 to Jan 5, everyone's goals add up to one target. Each step reached gives a reward to everyone who scored at least 1 goal, and it opens by itself the next time you play.",
-        teaser: 'Opens on Dec 7: {n} day to go|Opens on Dec 7: {n} days to go',
+        teaser: 'Opens on Dec 7: {time} to go',
         step: 'Step {n}',
         goal: '{n} goals',
         stateDone: 'Reached',

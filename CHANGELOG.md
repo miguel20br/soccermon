@@ -3,6 +3,7 @@
 ## 0.10.0 · Copa de Natal, sinergias secretas e menus novos (2026-11-30)
 
 ### Natal (de 30/11 a 06/01)
+- Timer do Evento de Natal na tela inicial e no Estádio, até a abertura em 07/12
 - Neve e luzes de Natal nos menus e na quadra da partida
 - Treinadores de gorro, festão nas telas e o logo com gorrinho
 - Três músicas de menu de Natal em rodízio (Noite Feliz, Trenó e Luzes da árvore) e uma música de partida de Natal

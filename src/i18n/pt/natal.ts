@@ -1,7 +1,7 @@
 /** Desafio de Natal comunitário (07/12 a 05/01): faixa da Home, letreiro do Estádio, painel dos degraus e a tela de prêmio. */
 export const natal = {
     name: 'Desafio de Natal',
-    teaser: 'Desafio de Natal abre em {n} dia|Desafio de Natal abre em {n} dias',
+    teaser: 'Evento de Natal',
     progress: '{total} de {goal} gols',
     done: 'Meta completa: {total} gols',
     closed: 'Encerrado',
@@ -14,10 +14,10 @@ export const natal = {
     open: 'Ver os prêmios',
     /** Letreiro de LED do Estádio (vai em maiúsculas). */
     led: 'Desafio de Natal {total} de {goal} gols',
-    ledTeaser: 'Desafio de Natal em {n} dia|Desafio de Natal em {n} dias',
+    ledTeaser: 'Evento de Natal em {time}',
     panel: {
         intro: 'De 07/12 a 05/01, os gols de todo mundo somam numa meta só. Cada degrau batido dá um prêmio pra quem marcou pelo menos 1 gol, e o prêmio abre sozinho na próxima vez que você entrar.',
-        teaser: 'Abre em 07/12: falta {n} dia|Abre em 07/12: faltam {n} dias',
+        teaser: 'Abre em 07/12: faltam {time}',
         step: 'Degrau {n}',
         goal: '{n} gols',
         stateDone: 'Batido',

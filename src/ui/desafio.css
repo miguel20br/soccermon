@@ -93,6 +93,12 @@
     letter-spacing: 1px;
     text-transform: uppercase;
 }
+/* 320: o timer do Evento de Natal (com segundos) não cabe com o espaçamento do letreiro e encostava na seta */
+@media (max-width: 359px) {
+    .dn-strip.is-led .dn-strip-top {
+        letter-spacing: 0;
+    }
+}
 @keyframes dn-in {
     from {
         opacity: 0;
