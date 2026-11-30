@@ -1,0 +1,308 @@
+<!doctype html>
+<!--
+  Teaser de Natal ANIMADO (30/11/2026, 9:16, sai às 16h; a 0.10.0 sobe às 18h): o Estádio do jogo "normal" e o Natal
+  chegando em batidas (o cordão de luzes desce e acende, a neve, os gorros caindo na cabeça de cada um, o gorrinho no
+  logo) e a cartela HOJE ÀS 18H. Tudo desenhado (sprites PMD do jogo, o gorro em pixel do jogo com as âncoras da v010),
+  nada gravado da tela. A trilha (Só o balanço → a Trenó no refrão, com os efeitos) sai do trilha.mjs.
+  Render (de trailer/curtas): ../../scripts/pesado.sh npx hyperframes render teaser-natal -q draft -w 1 --no-browser-gpu -o <saida>.mp4
+  midia/ (fora do git): hard links de news-03/midia (sprites.js, sp/<id>.png, Galmuri, logo-horizontal.svg), da v010
+  public/assets/ui/gorro.png e public/music/menu-natal-treno.mp3, public/music/menu-balanco.mp3, e midia/gorro-dados.js
+  (window.GORRO_A e GORRO_Q: src/data/gorro-ancoras.json e o Idle de gorro-quadros.json da v010, ids 25, 39, 143 e 7).
+  Prévia sem render: node previa.mjs <folha.png> [t ...]. Trilha: node trilha.mjs (→ midia/som/teaser.wav).
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>Teaser de Natal</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="midia/sprites.js"></script>
+<script src="midia/gorro-dados.js"></script>
+<script src="comum.js"></script>
+<style>
+/* a parede de tijolos do Estádio (o fundo dos ambientes do jogo) */
+#parede { position: absolute; inset: 0; background-color: #1a2150;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' shape-rendering='crispEdges'><rect width='96' height='96' fill='%231a2150'/><rect y='42' width='96' height='6' fill='%23121840'/><rect y='90' width='96' height='6' fill='%23121840'/><rect x='42' y='0' width='6' height='42' fill='%23121840'/><rect x='90' y='48' width='6' height='42' fill='%23121840'/><rect x='0' y='0' width='42' height='6' fill='%23222b62'/><rect x='48' y='48' width='42' height='6' fill='%23222b62'/></svg>");
+  background-size: 96px 96px; }
+/* o telão do logo (a placa de cima do Estádio) */
+#placa { position: absolute; left: 50px; top: 190px; width: 980px; height: 330px; box-sizing: border-box; z-index: 5;
+  background: #10183d; border: 8px solid #0e1430; border-radius: 26px; box-shadow: inset 0 0 0 6px #3a5bb0, 0 16px 0 rgb(0 0 0 / 35%); }
+#logo-c { position: absolute; left: 70px; top: 82px; width: 824px; height: 171.5px; }
+#logo-c > img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+/* o gorro do logo do jogo (logo-hits.css): aba na quina de cima da carta do "O", meio torto */
+#logo-c > #logo-gorro { left: 10.2%; top: -27%; width: 13%; image-rendering: pixelated; transform-origin: 50% 100%; opacity: 0; }
+/* a arquibancada com a torcida e a placa do clube */
+#arq { position: absolute; left: 0; top: 560px; width: 1080px; height: 220px; z-index: 3; overflow: hidden;
+  background: repeating-linear-gradient(#24306a 0 64px, #1a2452 64px 84px, #0e1430 84px 90px); }
+#arq::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 36px; background: #0e1430; box-shadow: inset 0 7px 0 #3a5bb0; z-index: 20; }
+#clube { position: absolute; left: 50%; top: 610px; transform: translateX(-50%); z-index: 6; padding: 14px 40px 10px; background: #e8423f; color: #fff;
+  border: 6px solid #ff9a8a; box-shadow: 0 0 0 6px #0e1430, 0 10px 0 6px rgb(0 0 0 / 35%); font-size: 54px; letter-spacing: 4px; white-space: nowrap; }
+#quadra-c { position: absolute; left: 0; top: 780px; width: 1080px; height: 1140px; overflow: hidden; z-index: 2; }
+.cordao { position: absolute; left: 0; top: 0; width: 1080px; height: 0; z-index: 12; }
+.cordao svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.lamp { position: absolute; width: 20px; height: 30px; margin-left: -10px; box-sizing: border-box; border: 4px solid #0e1430; border-radius: 5px 5px 10px 10px; }
+.lamp::before { content: ""; position: absolute; left: 2px; top: -10px; width: 8px; height: 8px; background: #0e1430; }
+.lamp .acesa { position: absolute; inset: -4px; border-radius: 5px 5px 10px 10px; opacity: 0; }
+.floco { position: absolute; left: 0; top: 0; }
+.zzz { position: absolute; left: 0; top: 0; font-size: 54px; color: #d4ebff; -webkit-text-stroke: 10px #0e1430; paint-order: stroke fill; opacity: 0; }
+/* a cartela final */
+#fim { position: absolute; inset: 0; z-index: 40; visibility: hidden; background: radial-gradient(circle at 50% 42%, #2a3a7a, #070a18 75%); }
+#fim .raios { top: 40%; }
+#fim .txt { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; }
+#hoje { top: 540px; font-size: 150px; line-height: 1; color: #fff; -webkit-text-stroke: 18px #0e1430; paint-order: stroke fill; text-shadow: 0 14px 0 #0e1430; letter-spacing: 6px; }
+#hora { top: 720px; font-size: 230px; line-height: 1; color: #ffcb05; -webkit-text-stroke: 22px #0e1430; paint-order: stroke fill; text-shadow: 0 16px 0 #0e1430; letter-spacing: 6px; }
+#natal { top: 1040px; font-size: 66px; color: #fff; letter-spacing: 3px; }
+#natal span { display: inline-block; padding: 18px 34px 12px; background: #e8423f; border-radius: 16px; box-shadow: 0 0 0 6px #0e1430, 0 10px 0 6px rgb(0 0 0 / 35%); }
+#site { top: 1220px; font-size: 60px; color: #d4ebff; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="13.62">
+  <div id="cena" class="clip" data-start="0" data-duration="13.62">
+    <div id="cam" class="camada">
+      <div id="parede"></div>
+      <div id="arq"></div>
+      <div id="clube">PALLET FC</div>
+      <div id="quadra-c"></div>
+      <div id="placa"><div id="logo-c"><img src="midia/logo-horizontal.svg" alt="" /><img id="logo-gorro" src="midia/gorro.png" alt="" /></div></div>
+      <div id="atores" class="camada" style="z-index:8"></div>
+    </div>
+    <div id="fim"><div class="raios" id="raios-fim"></div>
+      <div class="txt" id="hoje">HOJE</div><div class="txt" id="hora">ÀS 18H</div>
+      <div class="txt" id="natal"><span>NATAL NO SOCCERMON</span></div><div class="txt" id="site">soccermon.com</div>
+    </div>
+    <div id="neve" class="camada" style="z-index:50;overflow:hidden;width:1080px;height:1920px"></div>
+    <div class="flash" id="flash" style="z-index:90"></div>
+  </div>
+  <audio id="a-trilha" class="clip" src="midia/som/teaser.wav" data-start="0" data-duration="13.62" data-media-start="0"></audio>
+
+  <script>
+    const { div, ator, anim, estouro, poeira, flash, treme } = C;
+    const $ = (id) => document.getElementById(id);
+    const tl = gsap.timeline({ paused: true });
+    // ===================== a linha do tempo (s): a Trenó entra no refrão (compasso 18) junto com as luzes acendendo =====================
+    const B = 60 / 112; // a batida da Trenó
+    const T = {
+      cai: 2.45, // o cordão desce do topo (a Só o balanço para)
+      treno: 2.9, // as luzes acendem correndo; entra a Trenó no 1 do refrão
+      neve: 2.9 + 2 * B, // a neve começa
+      gorros: [2.9 + 5 * B, 2.9 + 6 * B, 2.9 + 7 * B, 2.9 + 8 * B], // cada gorro encaixa numa batida (o do Snorlax no 1 do compasso)
+      logo: 2.9 + 11 * B, // o gorrinho do logo encaixa (1 batida de respiro depois do Snorlax)
+      fim: 2.9 + 13 * B, // a cartela
+    };
+    const FIM = 13.62;
+    window.TEMPOS = T;
+
+    // ===================== o Estádio: a quadra de madeira, a torcida, os 4 do Pallet FC =====================
+    C.quadra($('quadra-c'), 'madeira', { K: 76, gy: 380 - 20 * 76 });
+    const CAM = $('cam');
+    const AT = $('atores');
+    const torc = window.TORCIDA.map((id, i) => {
+      const linha = i % 2;
+      return ator($('arq'), id, { escala: 3.4, z: 2 + linha, sombra: false, x: 40 + ((i + 0.5) * 1000) / 14, y: linha ? 196 : 150 });
+    });
+    torc.forEach((a, i) => anim(tl, a, 'Idle', 0, 0, FIM, { de: i % SPR[a.id].anims.Idle.rects[0].length }));
+
+    // o gorro do jogo (src/ui/ambientes/gorro-pixel.ts): 1 pixel do gorro = 1 pixel do sprite
+    const GCOR = { K: '#1a1020', H: '#f0505a', R: '#d6283c', r: '#8c162c', W: '#f6f6fa', w: '#b8c2d6' };
+    const GORROS = {
+      longo: ['.........KKK.', '........KWWwK', '......KKKwwK.', '....KKHRrKK..', '...KHRRRrK...', '..KHRRRRRrK..', '.KHRRRRRRRrK.', 'KWWWWWWWWWWWK', 'KwwwwwwwwwwwK', '.KKKKKKKKKKK.'],
+      curto: ['......KKK.', '.....KWWwK', '....KKwwK.', '..KKHRrK..', '.KHRRRRrK.', 'KWWWWWWWWK', 'KwwwwwwwwK', '.KKKKKKKK.'],
+      grande: ['............KKK.', '...........KWWwK', '.........KKKWwwK', '.......KKHRKwwK.', '......KHRRrrKK..', '.....KHRRRRrK...', '....KHRRRRRRrK..', '...KHRRRRRRRrK..', '..KHRRRRRRRRRrK.', 'KWWWWWWWWWWWWWWK', 'KWWWWWWWWWWWWWwK', 'KwwwwwwwwwwwwwwK', '.KKKKKKKKKKKKKK.'],
+    };
+    const AX = { longo: 6, curto: 4, grande: 7 };
+    const gorroSvg = (linhas, flip) => {
+      let r = '';
+      linhas.forEach((l, y) => [...(flip ? [...l].reverse().join('') : l)].forEach((c, x) => { if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${GCOR[c]}"/>`; }));
+      return `<svg viewBox="0 0 ${linhas[0].length} ${linhas.length}" width="100%" height="100%" shape-rendering="crispEdges" style="display:block">${r}</svg>`;
+    };
+    /** Põe o gorro em `a` (de frente): o `el` segue a cabeça quadro a quadro (as âncoras e os deslocamentos do Idle da
+     *  v010), o `cai` dentro dele é o que despenca do céu. */
+    const chapeu = (a) => {
+      const an = window.GORRO_A[a.id];
+      const g = GORROS[an.t];
+      const s = a.escala;
+      const flip = !!an.f;
+      const el = div(a.corpo, 'gorro', `position:absolute;left:0;top:0;width:${g[0].length * s}px;height:${g.length * s}px;z-index:3`);
+      const cai = div(el, '', `position:absolute;inset:0;transform-origin:50% 100%;opacity:0`);
+      cai.innerHTML = gorroSvg(g, flip);
+      a.segue = {
+        el,
+        pos: (id, nome, dir, i) => {
+          const A = SPR[id].anims.Idle;
+          const ax = flip ? g[0].length - 1 - AX[an.t] : AX[an.t];
+          const [hx, hy] = an.p[dir] ?? an.p[0];
+          const off = window.GORRO_Q[id].Idle[dir] ?? window.GORRO_Q[id].Idle[0];
+          return { x: (-A.w / 2 + hx - ax + (off[2 * i] ?? 0)) * s, y: (-A.pe * A.h + hy - (g.length - 1) + (off[2 * i + 1] ?? 0)) * s };
+        },
+      };
+      a.cai = cai;
+    };
+    // os 4 (pé em px da tela): o Snorlax dormindo à esquerda, o Pikachu no círculo com a bola, a Jigglypuff e o Squirtle
+    const ELENCO = [
+      { id: 25, x: 560, y: 1190, e: 7.5 },
+      { id: 39, x: 865, y: 1320, e: 7.5 },
+      { id: 7, x: 650, y: 1500, e: 7.5 },
+      { id: 143, x: 245, y: 1430, e: 7.5 },
+    ];
+    const ATORES = ELENCO.map((p) => {
+      const a = ator(AT, p.id, { escala: p.e, z: Math.round(p.y / 10), x: p.x, y: p.y });
+      chapeu(a);
+      // o Snorlax dorme: o quadro 0 parado (no Idle ele abre a boca e parece acordado), só respirando
+      if (p.id === 143) C.quadro(tl, a, 'Idle', 0, 0, 0);
+      else if (p.id !== 7) anim(tl, a, 'Idle', 0, 0, FIM);
+      return a;
+    });
+    const [PK, JG, SQ, SN] = ATORES;
+    // a cena normal tem vida: o Squirtle chega andando pela direita e o Pikachu faz embaixadinha na batida da Só o balanço
+    anim(tl, SQ, 'Walk', 6, 0, 1.8);
+    anim(tl, SQ, 'Idle', 0, 1.8, FIM);
+    tl.fromTo(SQ.el, { x: 1010 }, { x: 650, duration: 1.8, ease: 'none' }, 0);
+    const BOLA = C.bola(AT, { d: 70, z: 117, x: 675, y: 1222 });
+    for (const t of [0.3, 0.9, 1.5]) {
+      tl.to(BOLA.corpo, { keyframes: { y: [-120, 0] }, duration: 0.56, ease: 'sine.inOut' }, t);
+      tl.to(BOLA.sh, { keyframes: { scale: [0.6, 1] }, duration: 0.56, ease: 'sine.inOut' }, t);
+      tl.to(PK.corpo, { keyframes: { y: [-16, 0] }, duration: 0.2, ease: 'power1.out' }, t);
+    }
+    // o Snorlax dorme o vídeo inteiro: os Z sobem da cabeça em ciclo
+    const zzz = (t0, t1) => {
+      for (let k = 0, t = t0; t < t1; k++, t += 0.6) {
+        const z = div(AT, 'zzz', 'z-index:200');
+        z.textContent = 'Z';
+        tl.fromTo(z, { x: 300 + (k % 2) * 20, y: 1020, opacity: 0, scale: 0.6 }, { x: 360 + (k % 2) * 30, y: 860, opacity: 1, scale: 1.1, duration: 0.9, ease: 'sine.out', immediateRender: false }, t);
+        tl.to(z, { opacity: 0, duration: 0.3, ease: 'power1.in' }, t + 0.9);
+      }
+    };
+    zzz(0.2, T.fim);
+    tl.fromTo(SN.corpo, { scaleY: 1, scaleX: 1 }, { scaleY: 1.04, scaleX: 0.98, duration: 1.2, ease: 'sine.inOut', yoyo: true, repeat: Math.ceil(FIM / 1.2), immediateRender: false }, 0);
+
+    // ===================== 1 · o cordão de luzes desce do topo e acende piscando =====================
+    const LCOR = ['#e8423f', '#ffcb05', '#58c26b', '#3a7bd5'];
+    const LAMPS = [[], []];
+    const TODAS = [];
+    /** Um cordão em `pai`: fio escuro em barrigas de `w` px (y0 no alto, `sag` de barriga), uma lâmpada a cada 46 px. */
+    const cordao = (pai, y0, sag, w, z = 12) => {
+      const c = div(pai, 'cordao', `z-index:${z}`);
+      const y = (x) => y0 + sag * Math.sin(Math.PI * (((x % w) + w) % w) / w);
+      let d = `M -40 ${y(-40)}`;
+      for (let x = -40; x <= 1120; x += 10) d += ` L ${x} ${y(x).toFixed(1)}`;
+      c.innerHTML = `<svg width="1080" height="10"><path d="${d}" fill="none" stroke="#05081a" stroke-width="7"/><path d="${d}" fill="none" stroke="#2a335e" stroke-width="2" transform="translate(0 -1)"/></svg>`;
+      const ls = [];
+      for (let k = 0, x = 23; x < 1080; k++, x += 46) {
+        const cor = LCOR[k % 4];
+        const l = div(c, 'lamp', `left:${x}px;top:${y(x) + 8}px;background:color-mix(in srgb, ${cor} 35%, #0e1430)`);
+        const a = div(l, 'acesa', `background:${cor};box-shadow:0 0 18px 6px ${cor}, inset 4px 4px 0 rgb(255 255 255 / 45%)`);
+        LAMPS[k % 2].push(a);
+        ls.push(a);
+      }
+      TODAS.push(ls);
+      return c;
+    };
+    const c1 = cordao(CAM, 168, 46, 360);
+    const c2 = cordao(CAM, 566, 30, 270, 5);
+    // a descida: do alto de fora da tela, com um quique no fim
+    tl.fromTo(c1, { y: -380 }, { y: 0, duration: 0.42, ease: 'bounce.out', immediateRender: true }, T.cai);
+    tl.fromTo(c2, { y: -800 }, { y: 0, duration: 0.5, ease: 'bounce.out', immediateRender: true }, T.cai + 0.05);
+    // acendem correndo da esquerda pra direita (0,3 s) e depois piscam em 2 grupos na batida da Trenó
+    for (const ls of TODAS) ls.forEach((a, k) => tl.set(a, { opacity: 1 }, T.treno + (k / ls.length) * 0.3));
+    tl.fromTo('#parede', { filter: 'brightness(1)' }, { filter: 'brightness(1.25)', duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 1, immediateRender: false }, T.treno + 0.3);
+    for (let t = T.treno + 2 * B, k = 0; t < FIM; t += B, k++) {
+      tl.set(LAMPS[k % 2], { opacity: 1 }, t);
+      tl.set(LAMPS[(k + 1) % 2], { opacity: 0.35 }, t);
+    }
+    // a torcida comemora as luzes (um pulinho cada)
+    torc.forEach((a, i) => tl.to(a.corpo, { keyframes: { y: [-26, 0] }, duration: 0.28, ease: 'power1.inOut' }, T.treno + 0.3 + ((i * 7) % 5) * 0.04));
+
+    // ===================== 2 · a neve começa a cair (flocos de pixel como os do jogo: Neve.tsx) =====================
+    const NV = $('neve');
+    const rr = (k, i) => (((i + 1) * 7919 * k) % 997) / 997;
+    for (let k = 0; k < 72; k++) {
+      const frente = k % 3 === 0;
+      const p = frente ? 8 : 6;
+      const f = div(NV, 'floco', `width:${p * 3}px;height:${p * 3}px;opacity:${frente ? 0.95 : 0.75};background:${k % 4 === 0
+        ? `linear-gradient(#fff,#fff) center / ${p}px 100% no-repeat, linear-gradient(#fff,#fff) center / 100% ${p}px no-repeat`
+        : `linear-gradient(${frente ? '#fff' : '#d4ebff'},${frente ? '#fff' : '#d4ebff'}) center / ${p * 1.6}px ${p * 1.6}px no-repeat`}`);
+      const x = ((k * 61.8 + 7) % 100) / 100 * 1060;
+      const vel = frente ? 330 + rr(3, k) * 120 : 220 + rr(3, k) * 80; // px/s
+      // metade já aparece espalhada pela tela (acende em 0,6 s), a outra metade vem do alto: a neve lê na hora
+      const solta = k % 2 === 0;
+      const y0 = solta ? -200 + rr(5, k) * 1900 : -30 - rr(5, k) * 900;
+      gsap.set(f, { x, y: y0 });
+      if (solta) tl.fromTo(f, { opacity: 0, scale: 0.3 }, { opacity: frente ? 0.95 : 0.75, scale: 1, duration: 0.25, ease: 'back.out(2)', immediateRender: true }, T.neve + ((k * 7) % 12) * 0.05);
+      const t0 = T.neve;
+      let y = y0;
+      let t = t0;
+      while (t < FIM) {
+        const d = (1960 - y) / vel;
+        tl.fromTo(f, { y }, { y: 1960, duration: d, ease: 'none', immediateRender: false }, t);
+        t += d;
+        y = -30;
+      }
+      const dx = (frente ? 26 : 16) * (rr(11, k) > 0.5 ? 1 : -1);
+      const per = 2.4 + rr(7, k) * 1.4;
+      tl.fromTo(f, { x }, { x: x + dx, duration: per, ease: 'sine.inOut', yoyo: true, repeat: Math.ceil(FIM / per), immediateRender: false }, t0);
+    }
+    // o Pikachu e a Jigglypuff olham pra cima e sacodem de alegria com a neve
+    for (const [a, d] of [[PK, 0], [JG, 0.12], [SQ, 0.2]]) tl.to(a.corpo, { keyframes: { y: [-30, 0, -18, 0] }, duration: 0.6, ease: 'power1.inOut' }, T.neve + 0.5 + d);
+
+    // ===================== 3 · os gorros caem do céu, um a um, e encaixam na cabeça (com quique) =====================
+    // a câmera chega perto da quadra pra os gorros lerem no celular
+    // zoom em (px, py) fixo: origem 0 0 e o x/y que segura o ponto no lugar (trocar a origem no meio dava um salto)
+    const zoom = (s, px, py) => ({ scale: s, x: px * (1 - s), y: py * (1 - s) });
+    gsap.set(CAM, { transformOrigin: '0px 0px' });
+    tl.to(CAM, { ...zoom(1.12, 540, 1300), duration: 0.6, ease: 'power2.inOut' }, T.gorros[0] - 0.9);
+    ATORES.forEach((a, k) => {
+      const t = T.gorros[k];
+      const queda = 0.42;
+      tl.set(a.cai, { opacity: 1 }, t - queda);
+      tl.fromTo(a.cai, { y: -1500, rotation: k % 2 ? 35 : -35 }, { y: 0, rotation: 0, duration: queda, ease: 'power2.in', immediateRender: false }, t - queda);
+      // o quique do gorro e o achatado de quem levou
+      tl.fromTo(a.cai, { scaleY: 0.6, scaleX: 1.3 }, { scaleY: 1, scaleX: 1, duration: 0.4, ease: 'elastic.out(1.2, 0.4)', immediateRender: false }, t);
+      tl.fromTo(a.cai, { y: 0 }, { keyframes: { y: [-60, 0, -16, 0] }, duration: 0.42, ease: 'power1.out', immediateRender: false }, t);
+      if (a === SN) {
+        // o Snorlax nem acorda: só afunda um pouco e segue roncando
+        tl.fromTo(a.el, { scaleY: 1 }, { keyframes: { scaleY: [0.9, 1] }, duration: 0.35, ease: 'power1.out', immediateRender: false }, t);
+        return;
+      }
+      tl.fromTo(a.el, { scaleX: 1, scaleY: 1 }, { keyframes: { scaleX: [1.18, 0.94, 1], scaleY: [0.8, 1.08, 1] }, duration: 0.32, ease: 'power1.out', immediateRender: false }, t);
+      tl.to(a.corpo, { keyframes: { y: [-70, 0, -30, 0], rotation: [k % 2 ? 8 : -8, 0, 0, 0] }, duration: 0.5, ease: 'power1.inOut' }, t + 0.22);
+      estouro(tl, AT, ELENCO[k].x, ELENCO[k].y - SPR[a.id].anims.Idle.h * a.escala * SPR[a.id].anims.Idle.pe - 10, t, { tam: 150, dur: 0.3 });
+    });
+
+    // ===================== 4 · o gorrinho no logo =====================
+    tl.to(CAM, { ...zoom(1.15, 540, 360), duration: 0.5, ease: 'power3.inOut' }, T.logo - 0.75);
+    // a quadra escurece um pouco: só o logo em foco
+    const sombra = div(CAM, '', 'position:absolute;left:-200px;top:545px;width:1480px;height:1600px;z-index:10;background:#05081a;opacity:0');
+    tl.to(sombra, { opacity: 0.5, duration: 0.4, ease: 'power2.out' }, T.logo - 0.7);
+    tl.set('#logo-gorro', { opacity: 1 }, T.logo - 0.4);
+    tl.fromTo('#logo-gorro', { y: -900, rotation: -60 }, { y: 0, rotation: -8, duration: 0.4, ease: 'power2.in', immediateRender: false }, T.logo - 0.4);
+    tl.fromTo('#logo-gorro', { scaleY: 0.55, scaleX: 1.35 }, { scaleY: 1, scaleX: 1, duration: 0.5, ease: 'elastic.out(1.2, 0.4)', immediateRender: false }, T.logo);
+    tl.fromTo('#logo-c', { scale: 1 }, { keyframes: { scale: [1.08, 0.98, 1] }, duration: 0.35, ease: 'power1.out', immediateRender: false }, T.logo);
+    estouro(tl, $('placa'), 70 + 824 * 0.165, 82 + 20, T.logo, { tam: 200, dur: 0.35 });
+    treme(tl, '#cena', T.logo, 0.6, 0.25);
+
+    // ===================== 5 · a cartela: HOJE ÀS 18H, NATAL NO SOCCERMON, soccermon.com =====================
+    flash(tl, T.fim, 0.85, 0.35);
+    tl.set('#fim', { autoAlpha: 1 }, T.fim);
+    tl.fromTo('#raios-fim', { rotation: 0 }, { rotation: 40, duration: FIM - T.fim, ease: 'none', immediateRender: false }, T.fim);
+    cordao($('fim'), 150, 46, 360, 5);
+    for (const a of TODAS.at(-1)) tl.set(a, { opacity: 1 }, T.fim);
+    tl.fromTo('#hoje', { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, T.fim + 0.1);
+    tl.fromTo('#hora', { scale: 2.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(2)', immediateRender: false }, T.fim + B);
+    treme(tl, '#fim', T.fim + B + 0.28, 0.8, 0.25);
+    tl.fromTo('#natal', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'back.out(1.8)', immediateRender: false }, T.fim + 3 * B);
+    tl.fromTo('#site', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power3.out', immediateRender: false }, T.fim + 4 * B);
+    tl.fromTo('#hora', { scale: 1 }, { scale: 1.04, duration: B, ease: 'sine.inOut', yoyo: true, repeat: 6, immediateRender: false }, T.fim + 2 * B);
+    tl.set(['#hoje', '#hora', '#natal', '#site'], { opacity: 0 }, 0);
+
+    // a câmera nunca para: um balanço leve e contínuo no Estádio (antes da cartela)
+    tl.fromTo('#cam', { translate: '0px 0px' }, { keyframes: [{ translate: '6px -4px', duration: 0.8 }, { translate: '-5px 3px', duration: 0.8 }, { translate: '0px 0px', duration: 0.8 }], ease: 'sine.inOut', repeat: 4, immediateRender: false }, 0);
+    tl.fromTo(CAM, zoom(1, 540, 960), { ...zoom(1.03, 540, 960), duration: T.cai, ease: 'sine.out', immediateRender: false }, 0);
+
+    tl.set({}, {}, FIM);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.root = tl;
+  </script>
+</div>
+</body>
+</html>
