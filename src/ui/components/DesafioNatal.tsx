@@ -122,14 +122,14 @@ export function DesafioStrip({ variant }: { variant: 'home' | 'led' }) {
             >
                 <HudIcon kind="star" className="dn-strip-ic" />
                 {teaser ? (
-                    <span className="dn-strip-body">
-                        <span className="dn-strip-top">
+                    <span className="dn-strip-tease">
+                        <span className="dn-tease-txt">
                             <b>{t('natal.teaser')}</b>
-                            <span className="cb-num">
-                                <Countdown />
-                            </span>
+                            <small className="dn-strip-mine">{t('natal.starts')}</small>
                         </span>
-                        <small className="dn-strip-mine">{t('natal.starts')}</small>
+                        <b className="dn-strip-timer cb-num">
+                            <Countdown />
+                        </b>
                     </span>
                 ) : (
                     <span className="dn-strip-body">

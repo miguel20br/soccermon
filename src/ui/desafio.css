@@ -67,6 +67,31 @@
     color: var(--yellow);
     white-space: nowrap;
 }
+.dn-strip-tease {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    min-width: 0;
+}
+.dn-tease-txt {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+.dn-tease-txt b {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+/* o timer até 07/12: grande, à direita, no meio da altura; dígitos de largura fixa pra não pular a cada segundo */
+.dn-strip .dn-strip-timer {
+    color: var(--yellow);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
 .dn-strip-mine {
     min-height: 1em;
     overflow: hidden;
@@ -88,15 +113,21 @@
     background: repeating-linear-gradient(90deg, transparent 0 2px, rgb(7 10 26 / 45%) 2px 3px);
     pointer-events: none;
 }
-.dn-strip.is-led :is(.dn-strip-top, .dn-strip-txt) {
+.dn-strip.is-led :is(.dn-strip-top, .dn-strip-txt, .dn-tease-txt b, .dn-strip-timer) {
     color: rgb(255 203 5 / 85%);
     letter-spacing: 1px;
     text-transform: uppercase;
 }
 /* 320: o timer do Evento de Natal (com segundos) não cabe com o espaçamento do letreiro e encostava na seta */
 @media (max-width: 359px) {
-    .dn-strip.is-led .dn-strip-top {
+    .dn-strip.is-led :is(.dn-strip-top, .dn-tease-txt b, .dn-strip-timer) {
         letter-spacing: 0;
+    }
+    .dn-strip .dn-strip-timer {
+        font-size: 12px;
+    }
+    .dn-strip.is-led .dn-tease-txt b {
+        font-size: 11px;
     }
 }
 @keyframes dn-in {
