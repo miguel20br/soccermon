@@ -129,6 +129,7 @@ export function DesafioStrip({ variant }: { variant: 'home' | 'led' }) {
                                 <Countdown />
                             </span>
                         </span>
+                        <small className="dn-strip-mine">{t('natal.starts')}</small>
                     </span>
                 ) : (
                     <span className="dn-strip-body">

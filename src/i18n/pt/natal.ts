@@ -2,6 +2,8 @@
 export const natal = {
     name: 'Desafio de Natal',
     teaser: 'Evento de Natal',
+    /** Embaixo do timer: deixa claro que ainda vai começar. */
+    starts: 'Começa em 07/12',
     progress: '{total} de {goal} gols',
     done: 'Meta completa: {total} gols',
     closed: 'Encerrado',
@@ -14,7 +16,7 @@ export const natal = {
     open: 'Ver os prêmios',
     /** Letreiro de LED do Estádio (vai em maiúsculas). */
     led: 'Desafio de Natal {total} de {goal} gols',
-    ledTeaser: 'Evento de Natal em {time}',
+    ledTeaser: 'Evento de Natal começa em {time}',
     panel: {
         intro: 'De 07/12 a 05/01, os gols de todo mundo somam numa meta só. Cada degrau batido dá um prêmio pra quem marcou pelo menos 1 gol, e o prêmio abre sozinho na próxima vez que você entrar.',
         teaser: 'Abre em 07/12: faltam {time}',
