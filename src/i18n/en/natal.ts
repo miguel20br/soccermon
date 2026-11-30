@@ -3,7 +3,8 @@ import type { natal as pt } from '../pt/natal';
 export const natal: typeof pt = {
     name: 'Christmas Challenge',
     teaser: 'Christmas Event',
-    starts: 'Starts on Dec 7',
+    starts: 'Starts in',
+    dates: 'Dec 7 to Jan 5',
     progress: '{total} of {goal} goals',
     done: 'Goal complete: {total} goals',
     closed: 'Over',

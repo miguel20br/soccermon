@@ -125,11 +125,14 @@ export function DesafioStrip({ variant }: { variant: 'home' | 'led' }) {
                     <span className="dn-strip-tease">
                         <span className="dn-tease-txt">
                             <b>{t('natal.teaser')}</b>
-                            <small className="dn-strip-mine">{t('natal.starts')}</small>
+                            <small className="dn-strip-mine">{t('natal.dates')}</small>
                         </span>
-                        <b className="dn-strip-timer cb-num">
-                            <Countdown />
-                        </b>
+                        <span className="dn-strip-clock">
+                            <small className="dn-strip-starts">{t('natal.starts')}</small>
+                            <b className="dn-strip-timer cb-num">
+                                <Countdown />
+                            </b>
+                        </span>
                     </span>
                 ) : (
                     <span className="dn-strip-body">

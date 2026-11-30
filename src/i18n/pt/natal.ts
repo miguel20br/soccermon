@@ -2,8 +2,9 @@
 export const natal = {
     name: 'Desafio de Natal',
     teaser: 'Evento de Natal',
-    /** Embaixo do timer: deixa claro que ainda vai começar. */
-    starts: 'Começa em 07/12',
+    /** Em cima do timer, em destaque: o evento ainda vai começar. */
+    starts: 'Começa em',
+    dates: 'De 07/12 a 05/01',
     progress: '{total} de {goal} gols',
     done: 'Meta completa: {total} gols',
     closed: 'Encerrado',

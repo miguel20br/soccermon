@@ -84,6 +84,29 @@
     font-weight: 700;
     white-space: nowrap;
 }
+/* "COMEÇA EM" em destaque em cima do timer: o evento ainda vai começar (Miguel, 30/11) */
+.dn-strip-clock {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+}
+.dn-strip-starts {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--yellow);
+    color: var(--bc-ink);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+/* no letreiro a grade de pontos riscava o selo cheio: ali ele é contorno âmbar, como o resto do LED */
+.dn-strip.is-led .dn-strip-starts {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(255 203 5 / 80%);
+    color: rgb(255 203 5 / 90%);
+}
 /* o timer até 07/12: grande, à direita, no meio da altura; dígitos de largura fixa pra não pular a cada segundo */
 .dn-strip .dn-strip-timer {
     color: var(--yellow);
