@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createInstance } from '../../engine/instance';
 import { Rng } from '../../engine/rng';
-import { cardTypeOf, ESPECIAL_EVENT } from '../../engine/specials';
+import { cardTypeOf, ESPECIAL_EVENT, NATAL_EVENT } from '../../engine/specials';
 import { TYPE_COLOR } from '../type-colors';
 import { FormationBoard } from './FormationBoard';
 
@@ -49,6 +49,28 @@ describe('vaga do Evento da Semana Fora da Lei', () => {
             } as never),
         );
         expect(html).toContain('sc-evento sc-neon');
+    });
+});
+
+describe('vaga da carta Evento de Natal', () => {
+    // a vaga pintava azul-gelo (o tipo da carta); a carta de Natal é o papel de presente vermelho em todo lugar
+    it('usa o papel de presente da carta de Natal, não o Gelo', () => {
+        const n = {
+            ...createInstance(25, new Rng('natal-vaga')),
+            uid: 'n',
+            special: { kind: 'evento' as const, type: 'Ice', event: NATAL_EVENT },
+        };
+        const html = renderToStaticMarkup(
+            createElement(FormationBoard, {
+                formation: '1-2-1',
+                lineup: ['n'],
+                bench: [],
+                byUid: new Map([['n', n]]),
+                captainUid: null,
+            } as never),
+        );
+        expect(html).toContain('sc-evento sc-natal');
+        expect(html).toContain('--nt-papel');
     });
 });
 

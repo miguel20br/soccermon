@@ -5,6 +5,7 @@ import { createInstance } from './instance';
 import { applyModifiers, attributeModifiers } from './modifiers';
 import { Rng } from './rng';
 import { interestOf, packCards, rerollPrice, shopOffers, winEarnings } from './shop';
+import { NATAL_EVENT } from './specials';
 import { SPONSOR_FAMILY, SPONSOR_IDS } from './sponsors';
 
 const rng = new Rng('t', 'shop-test');
@@ -69,6 +70,13 @@ describe('vitrine', () => {
             expect(pack?.kind === 'pack' && pack.type).not.toBe('Ghost');
             if (pack?.kind === 'pack')
                 expect(packCards('s1', 0, pack.type, ghosts, [], null).length).toBeGreaterThan(0);
+        }
+    });
+
+    it('no Evento de Natal o pacote é de Gelo', () => {
+        for (let r = 0; r < 10; r++) {
+            const pack = shopOffers({ ...base, reroll: r, eventType: NATAL_EVENT }).find((o) => o.kind === 'pack');
+            expect(pack?.kind === 'pack' && pack.type).toBe('Ice');
         }
     });
 

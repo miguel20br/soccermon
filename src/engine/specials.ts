@@ -56,7 +56,7 @@ export const isNatalCard = (inst: Pick<PokemonInstance, 'special'>) => inst.spec
  * Evento de Natal no draft, na recompensa e no Mercado (07/12 a 05/01, `weekEvent`): a mesma carta do UT (tipo Gelo na
  * arte e a edição de Natal), sorteada em qualquer espécie com esta chance.
  */
-// PROVISÓRIO: Miguel decide (a chance e quais espécies: qualquer uma, como no UT, ou só as de Gelo)
+// 1/8 em qualquer espécie: aprovado pelo Miguel em 01/12
 export const NATAL_CHANCE = EVENT_CHANCE;
 export const ESPECIAL_SPECIES: readonly number[] = [107, 106, 68, 9, 53, 52, 24, 110, 101, 78, 130, 123, 99, 57];
 

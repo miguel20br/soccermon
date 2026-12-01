@@ -5,7 +5,7 @@ import { type FormationId, formationOf } from '../../engine/formations';
 import { type PokemonInstance, viewInstance } from '../../engine/instance';
 import { itemSprite } from '../../engine/items';
 import { computeLinks } from '../../engine/links';
-import { cardTypeOf, ESPECIAL_EVENT, editionOf } from '../../engine/specials';
+import { cardTypeOf, ESPECIAL_EVENT, editionOf, isNatalCard } from '../../engine/specials';
 import { computeSynergies } from '../../engine/synergy';
 import { useT } from '../../i18n/react';
 import { type SlotRef, useGame } from '../../store/game-store';
@@ -16,6 +16,7 @@ import { useSwapMotion } from '../swap-motion';
 import { TYPE_COLOR } from '../type-colors';
 import { monoAura } from './LinkChips';
 import { HudIcon } from './MatchHud';
+import { natalArt } from './natal-art';
 import { cardSprite } from './PokeCard';
 
 export type SlotState = 'idle' | 'selected' | 'target' | 'locked';
@@ -62,13 +63,22 @@ export function cardLook(inst: PokemonInstance): { className: string; style: CSS
     // anel na cor do metal da carta (lendário: creme e dourado)
     const ring = tier === 'legendary' ? '#f2d878' : METAL[metal].color;
     // Evento de lista (Semana Fora da Lei) não tem tipo: a vaga usa o pôr do sol neon da carta, não a cor da espécie
+    // Evento de Natal: o papel de presente da carta (natal-art.ts), não a cor do Gelo
+    const natal = isNatalCard(inst);
     const className = edition
-        ? `sc sc-${edition}${inst.special?.event === ESPECIAL_EVENT ? ' sc-neon' : ''}`
+        ? `sc sc-${edition}${inst.special?.event === ESPECIAL_EVENT ? ' sc-neon' : ''}${natal ? ' sc-natal' : ''}`
         : tier === 'legendary'
           ? 'sc sc-lendario'
           : `sc sc-${metal}${finishOf(tier) === 'brilhante' ? ' sc-brilhante' : ''}`;
     // Evento: a cor (e o fundo da vaga) é a do tipo do evento, não a do 1º tipo do Pokémon (Kabutops de Água, não de Pedra)
-    return { className, style: { '--rar': ring, '--t1': TYPE_COLOR[cardTypeOf(inst)] } as CSSProperties };
+    return {
+        className,
+        style: {
+            '--rar': ring,
+            '--t1': TYPE_COLOR[cardTypeOf(inst)],
+            ...(natal && natalArt(metal)),
+        } as CSSProperties,
+    };
 }
 
 /** Mini-quadra vertical com as vagas da formação + banco. Usada no draft, na escalação e nas recompensas. */

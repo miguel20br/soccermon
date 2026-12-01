@@ -4,7 +4,7 @@ import { draftOptions } from './draft';
 import { type PokemonInstance, viewInstance } from './instance';
 import { ITEM_IDS, ITEMS, TYPE_ITEM_FOR } from './items';
 import { Rng } from './rng';
-import { rollSpecial } from './specials';
+import { NATAL_EVENT, rollSpecial } from './specials';
 import { has, SPONSOR_FAMILY, SPONSOR_IDS, type SponsorId } from './sponsors';
 
 /**
@@ -166,7 +166,9 @@ export function shopOffers({
     const capType = captain ? species(captain.speciesId).types[0] : null;
     const left = (t: string) => SPECIES.filter((sp) => sp.types.includes(t) && !taken.has(sp.id)).length;
     const branch = long?.types?.length ? [rng.pick([...long.types])] : [];
-    const packType = [...branch, eventType, capType, ...rng.shuffle(SPECIES.map((sp) => sp.types[0]))].find(
+    // Evento de Natal: o pacote é de Gelo (o tipo da carta de Natal); aprovado pelo Miguel em 01/12
+    const weekType = eventType === NATAL_EVENT ? 'Ice' : eventType;
+    const packType = [...branch, weekType, capType, ...rng.shuffle(SPECIES.map((sp) => sp.types[0]))].find(
         (t): t is TypeName => !!t && left(t) >= 3,
     );
 

@@ -3203,6 +3203,14 @@ button,
         linear-gradient(180deg, #1a0b3d 0%, #5a1a78 35%, #b0307f 60%, #ff8a4c 75%, #12062a 76%);
     box-shadow: inset 0 0 0 1px #4fd8ff;
 }
+/* Evento de Natal: o mesmo papel de presente vermelho da carta (pokecard2.css, natal-art.ts), borda no metal */
+.slot.sc.sc-evento.sc-natal {
+    --edge: var(--rar);
+    background:
+        linear-gradient(transparent 60%, rgb(48 0 8 / 50%)),
+        var(--nt-papel) 0 0 / 22px 22px,
+        linear-gradient(170deg, #c6232f 0%, #b31c28 50%, #94121e 100%);
+}
 /* projeção (joga bem / fora de posição) e seleção continuam valendo por cima da carta */
 .slot.sc.proj-good {
     background: rgba(40, 120, 60, 0.82);

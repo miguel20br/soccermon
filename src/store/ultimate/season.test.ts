@@ -23,6 +23,7 @@ import {
     PASS_POINTS,
     PASS_STEP,
     SEASONS,
+    UT_NO_SPECIES,
 } from './rules';
 import { gymOk, newPass, passFocus, passGain, passTrail, seasonN } from './season';
 import {
@@ -365,6 +366,18 @@ describe('evento de Natal (1º evento da T1, desligado por data)', () => {
                 }
         }
         expect(during).toBeGreaterThan(0);
+    });
+
+    it('a carta Evento de Natal sai em qualquer espécie do UT, não só nas de Gelo (Miguel, 01/12)', () => {
+        const ids = new Set<number>();
+        for (let i = 0; i < 400; i++)
+            for (const c of rollPack({ salt: `natal${i}`, opened: 9, cards: [] }, 'mini', inNatal))
+                if (c.special?.kind === 'evento') {
+                    expect(c.special.event).toBe('natal-2026');
+                    expect(UT_NO_SPECIES).not.toContain(c.speciesId);
+                    ids.add(c.speciesId);
+                }
+        expect([...ids].filter((id) => !species(id).types.includes('Ice')).length).toBeGreaterThan(20);
     });
 
     it('objetivos do evento só contam no evento; completos, dão o enfeite (que fica)', () => {
