@@ -205,6 +205,24 @@ const VARIANTS: Variant[] = [
         make: (home, r) => ({ home, rival: { ...coached(r), manualSubs: true, crowd: CROWD } }),
     },
     { id: 'campo', label: 'Conserto D: rival pela força em campo (com aura e habilidade)', make: byField(0) },
+    {
+        id: 'campo-semtec',
+        label: 'Conserto A+D: força em campo + rival sem técnico',
+        make: (home, r, u, lv) => {
+            const p = byField(0)(home, r, u, lv);
+            return { home, rival: { ...p.rival, coach: undefined } };
+        },
+    },
+    {
+        id: 'semtec-torcida',
+        label: 'Conserto A+C: rival sem técnico + torcida 0,96',
+        make: (home, r) => ({ home, rival: { ...r, crowd: CROWD } }),
+    },
+    {
+        id: 'semtec-gap-3',
+        label: 'Conserto A+B: rival sem técnico + alvo −3',
+        make: (home, r, u, lv) => ({ home, rival: { ...shifted(-3)(home, r, u, lv).rival, coach: undefined } }),
+    },
     { id: 'campo-2', label: 'Conserto D: força em campo, alvo −2', make: byField(-2) },
     {
         id: 'semsubs-gap-2',
