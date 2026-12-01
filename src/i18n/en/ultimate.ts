@@ -498,6 +498,8 @@ export const ultimate: typeof pt = {
     evo: {
         title: 'Evolutions',
         hint: 'Pick a card, see its final form and complete the objectives playing with it. It stays the same card, with its edition and its spot.',
+        hintCard:
+            'See the final form and complete the objectives playing with this card. It stays the same card, with its edition and its spot.',
         new: 'Start an Evolution',
         pickCard: 'Pick the card',
         path: 'Path',

@@ -503,7 +503,8 @@ function EvoSheet({ card, onClose }: { card: PokemonInstance | null; onClose: ()
         <Sheet open={!!card} onClose={onClose} title={t('ultimate.evo.title')}>
             {cur && (
                 <>
-                    <small className="muted">{t('ultimate.evo.hint')}</small>
+                    {/* a carta já veio escolhida: nada de "Escolha uma carta" */}
+                    <small className="muted">{t('ultimate.evo.hintCard')}</small>
                     {e ? (
                         // a tela de evolução fica embaixo da folha: fecha antes
                         <EvoRow e={e} card={cur} onGo={onClose} />

@@ -502,6 +502,8 @@ export const ultimate = {
     evo: {
         title: 'Evoluções',
         hint: 'Escolha uma carta, veja a forma final e cumpra os objetivos jogando com ela. A carta continua a mesma, com a edição e a vaga dela.',
+        hintCard:
+            'Veja a forma final e cumpra os objetivos jogando com esta carta. Ela continua a mesma, com a edição e a vaga dela.',
         new: 'Começar Evolução',
         pickCard: 'Escolha a carta',
         path: 'Caminho',
