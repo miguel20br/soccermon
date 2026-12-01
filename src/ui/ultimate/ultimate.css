@@ -620,6 +620,22 @@
     gap: 2px;
     color: var(--green);
 }
+/* o ícone da carta que serve é um botão (abre a ficha): alvo de dedo, sem cara de botão */
+.ut-chem-owned button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out);
+}
+.ut-chem-owned button:is(:hover, :focus-visible) {
+    background: var(--bc-ink-3);
+}
 
 /* metas */
 .ut-reset {

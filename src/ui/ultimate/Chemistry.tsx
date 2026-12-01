@@ -51,7 +51,7 @@ const name = (p: PokemonInstance) => viewInstance(p).displayName;
  * Painel de química do Elenco: o bônus de cada titular (tipo × história, pela regra única de `modifiers.ts`) com os
  * losangos, as sinergias ligadas com o próximo degrau e o que falta pra ligar (com as cartas da coleção que servem).
  */
-export function Chemistry({ u }: { u: UltimateSave }) {
+export function Chemistry({ u, onCard }: { u: UltimateSave; onCard: (c: PokemonInstance) => void }) {
     const { t, lang } = useT();
     const { lineup, ch } = chemOf(u);
     const on = ch.types.length + ch.links.length > 0;
@@ -139,8 +139,17 @@ export function Chemistry({ u }: { u: UltimateSave }) {
                             {l.owned.length > 0 && (
                                 <span className="ut-chem-owned">
                                     <small>{t('ultimate.chem.owned')}:</small>
+                                    {/* cada carta da coleção que serve abre a ficha dela (com Escalar) */}
                                     {l.owned.map((c) => (
-                                        <MonIcon key={c.uid} id={c.speciesId} shiny={c.shiny} label={name(c)} />
+                                        <button
+                                            key={c.uid}
+                                            type="button"
+                                            aria-label={name(c)}
+                                            title={name(c)}
+                                            onClick={() => onCard(c)}
+                                        >
+                                            <MonIcon id={c.speciesId} shiny={c.shiny} />
+                                        </button>
                                     ))}
                                 </span>
                             )}

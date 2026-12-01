@@ -66,4 +66,9 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(squad).toContain('<CountUp to={avg} />');
         expect(squad).toMatch(/<CountUp to=\{chem\} format=/);
     });
+
+    it('química: os ícones "Na coleção" abrem a ficha da carta', () => {
+        expect(src('./Chemistry.tsx')).toMatch(/<button[\s\S]*?onClick=\{\(\) => onCard\(c\)\}\s*>\s*<MonIcon/);
+        expect(src('./Squad.tsx')).toContain('onCard={(c) => openCard(c, { actions: card.actions(c) })}');
+    });
 });

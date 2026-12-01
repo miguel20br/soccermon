@@ -167,7 +167,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 lead={
                     <>
                         {wide && <TeamCard u={u} />}
-                        <Chemistry u={u} />
+                        <Chemistry u={u} onCard={(c) => openCard(c, { actions: card.actions(c) })} />
                     </>
                 }
                 aside={
