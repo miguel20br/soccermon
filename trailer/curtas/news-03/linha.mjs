@@ -14,9 +14,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 export const DT = 0.025;
 export const PAUSA = 0.15;
 export const MINIMO = 2.7; // a fala inteira na tela, contando a digitação
-export const CHEIA = 1.6; // inteira, depois de digitar (v2: era 1,8; o mínimo de 2,7 s por fala continua)
+export const CHEIA = 1.4; // v3: era 1,6 (o mínimo de 2,7 s por fala continua) // inteira, depois de digitar (v2: era 1,8; o mínimo de 2,7 s por fala continua)
 export const PAGINA = 1.2;
-export const RESPIRO = 0.3;
+export const RESPIRO = 0.55; // v3: a manchete chega (0,36 s) antes de a caixa abrir
+export const RESPIRO_C = 0.3; // v3: depois de um corte de cena (o fade de 0,25 s termina antes)
 export const TROCA = 0.1;
 const BATIDA = 0.25; // v2: os blocos começam no quarto de compasso (era a batida de 0,5 s): menos espera
 const SAIDA_ = 0.25; // = SAIDA (o gancho termina 0,25 s antes, pra o vídeo sair seco na vinheta)
@@ -56,14 +57,15 @@ function digita(texto, t0, respiro = {}) {
     return { chars, fim: r3(u) };
 }
 /** Uma fala: `rosto` é o retrato do PMD, ou [[rosto, letra], ...] pra trocar a expressão no meio (na letra n da 1ª página). */
-function fala(id, quem, rosto, texto, { manchete = false, respiro = {} } = {}) {
+function fala(id, quem, rosto, texto, { manchete = false, corte = false, respiro = {} } = {}) {
     fechaBeat();
     const s = t;
-    let a = s + (manchete ? RESPIRO : TROCA);
+    const d0 = manchete ? RESPIRO : corte ? RESPIRO_C : TROCA;
+    let a = s + d0;
     const pgs = [texto].flat();
     const paginas = pgs.map((tx, k) => {
         const { chars, fim } = digita(tx, a, respiro);
-        const ate = r3(k === pgs.length - 1 ? Math.max(fim + CHEIA, s + (manchete ? RESPIRO : TROCA) + MINIMO) : fim + PAGINA);
+        const ate = r3(k === pgs.length - 1 ? Math.max(fim + CHEIA, s + d0 + MINIMO) : fim + PAGINA);
         const p = { texto: tx, ini: r3(a), chars, fim, ate };
         a = ate + TROCA;
         return p;
@@ -80,9 +82,9 @@ const pausa = (nome, d) => {
     t += d;
 };
 /** Um beat sem texto de `d` s (o bloco seguinte ainda pode esticar até a batida). */
-const beat = (nome, d, oque) => {
+const beat = (nome, d, oque, limpa = false) => {
     fechaBeat();
-    BEATS.push({ nome, s: r3(t), z: null, oque });
+    BEATS.push({ nome, s: r3(t), z: null, oque, limpa });
     M[nome] = r3(t);
     t += d;
 };
@@ -94,11 +96,10 @@ export const letra = (f, trecho) => {
     throw new Error(`"${trecho}" não está na fala ${f.id}`);
 };
 
-// ===================== o roteiro (News #3 v2: o v1 aprovado, enxugado pra ≤ 85 s sem perder notícia) =====================
-// v2 (28/11): sai a NOTA PÉ dos menus (f20); a f4 e a f6 (músicas e título) viram uma fala só; escalada de 1,0 s por
-// cartela; respiros de 0,8 s (o menor do News #2), menos o Slowpoke parado (2 s); o "Agora," e o "Boa noite, Meowth."
-// da f7, o "Raichu" e o "no jogo" da f8 saem; a f17 em 2 páginas; o VT da Jigglypuff já entra na pergunta do Raichu.
-// agenda com "vai" (regra do Miguel), no lugar do "abre"/"tem" do roteiro
+// ===================== o roteiro (News #3 v3, 01/12: o roteiro-v3.md do Miguel) =====================
+// v3: tela limpa, uma coisa por vez. A caixa só abre com a cena parada: depois da manchete chegar (RESPIRO_M) e depois
+// de um corte de cena (`corte`); os VTs que são o assunto rodam nos beats, sem caixa. O Ditto decorando o estúdio em 4
+// beats sem texto (ditto1..ditto4). Agenda com "vai" (regra do Miguel).
 bloco('gancho', 'JIGGLYPUFF É ACUSADA DE VANDALISMO');
 t += 2.5;
 bloco('vinheta', null);
@@ -107,85 +108,108 @@ bloco('abertura', 'SOCCERMON NEWS #3');
 const f1 = fala('f1', 'raichu', '26-happy', 'Boa noite, Kanto! Eu sou o Raichu…', { manchete: true });
 const f2 = fala('f2', 'machoke', '67-happy', '…e eu sou o Machoke. Este é o Soccermon News!');
 const f3 = fala('f3', 'raichu', '26-determined', 'Hoje: a maior atualização do ano, e mais.');
+beat('ditto1', 1.5, 'o Ditto sobe na escada com o festão, a escada balança e ele cai pra fora do quadro (BOING)', true);
 bloco('escalada', 'HOJE NO SOCCERMON NEWS');
 export const CARTELAS = [0, 1, 2, 3].map((k) => r3(t + 0.5 + 1.0 * k)); // a vinheta curta abre (0,5 s), 4 cartelas de 1,0 s
 t += 4.5;
 bloco('plantao', 'PLANTÃO');
-const f4 = fala('f4', 'raichu', '26-joyous', 'Começou o Natal: neve, luzes, músicas e o título Natal 2026.', { manchete: true });
-beat('bGorro', 0.8, 'a varrida passa e o Machoke volta de gorro de Natal, todo orgulhoso');
-const f5 = fala('f5', 'machoke', '67-joyous', '39 Pokémon ganharam gorro de Natal.');
-beat('bOlha', 0.8, 'o Raichu, sem gorro, olha pro gorro do Machoke, parado');
-beat('bRua', 0.8, 'a câmera chega perto do telão, ele chia e abre na quadra');
+beat('bMenu', 1.5, 'o VT do menu nevando, sem caixa');
+const f4 = fala('f4', 'raichu', '26-joyous', 'Começou o Natal: neve, luzes, músicas e o título Natal 2026.', { corte: true });
+beat('bGorro', 0.75, 'a varrida: o Machoke volta de gorro e o telão troca pro Estádio com o capitão de gorro');
+const f5 = fala('f5', 'machoke', '67-joyous', ['Nos menus, 39 Pokémon ganharam gorro:', 'no Estádio, na Arena e no pódio.']);
+beat('ditto2', 1.5, 'o festão torto pisca fora de ritmo, uma lâmpada estoura, o Ditto na escada dá um joinha', true);
+beat('bRua', 0.6, 'a câmera chega perto do telão, ele chia e abre na quadra');
 bloco('aovivo', 'AO VIVO');
 const f7 = fala('f7', 'raichu', '26', 'Ao vivo da quadra, nosso repórter Meowth.', { manchete: true });
+beat('bCheia', 0.4, 'a quadra abre em tela cheia');
 const f8 = fala('f8', 'meowth', '52-happy', 'Boa noite! Esta atualização escondeu 27 sinergias secretas.');
+beat('bFaixa', 0.9, 'a faixa REVANCHE DE VERMILION aparece atrás do Meowth (e para)');
 const f9 = fala('f9', 'meowth', '52-joyous', ['Sinergia é o bônus de juntar certos Pokémon.', 'A secreta só mostra o nome quando acontece em quadra.']);
-const f10 = fala('f10', 'raichu', '26-inspired', 'E quais são?');
-const f11 = fala('f11', 'meowth', '52-happy', 'Aí não seria secreta.');
-beat('bSegredo', 0.8, 'o Meowth faz a pose e pisca');
-bloco('vestiario', 'VESTIÁRIO');
-const f12 = fala('f12', 'machoke', '67-determined', 'Oito Pokémon ganharam comemoração de gol própria.', { manchete: true });
-const f13 = fala('f13', 'raichu', '26', 'O Voltorb comemora explodindo. Ele tá bem.', { respiro: { Ele: 0.5 } });
-const f14 = fala('f14', 'machoke', '67', 'E o Slowpoke comemora…');
-beat('bSlow', 2.0, 'o Slowpoke parado, com os "..."');
-const f15 = fala('f15', 'machoke', '67-surprised', '…ainda tá comemorando.');
-const f16 = fala('f16', 'raichu', '26-determined', 'E o caso da Jigglypuff?');
-beat('bCaso', 1.5, 'o fim do VT: o bigode no Ekans e a tarja CASO ENCERRADO');
+const f10 = fala('f10', 'raichu', '26-inspired', 'E quais são?', { corte: true });
+const f11 = fala('f11', 'meowth', '52-happy', 'Se eu te contasse aí não seria secreta!', { corte: true });
+beat('bSegredo', 0.6, 'o Meowth faz a pose e pisca');
+bloco('comemora', 'COMEMORAÇÕES NOVAS');
+/** As comemorações, um VT por vez (o tempo de cada uma sai do clipes.mjs: a ação inteira, de 1,5 a 2 s). */
+export const COMEMORA = [['charizard', 1.5], ['squirtle', 1.5], ['meowth', 1.5], ['voltorb', 1.6], ['cubone', 1.5], ['kadabra', 1.5]];
+for (const [nome, d] of COMEMORA) beat(`c-${nome}`, d, `o VT da comemoração do ${nome}`);
+beat('bSlowGol', 0.6, 'o gol do Slowpoke');
+beat('bSlow', 2.0, 'o Slowpoke parado com os "..." (2 s)');
+beat('bSlowTelao', 1.1, 'a câmera volta pra bancada e o Slowpoke ainda comemora no telão');
+beat('ditto3', 1.5, 'o Ditto passa na frente da câmera com uma estrela enorme, procurando onde pôr', true);
+bloco('caso', 'O CASO DA JIGGLYPUFF');
+const f16 = fala('f16', 'raichu', '26-determined', 'E o caso da Jigglypuff?', { manchete: true });
+beat('bJig', 4.2, 'o VT limpo: o gol, a canção, o rival dorme, o bigode e ela olhando pra câmera com a caneta', true);
+const fEra = fala('fEra', 'machoke', '67-surprised', 'Era a comemoração de gol dela.', { corte: true });
+const fEnc = fala('fEnc', 'raichu', '26-determined', 'Caso encerrado.');
 bloco('vemai', 'VEM AÍ');
-const f17 = fala('f17', 'raichu', '26-inspired', ['Dia 7 vai abrir o Desafio de Natal:', 'os gols de todos somam numa meta com prêmios.'], { manchete: true });
-const f18 = fala('f18', 'machoke', '67-joyous', 'E nos dias 24 e 25 vai ter a Copa de Natal, com rivais de Gelo…');
-const f19 = fala('f19', 'raichu', '26-happy', '…e o Snorlax de capitão na final.');
-beat('bRonco', 0.8, 'o Snorlax de gorro ronca');
+beat('bDia7', 0.8, 'o calendário entra e o dia 7 vira');
+const f17 = fala('f17', 'raichu', '26-inspired', ['Dia 7 vai abrir o Desafio de Natal:', 'os gols de todos somam numa meta com prêmios.']);
+beat('bDia24', 0.7, 'os dias 24 e 25 viram');
+const f18 = fala('f18', 'machoke', '67-joyous', 'E nos dias 24 e 25 vai ter a Copa de Natal, só com rivais de Gelo…');
+beat('bSnor', 0.5, 'o Snorlax de gorro dormindo no gol');
+const f19 = fala('f19', 'raichu', '26-happy', '…e, na final, o capitão do rival é um Snorlax.');
+beat('bRonco', 0.5, 'o Snorlax de gorro ronca');
 bloco('fecha', null); // o boa noite e o "Temos que chutar!", sem manchete
-const f21 = fala('f21', 'raichu', '26-happy', 'Muito obrigado pela companhia, e boa noite!');
-const f22 = fala('f22', 'todos', 'todos', 'Temos que chutar!');
+const f21 = fala('f21', 'raichu', '26-happy', 'Muito obrigado pela companhia, e boa noite!', { corte: true });
+beat('ditto4', 2.8, 'o Ditto sobe, desiste, desce e vira a árvore de Natal; as luzes acendem certinho; BOING', true);
+const f22 = fala('f22', 'todos', 'todos', 'Temos que chutar!', { corte: true });
 bloco('final', null);
-t += 2.2; // a tela final
+t += 2.0; // a tela final
 fechaBeat();
 export const FIM = r3(t);
 
 // ===================== os instantes de cada animação (a cena e a música usam os mesmos) =====================
 M.ver = letra(f3, 'maior'); // o selo 0.10.0 no telão
-M.titulo = letra(f4, 'título'); // do VT do menu pro título de gelo no telão
-M.gorro = r3(M.bGorro + 0.3); // a varrida cobre e o Machoke volta de gorro
-M.cheia = f8.s; // o Meowth em tela cheia na quadra
-M.secreta = f9.paginas[1].ini - 0.1; // a moldura com a sinergia secreta entra na 2ª página, atrás dele
-const VTD = (f13.s - f12.s) / 3;
-M.vt = [f12.s, r3(f12.s + VTD), r3(f12.s + 2 * VTD)]; // Charizard, Squirtle, Meowth
-M.volt = f13.s;
-const F_VOLT = f13.s;
-M.slow = f14.s;
-M.jig = f16.s; // o VT da Jigglypuff entra na pergunta
-M.encerrado = r3(f16.s + (189 - 118 + 1 + (205 - 190) * 2) / 30 + 0.05); // a tarja, com o bigode pronto (clipes.mjs: o rabisco a 0,5x)
-M.dia7 = letra(f17, 'Desafio');
-M.dia24 = letra(f18, '24');
-M.snorlax = f19.s;
+M.gorro = r3(M.bGorro + 0.25); // a varrida cobre e o Machoke volta de gorro
+M.cheia = M.bCheia; // o Meowth em tela cheia na quadra
+M.secreta = M.bFaixa; // a moldura com a sinergia secreta entra atrás dele, antes da fala
+M.jig = M.bJig;
+M.olhar = r3(M.bJig + 3.1); // o close da Jigglypuff olhando pra câmera com a caneta (fica até o fim do beat)
+M.encerrado = r3(fEnc.paginas[0].fim + 0.15); // a tarja carimba com o texto já inteiro
+M.dia7 = r3(M.bDia7 + 0.4);
+M.dia24 = r3(M.bDia24 + 0.05);
+M.snorlax = M.bSnor;
 M.boaNoite = f21.a;
 M.chutar = f22.a;
-/** Os instantes dos efeitos dentro dos VTs (os quadros escolhidos no clipes.mjs, 30 por segundo). */
+// o Ditto (instantes dentro de cada beat)
+M.d1boing = r3(M.ditto1 + 1.05);
+M.d2pop = r3(M.ditto2 + 0.75);
+M.d4arvore = r3(M.ditto4 + 1.7);
+M.d4luzes = r3(M.ditto4 + 2.05);
+M.d4boing = r3(M.ditto4 + 2.25);
+/** Os instantes dos efeitos dentro dos VTs (o clipes.mjs escreve o EFEITO de cada clipe, em s desde o começo dele). */
+let EFEITO = {};
+try {
+    EFEITO = JSON.parse(readFileSync(new URL('./midia/n3/efeitos.json', import.meta.url), 'utf8'));
+} catch {}
+const ef = (nome, s) => (EFEITO[nome] != null ? r3(s + EFEITO[nome]) : null);
 export const VT = {
-    fogo: r3(M.vt[0] + (145 - 140) / 30), // o Charizard: o fogo sobe
-    oculos: r3(M.vt[1] + (166 - 158) / 30), // o Squirtle põe os óculos
-    moedas: r3(M.vt[2] + (152 - 148) / 30), // o Meowth joga as moedas
-    boom: r3(F_VOLT + (297 - 243) / 30), // o Voltorb explode
-    rabisco: r3(f16.s + (188 - 118) / 30), // a caneta no Ekans
+    fogo: ef('charizard', M['c-charizard']),
+    oculos: ef('squirtle', M['c-squirtle']),
+    moedas: ef('meowth', M['c-meowth']),
+    boom: ef('voltorb', M['c-voltorb']),
+    osso: ef('cubone', M['c-cubone']),
+    colher: ef('kadabra', M['c-kadabra']),
+    canta: ef('jigglyCanta', M.bJig),
+    dorme: ef('jigglyDorme', M.bJig),
+    rabisco: ef('jigglyRabisco', M.bJig),
 };
 export const VARRIDAS = [M.escalada, M.gorro, M.vemai];
-export const CORTES = [M.vinheta, M.abertura, M.plantao, M.titulo, M.bRua, M.aovivo, M.cheia, M.vestiario, M.vemai, M.fecha, M.final];
+export const CORTES = [M.vinheta, M.abertura, M.plantao, f4.s, M.bRua, M.aovivo, M.cheia, f10.s, f11.s, M.comemora, M.bSlowTelao, M.bJig, fEra.s, M.vemai, M.fecha, f22.s, M.final];
 /** Os clipes do jogo (gravados headless da v010, clipes.mjs): `noClipe` = o quadro (s) do arquivo no instante `marca`. */
+const clipe = (arq, s, z) => ({ arq, s, z, marca: s, noClipe: 0 });
 export const CLIPES = {
-    'v-gancho': { arq: 'midia/n3/gancho.mp4', s: 0, z: M.vinheta - SAIDA_, marca: 0, noClipe: 0 },
-    'v-menu': { arq: 'midia/n3/menu.mp4', s: f4.s, z: M.titulo, marca: f4.s, noClipe: 0 },
-    'v-secreta': { arq: 'midia/n3/secreta.mp4', s: M.secreta, z: f10.s, marca: M.secreta, noClipe: 0 },
-    'v-vt': { arq: 'midia/n3/vt.mp4', s: f12.s, z: f13.s, marca: f12.s, noClipe: 0 },
-    'v-volt': { arq: 'midia/n3/voltorb.mp4', s: f13.s, z: f14.s, marca: f13.s, noClipe: 0 },
-    'v-slow': { arq: 'midia/n3/slowpoke.mp4', s: f14.s, z: f16.s, marca: f14.s, noClipe: 0 },
-    'v-jig': { arq: 'midia/n3/jiggly.mp4', s: f16.s, z: M.vemai, marca: f16.s, noClipe: 0 },
+    'v-gancho': { arq: 'midia/n3/gancho3.mp4', s: 0, z: M.vinheta - SAIDA_, marca: 0, noClipe: 0 },
+    'v-menu': clipe('midia/n3/menu.mp4', M.bMenu, f4.s),
+    'v-secreta': clipe('midia/n3/secreta3.mp4', M.bFaixa, f10.s),
+    ...Object.fromEntries(COMEMORA.map(([n]) => [`v-${n}`, clipe(`midia/n3/c-${n}.mp4`, M[`c-${n}`], BEATS.find((b) => b.nome === `c-${n}`).z)])),
+    'v-slow': clipe('midia/n3/slow3.mp4', M.bSlowGol, M.bSlowTelao),
+    'v-jig': clipe('midia/n3/jiggly3.mp4', M.bJig, M.olhar),
 };
 
 /** As trocas de cena e os painéis levam 0,25 s (o clipe do EP 2 fica no ar até a troca terminar). */
 export const SAIDA = 0.25;
-export const LINHA = { FIM, M, BLOCOS, BEATS, FALAS, CARTELAS, VARRIDAS, CORTES, CLIPES, VT, DT, SAIDA };
+export const LINHA = { FIM, M, BLOCOS, BEATS, FALAS, CARTELAS, COMEMORA, VARRIDAS, CORTES, CLIPES, VT, DT, SAIDA };
 
 // ===================== os blips (um por letra, baixinhos, um tom por personagem) =====================
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -210,7 +234,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // o desenho de 7 alturas (pra não virar metralhadora); no "Temos que chutar!" os cinco juntos, mais baixinhos
     const DESENHO = [0, 2, 0, -1, 2, 0, -2];
     for (const f of FALAS) {
-        const quem = f.quem === 'todos' ? ['raichu', 'machoke', 'meowth'] : [f.quem];
+        const quem = f.quem === 'todos' ? ['raichu', 'machoke'] : [f.quem]; // v3: o Meowth não está na bancada
         for (const p of f.paginas)
             Array.from(p.texto).forEach((c, i) => {
                 if (!/[\p{L}\p{N}₽]/u.test(c)) return;

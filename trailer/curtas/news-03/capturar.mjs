@@ -3,7 +3,7 @@
 // Precisa do servidor de dev da v010 (npx vite --config vite/config.dev.mjs --port <p> --strictPort).
 //   BASE_URL=http://localhost:<p> node trailer/curtas/news-03/capturar.mjs <pasta-de-saida> [tomada ...]
 // Tomadas: menu (o Estádio nevando, ?natal=1), titulo (o "Natal 2026" de gelo da galeria ?lab=titulos), jiggly, slowpoke,
-// voltorb, charizard, squirtle, meowth (as comemorações próprias, ?demo=comemoracao&sp=N), secreta (a faixa REVANCHE DE
+// voltorb, charizard, squirtle, meowth, cubone, kadabra (v3) (as comemorações próprias, ?demo=comemoracao&sp=N), secreta (a faixa REVANCHE DE
 // VERMILION, ?demo=secreta&id=vermilion), versus (o VERSUS da final da Copa de Natal com o Snorlax de capitão) e desafio
 // (a folha do Desafio de Natal com os 8 degraus, ?desafio=aberto).
 import { mkdirSync } from 'node:fs';
@@ -19,7 +19,9 @@ const LIMPA = '.sl-ring,.sl-ring-target,.sl-cue-row,.coach,.coach-bubble,.mm-lab
 const TELA = { x: 0, y: 0, w: 405, h: 720 };
 mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch({ headless: true });
+// v3: o Chromium que estiver instalado (o npx do Playwright pedia a revisão 1247; a máquina tem a 1248). CHROME=<caminho> troca
+const CHROME = process.env.CHROME ?? '/home/bartolomeu/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell';
+const browser = await chromium.launch({ headless: true, ...((await import('node:fs')).existsSync(CHROME) ? { executablePath: CHROME } : {}) });
 
 /** Abre `url` com o relógio parado, roda `prep` e grava `seg` segundos do recorte `alvo`; `cada(i, page)` roda antes de cada quadro. */
 async function tomada(nome, { url, dpr = 2.6667, prep, alvo = TELA, seg, cada, vp = { w: 405, h: 720 }, jpg = false }) {
@@ -206,7 +208,7 @@ const jigglyPerto = async (o) => {
     await volta(o);
 };
 await tomada('jiggly', { ...QUADRA, url: '?natal=1', seg: Number(process.env.SEG ?? 9), prep: jigglyPerto });
-for (const [nome, sp, s] of [ ['slowpoke', 79, 10], ['voltorb', 100, 12], ['charizard', 6, 10], ['squirtle', 7, 10], ['meowth', 52, 10]])
+for (const [nome, sp, s] of [ ['slowpoke', 79, 10], ['voltorb', 100, 12], ['charizard', 6, 10], ['squirtle', 7, 10], ['meowth', 52, 10], ['cubone', 104, 10], ['kadabra', 64, 10]])
     await tomada(nome, { ...QUADRA, url: `?demo=comemoracao&sp=${sp}&natal=1&k=${K[nome] ?? 0}`, seg: Number(process.env.SEG ?? s), prep: volta });
 // a sinergia secreta REVANCHE DE VERMILION (Pikachu contra Raichu) se revelando em quadra
 await tomada('secreta', { ...QUADRA, url: '?demo=secreta&id=vermilion&natal=1', seg: Number(process.env.SEG ?? 9), prep: volta });

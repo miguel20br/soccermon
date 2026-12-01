@@ -4,13 +4,13 @@
 //   scripts/pesado.sh node trailer/curtas/news-03/previa.mjs <pasta de saída> [--cada 0.5]
 //   → <pasta>/news-03-${V}-previa.png, news-03-${V}-safezones.png, news-03-${V}-capa.png e, com --cada, news-03-${V}-cada.png
 import { createRequire } from 'node:module';
-import { BEATS, CARTELAS, FALAS, FIM, M } from './linha.mjs';
+import { BEATS, CARTELAS, COMEMORA, FALAS, FIM, M } from './linha.mjs';
 
 const sharp = createRequire(import.meta.url)('sharp');
 const NPX_PLAYWRIGHT = '/home/bartolomeu/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright').catch(() => import(NPX_PLAYWRIGHT));
 const SAIDA = process.argv[2] ?? '.';
-const V = process.env.V ?? 'v2'; // a versão no nome dos arquivos
+const V = process.env.V ?? 'v3'; // a versão no nome dos arquivos
 const HTML = new URL('./index.html', import.meta.url).pathname;
 const F = Object.fromEntries(FALAS.map((f) => [f.id, f]));
 const meio = (f) => +(f.paginas.at(-1).fim + 0.4).toFixed(2); // a fala inteira na caixa
@@ -23,23 +23,27 @@ export const CAPA_S = 2.2;
 
 const QUADROS = [
   ['gancho', 0.4], ['gancho rabisco', 1.6], ['gancho (capa)', CAPA_S], ['vinheta', M.vinheta + 1.95], ['f1', meio(F.f1)], ['f3 0.10.0', meio(F.f3)],
+  beat('ditto1', 0.3), beat('ditto1', 0.75), beat('ditto1', 1.05),
   ['escalada 1', CARTELAS[0] + 0.6], ['escalada 2', CARTELAS[1] + 0.6], ['escalada 3', CARTELAS[2] + 0.6], ['escalada 4', CARTELAS[3] + 0.6],
-  ['PLANTÃO f4 menu', M.titulo - 0.3], ['f4 título', meio(F.f4)], beat('bGorro', 0.6), ['f5 gorro', meio(F.f5)], beat('bOlha', 0.6), beat('bRua', 0.6),
-  ['AO VIVO f7 dividida', meio(F.f7)], ['f8 quadra', meio(F.f8)], ['f9 p1', F.f9.paginas[0].fim + 0.3], ['f9 faixa', meio(F.f9)], ['f10', meio(F.f10)], ['f11', meio(F.f11)], beat('bSegredo', 0.4),
-  ['VESTIÁRIO f12 fogo', M.vt[0] + 0.4], ['VT óculos', M.vt[1] + 0.5], ['VT moedas', M.vt[2] + 0.4], ['f13 Voltorb', meio(F.f13)], ['f14 Slowpoke', meio(F.f14)], beat('bSlow', 1.0), ['f15', meio(F.f15)],
-  ['f16 VT', meio(F.f16)], beat('bCaso', 0.5), ['tarja', M.encerrado + 0.4],
-  ['VEM AÍ f17 p1', F.f17.paginas[0].fim + 0.3], ['f17 p2', meio(F.f17)], ['f18 24 e 25', meio(F.f18)], ['f19 Snorlax', meio(F.f19)], beat('bRonco', 0.5),
-  ['f21', meio(F.f21)], ['f22 chutar', F.f22.a + 0.8], ['f22 Jigglypuff', F.f22.z - 0.6], ['tela final 0,6', M.final + 0.6], ['tela final 2,0', M.final + 2.0],
+  beat('bMenu', 0.8), ['f4', meio(F.f4)], beat('bGorro', 0.5), ['f5', meio(F.f5)], beat('ditto2', 0.5), beat('ditto2', 0.8), beat('ditto2', 1.2), beat('bRua', 0.45),
+  ['f7 dividida', meio(F.f7)], beat('bCheia', 0.3), ['f8', meio(F.f8)], beat('bFaixa', 0.7), ['f9 p1', F.f9.paginas[0].fim + 0.3], ['f9 p2', meio(F.f9)], ['f10', meio(F.f10)], ['f11', meio(F.f11)], beat('bSegredo', 0.4),
+  ...COMEMORA.map(([n]) => beat(`c-${n}`, 0.8)), beat('bSlowGol', 0.3), beat('bSlow', 1.2), beat('bSlowTelao', 0.6), beat('ditto3', 0.3), beat('ditto3', 0.8), beat('ditto3', 1.2),
+  ['f16', meio(F.f16)], beat('bJig', 0.6), beat('bJig', 1.6), beat('bJig', 2.6), beat('bJig', 3.6), ['fEra', meio(F.fEra)], ['fEnc tarja', M.encerrado + 0.5],
+  beat('bDia7', 0.6), ['f17 p1', F.f17.paginas[0].fim + 0.3], ['f17 p2', meio(F.f17)], beat('bDia24', 0.6), ['f18', meio(F.f18)], beat('bSnor', 0.4), ['f19', meio(F.f19)], beat('bRonco', 0.3),
+  ['f21', meio(F.f21)], beat('ditto4', 0.3), beat('ditto4', 0.75), beat('ditto4', 1.2), beat('ditto4', 1.75), beat('ditto4', 2.3), beat('ditto4', 2.7),
+  ['f22 chutar', F.f22.a + 0.8], ['tela final 0,6', M.final + 0.6], ['tela final 1,8', M.final + 1.8],
 ];
 // as safe zones (1080 x 1920, valores conservadores de TikTok, Reels e Shorts): a faixa de cima (abas e busca), a de
 // baixo (legenda, nome e música) e a coluna da direita (curtir, comentar, compartilhar, perfil) da altura dela pra baixo
 export const ZONAS = { cima: 120, baixo: 320, direita: 130, direitaDe: 640 };
 const SAFE = [
-  ['gancho', CAPA_S], ['f3 bancada', meio(F.f3)], ['f4 VT', M.titulo - 0.3], ['f5 close', meio(F.f5)], ['f7 dividida', meio(F.f7)], ['f9 faixa', meio(F.f9)],
-  ['f12 VT', M.vt[0] + 0.4], ['tarja', M.encerrado + 0.4], ['f17 calendário', meio(F.f17)], ['f19 Snorlax', meio(F.f19)], ['f22 todos', F.f22.a + 0.8], ['tela final', M.final + 1.5],
+  ['gancho', CAPA_S], ['f3 bancada', meio(F.f3)], ['bMenu VT', M.bMenu + 0.8], ['f5', meio(F.f5)], ['f7 dividida', meio(F.f7)], ['f9 faixa', meio(F.f9)],
+  ['c-charizard', M['c-charizard'] + 0.8], ['tarja', M.encerrado + 0.5], ['f17 calendário', meio(F.f17)], ['f19 Snorlax', meio(F.f19)], ['f22 todos', F.f22.a + 0.8], ['tela final', M.final + 1.5],
 ];
 
-const browser = await chromium.launch({ headless: true });
+// v3: o Chromium que estiver instalado (o npx do Playwright pedia a revisão 1247; a máquina tem a 1248). CHROME=<caminho> troca
+const CHROME = process.env.CHROME ?? '/home/bartolomeu/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell';
+const browser = await chromium.launch({ headless: true, ...((await import('node:fs')).existsSync(CHROME) ? { executablePath: CHROME } : {}) });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push(e.message));

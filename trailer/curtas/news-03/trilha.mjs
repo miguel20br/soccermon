@@ -13,7 +13,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import bancada from '../../../scripts/musica/pecas/especial-bancada.mjs';
 import treno from '../../../scripts/musica/pecas/menu-natal-treno.mjs';
-import { aparece, fogo, plim, rasga, varrida } from '../../../scripts/musica/curtas.mjs';
+import { aparece, fogo, mola, plim, rasga, transforma, varrida } from '../../../scripts/musica/curtas.mjs';
 import { chiado } from '../../../scripts/musica/pecas/especial-bancada.mjs';
 import { I, mel, padChord, SR, Song, stabs, writeWav } from '../../../scripts/musica/synth.mjs';
 import { editar } from '../musica.mjs';
@@ -76,8 +76,9 @@ const DK = Float32Array.from({ length: Math.ceil(FIM * 1000) + 3000 }, (_, i) =>
     const fala = FALAS.reduce((g, f) => Math.max(g, janela(t, f.s + 0.1, f.z, 0.15, 0.15)), 0);
     const tema = janela(t, M.final - 0.1, FIM, 0.1, 0.2);
     const g0 = 1 - 0.21 * fala * (1 - tema);
-    // os beats cômicos: a banda murcha (−5 dB no Raichu olhando o gorro, −8 dB no Slowpoke parado)
-    const murcha = Math.max(0.44 * janela(t, M.bOlha, M.bRua, 0.12, 0.3), 0.6 * janela(t, F.f14.a, F.f15.z, 0.2, 0.3));
+    // v3, os beats cômicos: a banda murcha (−8 dB no Slowpoke parado, −3 dB nas gags do Ditto, pro BOING aparecer)
+    const ditto = ['ditto1', 'ditto2', 'ditto3', 'ditto4'].reduce((g, n) => Math.max(g, janela(t, M[n], M[n] + (n === 'ditto4' ? 2.8 : 1.5), 0.1, 0.25)), 0);
+    const murcha = Math.max(0.6 * janela(t, M.bSlow, M.bSlowTelao, 0.2, 0.3), 0.3 * ditto);
     return DIGITANDO.reduce((g, [a, z]) => g * (1 - 0.3 * janela(t, a, z, 0.08, 0.25)), g0) * (1 - murcha);
 });
 const duck = (t) => DK[Math.min(DK.length - 1, Math.max(0, Math.round(t * 1000)))];
@@ -104,8 +105,8 @@ const g = new Song({ bpm: 120, bars: 3, swing: 0.06, tail: 1 });
     for (let i = 0; i < 20; i += 2) bs.note(i, 34, 1, 0.45 + 0.03 * i);
     for (let i = 0; i < 20; i++) hh.note(i, 0, 0, 0.1 + 0.025 * i);
     // a caneta riscando o bigode (o gancho.mp4: o rabisco a partir de 1,43 s), duas passadas
-    N(rs, 1.43, 5, 0, 0.7);
-    N(rs, 1.75, 7, 0, 0.6);
+    N(rs, 0.68, 5, 0, 0.7); // v3: o gancho começa 0,75 s depois (sem o GOOOOL!)
+    N(rs, 1.0, 7, 0, 0.6);
     for (let i = 12; i < 20; i++) tp.note(i, 0, 0, 0.3 + 0.08 * (i - 12));
     for (let i = 0; i < 6; i++) N(sn, 2.05 + i * 0.07, 0, 0, 0.2 + 0.1 * i);
 }
@@ -162,11 +163,34 @@ N(sino, M.ver, 94, 2, 0.4);
 // o Machoke de gorro: aparece e um arpejo de sino subindo
 N(ap, M.gorro + 0.2, 5, 0, 0.8);
 for (const [k, m] of [82, 86, 89, 94].entries()) N(sino, M.gorro + 0.3 + 0.09 * k, m, 2, 0.35 + 0.05 * k);
-// o Raichu olhando o gorro: a gota (um plim agudo e a tuba)
-N(tuba, M.bOlha + 0.45, 34, 3, 0.5);
-// o título de gelo
-N(ap, M.titulo, 7, 0, 0.8);
-for (const [k, m] of [98, 101, 105, 110].entries()) N(sino, M.titulo + 0.05 + 0.06 * k, m, 2, 0.3);
+// v3: o VT do menu nevando
+N(ap, M.bMenu, 7, 0, 0.8);
+for (const [k, m] of [98, 101, 105, 110].entries()) N(sino, M.bMenu + 0.1 + 0.06 * k, m, 2, 0.3);
+// ---------- o Ditto ----------
+const boing = fx.part('boing', mola({ seg: 0.6, balanco: 12 }), { drum: true, gain: 0.7, rev: 0.12 });
+const tf = fx.part('transforma', transforma, { drum: true, gain: 0.5, rev: 0.2 });
+// ditto1: os degraus (3 tiques subindo), o rangido da escada (o tom) e o BOING fora do quadro
+for (let k = 0; k < 3; k++) N(tq, M.ditto1 + 0.05 + 0.2 * k, 72 + 3 * k, 1, 0.5);
+N(tm, M.ditto1 + 0.6, 2, 0, 0.3);
+N(tm, M.ditto1 + 0.78, 4, 0, 0.3);
+N(boing, M.d1boing, 0, 0, 1);
+// ditto2: o pisca-pisca (plims tortos), a lâmpada estourando e o joinha
+for (const d of [0.1, 0.27, 0.36, 0.58]) N(pl, M.ditto2 + d, 9, 0, 0.25);
+N(sn, M.d2pop, 0, 0, 0.6);
+N(pl, M.d2pop + 0.02, 12, 0, 0.5);
+N(pl, M.ditto2 + 0.97, 7, 0, 0.6);
+// ditto3: os passinhos da estrela e o sino dela
+for (let k = 0; k < 4; k++) N(tq, M.ditto3 + 0.1 + 0.12 * k, 67, 1, 0.35);
+N(sino, M.ditto3 + 0.6, 89, 2, 0.3);
+for (let k = 0; k < 4; k++) N(tq, M.ditto3 + 1.02 + 0.12 * k, 67, 1, 0.35);
+// ditto4: sobe, desce, vira a árvore, as luzes acendem certinho (o arpejo) e o BOING
+for (let k = 0; k < 2; k++) N(tq, M.ditto4 + 0.05 + 0.25 * k, 72 + 3 * k, 1, 0.5);
+N(tuba, M.ditto4 + 0.6, 34, 3, 0.45);
+for (let k = 0; k < 2; k++) N(tq, M.ditto4 + 0.95 + 0.2 * k, 75 - 3 * k, 1, 0.5);
+N(tf, M.d4arvore - 0.35, 0, 0, 0.9);
+N(pr, M.d4arvore, 0, 0, 0.5);
+for (const [k, m] of [82, 86, 89, 94, 98].entries()) N(sino, M.d4luzes + 0.05 * k, m, 2, 0.35);
+N(boing, M.d4boing, 0, 0, 1);
 // a quadra: o telão chia, a tela divide e abre
 N(ch, M.bRua + 0.05, 0, 0, 1);
 N(vr, M.cheia - 0.05, 3, 0, 0.4);
@@ -185,10 +209,22 @@ if (VT.boom) {
     N(fg, VT.boom, -5, 0, 0.8);
     N(tm, VT.boom + 0.05, -7, 0, 0.7);
 }
+// v3: o Cubone (o osso indo e voltando) e o Kadabra (a colher entortando)
+if (VT.osso) {
+    N(vr, VT.osso, 7, 0, 0.35);
+    N(pl, VT.osso + 1.2, 5, 0, 0.5);
+}
+if (VT.colher) {
+    N(ap, VT.colher, 9, 0, 0.6);
+    for (const [k, m] of [86, 89, 93].entries()) N(sino, VT.colher + 0.25 + 0.07 * k, m, 2, 0.3);
+}
 // o Slowpoke: o tique-taque do relógio no beat parado
-for (let t = M.bSlow, k = 0; t < F.f15.s; t += 0.5, k++) N(tq, t, k % 2 ? 74 : 79, 1, 0.8);
-// a Jigglypuff: a canção de ninar no sino (nossa), a veia (tuba) e a caneta; o martelo do CASO ENCERRADO
-[[0.75, 84], [1.0, 81], [1.25, 84], [1.5, 81], [1.75, 79], [2.0, 81]].forEach(([d, m]) => N(sino, M.bCaso + d - 0.55, m, 2, 0.4));
+for (let t = M.bSlow, k = 0; t < M.bSlowTelao; t += 0.5, k++) N(tq, t, k % 2 ? 74 : 79, 1, 0.8);
+// a Jigglypuff: a canção de ninar no sino (nossa), o ronco do rival (tuba), a caneta; o martelo do CASO ENCERRADO
+const CANTA = VT.canta ?? M.bJig + 1.0;
+[[0, 84], [0.25, 81], [0.5, 84], [0.75, 81], [1.0, 79], [1.25, 81]].forEach(([d, m]) => N(sino, CANTA + d, m, 2, 0.4));
+if (VT.dorme) N(tuba, VT.dorme, 26, 5, 0.45);
+N(pl, M.olhar + 0.2, 12, 0, 0.45); // o brilho inocente
 if (VT.rabisco) {
     N(rs, VT.rabisco, 5, 0, 0.75);
     N(rs, VT.rabisco + 0.32, 7, 0, 0.65);
