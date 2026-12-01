@@ -1040,6 +1040,12 @@ export const bridgePays = (save: UltimateSave, now: number) =>
 /** Posição na ordem do time de uma vaga da escalação (titular 0..4, banco 5..6). */
 export const orderIndex = (zone: 'lineup' | 'bench', index: number) => (zone === 'lineup' ? index : STARTERS + index);
 
+/** O capitão só vale em quadra: no banco (ou fora do time) a braçadeira não conta, e a tela pede outro. */
+export function fieldCaptain(team: UltimateTeam): string | null {
+    const i = team.captainUid ? team.order.indexOf(team.captainUid) : -1;
+    return i >= 0 && i < STARTERS ? team.captainUid : null;
+}
+
 /**
  * Põe a carta `uid` na posição `i` do time. Se ela já está no time, as duas trocam de lugar; se vem da coleção, quem
  * estava ali volta pra coleção (e deixa de ser capitão/cobrador).
