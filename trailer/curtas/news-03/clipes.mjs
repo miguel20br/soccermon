@@ -30,7 +30,7 @@ const corta = (qs, n) => {
     return qs.slice(0, n);
 };
 
-const V2 = import.meta.url === `file://${process.argv[1]}` && process.argv[2] !== 'v3'; // v3: os quadros gravados da v2 já foram apagados
+const V2 = import.meta.url === `file://${process.argv[1]}` && !['v3', 'v4'].includes(process.argv[2]); // v3: os quadros gravados da v2 já foram apagados
 const segura = (qs, n) => [...qs, ...Array(Math.max(0, n - qs.length)).fill(qs.at(-1))];
 if (V2) {
 // o gancho: a Jigglypuff e o Ekans rabiscado, em tela cheia (2x, pixel inteiro)
@@ -125,4 +125,29 @@ if (process.argv[2] === 'v3') {
     ff('-ss', '2', '-i', `${D}menu-raw.mp4`, '-frames:v', '1', '-vf', process.env.T_GORRO ?? 'crop=560:408:260:830,scale=736:536:flags=neighbor', `${D}t-gorro.png`);
     writeFileSync(`${D}efeitos.json`, JSON.stringify(EF, null, 1));
     console.log('v3:', EF);
+}
+
+// ===================== v4 (01/12): o Squirtle regravado limpo, de perto =====================
+//   SQ_DIR=<quadros> scripts/pesado.sh node trailer/curtas/news-03/clipes.mjs v4   → c-squirtle.mp4 e o efeito no efeitos.json
+// Os quadros vêm do capturar.mjs com SEM_TEXTO=1 (sem o GOOOOL! nem o aviso do golpe máximo). O recorte (276 x 290 da quadra
+// em 4x, 2,7x na moldura) segue o Squirtle: o centro em cada quadro sai do rastro do triângulo e do anel vermelhos dele
+// (SQ_X/SQ_Y, [quadro desde SQ_DE, px]); os óculos descem do alto do recorte e ele fica na pose.
+export const SQ_DE = 126;
+export const SQ_OCULOS = 146; // o quadro em que os óculos chegam no rosto
+export const SQ_X = [[0, 379], [9, 361], [12, 363], [15, 406], [18, 479], [21, 474], [24, 433], [27, 431]];
+export const SQ_Y = [[0, 369], [12, 368], [18, 350], [24, 338]]; // o centro do recorte: 85 px acima do anel (os óculos caem de cima)
+if (process.argv[2] === 'v4') {
+    const { readFileSync } = await import('node:fs');
+    const SQ = process.env.SQ_DIR ?? `${D}squirtle`;
+    const n = Math.round((CLIPES['v-squirtle'].z - CLIPES['v-squirtle'].s + SAIDA) * 30) + 2;
+    // interpolação linear entre os pontos, na expressão do crop do ffmpeg (n = o quadro do clipe)
+    const lerp = (kf) => kf.slice(1).reduceRight((acc, [n1, v1], k) => {
+        const [n0, v0] = kf[k];
+        return `if(lt(n\\,${n1})\\,${v0}+(${v1 - v0})*(n-${n0})/${n1 - n0}\\,${acc})`;
+    }, String(kf.at(-1)[1]));
+    mp4('c-squirtle', seq(SQ_DE, SQ_DE + n - 1).map((i) => `${SQ}/${String(i).padStart(4, '0')}.jpg`), `crop=276:290:${lerp(SQ_X)}-138:${lerp(SQ_Y)}-145,scale=736:776:flags=neighbor,setsar=1`);
+    const EF = JSON.parse(readFileSync(`${D}efeitos.json`, 'utf8'));
+    EF.squirtle = +((SQ_OCULOS - SQ_DE) / 30).toFixed(3);
+    writeFileSync(`${D}efeitos.json`, JSON.stringify(EF, null, 1));
+    console.log('v4: c-squirtle', n, 'quadros; óculos em', EF.squirtle, 's');
 }

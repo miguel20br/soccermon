@@ -96,7 +96,7 @@ export const letra = (f, trecho) => {
     throw new Error(`"${trecho}" não está na fala ${f.id}`);
 };
 
-// ===================== o roteiro (News #3 v3, 01/12: o roteiro-v3.md do Miguel) =====================
+// ===================== o roteiro (News #3 v4, 01/12: as falas do Miguel, sem cara de IA; v3: o roteiro-v3.md) =====================
 // v3: tela limpa, uma coisa por vez. A caixa só abre com a cena parada: depois da manchete chegar (RESPIRO_M) e depois
 // de um corte de cena (`corte`); os VTs que são o assunto rodam nos beats, sem caixa. O Ditto decorando o estúdio em 4
 // beats sem texto (ditto1..ditto4). Agenda com "vai" (regra do Miguel).
@@ -106,51 +106,51 @@ bloco('vinheta', null);
 t += 2.5; // a vinheta C (a cartinha girando e virando o logo), com o #3
 bloco('abertura', 'SOCCERMON NEWS #3');
 const f1 = fala('f1', 'raichu', '26-happy', 'Boa noite, Kanto! Eu sou o Raichu…', { manchete: true });
-const f2 = fala('f2', 'machoke', '67-happy', '…e eu sou o Machoke. Este é o Soccermon News!');
-const f3 = fala('f3', 'raichu', '26-determined', 'Hoje: a maior atualização do ano, e mais.');
+const f2 = fala('f2', 'machoke', '67-happy', '…e eu sou o Machoke. Começa agora o Soccermon News!');
+const f3 = fala('f3', 'raichu', '26-determined', 'Edição especial hoje. Vem com a gente.');
 beat('ditto1', 1.5, 'o Ditto sobe na escada com o festão, a escada balança e ele cai pra fora do quadro (BOING)', true);
 bloco('escalada', 'HOJE NO SOCCERMON NEWS');
 export const CARTELAS = [0, 1, 2, 3].map((k) => r3(t + 0.5 + 1.0 * k)); // a vinheta curta abre (0,5 s), 4 cartelas de 1,0 s
 t += 4.5;
 bloco('plantao', 'PLANTÃO');
 beat('bMenu', 1.5, 'o VT do menu nevando, sem caixa');
-const f4 = fala('f4', 'raichu', '26-joyous', 'Começou o Natal: neve, luzes, músicas e o título Natal 2026.', { corte: true });
+const f4 = fala('f4', 'raichu', '26-joyous', ['Chegou o Natal no Soccermon!', 'Teremos previsão de neve no menu e músicas novas!'], { corte: true });
 beat('bGorro', 0.75, 'a varrida: o Machoke volta de gorro e o telão troca pro Estádio com o capitão de gorro');
-const f5 = fala('f5', 'machoke', '67-joyous', ['Nos menus, 39 Pokémon ganharam gorro:', 'no Estádio, na Arena e no pódio.']);
+const f5 = fala('f5', 'machoke', '67-joyous', ['Também vários Pokémon ganharam gorros de Natal…', 'inclusive eu!']);
 beat('ditto2', 1.5, 'o festão torto pisca fora de ritmo, uma lâmpada estoura, o Ditto na escada dá um joinha', true);
 beat('bRua', 0.6, 'a câmera chega perto do telão, ele chia e abre na quadra');
 bloco('aovivo', 'AO VIVO');
-const f7 = fala('f7', 'raichu', '26', 'Ao vivo da quadra, nosso repórter Meowth.', { manchete: true });
+const f7 = fala('f7', 'raichu', '26', 'Agora, ao vivo da quadra, o nosso repórter Meowth.', { manchete: true });
 beat('bCheia', 0.4, 'a quadra abre em tela cheia');
-const f8 = fala('f8', 'meowth', '52-happy', 'Boa noite! Esta atualização escondeu 27 sinergias secretas.');
+const f8 = fala('f8', 'meowth', '52-happy', 'Boa noite! Essa atualização trouxe 27 sinergias secretas.');
 beat('bFaixa', 0.9, 'a faixa REVANCHE DE VERMILION aparece atrás do Meowth (e para)');
-const f9 = fala('f9', 'meowth', '52-joyous', ['Sinergia é o bônus de juntar certos Pokémon.', 'A secreta só mostra o nome quando acontece em quadra.']);
+const f9 = fala('f9', 'meowth', '52-joyous', ['Sinergia é o bônus de quem joga junto.', 'A secreta só aparece quando acontece.']);
 const f10 = fala('f10', 'raichu', '26-inspired', 'E quais são?', { corte: true });
 const f11 = fala('f11', 'meowth', '52-happy', 'Se eu te contasse aí não seria secreta!', { corte: true });
 beat('bSegredo', 0.6, 'o Meowth faz a pose e pisca');
 bloco('comemora', 'COMEMORAÇÕES NOVAS');
 /** As comemorações, um VT por vez (o tempo de cada uma sai do clipes.mjs: a ação inteira, de 1,5 a 2 s). */
-export const COMEMORA = [['charizard', 1.5], ['squirtle', 1.5], ['meowth', 1.5], ['voltorb', 1.6], ['cubone', 1.5], ['kadabra', 1.5]];
+export const COMEMORA = [['charizard', 1.5], ['squirtle', 1.8], ['meowth', 1.5], ['voltorb', 1.6], ['cubone', 1.5], ['kadabra', 1.5]];
 for (const [nome, d] of COMEMORA) beat(`c-${nome}`, d, `o VT da comemoração do ${nome}`);
 beat('bSlowGol', 0.6, 'o gol do Slowpoke');
 beat('bSlow', 2.0, 'o Slowpoke parado com os "..." (2 s)');
 beat('bSlowTelao', 1.1, 'a câmera volta pra bancada e o Slowpoke ainda comemora no telão');
 beat('ditto3', 1.5, 'o Ditto passa na frente da câmera com uma estrela enorme, procurando onde pôr', true);
 bloco('caso', 'O CASO DA JIGGLYPUFF');
-const f16 = fala('f16', 'raichu', '26-determined', 'E o caso da Jigglypuff?', { manchete: true });
+const f16 = fala('f16', 'raichu', '26-determined', 'E o caso da Jigglypuff, Machoke?', { manchete: true });
 beat('bJig', 4.2, 'o VT limpo: o gol, a canção, o rival dorme, o bigode e ela olhando pra câmera com a caneta', true);
-const fEra = fala('fEra', 'machoke', '67-surprised', 'Era a comemoração de gol dela.', { corte: true });
-const fEnc = fala('fEnc', 'raichu', '26-determined', 'Caso encerrado.');
+const fEra = fala('fEra', 'machoke', '67-surprised', 'Foi só a comemoração de gol dela.', { corte: true });
+const fEnc = fala('fEnc', 'raichu', '26-determined', 'Bom, então caso encerrado.');
 bloco('vemai', 'VEM AÍ');
 beat('bDia7', 0.8, 'o calendário entra e o dia 7 vira');
-const f17 = fala('f17', 'raichu', '26-inspired', ['Dia 7 vai abrir o Desafio de Natal:', 'os gols de todos somam numa meta com prêmios.']);
+const f17 = fala('f17', 'raichu', '26-inspired', ['Dia 7 teremos o Desafio de Natal.', 'Todos os gols de todos os times irão contar pra uma mesma meta,', 'com prêmios ao longo do caminho!']);
 beat('bDia24', 0.7, 'os dias 24 e 25 viram');
-const f18 = fala('f18', 'machoke', '67-joyous', 'E nos dias 24 e 25 vai ter a Copa de Natal, só com rivais de Gelo…');
+const f18 = fala('f18', 'machoke', '67-joyous', 'Nos dias 24 e 25 teremos a Copa de Natal, só contra times de Gelo…');
 beat('bSnor', 0.5, 'o Snorlax de gorro dormindo no gol');
-const f19 = fala('f19', 'raichu', '26-happy', '…e, na final, o capitão do rival é um Snorlax.');
+const f19 = fala('f19', 'raichu', '26-happy', '…e na final o capitão deles é um Snorlax.');
 beat('bRonco', 0.5, 'o Snorlax de gorro ronca');
 bloco('fecha', null); // o boa noite e o "Temos que chutar!", sem manchete
-const f21 = fala('f21', 'raichu', '26-happy', 'Muito obrigado pela companhia, e boa noite!', { corte: true });
+const f21 = fala('f21', 'raichu', '26-happy', 'Por hoje é isso. Boa noite!', { corte: true });
 beat('ditto4', 2.8, 'o Ditto sobe, desiste, desce e vira a árvore de Natal; as luzes acendem certinho; BOING', true);
 const f22 = fala('f22', 'todos', 'todos', 'Temos que chutar!', { corte: true });
 bloco('final', null);
@@ -159,8 +159,11 @@ fechaBeat();
 export const FIM = r3(t);
 
 // ===================== os instantes de cada animação (a cena e a música usam os mesmos) =====================
-M.ver = letra(f3, 'maior'); // o selo 0.10.0 no telão
-M.gorro = r3(M.bGorro + 0.25); // a varrida cobre e o Machoke volta de gorro
+M.ver = letra(f3, 'especial'); // o selo 0.10.0 no telão
+M.gorro = r3(M.bGorro + 0.25); // a varrida cobre e o telão vai pro Estádio com o capitão de gorro
+// v4: o Machoke fica sem gorro até o "inclusive eu!" (o gorro cai na cabeça dele ali e fica até o fim)
+M.gorroM = letra(f5, 'inclusive');
+f5.rostos.push([M.gorroM, f5.rostos[0][1]]);
 M.cheia = M.bCheia; // o Meowth em tela cheia na quadra
 M.secreta = M.bFaixa; // a moldura com a sinergia secreta entra atrás dele, antes da fala
 M.jig = M.bJig;

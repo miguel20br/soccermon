@@ -160,9 +160,9 @@ for (const s of CORTES) if (!VARRIDAS.includes(s) && s > ABRE + 0.01) N(vr, s - 
 // o selo 0.10.0 no telão
 N(tm, M.ver, 3, 0, 0.45);
 N(sino, M.ver, 94, 2, 0.4);
-// o Machoke de gorro: aparece e um arpejo de sino subindo
-N(ap, M.gorro + 0.2, 5, 0, 0.8);
-for (const [k, m] of [82, 86, 89, 94].entries()) N(sino, M.gorro + 0.3 + 0.09 * k, m, 2, 0.35 + 0.05 * k);
+// o Machoke de gorro: o gorro cai (v4: no "inclusive eu!") e um arpejo de sino subindo
+N(ap, M.gorroM + 0.05, 5, 0, 0.8);
+for (const [k, m] of [82, 86, 89, 94].entries()) N(sino, M.gorroM + 0.3 + 0.09 * k, m, 2, 0.35 + 0.05 * k);
 // v3: o VT do menu nevando
 N(ap, M.bMenu, 7, 0, 0.8);
 for (const [k, m] of [98, 101, 105, 110].entries()) N(sino, M.bMenu + 0.1 + 0.06 * k, m, 2, 0.3);

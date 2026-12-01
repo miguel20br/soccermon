@@ -208,8 +208,20 @@ const jigglyPerto = async (o) => {
     await volta(o);
 };
 await tomada('jiggly', { ...QUADRA, url: '?natal=1', seg: Number(process.env.SEG ?? 9), prep: jigglyPerto });
+// v4: SEM_TEXTO=1 apaga o GOOOOL! e o aviso "Só o capitão solta o golpe máximo" da quadra (o Squirtle põe os óculos
+// bem embaixo deles): o dicionário do jogo é o mesmo objeto, então trocar os textos por um espaço basta
+const semTexto = async (o) => {
+    await o.ate(() => [...document.querySelectorAll('button')].some((b) => /Voltar pra partida/.test(b.textContent)));
+    await o.page.evaluate(async () => {
+        const { dict } = await import('/src/i18n/index.ts');
+        const d = dict();
+        d.battle.goal = ' ';
+        d.match.agency.maxCaptainOnly = ' ';
+    });
+    await volta(o);
+};
 for (const [nome, sp, s] of [ ['slowpoke', 79, 10], ['voltorb', 100, 12], ['charizard', 6, 10], ['squirtle', 7, 10], ['meowth', 52, 10], ['cubone', 104, 10], ['kadabra', 64, 10]])
-    await tomada(nome, { ...QUADRA, url: `?demo=comemoracao&sp=${sp}&natal=1&k=${K[nome] ?? 0}`, seg: Number(process.env.SEG ?? s), prep: volta });
+    await tomada(nome, { ...QUADRA, url: `?demo=comemoracao&sp=${sp}&natal=1&k=${K[nome] ?? 0}`, seg: Number(process.env.SEG ?? s), prep: process.env.SEM_TEXTO ? semTexto : volta });
 // a sinergia secreta REVANCHE DE VERMILION (Pikachu contra Raichu) se revelando em quadra
 await tomada('secreta', { ...QUADRA, url: '?demo=secreta&id=vermilion&natal=1', seg: Number(process.env.SEG ?? 9), prep: volta });
 // o VERSUS da final da Copa de Natal: a Copa do Dia de 24/12 (rivais de Gelo) na fase 4, com o Snorlax de capitão
