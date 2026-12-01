@@ -1,0 +1,18 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Consertos da auditoria do Clube do Time Ultimate (01/12/2026, `auditoria-ut-0101`). Como na rodada 2 da 0.10.0, o
+ * teste lê o código e cobra a regra do conserto (sem ele, falha).
+ */
+const src = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
+
+describe('auditoria do Clube (0.10.1)', () => {
+    it('capitão no banco: nem a quadra nem a grade de Cartas mostram o "C" (só vale o capitão em quadra)', () => {
+        const squad = src('./Squad.tsx');
+        expect(squad).toContain('const capUid = fieldCaptain(u.team);');
+        expect(squad).toMatch(/captainUid=\{capUid\}/);
+        expect(squad).not.toContain('u.team.captainUid}');
+        expect(src('./Club.tsx')).toMatch(/captain=\{c\.uid === capUid\}/);
+    });
+});

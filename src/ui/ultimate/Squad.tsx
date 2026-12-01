@@ -84,7 +84,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
     // no PC a coluna da direita mostra sempre um titular (o capitão, até tocar noutro); só o toque apaga os outros
     const capIndex = Math.max(
         0,
-        lineup.findIndex((p) => p.uid === u.team.captainUid),
+        lineup.findIndex((p) => p.uid === capUid),
     );
     const shown = focus ?? (wide ? capIndex : null);
     const focusUid = focus === null ? null : (lineup[focus]?.uid ?? null);
@@ -124,7 +124,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 <button
                     type="button"
                     className="btn small"
-                    onClick={() => openCard(p, { position: roles[i], captain: p.uid === u.team.captainUid })}
+                    onClick={() => openCard(p, { position: roles[i], captain: p.uid === capUid })}
                 >
                     <HudIcon kind="cards" />
                     {t('ultimate.why.card')}
@@ -142,7 +142,8 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 lineup={order.slice(0, STARTERS)}
                 bench={order.slice(STARTERS, TEAM_SIZE)}
                 byUid={byUid}
-                captainUid={u.team.captainUid}
+                // a braçadeira só vale em quadra: capitão no banco não leva o "C" (nem o aviso; a linha pede outro)
+                captainUid={capUid}
                 tactic={u.team.tactic}
                 cornerPlan={u.team.corner}
                 cornerTakerUid={u.team.cornerTakerUid}
@@ -170,7 +171,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                                             inst={lineup[shown]}
                                             size="sm"
                                             position={roles[shown]}
-                                            captain={lineup[shown].uid === u.team.captainUid}
+                                            captain={lineup[shown].uid === capUid}
                                         />
                                     }
                                     actions={whyActions(shown)}
@@ -211,7 +212,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                                 <ul className="ut-slot-list">
                                     {order.slice(0, STARTERS).map((uid, i) => {
                                         const c = byUid.get(uid)!;
-                                        const on = uid === u.team.captainUid;
+                                        const on = uid === capUid;
                                         return (
                                             <li key={uid}>
                                                 <button

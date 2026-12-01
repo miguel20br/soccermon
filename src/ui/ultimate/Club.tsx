@@ -13,6 +13,7 @@ import {
     canSell,
     canUndoSell,
     evoAction,
+    fieldCaptain,
     prizePacks,
     sellFichas,
     swapBlock,
@@ -198,6 +199,7 @@ function Cards({ onSquad }: { onSquad: () => void }) {
                       a.c.speciesId - b.c.speciesId,
         );
     const on = [f.metal, f.edition, f.type, f.status].filter(Boolean).length;
+    const capUid = fieldCaptain(u.team);
     if (!u.cards.length) return <p className="panel ut-empty">{t('ultimate.collection.empty')}</p>;
     // a Evolução na ficha da carta (o jogador procura aqui, não na aba Objetivos): o motivo fica no botão, que não some
     const evoChip = (c: PokemonInstance): CardAction => {
@@ -279,7 +281,7 @@ function Cards({ onSquad }: { onSquad: () => void }) {
                                 inst={c}
                                 size="sm"
                                 position={f.pos ?? undefined}
-                                captain={c.uid === u.team.captainUid}
+                                captain={c.uid === capUid}
                                 modalActions={actions(c)}
                                 ribbon={
                                     i >= 0
