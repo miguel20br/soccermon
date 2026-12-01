@@ -54,4 +54,10 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(lineup).toMatch(/onTactic\(tc\);\s+if \(quickPick\) close\(\);/);
         expect(lineup).toMatch(/onFormation\(id\);\s+if \(quickPick\) close\(\);/);
     });
+
+    it('PC: Trocar, Banco e Ver carta logo embaixo da carta do titular, antes do porquê', () => {
+        const chem = src('./Chemistry.tsx');
+        expect(chem).toMatch(/\{head\}\s+\{\/\*[^*]*\*\/\}\s+\{head && acts\}/);
+        expect(chem).toContain('{!head && acts}');
+    });
 });

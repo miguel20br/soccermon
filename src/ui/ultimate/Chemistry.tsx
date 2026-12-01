@@ -154,7 +154,8 @@ export function Chemistry({ u }: { u: UltimateSave }) {
 
 /**
  * O "por que" de um titular (tocar na carta da quadra): de onde vem cada losango em 3 linhas (Tipo, História e
- * Posição), lidos do mesmo cálculo da química (`chemWhy`). As ações (Trocar, Banco, Ver carta) vêm de quem chama.
+ * Posição), lidos do mesmo cálculo da química (`chemWhy`). As ações (Trocar, Banco, Ver carta) vêm de quem chama:
+ * embaixo da carta (`head`, no PC) ou no fim (a folha do celular).
  */
 export function ChemWhyPanel({
     u,
@@ -175,9 +176,12 @@ export function ChemWhyPanel({
     const positions = viewInstance(p).positions;
     const fit = positions[0] === roles[i] ? 'main' : positions.includes(roles[i]) ? 'alt' : 'off';
     const near = w.link.near[0];
+    const acts = <div className="ut-why-acts">{actions}</div>;
     return (
         <div className="ut-why" key={p.uid}>
             {head}
+            {/* PC (com a carta em cima): os botões logo embaixo dela, antes do porquê (ficavam abaixo da dobra) */}
+            {head && acts}
             <p className="ut-why-total">
                 <Diamonds n={w.diamonds} />
                 <b className={ch.players[i].chem > 1 ? 'up' : undefined}>{signed(ch.players[i].chem)}</b>
@@ -243,7 +247,7 @@ export function ChemWhyPanel({
                     <b className={w.pos < 1 ? 'down' : undefined}>{signed(w.pos)}</b>
                 </li>
             </ul>
-            <div className="ut-why-acts">{actions}</div>
+            {!head && acts}
         </div>
     );
 }
