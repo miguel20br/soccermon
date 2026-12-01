@@ -174,7 +174,6 @@ img.pixel {
 /* sprite reduzido (caixa menor que o arquivo): com pixelated, linhas inteiras somem (o rabo do Mew vira pontinhos);
    reduzir é com auto (guia da marca). Ampliação inteira continua pixelated. A fumaça acusa img.pixel reduzido. */
 img.pf-avatar,
-img.trainer-sprite,
 .hall-squad img,
 .ut-mode-art :is(.ut-mode-vs, .ut-mode-four) img,
 .ce-tl-goal img,
@@ -184,6 +183,13 @@ img.ce-mini,
 .rival-evo img,
 .show-seal img {
     image-rendering: auto;
+}
+/* treinador (arquivo de 80 px): a ficha do Perfil (120 px) e o celular (64–72 px viram 190–216 px de tela) ampliam, e
+   com auto o pixel art borrava todo na escolha de treinador (Miguel, 01/12). Só os miúdos em tela 1x reduzem de verdade. */
+@media (max-resolution: 1.5dppx) {
+    :is(.pf-near-prize, .tp-ic, .pf-fig-card, .pf-platinum-head, .pf-mission-art) img.trainer-sprite {
+        image-rendering: auto;
+    }
 }
 
 .app {
