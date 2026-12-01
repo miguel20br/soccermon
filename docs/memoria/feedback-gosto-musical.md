@@ -41,3 +41,35 @@ Curtas v2 (22/10): sem etiqueta com nome de lance ("EMBAIXADINHA", "TABELINHA"),
 **Ambição: tudo no ritmo (22/10).** Ele é "enorme fã de música e sound design". Quer que quase tudo no jogo aconteça no tempo da música, como em Hi-Fi Rush: o logo piscando no SOC-CER-MON de qualquer faixa, as cartas do draft virando na batida. Quer também um sound design "incrível e super gostoso de ouvir". Proponha sincronias novas e cuide dos efeitos sonoros como parte da trilha.
 
 **23/10:** as 6 peças de eletrônica/eletrofunk (branch musica-eletro, feitas pelo Opus) foram reprovadas: "genéricas, totalmente ruins". Gênero novo composto por código sem referência dele vira exercício de estilo. Próxima exploração: ele escolhe 2–3 faixas de referência, e o Claude manda esboço de 15 s antes de fechar peça inteira.
+
+**Lance #2, livre-dribles (14/11/2026): "detestei essa música".** Era funk 120 BPM com um efeito por drible (BOING, apito, mola, "hã?" no kazoo subindo), queda pra meio tempo em cada câmera lenta e "fiu" em cada passe. Ele não disse o porquê; a hipótese é efeito demais picotando o groove. Não reusar essa peça.
+Na v4 (14/11) ele escolheu a **B, "o Machop desafia"**: pergunta e resposta, o metal grave do Machop contra o riff do time (cada drible num timbre: pícolo, órgão, chip, metais), a pergunta dele murchando e o GOL passando de Ré menor pra Fá maior. Perdeu a A ("a jogada que sobe": assovio subindo um tom por drible). Personagem com voz própria na música vence escada de efeitos.
+
+**Álbum, rodada 1 (16/11/2026): o retorno dele sobre as versões de álbum.**
+- Faixa de álbum precisa de mais complexidade, teoria musical e variedade de seções numa faixa de 3 min. Sem isso ela fica "super boa, mas meio inofensiva": falta **punch**.
+- **Variedade de gênero** no álbum. A "Barco e gaivota", num gênero diferente, foi a que "agrega demais".
+- **Palmas agressivas estragam** faixas boas (Tema de abertura, Ladeira acima).
+- Ele sugeriu os **Beatles** como inspiração: acordes emprestados, cromatismo, contracanto de baixo, metais e cordas, medley costurado.
+- Ele quer "fazer os ouvintes se divertirem, dançarem, chorarem".
+- O que ele amou:
+  - o "Funk das moedinhas", "obra de arte", com acorde final belíssimo, mas o nome engana: não é funk brasileiro;
+  - "O plano infalível", sobretudo a metade final;
+  - "Curto-circuito";
+  - o medley dos rivais, mas com 5 min as ideias afundam;
+  - o tema do Giovanni, "sublime", que merece faixa própria;
+  - os visualizers do YouTube.
+
+**How to apply:** em faixa longa, forma com ponte, modulação e contraste de dinâmica; um gênero próprio por faixa; palma com moderação; medley curto. As versões de álbum podem substituir as do jogo, mas só depois do ok dele.
+**Álbum, rodada 2 (16/11/2026):**
+- A régua nova é **"Quem manda aqui"** (o tema do Giovanni, funk noir com clap lento e molhado e solo de órgão): "é isso que você precisa buscar".
+- Ele quer mais faixas **eletrônicas no jeito Sonic Mania**, animadas e divertidas, e quer experimentar **dancehall**.
+- **Recusado:** guitarra sintetizada com timbre de "cabo de aço" (Ladeira acima v2).
+- **Aprovado:** 6/8 charmoso, bateria mais leve no Funk e começo de medley menos agudo.
+- O roteiro completo da rodada 3 está em `docs/planos/soccermon-songs.md` (branch `pauta-1711`).
+- Ele quer mais faixas **emocionantes ou pesadas**, parecidas com "Quem manda aqui" (16/11: "gostei demais, anota aí").
+
+**17/11/2026 (álbum, rodada 3):** soul gospel lento e emocionante ("Volta olímpica": órgão, trompete, flashes, SOC-CER-MON como hino, motivos antigos voltando como lembrança) = "simplesmente perfeita". Dancehall saiu "meio reggae" ("você não se dá bem com esse estilo") e o eletrônico Sonic Mania não agradou: não insistir neles sem pedido. Pesada lenta demais vira "chata": groove ameaçador precisa de andamento e algo acontecendo a cada 4 compassos.
+
+**23/11/2026:** reouvindo o álbum, o Miguel disse que a música do Giovanni ("12a Sala do chefe", `scripts/musica/album/12a-sala-do-chefe.mjs`, e `lider-giovanni.mjs` no jogo) "se destaca demais em qualidade". É a régua pra refazer faixas do álbum e pras trilhas de Natal.
+
+**23/11/2026, retorno faixa a faixa do álbum vol. 1:** o defeito que ele mais aponta é "genérico" e "inofensivo" ("parece música padrão de jogo.mp3"; "Soccermon tem que ter a OST marcante, CRIATIVA"). Amou: Sala do chefe (régua), Plano infalível ("SUPER LEGAL e divertida"), Sala dos troféus, Fiado só amanhã, Volta olímpica ("dá orgulho", mas pode ser mais criativa). Problemas: Tema de abertura (sem o clap ficou faltando algo), Pé na estrada (genérica: tirar ou refazer do zero), Gotas na caverna (ideias boas, genérica), Ladeira acima (baixo genial preso num lead genérico), Sete rivais (mal executada), tema SOC-CER-MON (boa ideia, execução errada), A última partida (pode ser ainda mais emocionante e dolorosa), Quadra vazia e Só o balanço (não ornam). Ideia dele: juntar faixas pra ter menos e mais interessantes; Primeiro tempo + Prancheta + Segundo tempo funcionam juntas.

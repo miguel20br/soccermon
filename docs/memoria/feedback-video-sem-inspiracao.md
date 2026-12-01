@@ -23,3 +23,5 @@ Em 23/10 o Miguel reprovou forte: o curta "Ginásio vazio / a quadra é a banda"
 **24/10 noite:** o curta do Snorlax ("Escalaram um Snorlax no gol") foi DE LONGE o que mais performou, e o Miguel prefere a primeira leva (trailer + Snorlax) às peças elaboradas de hoje. O "O rival evoluiu" ficou "tão nhe" (não postar). **How to apply:** voltar ao formato simples do Snorlax: um Pokémon icônico numa situação engraçada/absurda, gameplay limpo, pergunta pro espectador, curto; menos montagem, overlay e "storytelling" forçado.
 
 30/10/2026: a série "o time de Kanto de um seguidor" não animou ele ("não sei se curto"); não pautar sem ideia nova.
+
+**17/11/2026:** trailer do UT com 1 herói (Magikarp Shiny no walkout) + cartelas foi "paia". Trailer de MODO tem que mostrar as features do modo jogando (pacote, clube, escalação, objetivos), não uma piada só. E o UT precisa estar polido antes de virar vídeo.
