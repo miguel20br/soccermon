@@ -39,6 +39,7 @@
  * comemoração, sem bola e sem os anéis. --queda "dx:dy": no --tonto 4 ele cai esse tanto pro lado. --festa-y <0..1>: a
  * altura do marcador sentado no recorte na comemoração (padrão 0,62). As marcas de pênalti (o pontinho parecia bola)
  * somem do recorte. Cada quadro leva em quadros.json `qa` (posições no recorte, pra conferência quadro a quadro).
+ * --sem-borda: o recorte do --vertical nunca passa da borda do canvas (sem a faixa lisa do lado no gol).
  * CHROME_PATH aponta o Chromium/Chrome; BASE_URL o servidor de dev (padrão http://localhost:8080).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -323,12 +324,14 @@ await page.evaluate(
     comFaixa,
 );
 await page.evaluate(
-    (y, ms) => {
+    (y, ms, semBorda) => {
         window.__faixaY = y;
         window.__faixaAtraso = ms;
+        window.__semBorda = semBorda;
     },
     faixaY,
     faixaAtraso,
+    args.includes('--sem-borda'),
 );
 // --drible / --tonto / --sem-poeira (tudo só na tela)
 await page.evaluate(
@@ -775,6 +778,9 @@ await page.evaluate(() => {
         }
         const rate = golEv ? 0.35 : window.__camRapida-- > 0 ? 0.5 : 0.14;
         cam = cam ? { x: cam.x + (alvo.x - cam.x) * rate, y: cam.y + (alvo.y - cam.y) * rate } : alvo;
+        // --sem-borda: o recorte não passa da borda do canvas (no gol, a cor do canto pegava o flash do GOL e virava
+        // uma faixa lisa amarela, vermelha ou preta do lado do quadro)
+        if (window.__semBorda) cam.x = Math.max(0, Math.min(src.width - w, cam.x));
         // os textos presos (a faixa) vão pra dentro do recorte, como no clipe do jogo (vale do próximo quadro em diante)
         // (o recorte é só um pedaço da altura do canvas: a altura de cada texto preso vai pra mesma fração do recorte)
         sc.setClipView(cam.x / kx, w / kx);
