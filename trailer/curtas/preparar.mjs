@@ -112,5 +112,5 @@ for (const nome of ['snorlax', 'penaltis', 'magikarp', 'ditto', 'amigos', 'atras
     execFileSync('node', ['trailer/curtas/news-02/linha.mjs', `${OUT}/som`], { stdio: 'inherit' });
 }
 // cada curta é uma pasta do HyperFrames (uma composição raiz por pasta) com midia/ apontando pra cá
-for (const c of ['snorlax', 'penaltis', 'magikarp', 'ditto', 'amigos', 'vestiario-atrasado', 'vestiario-foto', 'confessionario-paredao', 'vestiario-bolas', 'news-01']) if (!existsSync(`trailer/curtas/${c}/midia`)) symlinkSync('../midia', `trailer/curtas/${c}/midia`);
+for (const c of ['snorlax', 'penaltis', 'magikarp', 'ditto', 'amigos', 'vestiario-atrasado', 'vestiario-foto', 'confessionario-paredao', 'vestiario-bolas', 'news-01', 'vestiario-amigo']) if (!existsSync(`trailer/curtas/${c}/midia`)) symlinkSync('../midia', `trailer/curtas/${c}/midia`);
 console.log('midia pronta');
