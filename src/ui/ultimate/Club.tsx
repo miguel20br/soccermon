@@ -165,12 +165,7 @@ function Cards({ onSquad }: { onSquad: () => void }) {
         setF(mem);
     };
     const [sheet, setSheet] = useState<'filters' | null>(null);
-    const [place, setPlace] = useState<PokemonInstance | null>(null);
-    const [compare, setCompare] = useState<PokemonInstance | null>(null);
-    const [sell, setSell] = useState<PokemonInstance | null>(null);
-    const [evo, setEvo] = useState<PokemonInstance | null>(null);
-    const lock = useGame((s) => s.ultimateLock);
-    const quickSell = useGame((s) => s.ultimateQuickSell);
+    const { actions, sheets } = useCardActions(onSquad);
     const views = useMemo(() => new Map(u.cards.map((c) => [c.uid, viewInstance(c)])), [u.cards]);
     const fresh = useFresh(u.cards);
     const q = f.q.trim().toLocaleLowerCase(lang);
@@ -201,40 +196,6 @@ function Cards({ onSquad }: { onSquad: () => void }) {
     const on = [f.metal, f.edition, f.type, f.status].filter(Boolean).length;
     const capUid = fieldCaptain(u.team);
     if (!u.cards.length) return <p className="panel ut-empty">{t('ultimate.collection.empty')}</p>;
-    // a Evolução na ficha da carta (o jogador procura aqui, não na aba Objetivos): o motivo fica no botão, que não some
-    const evoChip = (c: PokemonInstance): CardAction => {
-        const a = evoAction(u, c);
-        const label =
-            a.kind === 'view'
-                ? t('ultimate.evo.view')
-                : a.kind === 'evolve'
-                  ? t('ultimate.evo.evolve')
-                  : t('ultimate.evo.train');
-        return {
-            label:
-                a.block === 'done'
-                    ? t('ultimate.evo.doneCard')
-                    : a.block === 'full'
-                      ? t('ultimate.evo.busy', { a: label, n: EVO_ACTIVE_MAX })
-                      : a.block === 'live'
-                        ? t('ultimate.evo.afterMatch', { a: label })
-                        : label,
-            disabled: !!a.block,
-            onClick: () => setEvo(c),
-        };
-    };
-    const actions = (c: PokemonInstance): CardAction[] => [
-        { label: t('ultimate.club.place'), primary: true, onClick: () => setPlace(c) },
-        evoChip(c),
-        { label: t('ultimate.club.compare'), onClick: () => setCompare(c) },
-        {
-            label: u.locked.includes(c.uid) ? t('ultimate.club.unlock') : t('ultimate.club.lock'),
-            onClick: () => lock(c.uid),
-        },
-        ...(canSell(u, c.uid)
-            ? [{ label: t('ultimate.club.sell', { n: sellFichas(c) }), onClick: () => setSell(c) }]
-            : []),
-    ];
     return (
         <>
             <label className="k-field ut-search">
@@ -389,12 +350,66 @@ function Cards({ onSquad }: { onSquad: () => void }) {
                     </div>
                 </div>
             </Sheet>
+            {sheets}
+        </>
+    );
+}
+
+/**
+ * As ações da ficha de uma carta do Clube (Escalar, Evoluir, Comparar, Trancar, Vender) e as folhas delas. As mesmas
+ * na grade de Cartas e no "Ver carta" da quadra. `onPlaced`: depois do Escalar.
+ */
+export function useCardActions(onPlaced: () => void) {
+    const { t } = useT();
+    const u = useGame((s) => s.ultimate);
+    const [place, setPlace] = useState<PokemonInstance | null>(null);
+    const [compare, setCompare] = useState<PokemonInstance | null>(null);
+    const [sell, setSell] = useState<PokemonInstance | null>(null);
+    const [evo, setEvo] = useState<PokemonInstance | null>(null);
+    const lock = useGame((s) => s.ultimateLock);
+    const quickSell = useGame((s) => s.ultimateQuickSell);
+    // a Evolução na ficha da carta (o jogador procura aqui, não na aba Objetivos): o motivo fica no botão, que não some
+    const evoChip = (c: PokemonInstance): CardAction => {
+        const a = evoAction(u, c);
+        const label =
+            a.kind === 'view'
+                ? t('ultimate.evo.view')
+                : a.kind === 'evolve'
+                  ? t('ultimate.evo.evolve')
+                  : t('ultimate.evo.train');
+        return {
+            label:
+                a.block === 'done'
+                    ? t('ultimate.evo.doneCard')
+                    : a.block === 'full'
+                      ? t('ultimate.evo.busy', { a: label, n: EVO_ACTIVE_MAX })
+                      : a.block === 'live'
+                        ? t('ultimate.evo.afterMatch', { a: label })
+                        : label,
+            disabled: !!a.block,
+            onClick: () => setEvo(c),
+        };
+    };
+    const actions = (c: PokemonInstance): CardAction[] => [
+        { label: t('ultimate.club.place'), primary: true, onClick: () => setPlace(c) },
+        evoChip(c),
+        { label: t('ultimate.club.compare'), onClick: () => setCompare(c) },
+        {
+            label: u.locked.includes(c.uid) ? t('ultimate.club.unlock') : t('ultimate.club.lock'),
+            onClick: () => lock(c.uid),
+        },
+        ...(canSell(u, c.uid)
+            ? [{ label: t('ultimate.club.sell', { n: sellFichas(c) }), onClick: () => setSell(c) }]
+            : []),
+    ];
+    const sheets = (
+        <>
             <PlaceSheet
                 card={place}
                 onClose={() => setPlace(null)}
                 onDone={() => {
                     setPlace(null);
-                    onSquad();
+                    onPlaced();
                 }}
             />
             <CompareSheet card={compare} onClose={() => setCompare(null)} />
@@ -409,6 +424,7 @@ function Cards({ onSquad }: { onSquad: () => void }) {
             />
         </>
     );
+    return { actions, sheets };
 }
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {

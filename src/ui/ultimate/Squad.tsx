@@ -24,7 +24,7 @@ import { SheetRow } from '../kit/controls';
 import { Sheet } from '../kit/Sheet';
 import { LineupEditor } from '../screens/Lineup';
 import { Chemistry, ChemWhyPanel, chemOf, Diamonds } from './Chemistry';
-import { clubPos, Diff, fitOf, ratingAtSlot } from './Club';
+import { clubPos, Diff, fitOf, ratingAtSlot, useCardActions } from './Club';
 
 /** Cartão do time em cima da prancheta (como o do FC): a nota do time grande, a química e a força. */
 function TeamCard({ u }: { u: UltimateSave }) {
@@ -65,6 +65,8 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
     const [benchFor, setBenchFor] = useState<number | null>(null);
     const wide = useMedia(WIDE);
     const openCard = useCardModal((s) => s.open);
+    // a ficha aberta pela quadra tem as mesmas ações da grade de Cartas (Evoluir, Comparar, Trancar…)
+    const card = useCardActions(() => {});
     const order = u.team.order;
     const capUid = fieldCaptain(u.team);
     const cap = capUid ? byUid.get(capUid) : undefined;
@@ -122,7 +124,9 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 <button
                     type="button"
                     className="btn small"
-                    onClick={fromWhy(() => openCard(p, { position: roles[i], captain: p.uid === capUid }))}
+                    onClick={fromWhy(() =>
+                        openCard(p, { position: roles[i], captain: p.uid === capUid, actions: card.actions(p) }),
+                    )}
                 >
                     <HudIcon kind="cards" />
                     {t('ultimate.why.card')}
@@ -171,6 +175,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                                             size="sm"
                                             position={roles[shown]}
                                             captain={lineup[shown].uid === capUid}
+                                            modalActions={card.actions(lineup[shown])}
                                         />
                                     }
                                     actions={whyActions(shown)}
@@ -248,6 +253,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                     {focus !== null && <ChemWhyPanel u={u} i={focus} actions={whyActions(focus)} />}
                 </Sheet>
             )}
+            {card.sheets}
             <SlotSheet
                 i={benchFor}
                 benchOnly

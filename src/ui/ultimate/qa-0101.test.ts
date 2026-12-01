@@ -31,4 +31,14 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(lineup).toMatch(/onCorner\(\{ cornerTakerUid: uid \|\| null \}\);\s+close\(\);/);
         expect(src('../kit/controls.tsx')).toContain("typeof children === 'function' ? children(close) : children");
     });
+
+    it('ficha aberta pela quadra tem as ações da grade de Cartas (Evoluir…), com botões de 44 px', () => {
+        const squad = src('./Squad.tsx');
+        expect(squad).toContain('const card = useCardActions(');
+        expect(squad).toContain('actions: card.actions(p)');
+        expect(squad).toContain('modalActions={card.actions(lineup[shown])}');
+        expect(squad).toContain('{card.sheets}');
+        expect(src('./Club.tsx')).toContain('const { actions, sheets } = useCardActions(onSquad);');
+        expect(src('../styles.css')).toMatch(/\.modal-actions\.has-main > \.k-chip \{[^}]*min-height: 44px;/);
+    });
 });

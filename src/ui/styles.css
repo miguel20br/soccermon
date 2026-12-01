@@ -2257,8 +2257,11 @@ button,
 .modal-actions.has-main > .btn.confirm {
     flex: 1 1 100%;
 }
+/* na ficha os chips são o botão em si (Evoluir, Comparar, Trancar), não o chip preso na carta: tamanho de dedo */
 .modal-actions.has-main > .k-chip {
     margin-top: 0;
+    min-height: 44px;
+    padding-inline: 14px;
 }
 .pos-table {
     display: grid;
