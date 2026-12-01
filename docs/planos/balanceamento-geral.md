@@ -288,6 +288,25 @@ Aprovado pelo Miguel: o rival do Time Ultimate mira a força (média × química
 Fichas seguem o nível alcançado. Tabela e ressalvas em [ultimate-team.md](ultimate-team.md) (seção do dia). Não muda o
 motor nem a Liga.
 
+## Time Ultimate: rival sem técnico e com torcida (01/12/2026, motor 35)
+
+Aprovado pelo Miguel (opção 1 da medição do UT): nas Batalhas de Treinador e no Draft o rival joga sem o técnico IA e
+com a torcida 0,96 da Copa; o desafio de líder segue com o líder reagindo. Gravado no `live.rival` (`ultimateRival`),
+com `matchRival` pra partida aberta antiga acabar com o técnico. Não muda o motor nem a Liga.
+
+`scripts/balance/ut-assimetria.ts --niveis --so cap+base,cap+jogo`, capitão escalado, 300 partidas por linha (±5,7 pp),
+V / E / D em %:
+
+| Nível (alvo) | Antes | Depois |
+|---|---|---|
+| Fácil (−6) | 40 / 19 / 41 | 55 / 17 / 28 |
+| Normal (0) | 31 / 17 / 52 | 43 / 17 / 40 |
+| Difícil (+4) | 22 / 14 / 64 | 37 / 22 / 41 |
+| Mestre (+8) | 18 / 13 / 69 | 30 / 16 / 54 |
+
+Efeito colateral: o Difícil ficou colado no Normal (V−D −3 x +3). Gap do Difícil, só proposta (nada aplicado):
++5 ⇒ 35 / 21 / 45 (−10, no meio); +6 ⇒ 29 / 17 / 54 (−25, igual ao Mestre). Mestre +10 ⇒ 26 / 14 / 60 (−34).
+
 ## Rota: 1ª derrota sem amarelo, Final sem torcida e um Evento por linha (10/11/2026, motor 27)
 
 Aprovado pelo Miguel (pesquisa em `rota-indigo-2.md`): a derrota na 1ª partida da Rota não dá cartão (`forgivenLoss`), o

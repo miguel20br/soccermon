@@ -9,6 +9,20 @@ export interface PatchNotes {
 
 export const PATCH_NOTES: PatchNotes[] = [
     {
+        version: '0.10.1',
+        date: '2026-12-07',
+        title: 'Evento de Natal, Ditto disfarçado e loja no Duelo',
+        sections: [
+            {
+                title: 'Time Ultimate',
+                lines: [
+                    'Batalhas de Treinador e Draft: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa. No Normal, vitórias 31% ⇒ 43% e derrotas 52% ⇒ 40% nas simulações',
+                    'Os desafios de líder de ginásio continuam com o líder reagindo na beira da quadra',
+                ],
+            },
+        ],
+    },
+    {
         version: '0.10.0',
         date: '2026-11-30',
         title: 'Copa de Natal, sinergias secretas e menus novos',
@@ -3254,6 +3268,20 @@ export const PATCH_NOTES: PatchNotes[] = [
 
 /** Notes in English (same versions; a version missing here falls back to Portuguese). */
 export const PATCH_NOTES_EN: PatchNotes[] = [
+    {
+        version: '0.10.1',
+        date: '2026-12-07',
+        title: 'Christmas Event, disguised Ditto and Duel shop',
+        sections: [
+            {
+                title: 'Team Ultimate',
+                lines: [
+                    'Trainer Battles and Draft: the rival no longer uses the coach (timeout, fly goalkeeper and max move) and plays with the crowd on your side, as in the Cup. On Normal, wins 31% ⇒ 43% and losses 52% ⇒ 40% in simulations',
+                    'Gym Leader challenges still have the leader reacting from the touchline',
+                ],
+            },
+        ],
+    },
     {
         version: '0.10.0',
         date: '2026-11-30',

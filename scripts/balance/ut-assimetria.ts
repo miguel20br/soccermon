@@ -245,6 +245,14 @@ const VARIANTS: Variant[] = [
         make: (home, _r, _u, _lv, raw) => ({ home, rival: matchRival(raw) }),
     },
     {
+        id: 'jogo+1',
+        label: 'No jogo + alvo +1 (Difícil +5)',
+        make: (home, _r, u, lv) => ({
+            home,
+            rival: matchRival(ultimateRival(u.salt, u.played, lv, teamStrength(home) + 1)),
+        }),
+    },
+    {
         id: 'jogo+2',
         label: 'No jogo + alvo +2 (Difícil +6, Mestre +10)',
         make: (home, _r, u, lv) => ({
