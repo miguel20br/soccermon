@@ -6,7 +6,14 @@ import type { SlotRef } from '../../store/game-store';
 import { useGame } from '../../store/game-store';
 import { chemistry, chemTotal, chemWhy, diamondsOf } from '../../store/ultimate/chemistry';
 import { STARTERS, TEAM_SIZE } from '../../store/ultimate/rules';
-import { homeTeam, orderIndex, teamAverage, teamStrength, type UltimateSave } from '../../store/ultimate/ultimate';
+import {
+    fieldCaptain,
+    homeTeam,
+    orderIndex,
+    teamAverage,
+    teamStrength,
+    type UltimateSave,
+} from '../../store/ultimate/ultimate';
 import { useCardModal } from '../card-modal';
 import { Coach } from '../coach/Coach';
 import { FutCard } from '../components/FutCard';
@@ -59,7 +66,8 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
     const wide = useMedia(WIDE);
     const openCard = useCardModal((s) => s.open);
     const order = u.team.order;
-    const cap = u.team.captainUid ? byUid.get(u.team.captainUid) : undefined;
+    const capUid = fieldCaptain(u.team);
+    const cap = capUid ? byUid.get(capUid) : undefined;
     if (order.length < STARTERS)
         return (
             <section className="panel ut-empty">

@@ -24,6 +24,7 @@ import {
 } from './rules';
 import {
     canPlay,
+    fieldCaptain,
     finishMatch,
     homeTeam,
     isRepeat,
@@ -184,6 +185,15 @@ describe('time e partida', () => {
         const swapped = setMember(u.team, 0, u.team.order[3]);
         expect(swapped.order.slice(0, 4)).toEqual([u.team.order[3], u.team.order[1], u.team.order[2], u.team.order[0]]);
         expect(swapped.captainUid).toBe(u.team.captainUid);
+    });
+
+    it('capitão no banco não conta como capitão em quadra', () => {
+        const u = ready();
+        expect(fieldCaptain(u.team)).toBe(u.team.captainUid);
+        const cap = u.team.order.indexOf(u.team.captainUid!);
+        const benched = setMember(u.team, cap, u.team.order[STARTERS]);
+        expect(benched.captainUid).toBe(u.team.captainUid);
+        expect(fieldCaptain(benched)).toBeNull();
     });
 
     it('o rival acompanha a força do seu time: mais difícil = rival mais forte', () => {
