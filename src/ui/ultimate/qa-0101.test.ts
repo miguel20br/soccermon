@@ -60,4 +60,10 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(chem).toMatch(/\{head\}\s+\{\/\*[^*]*\*\/\}\s+\{head && acts\}/);
         expect(chem).toContain('{!head && acts}');
     });
+
+    it('cartão do time: nota, química e força rolam até o número novo (CountUp), não pulam', () => {
+        const squad = src('./Squad.tsx');
+        expect(squad).toContain('<CountUp to={avg} />');
+        expect(squad).toMatch(/<CountUp to=\{chem\} format=/);
+    });
 });

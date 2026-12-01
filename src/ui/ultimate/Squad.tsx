@@ -16,6 +16,7 @@ import {
 } from '../../store/ultimate/ultimate';
 import { useCardModal } from '../card-modal';
 import { Coach } from '../coach/Coach';
+import { CountUp } from '../components/CountUp';
 import { FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
 import { MonIcon } from '../components/MonIcon';
@@ -34,14 +35,21 @@ function TeamCard({ u }: { u: UltimateSave }) {
     const chem = chemTotal(chemistry(home.lineup, FORMATIONS[u.team.formation].slots, [], home.bench));
     return (
         <section className="panel bc-surface bc-stripe ut-teamcard" aria-live="polite">
-            <b className="ut-teamcard-ovr cb-num">{avg}</b>
+            {/* os números rolam até o novo depois de uma troca (pulavam direto, 85 → 82) */}
+            <b className="ut-teamcard-ovr cb-num">
+                <CountUp to={avg} />
+            </b>
             <span>
                 <span className="bc-lbl">{t('ultimate.teamcard.ovr')}</span>
-                <b>{t('ultimate.home.chem', { n: chem, max: STARTERS * 3 })}</b>
+                <b>
+                    <CountUp to={chem} format={(n) => t('ultimate.home.chem', { n, max: STARTERS * 3 })} />
+                </b>
             </span>
             <span className="ut-teamcard-str">
                 <span className="bc-lbl">{t('ultimate.teamcard.str')}</span>
-                <b className="cb-num">{Math.round(teamStrength(home))}</b>
+                <b className="cb-num">
+                    <CountUp to={Math.round(teamStrength(home))} />
+                </b>
             </span>
         </section>
     );
