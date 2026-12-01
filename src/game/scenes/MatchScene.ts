@@ -177,7 +177,7 @@ import { COURTS, WOOD } from '../court-themes';
 import { EventBus } from '../EventBus';
 import { blinkSchedule, evolutionView, RIVAL_EVO_MS } from '../evolution-view';
 import { FlatEllipse } from '../flat-ellipse';
-import { makeGorro, placeGorro } from '../gorro-quadra';
+import { GORRO_JSON, GORRO_URL, makeGorro, placeGorro } from '../gorro-quadra';
 import { drawStars, drawStatusIcon, dust, effectWord, readableColor, shockwave } from '../hit-fx';
 import {
     hurtSecondsAt,
@@ -1014,6 +1014,9 @@ export class MatchScene extends Phaser.Scene {
         for (const id of [...this.allSpecies(), ...this.ceremonySpecies()]) preloadSpecies(this, id);
         // Natal: o gorro (o mesmo dos treinadores e do logo) no time campeão, na foto do título
         if (natalOn && this.md.ceremony) this.load.image('gorro', 'assets/ui/gorro.png');
+        // gorro das cartas Evento de Natal: onde fica a cabeça em cada quadro (só com carta de Natal em campo)
+        if ((this.md.setups ?? []).some((t) => [...t.lineup, ...t.bench].some(isNatalCard)))
+            this.load.json(GORRO_JSON, GORRO_URL);
         // o Sit de quem perdeu (fim de jogo): o atlas extra, como a Sala (~3 KB cada)
         for (const p of this.md.result.finalRoster) preloadExtra(this, skinOf(p.speciesId, p.shiny));
         preloadMoveFx(this);
@@ -1919,9 +1922,19 @@ export class MatchScene extends Phaser.Scene {
         }
     }
 
-    /** O gorro na cabeça, no quadro de agora; na evolução e na cerimônia do título (ela põe o gorro dela), some. */
+    /**
+     * O gorro na cabeça, no quadro de agora, em toda animação. Some só na evolução e em quem ganha o gorro da cerimônia
+     * do título (um gorro só).
+     */
     private placeGorros() {
-        for (const v of this.players) if (v.gorro) placeGorro(v.gorro, v.sprite, v.speciesId, !v.evolving && !this.cer);
+        for (const v of this.players)
+            if (v.gorro)
+                placeGorro(
+                    v.gorro,
+                    v.sprite,
+                    v.speciesId,
+                    !v.evolving && !this.cer?.actors.some((a) => a.v === v && a.hat),
+                );
     }
 
     private placeArrow(view: PlayerView, x: number, y: number, depth: number) {

@@ -1427,23 +1427,25 @@ export function runDevDemo() {
         }
         return;
     }
-    // ?demo=gorro: Pikachu e Charizard com a carta Evento de Natal (de gorro na partida) e Charmander comum (sem gorro)
+    // ?demo=gorro: o time todo de carta Evento de Natal (de gorro na partida, cabeças difíceis: asa, garra, chifre) e
+    // um Charmander comum no banco (sem gorro)
     if (demo === 'gorro') {
         store.newRun('Demo FC', 'gorro');
         const run = useGame.getState().run!;
         const rng = new Rng('gorro', 'demo');
         const natal: Special = { kind: 'evento', type: 'Ice', event: NATAL_EVENT };
-        const lineup = [143, 4, 25, 68, 6].map((id) => {
+        const picks = [143, 12, 25, 99, 6, 4].map((id) => {
             const p = createInstance(id, rng);
-            return id === 25 || id === 6 ? { ...p, special: natal } : p;
+            return id === 4 ? p : { ...p, special: natal };
         });
+        const lineup = picks.slice(0, 5);
         useGame.setState({
             run: {
                 ...run,
                 formation: '1-2-1',
-                picks: lineup,
+                picks,
                 lineup: lineup.map((p) => p.uid),
-                bench: [],
+                bench: [picks[5].uid],
                 captainUid: lineup[3].uid,
                 draftRound: 7,
                 status: 'lineup',

@@ -1,14 +1,27 @@
 import type Phaser from 'phaser';
-import { gorroAt } from '../ui/ambientes/Gorro';
 import { type GorroTipo, gorroRects } from '../ui/ambientes/gorro-pixel';
 
 /**
  * Gorro de Natal na partida, só na carta Evento de Natal (`isNatalCard`): o mesmo gorro em pixel dos menus
- * (`gorro-pixel.ts`), na âncora da espécie (`gorro-ancoras.json`) e seguindo a cabeça quadro a quadro
- * (`gorro-quadros.json`: Idle, Pose e Walk). As folhas do campo têm os mesmos quadros das do menu.
- * ponytail: nas animações sem a cabeça seguida (chute, passe, dor, comemoração) o gorro some; seguir elas pede ler os
- * atlas do campo no `scripts/build-gorro-quadros.ts` (fase 2).
+ * (`gorro-pixel.ts`), na âncora da espécie (`gorro-ancoras.json`, as 151) e seguindo a cabeça quadro a quadro em
+ * TODAS as animações da quadra e da folha extra (andar, chute, passe, carga, dor, tropeço, comemorações, Sit do fim
+ * de jogo): `public/assets/field/gorro.json`, de `scripts/build-gorro-quadros.ts`. A cena só carrega o arquivo com
+ * carta de Natal em campo (`GORRO_JSON`, ~1 MB fora do bundle).
  */
+export const GORRO_JSON = 'gorro-quadra';
+export const GORRO_URL = 'assets/field/gorro.json';
+/** id → desenho e, por animação e linha (direção), [x0, y0, espelho0, x1, ...]: o canto do gorro em px do quadro. */
+type Quadra = Record<string, { t: GorroTipo; a: Record<string, number[][]> }>;
+
+/** Onde vai o gorro no quadro `i` da linha `row` da animação, em px do quadro; null sem dado. */
+export function gorroQuadra(data: Quadra | undefined, speciesId: number, anim: string, row: number, i: number) {
+    const sp = data?.[speciesId];
+    const rows = sp?.a[anim];
+    const r = rows?.[row] ?? rows?.[0];
+    if (!sp || !r || r.length < 3) return null;
+    const k = (i % (r.length / 3)) * 3;
+    return { tipo: sp.t, flip: r[k + 2] === 1, x: r[k], y: r[k + 1] };
+}
 function texture(scene: Phaser.Scene, tipo: GorroTipo, flip: boolean) {
     const key = `gorro-${tipo}${flip ? '-f' : ''}`;
     if (scene.textures.exists(key)) return key;
@@ -33,7 +46,7 @@ export const makeGorro = (scene: Phaser.Scene) =>
 
 /**
  * Põe o gorro na cabeça do sprite, no quadro que ele mostra agora (nome do quadro `Anim/linha/i`), na escala, na
- * inclinação e na transparência dele, logo acima dele. Sem âncora ou sem a cabeça seguida nesse quadro, some.
+ * inclinação e na transparência dele, logo acima dele. Sem o arquivo carregado ou sem a espécie, some.
  */
 export function placeGorro(
     hat: Phaser.GameObjects.Image,
@@ -42,7 +55,8 @@ export function placeGorro(
     show = true,
 ) {
     const [anim, row, i] = String(sprite.frame.name).split('/');
-    const p = show && sprite.visible ? gorroAt(speciesId, Number(row), anim, Number(i)) : null;
+    const data = hat.scene.cache.json.get(GORRO_JSON) as Quadra | undefined;
+    const p = show && sprite.visible ? gorroQuadra(data, speciesId, anim, Number(row), Number(i)) : null;
     if (!p) {
         hat.setVisible(false);
         return;

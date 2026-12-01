@@ -11,8 +11,8 @@ import './natal.css';
  * (`src/game/gorro-quadra.ts`). Cada pixel do gorro é um pixel do sprite (a mesma escala inteira, `css`). A âncora
  * é por espécie e por direção
  * (`src/data/gorro-ancoras.json`, revisada na galeria `?lab=gorro`) e o gorro acompanha a cabeça quadro a quadro
- * (`src/data/gorro-quadros.json`, de `scripts/build-gorro-quadros.ts`). Sem âncora revisada, sem gorro: Butterfree,
- * Magikarp, Tauros e Pinsir (cabeça escondida atrás de asa, chifre ou corcova) ficam sem.
+ * (`src/data/gorro-quadros.json`, de `scripts/build-gorro-quadros.ts`). As 151 espécies têm âncora desde 01/12 (as
+ * 112 novas saíram da 1ª linha larga da cabeça e as de asa, garra ou cauda no alto foram acertadas à mão).
  */
 export const ancoraOf = (id: number): Ancora | undefined => (ANCORAS as Record<string, Ancora>)[id];
 
