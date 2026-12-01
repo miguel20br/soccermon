@@ -37,6 +37,12 @@ import './ultimate.css';
 import { backTarget } from '../back-nav';
 
 const TABS: UtTab[] = ['home', 'play', 'club', 'shop', 'goals'];
+/**
+ * O segmento do Clube (Elenco, Cartas, Pendentes) lembrado enquanto o jogo está aberto, como os filtros das Cartas: a
+ * volta da partida monta o Time Ultimate de novo e o Clube reabria no Elenco.
+ */
+let lastSeg: ClubSeg = 'squad';
+
 const TAB_ICON: Record<UtTab, HudIconKind> = {
     home: 'stadium',
     play: 'play',
@@ -58,7 +64,11 @@ export function Ultimate() {
     // entra sempre no Início (o destaque e o número na aba já avisam dos pacotes; retorno de 09/11)
     // (a volta da partida do Draft abre na aba Jogar, no Draft)
     const [tab, setTab] = useState<UtTab>(() => (draftBack.on ? 'play' : 'home'));
-    const [seg, setSeg] = useState<ClubSeg>('squad');
+    const [seg, setSegNow] = useState<ClubSeg>(lastSeg);
+    const setSeg = (s: ClubSeg) => {
+        lastSeg = s;
+        setSegNow(s);
+    };
     // virou a temporada (ou a partida aberta acabou): zera o modo e guarda o legado
     const roll = useGame((s) => s.ultimateSeason);
     const n = seasonN(now);

@@ -41,4 +41,10 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(src('./Club.tsx')).toContain('const { actions, sheets } = useCardActions(onSquad);');
         expect(src('../styles.css')).toMatch(/\.modal-actions\.has-main > \.k-chip \{[^}]*min-height: 44px;/);
     });
+
+    it('a volta da partida reabre o Clube no segmento em que o jogador estava (não no Elenco)', () => {
+        const ut = src('./Ultimate.tsx');
+        expect(ut).toContain('useState<ClubSeg>(lastSeg)');
+        expect(ut).toMatch(/const setSeg = \(s: ClubSeg\) => \{\s+lastSeg = s;/);
+    });
 });
