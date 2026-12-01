@@ -352,7 +352,7 @@ export function LineupEditor({
     dimOf,
     noSynergies,
     lying,
-    takerList,
+    quickPick,
 }: {
     title: string;
     formation: FormationId;
@@ -399,8 +399,11 @@ export function LineupEditor({
     noSynergies?: boolean;
     /** Quadra deitada também fora do celular deitado (o PC do Time Ultimate: a quadra larga no meio). */
     lying?: boolean;
-    /** Time Ultimate: o cobrador numa lista (como o capitão) que fecha ao escolher, no lugar das setas. */
-    takerList?: boolean;
+    /**
+     * Time Ultimate: escolha única fecha a folha (tática, formação, cobrador), e o cobrador vem numa lista (como o
+     * capitão) no lugar das setas.
+     */
+    quickPick?: boolean;
 }) {
     const [selected, setSelected] = useState<SlotRef | null>(null);
     const [detail, setDetail] = useState<string | null>(null);
@@ -603,29 +606,34 @@ export function LineupEditor({
                         label={`${t('team.lineup.tactic')}: ${d.common.tactic[tactic]}`}
                         title={t('match.coach.style')}
                     >
-                        <div className="vt-pick">
-                            <div className="vt-grid vt-tactics">
-                                {(Object.keys(TACTIC_LABEL) as Tactic[]).map((tc) => (
-                                    <button
-                                        key={tc}
-                                        type="button"
-                                        className={`bc-tile${tactic === tc ? ' on' : ''}`}
-                                        aria-pressed={tactic === tc}
-                                        disabled={locked}
-                                        onClick={() => onTactic(tc)}
-                                    >
-                                        <HudIcon kind={tc} />
-                                        <span>
-                                            <b>{d.common.tactic[tc]}</b>
-                                            <small>{d.match.coach.styleShort[tc]}</small>
-                                        </span>
-                                    </button>
-                                ))}
+                        {(close) => (
+                            <div className="vt-pick">
+                                <div className="vt-grid vt-tactics">
+                                    {(Object.keys(TACTIC_LABEL) as Tactic[]).map((tc) => (
+                                        <button
+                                            key={tc}
+                                            type="button"
+                                            className={`bc-tile${tactic === tc ? ' on' : ''}`}
+                                            aria-pressed={tactic === tc}
+                                            disabled={locked}
+                                            onClick={() => {
+                                                onTactic(tc);
+                                                if (quickPick) close();
+                                            }}
+                                        >
+                                            <HudIcon kind={tc} />
+                                            <span>
+                                                <b>{d.common.tactic[tc]}</b>
+                                                <small>{d.match.coach.styleShort[tc]}</small>
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+                                <p className="tactic-desc vt-fade" key={tactic}>
+                                    {d.team.lineup.tacticDesc[tactic]} {t('team.lineup.canChange')}
+                                </p>
                             </div>
-                            <p className="tactic-desc vt-fade" key={tactic}>
-                                {d.team.lineup.tacticDesc[tactic]} {t('team.lineup.canChange')}
-                            </p>
-                        </div>
+                        )}
                     </SheetRow>
                     <SheetRow
                         className="vt-row"
@@ -634,30 +642,35 @@ export function LineupEditor({
                         hint={!!rivalFormation && hasEdge(formation, rivalFormation) && <EdgeMark />}
                         title={t('team.lineup.formation')}
                     >
-                        <div className="vt-pick">
-                            <div className="vt-grid vt-formations">
-                                {(Object.keys(FORMATIONS) as FormationId[]).map((id) => (
-                                    <button
-                                        key={id}
-                                        type="button"
-                                        className={`bc-tile${formation === id ? ' on' : ''}`}
-                                        aria-pressed={formation === id}
-                                        disabled={locked}
-                                        title={formationText(id, lang).description}
-                                        onClick={() => onFormation(id)}
-                                    >
-                                        <FormationDiagram id={id} />
-                                        <span>
-                                            <b>{formationText(id, lang).name}</b>
-                                            <FormationIdentity
-                                                id={id}
-                                                edge={!!rivalFormation && hasEdge(id, rivalFormation)}
-                                            />
-                                        </span>
-                                    </button>
-                                ))}
+                        {(close) => (
+                            <div className="vt-pick">
+                                <div className="vt-grid vt-formations">
+                                    {(Object.keys(FORMATIONS) as FormationId[]).map((id) => (
+                                        <button
+                                            key={id}
+                                            type="button"
+                                            className={`bc-tile${formation === id ? ' on' : ''}`}
+                                            aria-pressed={formation === id}
+                                            disabled={locked}
+                                            title={formationText(id, lang).description}
+                                            onClick={() => {
+                                                onFormation(id);
+                                                if (quickPick) close();
+                                            }}
+                                        >
+                                            <FormationDiagram id={id} />
+                                            <span>
+                                                <b>{formationText(id, lang).name}</b>
+                                                <FormationIdentity
+                                                    id={id}
+                                                    edge={!!rivalFormation && hasEdge(id, rivalFormation)}
+                                                />
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </SheetRow>
                     <SheetRow
                         className="vt-row"
@@ -688,7 +701,7 @@ export function LineupEditor({
                                 </p>
                                 <div className="corner-taker">
                                     <h3>{t('team.lineup.cornerTaker')}</h3>
-                                    {takerList ? (
+                                    {quickPick ? (
                                         <ul className="ut-slot-list">
                                             {[{ inst: undefined, role: undefined, passing: 0 }, ...cornerField].map(
                                                 (f) => {

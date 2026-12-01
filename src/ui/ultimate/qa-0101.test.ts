@@ -25,9 +25,9 @@ describe('auditoria do Clube (0.10.1)', () => {
     });
 
     it('cobrador de escanteio numa lista como a do capitão (no lugar das setas), que fecha ao escolher', () => {
-        expect(src('./Squad.tsx')).toMatch(/\n\s+takerList\n/);
+        expect(src('./Squad.tsx')).toMatch(/\n\s+quickPick\n/);
         const lineup = src('../screens/Lineup.tsx');
-        expect(lineup).toMatch(/takerList \? \(\s+<ul className="ut-slot-list">/);
+        expect(lineup).toMatch(/quickPick \? \(\s+<ul className="ut-slot-list">/);
         expect(lineup).toMatch(/onCorner\(\{ cornerTakerUid: uid \|\| null \}\);\s+close\(\);/);
         expect(src('../kit/controls.tsx')).toContain("typeof children === 'function' ? children(close) : children");
     });
@@ -46,5 +46,12 @@ describe('auditoria do Clube (0.10.1)', () => {
         const ut = src('./Ultimate.tsx');
         expect(ut).toContain('useState<ClubSeg>(lastSeg)');
         expect(ut).toMatch(/const setSeg = \(s: ClubSeg\) => \{\s+lastSeg = s;/);
+    });
+
+    it('capitão, tática e formação: escolheu, a folha fecha (sem o toque a mais no X)', () => {
+        expect(src('./Squad.tsx')).toMatch(/setTeam\(\{ captainUid: uid \}\);\s+close\(\);/);
+        const lineup = src('../screens/Lineup.tsx');
+        expect(lineup).toMatch(/onTactic\(tc\);\s+if \(quickPick\) close\(\);/);
+        expect(lineup).toMatch(/onFormation\(id\);\s+if \(quickPick\) close\(\);/);
     });
 });

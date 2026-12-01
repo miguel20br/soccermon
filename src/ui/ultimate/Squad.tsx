@@ -154,7 +154,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 focusUid={shown === null ? null : (lineup[shown]?.uid ?? null)}
                 dimOf={lit.size ? (inst) => !lit.has(inst.uid) : undefined}
                 noSynergies
-                takerList
+                quickPick
                 lying={wide}
                 lead={
                     <>
@@ -213,31 +213,36 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                                 }
                                 title={t('ultimate.team.captain')}
                             >
-                                <ul className="ut-slot-list">
-                                    {order.slice(0, STARTERS).map((uid, i) => {
-                                        const c = byUid.get(uid)!;
-                                        const on = uid === capUid;
-                                        return (
-                                            <li key={uid}>
-                                                <button
-                                                    type="button"
-                                                    className={`ut-slot-row ut-cap-pick${on ? ' on' : ''}`}
-                                                    aria-pressed={on}
-                                                    disabled={!!u.live}
-                                                    onClick={() => setTeam({ captainUid: uid })}
-                                                >
-                                                    <MonIcon id={c.speciesId} shiny={c.shiny} />
-                                                    <span>{name(uid)}</span>
-                                                    <small className="ut-slot-pos">
-                                                        {d.common.posShort[FORMATIONS[u.team.formation].slots[i]]}
-                                                    </small>
-                                                    <b className="cb-num">{viewInstance(c).overall}</b>
-                                                    {on ? <HudIcon kind="armband" /> : <i aria-hidden />}
-                                                </button>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
+                                {(close) => (
+                                    <ul className="ut-slot-list">
+                                        {order.slice(0, STARTERS).map((uid, i) => {
+                                            const c = byUid.get(uid)!;
+                                            const on = uid === capUid;
+                                            return (
+                                                <li key={uid}>
+                                                    <button
+                                                        type="button"
+                                                        className={`ut-slot-row ut-cap-pick${on ? ' on' : ''}`}
+                                                        aria-pressed={on}
+                                                        disabled={!!u.live}
+                                                        onClick={() => {
+                                                            setTeam({ captainUid: uid });
+                                                            close();
+                                                        }}
+                                                    >
+                                                        <MonIcon id={c.speciesId} shiny={c.shiny} />
+                                                        <span>{name(uid)}</span>
+                                                        <small className="ut-slot-pos">
+                                                            {d.common.posShort[FORMATIONS[u.team.formation].slots[i]]}
+                                                        </small>
+                                                        <b className="cb-num">{viewInstance(c).overall}</b>
+                                                        {on ? <HudIcon kind="armband" /> : <i aria-hidden />}
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                )}
                             </SheetRow>
                         </section>
                     </>
