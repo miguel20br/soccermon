@@ -66,6 +66,8 @@ export const home = {
         /** Letreiro de LED do Estádio, rolando sem parar (o fim emenda no começo). */
         ledDaily: 'COPA DO DIA NOVA',
         ledNatal: 'COPA DE NATAL {dd}/{mm}',
+        /** Evento de Natal (07/12 a 05/01): no lugar da Semana do tipo. */
+        ledNatalEvent: 'EVENTO DE NATAL ATÉ {dd}/{mm}',
         ledChamp: 'CAMPEÕES DA {cup} · {club}',
         ledNeon: 'SEMANA FORA DA LEI',
         /** Cronômetro da Noite Neon (ui/tema.ts): `left` = "2d 14h", "5h 32min". */

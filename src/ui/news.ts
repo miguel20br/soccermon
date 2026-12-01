@@ -1,7 +1,7 @@
-import { ESPECIAL_EVENT, ESPECIAL_SPECIES } from '../engine/specials';
+import { ESPECIAL_EVENT, ESPECIAL_SPECIES, NATAL_EVENT } from '../engine/specials';
 import { dict, typeName } from '../i18n';
 import type { Lang } from '../i18n/lang';
-import { dailyDay, weekEvent } from '../store/daily';
+import { dailyDay, NATAL_WEEKS, weekEvent } from '../store/daily';
 import { utNow } from '../store/ultimate/clock';
 
 /**
@@ -87,6 +87,24 @@ const ymd = (d: Date) =>
  */
 export function weekCard(now = utNow()): NewsCard {
     const type = weekEvent(new Date(now));
+    if (type === NATAL_EVENT) {
+        // Evento de Natal: um cartão só pro evento inteiro (07/12 a 05/01), com a arte de Gelo da carta
+        const [, mm, dd] = NATAL_WEEKS.to.split('-');
+        return {
+            id: `evento-${NATAL_EVENT}`,
+            date: NATAL_WEEKS.from,
+            until: NATAL_WEEKS.to,
+            title: { pt: 'Evento de Natal', en: 'Christmas Event' },
+            text: {
+                pt: `Cartas Evento de Natal podem sair no draft, até ${dd}/${mm}`,
+                en: `Christmas Event cards can turn up in the draft, until ${mm}/${dd}`,
+            },
+            art: 'evento',
+            type: 'Ice',
+            to: 'estadio',
+            cta: { pt: 'Jogar uma copa', en: 'Play a cup' },
+        };
+    }
     // segunda e domingo do dia de Brasília (meio-dia local: a data não escorrega no fuso do aparelho)
     const d = new Date(`${dailyDay(new Date(now))}T12:00:00`);
     const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));

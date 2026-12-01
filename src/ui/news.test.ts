@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ESPECIAL_EVENT, weeklyEventType } from '../engine/specials';
+import { ESPECIAL_EVENT, NATAL_EVENT, weeklyEventType } from '../engine/specials';
 import { mergeProfileUnlocks } from '../store/missions';
 import { DEFAULT_PROFILE } from '../store/profile';
 import { activeNews, NEWS, NEXT_NEWS, type NewsCard, unseenNews, weekCard, withSeen } from './news';
@@ -48,6 +48,17 @@ describe('evento da semana', () => {
         // semana nova, evento novo: outro id (o pontinho acende de novo)
         expect(weekCard(at('2026-12-01T15:00:00Z')).id).not.toBe(c.id);
         expect(weekCard(at('2026-11-29T15:00:00Z')).id).toBe(c.id);
+    });
+
+    it('Evento de Natal (07/12 a 05/01): um cartão só pro evento inteiro, com a arte de Gelo', () => {
+        const c = weekCard(at('2026-12-07T15:00:00Z'));
+        expect(c.id).toBe(`evento-${NATAL_EVENT}`);
+        expect(weekCard(at('2027-01-05T15:00:00Z')).id).toBe(c.id);
+        expect([c.date, c.until, c.type]).toEqual(['2026-12-07', '2027-01-05', 'Ice']);
+        expect(c.title.pt).toBe('Evento de Natal');
+        expect(c.text.pt).toContain('05/01');
+        expect(c.text.en).toContain('01/05');
+        expect(weekCard(at('2026-12-06T15:00:00Z')).id).not.toBe(c.id);
     });
 
     it('Semana Fora da Lei (16 a 22/11/2026): o cartão fala da lista, não de um tipo', () => {

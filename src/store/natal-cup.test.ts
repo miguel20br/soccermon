@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildCupOpponents } from '../engine/cup';
+import { NATAL_EVENT } from '../engine/specials';
 import { dailyDay, dailyEventType } from './daily';
 import { isNatalCup, natalCupWon, natalOpponents } from './natal-cup';
 
@@ -10,7 +11,7 @@ describe('Copa de Natal', () => {
         expect(isNatalCup(day('2026-12-25T23:59:00-03:00'), false)).toBe(true);
         expect(isNatalCup(day('2026-12-23T23:59:00-03:00'), false)).toBe(false);
         expect(isNatalCup(day('2026-12-26T00:00:00-03:00'), false)).toBe(false);
-        expect(dailyEventType('2026-12-24')).toBe('Ice');
+        expect(dailyEventType('2026-12-24')).toBe(NATAL_EVENT); // a carta Evento de Natal, como no resto do evento
     });
     it('rivais de Gelo e Snorlax capitão na final, igual pra todo mundo', () => {
         const seed = 'dia-20261224';

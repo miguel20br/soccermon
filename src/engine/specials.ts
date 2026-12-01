@@ -52,6 +52,12 @@ export const ESPECIAL_EVENT = 'especial';
  */
 export const NATAL_EVENT = 'natal-2026';
 export const isNatalCard = (inst: Pick<PokemonInstance, 'special'>) => inst.special?.event === NATAL_EVENT;
+/**
+ * Evento de Natal no draft, na recompensa e no Mercado (07/12 a 05/01, `weekEvent`): a mesma carta do UT (tipo Gelo na
+ * arte e a edição de Natal), sorteada em qualquer espécie com esta chance.
+ */
+// PROVISÓRIO: Miguel decide (a chance e quais espécies: qualquer uma, como no UT, ou só as de Gelo)
+export const NATAL_CHANCE = EVENT_CHANCE;
 export const ESPECIAL_SPECIES: readonly number[] = [107, 106, 68, 9, 53, 52, 24, 110, 101, 78, 130, 123, 99, 57];
 
 /** Ícones: espécie → título da carta. */
@@ -151,7 +157,9 @@ export function rollSpecial(inst: PokemonInstance, eventType: string | null): Po
     const rng = new Rng(inst.uid, 'special');
     const icon = ICONS[inst.speciesId];
     if (icon && rng.chance(ICON_CHANCE)) return { ...inst, special: { kind: 'icone', title: icon } };
-    if (eventType === ESPECIAL_EVENT) {
+    if (eventType === NATAL_EVENT) {
+        if (rng.chance(NATAL_CHANCE)) return { ...inst, special: { kind: 'evento', type: 'Ice', event: NATAL_EVENT } };
+    } else if (eventType === ESPECIAL_EVENT) {
         if (ESPECIAL_SPECIES.includes(inst.speciesId) && rng.chance(EVENT_CHANCE))
             return { ...inst, special: { kind: 'evento', event: ESPECIAL_EVENT } };
     } else if (eventType && species(inst.speciesId).types.includes(eventType) && rng.chance(EVENT_CHANCE)) {

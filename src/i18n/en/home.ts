@@ -63,6 +63,7 @@ export const home: typeof pt = {
         skip: 'Tap to skip',
         ledDaily: 'NEW DAILY CUP',
         ledNatal: 'CHRISTMAS CUP {mm}/{dd}',
+        ledNatalEvent: 'CHRISTMAS EVENT UNTIL {mm}/{dd}',
         ledChamp: '{cup} CHAMPIONS · {club}',
         ledNeon: 'OUTLAW WEEK',
         neonEnds: 'OUTLAW WEEK · ends in {left}',

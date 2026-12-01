@@ -2,8 +2,9 @@ import { ENGINE_VERSION } from '../engine/config';
 import { SPECIES, species } from '../engine/data';
 import { createInstance, type PokemonInstance } from '../engine/instance';
 import { Rng } from '../engine/rng';
-import { ESPECIAL_EVENT, weeklyEventType } from '../engine/specials';
+import { ESPECIAL_EVENT, NATAL_EVENT, weeklyEventType } from '../engine/specials';
 import { isNatalCup } from './natal-cup';
+import { EVENTS } from './ultimate/rules';
 
 /**
  * Copa do Dia: a mesma copa (draft e rivais) pra todo mundo no dia, 1 tentativa, estilo Wordle. O dia vira à meia-noite
@@ -37,10 +38,26 @@ export const ESPECIAL_WEEK = { from: '2026-11-16', to: '2026-11-22' };
 const inEspecial = (day: string) => day >= ESPECIAL_WEEK.from && day <= ESPECIAL_WEEK.to;
 
 /**
- * Evento da Copa do Dia: o da semana do dia (meio-dia local, pra data não escorregar de fuso), ou a semana especial.
+ * Evento de Natal (dias de Brasília, inclusive): a janela do evento do Time Ultimate (`natal-2026`, 07/12/2026 a
+ * 05/01/2027), no lugar do tipo da semana. A Copa de Natal (24 e 25/12) cai dentro dela (e o `?natal=copa` das prévias
+ * também a leva).
+ */
+const natal = EVENTS.find((e) => e.id === NATAL_EVENT);
+export const NATAL_WEEKS = natal
+    ? { from: dailyDay(new Date(natal.start)), to: dailyDay(new Date(natal.end - 1)) }
+    : { from: '', to: '' };
+const inNatal = (day: string) => day >= NATAL_WEEKS.from && day <= NATAL_WEEKS.to;
+
+/**
+ * Evento da Copa do Dia: o da semana do dia (meio-dia local, pra data não escorregar de fuso), ou a semana especial, ou
+ * o Evento de Natal.
  */
 export const dailyEventType = (day: string): string =>
-    isNatalCup(day) ? 'Ice' : inEspecial(day) ? ESPECIAL_EVENT : weeklyEventType(new Date(`${day}T12:00:00`));
+    inNatal(day) || isNatalCup(day)
+        ? NATAL_EVENT
+        : inEspecial(day)
+          ? ESPECIAL_EVENT
+          : weeklyEventType(new Date(`${day}T12:00:00`));
 
 /**
  * Evento de agora (draft, Mercado, letreiro, notícia): o mesmo do dia de Brasília (`dailyEventType`), em qualquer fuso.

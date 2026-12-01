@@ -1,10 +1,10 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
-import { ESPECIAL_EVENT } from '../../engine/specials';
+import { ESPECIAL_EVENT, NATAL_EVENT } from '../../engine/specials';
 import { typeName } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { ligaTeaser } from '../../league/rules';
 import { isFirstVisit } from '../../store/coach';
-import { dailyDay, weekEvent } from '../../store/daily';
+import { dailyDay, NATAL_WEEKS, weekEvent } from '../../store/daily';
 import { resumeScreenOf, seedFromUrl, useGame } from '../../store/game-store';
 import type { CupMode } from '../../store/long-cup';
 import { isNatalCup } from '../../store/natal-cup';
@@ -202,12 +202,16 @@ export function Stands({
     const ev = weekEvent();
     const left = useTimeLeft();
     // Semana Fora da Lei: o nome com o cronômetro numa entrada só (a semana do tipo fica desligada nela, `weekEvent`)
+    // Evento de Natal: o nome e o último dia (o letreiro ao lado já conta os gols do Desafio de Natal)
+    const [, endM, endD] = NATAL_WEEKS.to.split('-');
     const week = (
-        ev === ESPECIAL_EVENT
-            ? left
-                ? t('home.amb.neonEnds', { left })
-                : t('home.eventEspecial')
-            : t('home.eventWeek', { type: typeName(ev) })
+        ev === NATAL_EVENT
+            ? t('home.amb.ledNatalEvent', { dd: endD, mm: endM })
+            : ev === ESPECIAL_EVENT
+              ? left
+                  ? t('home.amb.neonEnds', { left })
+                  : t('home.eventEspecial')
+              : t('home.eventWeek', { type: typeName(ev) })
     ).toUpperCase();
     // `led`: o letreiro de outra tela (a Copa do Dia escreve o dia nele)
     // notícia, não a lista de modos: a Copa do Dia de hoje ainda não jogada e a Liga que está pra abrir

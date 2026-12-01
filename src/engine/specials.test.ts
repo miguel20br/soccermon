@@ -8,11 +8,34 @@ import {
     ESPECIAL_EVENT,
     ESPECIAL_SPECIES,
     EVENT_CHANCE,
+    isNatalCard,
+    NATAL_CHANCE,
+    NATAL_EVENT,
     rollSpecial,
     SPECIAL_BONUS,
     specialBonus,
     themeTypeOf,
 } from './specials';
+
+describe('Evento de Natal no draft', () => {
+    it('a carta é a do UT (tipo Gelo na arte, marca do Natal), em qualquer espécie, na chance do Natal', () => {
+        const rng = new Rng('natal');
+        let n = 0;
+        let hits = 0;
+        // Charmander, Pikachu, Snorlax e Lapras: Gelo ou não
+        for (const id of [4, 25, 143, 131])
+            for (let i = 0; i < 1500; i++) {
+                const inst = rollSpecial(createInstance(id, rng), NATAL_EVENT);
+                n++;
+                if (inst.special?.kind === 'evento') {
+                    hits++;
+                    expect(inst.special).toEqual({ kind: 'evento', type: 'Ice', event: NATAL_EVENT });
+                    expect(isNatalCard(inst)).toBe(true);
+                }
+            }
+        expect(Math.abs(hits / n - NATAL_CHANCE)).toBeLessThan(0.015);
+    });
+});
 
 describe('Semana Fora da Lei: Evento por lista de espécies', () => {
     it('a lista aprovada (14 espécies, ids da Dex)', () => {

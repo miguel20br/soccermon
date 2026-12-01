@@ -5,7 +5,7 @@ vi.mock('idb-keyval', () => ({ get: async () => undefined, set: async () => {}, 
 
 import { ENGINE_VERSION } from '../engine/config';
 import { buildCupOpponents } from '../engine/cup';
-import { ESPECIAL_EVENT, EVENT_TYPES, weeklyEventType } from '../engine/specials';
+import { ESPECIAL_EVENT, EVENT_TYPES, NATAL_EVENT, weeklyEventType } from '../engine/specials';
 import {
     bestDailyStreak,
     type DailyEntry,
@@ -40,6 +40,22 @@ const entry = (day: string, patch: Partial<DailyEntry> = {}): DailyEntry => ({
     done: false,
     champion: false,
     ...patch,
+});
+
+describe('Evento de Natal (07/12/2026 a 05/01/2027, Brasília)', () => {
+    it('entra à 00:00 de 07/12 e sai à 00:00 de 06/01 em Brasília, no lugar do tipo da semana', () => {
+        expect(weekEvent(new Date('2026-12-07T02:59:00Z'))).not.toBe(NATAL_EVENT); // domingo 06, 23:59
+        expect(weekEvent(new Date('2026-12-07T03:00:00Z'))).toBe(NATAL_EVENT);
+        expect(weekEvent(new Date('2027-01-06T02:59:00Z'))).toBe(NATAL_EVENT); // terça 05, 23:59
+        expect(weekEvent(new Date('2027-01-06T03:00:00Z'))).toBe(weeklyEventType(new Date('2027-01-06T12:00:00')));
+    });
+
+    it('a Copa do Dia usa o mesmo evento, Copa de Natal (24 e 25/12) inclusive', () => {
+        expect(dailyEventType('2026-12-06')).toBe(weeklyEventType(new Date('2026-12-06T12:00:00')));
+        for (const d of ['2026-12-07', '2026-12-24', '2026-12-25', '2027-01-05'])
+            expect(dailyEventType(d)).toBe(NATAL_EVENT);
+        expect(dailyEventType('2027-01-06')).not.toBe(NATAL_EVENT);
+    });
 });
 
 describe('Semana Fora da Lei (16 a 22/11/2026, Brasília)', () => {
