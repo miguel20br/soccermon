@@ -53,8 +53,8 @@
         dt: 44.0,
         d1: [44.3, 45.5],
         pkPose: 45.55,
-        d2: [46.8, 48.1],
-        mkPeito: 47.75,
+        d2: [46.8, 47.7],
+        mkPeito: 47.85,
         d3: [49.2, 51.4],
         volta: 51.5,
         passa: [51.75, 52.25, 52.75], // na frente do Psyduck, do Snorlax e do Slowpoke
@@ -69,9 +69,9 @@
         th3Fala: [59.8, 63.0],
         thCaixa: [63.2, 66.2], // a caixa-Ditto: "Melhor presente do ano." (só o laço mexe)
         vazia: 66.2, // a roda vazia, as luzes apagadas, o Slowpoke com o presente no colo
-        slFala: [68.2, 70.4], // "…ah. Sou eu."
-        final: 70.8, // tela final: a caixa-Ditto pula do lado da árvore
-        fim: 74.6,
+        slFala: [68.0, 71.3], // "Tô começando a achar que esse presente é pra mim."
+        final: 71.7, // tela final: a caixa-Ditto pula do lado da árvore
+        fim: 75.5,
     };
     T.TH = [T.th1, T.thD, T.thMk, T.th2, T.th3, T.thCaixa];
     if (typeof window !== 'undefined') window.TEMPOS = T;

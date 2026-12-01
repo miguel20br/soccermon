@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Vestiário do Pallet FC, ep. 3 "Amigo secreto" (9:16, 74,6 s, 01/12/2026; vai ao ar sex 04/12 19h nas contas BR e EN).
+  Vestiário do Pallet FC, ep. 3 "Amigo secreto" (9:16, 75,5 s, 01/12/2026; vai ao ar sex 04/12 19h nas contas BR e EN).
   Roteiro v4 do Miguel (~/Vídeos/soccermon-postar/vestiario-03/roteiro-v4.md; falas EN da v3 com as trocas da v4).
   O molde é o do ep. 2 (vestiario-bolas): mockumentary, talking heads com corte seco, câmera parada, olhar na lente e a
   trilha parada (só o zumbido da sala), tarja NOME · POSIÇÃO só na primeira aparição, sem plateia. O vestiário ganhou o
@@ -56,6 +56,10 @@
 .sub { position: absolute; left: 30px; width: 1020px; bottom: 310px; z-index: 50; text-align: center; font-size: 70px; line-height: 1.15; letter-spacing: 3px; text-wrap: balance;
   color: #f8f8f0; -webkit-text-stroke: 20px #0e1430; paint-order: stroke fill; text-shadow: 0 10px 0 #0e1430; }
 .sub.grito { font-size: 104px; color: #ffcb05; }
+/* quem fala na roda: o nome pequeno em cima da legenda, na cor da tarja */
+.sub.roda { left: 140px; width: 800px; }
+.sub .quem { display: block; width: max-content; margin: 0 auto 16px; padding: 6px 18px 2px; background: #ffcb05; color: #0e1430; font-size: 40px; line-height: 1.2;
+  letter-spacing: 3px; -webkit-text-stroke: 0; text-shadow: 0 6px 0 rgb(0 0 0 / 35%); border: 6px solid #0e1430; border-radius: 10px; transform: rotate(-2deg); }
 /* a tarja NOME · POSIÇÃO */
 .nome { position: absolute; left: 40px; top: 300px; z-index: 50; display: flex; align-items: stretch; transform: rotate(-2deg); }
 .nome b { padding: 10px 24px; background: #ffcb05; color: #0e1430; font-size: 62px; letter-spacing: 3px; border: 8px solid #0e1430; border-radius: 14px 0 0 14px; }
@@ -111,8 +115,8 @@
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="74.6">
-  <div id="cena" class="clip" data-start="0" data-duration="74.6">
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="75.5">
+  <div id="cena" class="clip" data-start="0" data-duration="75.5">
     <div id="vest" class="cena set"><div id="cam" class="camada"><div class="parede"></div><div class="piso"></div><div class="tapete"></div><div class="lousa" id="lousa"></div></div></div>
     <div id="th" class="cena th">
       <div class="fundo" id="fundo-calmo"><div class="camada" id="fc"></div></div>
@@ -124,7 +128,7 @@
   </div>
   <div class="flash" id="flash"></div>
   <!-- a trilha inteira (música, efeitos, vozes e o zumbido da sala), igual nas duas línguas: trilha.mjs -->
-  <audio id="a-trilha" class="clip" src="midia/som/amigo-14.wav" data-start="0" data-duration="74.6" data-media-start="0"></audio>
+  <audio id="a-trilha" class="clip" src="midia/som/amigo-14.wav" data-start="0" data-duration="75.5" data-media-start="0"></audio>
 
   <script>
     const { div, ator, anim, quadro, estouro, flash, telaFinal, piscada, bola } = C;
@@ -147,7 +151,7 @@
         d1: 'Meu amigo secreto é muito bonito...', d2: '...muito forte...', d3: '...e consegue se transformar em qualquer um!',
         de: 'DE: DITTO', para: 'PARA: DITTO',
         ps3: 'Pelo menos ninguém brigou, não é mesmo?',
-        caixa: 'Melhor presente do ano.', sl: '...ah. Sou eu.',
+        caixa: 'Melhor presente do ano.', sl: 'Tô começando a achar que esse presente é pra mim.',
         cargo: { ps: 'TÉCNICO', dt: 'CORINGA', pk: 'ALA', mk: 'CAPITÃO', sn: 'GOLEIRO', sl: 'FIXO' },
         tag: 'Temos que chutar!', selo: 'grátis no navegador<br>fan game sem fins lucrativos', credito: 'Música original: Soccermon',
       },
@@ -163,7 +167,7 @@
         d1: 'My Secret Santa is really handsome...', d2: '...really strong...', d3: '...and can turn into anyone!',
         de: 'FROM: DITTO', para: 'TO: DITTO',
         ps3: 'Well, at least nobody fought, right?',
-        caixa: 'Best gift ever.', sl: "...oh. It's me.",
+        caixa: 'Best gift ever.', sl: "I'm starting to think this gift is for me.",
         cargo: { ps: 'COACH', dt: 'WILDCARD', pk: 'WINGER', mk: 'CAPTAIN', sn: 'GOALKEEPER', sl: 'DEFENDER' },
         tag: "Gotta kick 'em all!", selo: 'free in your browser<br>non-profit fan game', credito: 'Original music: Soccermon',
       },
@@ -409,9 +413,10 @@
     };
 
     // ---------- legenda e tarja ----------
-    const legenda = (pai, txt, t0, t1, cls = '') => {
+    const legenda = (pai, txt, t0, t1, cls = '', quem = '') => {
       const d = div(pai, `sub ${cls}`);
-      d.textContent = txt;
+      if (quem) div(d, 'quem').textContent = quem;
+      d.append(txt);
       op(d, 0, false);
       op(d, t0);
       op(d, t1, false);
@@ -486,7 +491,7 @@
 
     // ---------- a roda (U aberto pra câmera): Pikachu e Ditto na frente, Magikarp e Slowpoke no meio, Psyduck e Snorlax
     //            atrás, a árvore entre os dois de trás ----------
-    const LUGAR = { pk: [390, 1420, 7.5], mk: [210, 1230, 7], ps: [370, 1110, 6.5], sn: [720, 1110, 6.5], sl: [875, 1230, 8], dt: [700, 1420, 8.5] };
+    const LUGAR = { pk: [390, 1420, 7.5], mk: [210, 1230, 7], ps: [370, 1110, 6.5], sn: [720, 1110, 6.5], sl: [895, 1245, 8], dt: [700, 1420, 8.5] };
     const IDS = { pk: 25, mk: 129, ps: 54, sn: 143, sl: 79, dt: 132 };
     const R = {};
     for (const [k, [x, y, e]] of Object.entries(LUGAR)) {
@@ -765,12 +770,13 @@
     // 17–23 · PIKACHU: a dica; a roda pensa ("?"); punch-in no Magikarp: pulinho no lugar, a ficha cai ("!"), levanta
     //         orgulhoso; a 2ª medalha voa do Pikachu e pendura do outro lado
     // ====================================================================================================
-    plano(T.pk);
+    plano(T.pk, [PK.x, PK.y - 110], 900, 2.4); // a câmera em quem fala; a reação vem no aberto
     {
       salto(PK, T.pk + 0.05, 40, 0.35);
       P(PK, T.pk, 'Idle', 0, { vel: 0.8 });
       tarja(VEST, 'PIKACHU', TX.cargo.pk, T.pk + 0.15, T.pkFala[1] - 0.2);
-      legenda(VEST, TX.pk, ...T.pkFala);
+      legenda(VEST, TX.pk, ...T.pkFala, 'roda', 'PIKACHU');
+      plano(T.pensa);
       // os outros olham pro Pikachu enquanto ele fala
       todosOlham(PK.x, PK.y, T.pk + 0.25, ['pk']);
       // a roda pensa: "?" em cima de cada um, as cabeças viram pros lados
@@ -832,11 +838,12 @@
     // ====================================================================================================
     // 27–31,6 · MAGIKARP: a dica; todo mundo olha pro Psyduck (com a mão na cabeça); a prancheta nova
     // ====================================================================================================
-    plano(T.mk);
+    plano(T.mk, [164, MK.y - 100], 850, 3.3); // o Pikachu fica fora do quadro (só a beira), longe do texto da legenda
     {
       salto(MK, T.mk + 0.05, 40, 0.35);
       P(MK, T.mk, 'Idle', 0, { vel: 0.8 });
-      legenda(VEST, TX.mk, ...T.mkFala);
+      legenda(VEST, TX.mk, ...T.mkFala, 'roda', 'MAGIKARP');
+      plano(T.mkFala[1]);
       todosOlham(MK.x, MK.y, T.mk + 0.25, ['mk']);
       // o Psyduck já com a mão na cabeça desde o meio da fala
       P(PS, T.mkFala[0] + 0.8, 'Charge', 0, { vel: 0.5 });
@@ -905,14 +912,15 @@
     // 36,6–44 · SNORLAX: a dica ("…muito… tranquilo…") e dorme em pé; a roda vira pro Slowpoke, que olha pro nada;
     //            grilo; o presente escorrega da mão do Snorlax e rola até o pé do Slowpoke, que não se mexe
     // ====================================================================================================
-    plano(T.sn);
+    plano(T.sn, [690, SN.y - 120], 800, 3.6); // o Snorlax em cima da legenda; o Ditto abaixo dela e o Slowpoke na beira
     {
       tl.to(SN.corpo, { keyframes: [{ scaleY: 0.9, scaleX: 1.08, duration: 0.15, ease: 'power2.out' }, { scaleY: 1.08, scaleX: 0.95, y: -24, duration: 0.25, ease: 'power2.out' }, { scaleY: 1, scaleX: 1, y: 0, duration: 0.2, ease: 'power2.in' }] }, T.sn);
       P(SN, T.sn + 0.2, 'Idle', 0, { vel: 0.5 });
-      tarja(VEST, 'SNORLAX', TX.cargo.sn, T.sn + 0.15, T.snFala2 + 0.4);
+      tarja(VEST, 'SNORLAX', TX.cargo.sn, T.sn + 0.15, T.snFala2 + 0.4, 110);
       todosOlham(SN.x, SN.y, T.sn + 0.3, ['sn']);
-      legenda(VEST, TX.sn1, T.snFala1, T.snFala2);
-      legenda(VEST, TX.sn2, T.snFala2, T.snFalaFim);
+      legenda(VEST, TX.sn1, T.snFala1, T.snFala2, 'roda', 'SNORLAX');
+      legenda(VEST, TX.sn2, T.snFala2, T.snFalaFim, 'roda', 'SNORLAX');
+      plano(T.snFalaFim);
       // dorme em pé: o quadro 0 (olho fechado), cabeça pendendo, Z
       P(SN, T.snDorme, 'Idle', 0, { parado: 0 });
       tl.to(SN.corpo, { rotation: 4, duration: 0.6, ease: 'sine.inOut' }, T.snDorme);
@@ -942,7 +950,7 @@
     //          peito, ele passa direto), "…qualquer um!"; a volta na roda (cada um estica a mão e ele segue), senta e
     //          se entrega o presente; a roda de boca aberta; vira caixa (BOING) com a etiqueta
     // ====================================================================================================
-    plano(T.dt);
+    plano(T.dt, [620, 1330], 1000, 2.2);
     // onde o Ditto para na frente de cada um (por dentro da roda, sem tapar ninguém)
     const PARADA = new Map([[PK, [540, 1420]], [MK, [485, 1235]], [PS, [520, 1170]], [SN, [600, 1200]], [SL, [725, 1290]]]);
     const NA_FRENTE = (a) => PARADA.get(a);
@@ -954,9 +962,9 @@
       gsap.set(presDt.el, { zIndex: 6 });
       P(DT, T.dt, 'Idle', 0, { vel: 0.6 });
       todosOlham(DT.x, DT.y, T.dt + 0.2, ['dt', 'sn']);
-      legenda(VEST, TX.d1, ...T.d1);
-      legenda(VEST, TX.d2, ...T.d2);
-      legenda(VEST, TX.d3, ...T.d3);
+      legenda(VEST, TX.d1, ...T.d1, 'roda', 'DITTO');
+      legenda(VEST, TX.d2, ...T.d2, 'roda', 'DITTO');
+      legenda(VEST, TX.d3, ...T.d3, 'roda', 'DITTO');
       /** Anda de (x, y) atual até `p`, de t0 a t1, no Walk na direção certa. */
       let pos = [DT.x, DT.y];
       const anda = (p, t0, t1) => {
@@ -971,7 +979,7 @@
       P(DT, T.pkPose, 'Idle', 6, { vel: 0.7 });
       // punch-in nos dois: o Pikachu faz pose, o Ditto passa direto; volta pro aberto
       plano(T.pkPose - 0.05, [465, 1330], 1000, 2.2);
-      plano(T.d2[0]);
+      plano(T.d2[0], [500, 1260], 950, 2.2);
       salto(PK, T.pkPose + 0.05, 34, 0.3);
       P(PK, T.pkPose, 'Pose', 0, { loop: false });
       P(PK, T.pkPose + 1.0, 'Idle', 2, { vel: 0.7 });
@@ -980,7 +988,8 @@
       P(DT, T.d2[0] + 0.3, 'Idle', 4, { vel: 0.7 });
       // 2ª dica: o Magikarp estufa o peito com as duas medalhas; o Ditto passa direto (vai pra frente do Psyduck)
       plano(T.mkPeito - 0.05, [350, 1150], 950, 2.2);
-      plano(T.d3[0]);
+      plano(T.d3[0], [610, 1090], 820, 2.8);
+      plano(T.volta);
       tl.to(MK.corpo, { scaleY: 1.12, scaleX: 1.12, duration: 0.2, ease: 'back.out(3)' }, T.mkPeito);
       P(MK, T.mkPeito, 'Idle', 0, { vel: 0.7 });
       for (const [dx, dt] of [[-30, 0.05], [45, 0.2]]) {
