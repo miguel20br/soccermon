@@ -1,9 +1,11 @@
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from 'react';
+import type { PokemonInstance } from '../../engine/instance';
 import { walkoutLast } from '../../game/walkout-plan';
 import { useT } from '../../i18n/react';
 import { OPEN_FICHAS } from '../../store/ultimate/rules';
 import type { PackKind, PackOpen } from '../../store/ultimate/ultimate';
 import { CardPack, isBigCard, packLookOf } from '../components/CardPack';
+import { DITTO_REVEAL_MS, DittoMask, meltDittos } from '../components/DittoMask';
 import { FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
 import { MomentStage } from '../kit/MomentStage';
@@ -115,7 +117,17 @@ export function UtPackMoment({
     // rasgou: a dica de rasgar apaga na hora (o leque ainda está abrindo, o revealed vem depois)
     const [torn, setTorn] = useState(false);
     const tear = useTear();
+    // Continuar/Guardar com um Ditto ainda disfarçado: ele derrete primeiro (um 2º toque não espera)
+    const wait = useRef(0);
+    const afterDitto = (go: () => void) => {
+        clearTimeout(wait.current);
+        if (meltDittos(tear.props.ref.current)) wait.current = window.setTimeout(go, DITTO_REVEAL_MS);
+        else go();
+    };
     const acts = packActs(at, packs.length, revealed, walkHere >= 0 && walk !== 'done');
+    const face = (inst: PokemonInstance, repeat: boolean) => (
+        <FutCard inst={inst} ribbon={repeat ? t('ultimate.packs.repeat') : t('ultimate.packs.fresh')} />
+    );
     const fresh = pack.repeat.filter((r) => !r).length;
     const repeats = open.packs.reduce((n, p) => n + p.repeat.filter(Boolean).length, 0);
     return (
@@ -148,10 +160,12 @@ export function UtPackMoment({
                                     i === walkHere ? (walk === 'done' ? ' k-pop' : ' walk-held') : ''
                                 }`}
                             >
-                                <FutCard
-                                    inst={c}
-                                    ribbon={repeat ? t('ultimate.packs.repeat') : t('ultimate.packs.fresh')}
-                                />
+                                {/* a carta do walkout já tem o momento dela: o Ditto disfarçado é só no leque */}
+                                {i === walkHere ? (
+                                    face(c, repeat)
+                                ) : (
+                                    <DittoMask inst={c} render={(inst) => face(inst, repeat)} />
+                                )}
                             </div>
                         ))}
                     </div>
@@ -172,21 +186,27 @@ export function UtPackMoment({
                         <button
                             type="button"
                             className="btn confirm big ut-pack-keep"
-                            onClick={() => {
-                                setAt(at + 1);
-                                setRevealed(false);
-                            }}
+                            onClick={() =>
+                                afterDitto(() => {
+                                    setAt(at + 1);
+                                    setRevealed(false);
+                                })
+                            }
                         >
                             {t('ultimate.stack.goOn')}
                         </button>
                     ) : (
                         <>
                             {open.full && <p className="ut-sum-full">{t('ultimate.stack.full')}</p>}
-                            <button type="button" className="btn confirm big ut-pack-keep" onClick={onClose}>
+                            <button
+                                type="button"
+                                className="btn confirm big ut-pack-keep"
+                                onClick={() => afterDitto(onClose)}
+                            >
                                 {t('ultimate.packs.keep')}
                             </button>
                             {repeats > 0 && (
-                                <button type="button" className="btn ghost" onClick={onPending}>
+                                <button type="button" className="btn ghost" onClick={() => afterDitto(onPending)}>
                                     {t('ultimate.stack.toPending', { n: repeats })}
                                 </button>
                             )}

@@ -14,7 +14,8 @@ import { SPONSOR_IDS } from '../../engine/sponsors';
 import { isProtectedMove, teachMove } from '../../engine/tm';
 import { useT } from '../../i18n/react';
 import { type CareerSeal, type DexEntry, EMPTY_ENTRY } from '../../store/profile';
-import { PackArt } from '../components/CardPack';
+import { CardPack, PackArt } from '../components/CardPack';
+import { DittoMask, dittoDisguise } from '../components/DittoMask';
 import { FormationBoard } from '../components/FormationBoard';
 import { FoulCard } from '../components/FoulCard';
 import { FutCard } from '../components/FutCard';
@@ -403,6 +404,16 @@ function CurrentCards({ onExit }: { onExit: () => void }) {
                         ))}
                     </div>
                 </section>
+                <section className="panel" id="ditto">
+                    <h2>Ditto disfarçado no pacote</h2>
+                    <p className="tactic-desc">
+                        O Ditto sai do pacote como outro Pokémon do mesmo metal, com os olhinhos de ponto do Ditto, e
+                        fica disfarçado até você tocar na carta: aí derrete em roxo e vira o Ditto. Vale no Time
+                        Ultimate, no draft, na recompensa e no Mercado. Toque no pacote pra abrir; pular a abertura
+                        mostra o Ditto direto; Repetir fecha de novo.
+                    </p>
+                    <DittoReplay />
+                </section>
                 <section className="panel" id="patrocinios">
                     <h2>Patrocínios (Mercado da Copa rápida) · proposta pro ok do Miguel</h2>
                     <p className="tactic-desc">
@@ -625,6 +636,40 @@ function FoulReplay() {
             <FoulCard kind="forgiven" />
             <FoulCard kind="yellow" />
             <FoulCard kind="red" remaining={4} />
+            <button type="button" className="btn small" onClick={() => setN(n + 1)}>
+                Repetir
+            </button>
+        </div>
+    );
+}
+
+/** O pacote do Ditto disfarçado: seis Dittos com seis disfarces diferentes (a semente do disfarce é o uid). */
+const DITTO_PACK = (() => {
+    const out: PokemonInstance[] = [];
+    const seen = new Set<number>();
+    for (let k = 0; out.length < 6 && k < 200; k++) {
+        const d = { ...sample(132), uid: `galeria-ditto-${k}` };
+        const id = dittoDisguise(d).speciesId;
+        if (!seen.has(id)) {
+            seen.add(id);
+            out.push(d);
+        }
+    }
+    return out;
+})();
+function DittoReplay() {
+    const [n, setN] = useState(0);
+    return (
+        <div key={n} className="cg-ditto">
+            <CardPack sealed look="" label="Pacote" revealKey="ditto">
+                <div className="k-pick3" style={{ '--k-n': DITTO_PACK.length } as React.CSSProperties}>
+                    {DITTO_PACK.map((c) => (
+                        <div key={c.uid} className="cpack-card">
+                            <DittoMask inst={c} render={(inst) => <FutCard inst={inst} />} />
+                        </div>
+                    ))}
+                </div>
+            </CardPack>
             <button type="button" className="btn small" onClick={() => setN(n + 1)}>
                 Repetir
             </button>

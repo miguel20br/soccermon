@@ -90,9 +90,12 @@ export function CardPack({
     useEffect(() => {
         if (sealed && autoOpen) onOpen?.();
     }, []);
+    // pulou (toque no meio do leque ou "reduzir movimento"): sem `.is-played`, o Ditto já aparece sem disfarce (DittoMask)
+    const [skipped, setSkipped] = useState(false);
     const [lastKey, setLastKey] = useState(revealKey);
     if (lastKey !== revealKey) {
         setLastKey(revealKey);
+        setSkipped(false);
         setPhase(sealed ? (phase === 'closed' ? 'closed' : 'flip') : 'opening');
     }
     const stageRef = useRef<HTMLDivElement>(null);
@@ -137,6 +140,7 @@ export function CardPack({
                 (c) => c.dataset.cry && (c.classList.contains('big') || c.classList.contains('walk')),
             );
             if (big) cryOf(big);
+            setSkipped(true);
             setPhase('done');
             return;
         }
@@ -209,14 +213,17 @@ export function CardPack({
         if (phase === 'closed') {
             onOpen?.();
             setPhase('opening');
-        } else setPhase('done');
+        } else {
+            setSkipped(true);
+            setPhase('done');
+        }
     };
     const showPack = phase === 'closed' || phase === 'opening';
 
     return (
         <div
             ref={stageRef}
-            className={`cpack-stage is-${phase}${phase === 'opening' || phase === 'flip' ? ' is-revealing' : ''}${compact ? ' cpack-compact' : ''}`}
+            className={`cpack-stage is-${phase}${phase === 'opening' || phase === 'flip' ? ' is-revealing' : ''}${phase === 'done' && !skipped ? ' is-played' : ''}${compact ? ' cpack-compact' : ''}`}
             style={{ '--o': `${tm.open}ms` } as CSSProperties}
         >
             {children}

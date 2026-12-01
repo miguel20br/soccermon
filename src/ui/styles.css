@@ -7150,6 +7150,75 @@ p.muted.center a {
         transform: scale(1) rotate(60deg);
     }
 }
+/* a carta do walkout fica escondida no leque até o momento dela (Mercado, recompensa e UT) */
+.walk-held {
+    visibility: hidden;
+}
+/* Ditto disfarçado (DittoMask.tsx): o disfarce fica por cima, com os olhinhos do Ditto, enquanto o pacote abre e depois
+   de pousar (`.is-played`), até o toque (`.is-melt`): derrete em roxo e o Ditto sobe da gosma. Pulou a abertura ou
+   "reduzir movimento" = sem `.is-played`, o disfarce some e fica o Ditto. --ditto = o roxo do Épico (rarity.ts) */
+.ditto-swap {
+    --ditto: #a45cff;
+    display: grid;
+}
+.ditto-swap > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+}
+.ditto-mask {
+    z-index: 1;
+    visibility: hidden;
+    pointer-events: none;
+    transform-origin: 50% 100%;
+}
+:is(.is-revealing, .is-played) .ditto-swap .ditto-mask {
+    visibility: visible;
+}
+/* por baixo, o Ditto de verdade recebe o toque (opacidade 0 ainda é tocável; visibility não seria) */
+:is(.is-revealing, .is-played) .ditto-swap:not(.is-melt) .ditto-real {
+    opacity: 0;
+}
+.ditto-swap.is-melt .ditto-mask {
+    animation: ditto-melt 0.5s ease-in both;
+}
+.ditto-swap.is-melt .ditto-real {
+    transform-origin: 50% 100%;
+    animation: ditto-in 0.45s 0.2s var(--ease-pop) both;
+}
+@keyframes ditto-melt {
+    0% {
+        opacity: 1;
+        filter: none;
+        transform: none;
+    }
+    25% {
+        opacity: 1;
+        filter: brightness(1.8) drop-shadow(0 0 14px var(--ditto));
+        transform: scale(1.04);
+    }
+    55% {
+        opacity: 1;
+        filter: grayscale(1) sepia(1) hue-rotate(220deg) saturate(4) drop-shadow(0 0 10px var(--ditto));
+        transform: scale(1.1, 0.7);
+    }
+    100% {
+        opacity: 0;
+        filter: grayscale(1) sepia(1) hue-rotate(220deg) saturate(4);
+        transform: scale(1.25, 0.08);
+    }
+}
+@keyframes ditto-in {
+    from {
+        opacity: 0;
+        filter: drop-shadow(0 0 16px var(--ditto)) brightness(1.5);
+        transform: scale(1.15, 0.2);
+    }
+    to {
+        opacity: 1;
+        filter: none;
+        transform: none;
+    }
+}
 
 /* ---------- tecido entre os momentos (varredura de animação, 16/10) ---------- */
 /* tela nova entra com um fade curto (só opacidade: transform num pai quebraria os modais "fixed"). Só onde não há View
