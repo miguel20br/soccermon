@@ -15,4 +15,12 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(squad).not.toContain('u.team.captainUid}');
         expect(src('./Club.tsx')).toMatch(/captain=\{c\.uid === capUid\}/);
     });
+
+    it('Trocar, Banco e Ver carta fecham a folha do titular antes de abrir a sua (nada de folha em cima de folha)', () => {
+        const squad = src('./Squad.tsx');
+        expect(squad).toMatch(/const fromWhy = \(go: \(\) => void\) => \(\) => \{\s+if \(!wide\) setFocus\(null\);/);
+        expect(squad).toContain('onClick={fromWhy(() => setSlot(i))}');
+        expect(squad).toContain('onClick={fromWhy(() => setBenchFor(i))}');
+        expect(squad).toMatch(/onClick=\{fromWhy\(\(\) =>\s+openCard\(/);
+    });
 });

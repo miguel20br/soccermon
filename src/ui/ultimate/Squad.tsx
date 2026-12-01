@@ -96,19 +96,17 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
         if (!wide && focus !== i)
             document.querySelector('.ut-panel .vt-board')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     };
+    // celular: Trocar, Banco e Ver carta fecham a folha do titular antes de abrir a sua (folha em cima de folha
+    // deixava a de baixo aberta, já com o Pokémon que entrou)
+    const fromWhy = (go: () => void) => () => {
+        if (!wide) setFocus(null);
+        go();
+    };
     const whyActions = (i: number) => {
         const p = lineup[i];
         return (
             <>
-                <button
-                    type="button"
-                    className="btn small"
-                    disabled={!!u.live}
-                    onClick={() => {
-                        if (!wide) setFocus(null);
-                        setSlot(i);
-                    }}
-                >
+                <button type="button" className="btn small" disabled={!!u.live} onClick={fromWhy(() => setSlot(i))}>
                     <HudIcon kind="reroll" />
                     {t('ultimate.why.swap')}
                 </button>
@@ -116,7 +114,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                     type="button"
                     className="btn small"
                     disabled={!!u.live || order.length <= STARTERS}
-                    onClick={() => setBenchFor(i)}
+                    onClick={fromWhy(() => setBenchFor(i))}
                 >
                     <HudIcon kind="prev" />
                     {t('ultimate.why.bench')}
@@ -124,7 +122,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 <button
                     type="button"
                     className="btn small"
-                    onClick={() => openCard(p, { position: roles[i], captain: p.uid === capUid })}
+                    onClick={fromWhy(() => openCard(p, { position: roles[i], captain: p.uid === capUid }))}
                 >
                     <HudIcon kind="cards" />
                     {t('ultimate.why.card')}
