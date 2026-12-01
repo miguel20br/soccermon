@@ -6,6 +6,7 @@
  * Uso: scripts/pesado.sh npx tsx scripts/balance/ut-assimetria.ts --n 200 [--niveis] [--so base,espelho]
  *   --n       partidas por fase (3 fases: a linha tem 3n partidas)
  *   --niveis  roda os 4 níveis (senão só o Normal)
+ *   --nivel   só estes níveis (ex.: dificil,mestre)
  * Ressalva: o "jogador" aqui é o robô: não toca no golpe máximo nem pede tempo, como quem joga sem a beira da quadra.
  */
 
@@ -24,6 +25,7 @@ import {
     fillTeam,
     homeTeam,
     isKeeperSpecies,
+    matchRival,
     newUltimate,
     openPack,
     outcomeOf,
@@ -35,6 +37,7 @@ import {
 const args = process.argv.slice(2);
 const N = Number(args[args.indexOf('--n') + 1]) || 200;
 const ALL_LEVELS = args.includes('--niveis');
+const LEVEL_ONLY = args.includes('--nivel') ? (args[args.indexOf('--nivel') + 1].split(',') as Level[]) : null;
 const ONLY = args.includes('--so') ? args[args.indexOf('--so') + 1].split(',') : null;
 const SAVES = 20;
 const NOW = Date.UTC(2026, 11, 1);
@@ -66,11 +69,14 @@ function clone(t: TeamSetup, tag: string): TeamSetup {
 }
 
 type Pair = { home: TeamSetup; rival: TeamSetup };
-/** `rival` chega como `ultimateRival` devolve (sem técnico); `home` como `homeTeam`. */
+/**
+ * `rival` chega como `ultimateRival` devolvia antes da opção 1 (sem técnico nem torcida); `raw` é o que ele devolve
+ * hoje (com a torcida gravada); `home` como `homeTeam`.
+ */
 type Variant = {
     id: string;
     label: string;
-    make: (home: TeamSetup, rival: TeamSetup, u: UltimateSave, lv: Level) => Pair;
+    make: (home: TeamSetup, rival: TeamSetup, u: UltimateSave, lv: Level, raw: TeamSetup) => Pair;
 };
 
 const coached = (r: TeamSetup) => cupRival(r, true);
@@ -86,7 +92,7 @@ const withCaptain = (t: TeamSetup): TeamSetup => ({
 const capped = (v: Variant): Variant => ({
     id: `cap+${v.id}`,
     label: `Capitão escalado + ${v.label}`,
-    make: (home, r, u, lv) => v.make(withCaptain(home), r, u, lv),
+    make: (home, r, u, lv, raw) => v.make(withCaptain(home), r, u, lv, raw),
 });
 /** Mesmo clube, alvo de força deslocado (opção de conserto: mexer no LEVEL_GAP). */
 const shifted = (d: number) => (home: TeamSetup, _r: TeamSetup, u: UltimateSave, lv: Level) => ({
@@ -232,6 +238,20 @@ const VARIANTS: Variant[] = [
             return { home, rival: { ...p.rival, manualSubs: true } };
         },
     },
+    // aplicadas (opção 1, 01/12/2026): o caminho do jogo, `ultimateRival` + `matchRival`, como o chute faz
+    {
+        id: 'jogo',
+        label: 'No jogo (opção 1: rival sem técnico + torcida)',
+        make: (home, _r, _u, _lv, raw) => ({ home, rival: matchRival(raw) }),
+    },
+    {
+        id: 'jogo+2',
+        label: 'No jogo + alvo +2 (Difícil +6, Mestre +10)',
+        make: (home, _r, u, lv) => ({
+            home,
+            rival: matchRival(ultimateRival(u.salt, u.played, lv, teamStrength(home) + 2)),
+        }),
+    },
 ];
 
 for (const v of [...VARIANTS]) VARIANTS.push(capped(v));
@@ -250,8 +270,9 @@ function run(v: Variant, level: Level) {
             // `played` muda o rival sorteado: cada partida pega um clube diferente, como no jogo
             const u = { ...stageSaves[si][i % SAVES], played: i };
             const home0 = homeTeam(u, 'Eu', 0);
-            const rival0 = ultimateRival(u.salt, i, level, teamStrength(home0));
-            const { home, rival } = v.make(home0, rival0, u, level);
+            const raw = ultimateRival(u.salt, i, level, teamStrength(home0));
+            const { coach: _c, crowd: _t, ...rival0 } = raw;
+            const { home, rival } = v.make(home0, rival0, u, level, raw);
             const flip = i % 2 === 1;
             const m = runMatch(FUTSAL_5, flip ? rival : home, flip ? home : rival, `${stage.label}-${level}-${i}`, {
                 snapshots: false,
@@ -276,7 +297,7 @@ console.log('| Variante | Nível | V | E | D | V−D | Gols | Força rival − s
 console.log('|---|---|---|---|---|---|---|---|---|');
 for (const v of VARIANTS) {
     if (ONLY && !ONLY.includes(v.id)) continue;
-    for (const level of ALL_LEVELS ? LEVELS : (['normal'] as Level[])) {
+    for (const level of LEVEL_ONLY ?? (ALL_LEVELS ? LEVELS : (['normal'] as Level[]))) {
         const t0 = Date.now();
         const r = run(v, level);
         console.log(
