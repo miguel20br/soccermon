@@ -1,6 +1,10 @@
 # Novidades
 
-## 0.10.1 · Ditto disfarçado, loja no Duelo e metas na partida (2026-12-07)
+## 0.10.1 · Evento de Natal, Ditto disfarçado e loja no Duelo (2026-12-07)
+
+### Natal (de 07/12 a 05/01)
+- Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair no draft, na recompensa e no Mercado da Copa e da Rota
+- Cartas Evento de Natal jogam a partida de gorro (nos 39 Pokémon que usam gorro nos menus)
 
 ### Cartas e pacotes
 - O Ditto sai do pacote disfarçado de outro Pokémon do mesmo metal, com os olhinhos de ponto do Ditto, e fica disfarçado até você tocar nele
@@ -12,6 +16,7 @@
 
 ### Time Ultimate
 - Aviso no canto da partida quando um gol seu avança o objetivo de gols ou a Evolução de quem marcou
+- Evoluir, Treinar ou Ver Evolução direto na ficha da carta do Clube
 
 ## 0.10.0 · Copa de Natal, sinergias secretas e menus novos (2026-11-30)
 

@@ -11,8 +11,15 @@ export const PATCH_NOTES: PatchNotes[] = [
     {
         version: '0.10.1',
         date: '2026-12-07',
-        title: 'Ditto disfarçado, loja no Duelo e metas na partida',
+        title: 'Evento de Natal, Ditto disfarçado e loja no Duelo',
         sections: [
+            {
+                title: 'Natal (de 07/12 a 05/01)',
+                lines: [
+                    'Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair no draft, na recompensa e no Mercado da Copa e da Rota',
+                    'Cartas Evento de Natal jogam a partida de gorro (nos 39 Pokémon que usam gorro nos menus)',
+                ],
+            },
             {
                 title: 'Cartas e pacotes',
                 lines: [
@@ -31,6 +38,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                 title: 'Time Ultimate',
                 lines: [
                     'Aviso no canto da partida quando um gol seu avança o objetivo de gols ou a Evolução de quem marcou',
+                    'Evoluir, Treinar ou Ver Evolução direto na ficha da carta do Clube',
                 ],
             },
         ],
@@ -3284,8 +3292,15 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
     {
         version: '0.10.1',
         date: '2026-12-07',
-        title: 'Disguised Ditto, Duel shop and goals during the match',
+        title: 'Christmas Event, disguised Ditto and Duel shop',
         sections: [
+            {
+                title: 'Christmas (Dec 7 to Jan 5)',
+                lines: [
+                    'Christmas Event in place of the type week: Christmas Event cards can turn up in the draft, the reward and the Market of the Cup and the Road',
+                    'Christmas Event cards play the match wearing a Santa hat (on the 39 Pokémon that wear it in the menus)',
+                ],
+            },
             {
                 title: 'Cards and packs',
                 lines: [
@@ -3304,6 +3319,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 title: 'Team Ultimate',
                 lines: [
                     'A note in the corner of the match when your goal moves the goals objective or the Evolution of the scorer',
+                    'Evolve, Train or See Evolution straight from the card sheet in the Club',
                 ],
             },
         ],
