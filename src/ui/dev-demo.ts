@@ -1306,6 +1306,8 @@ export function runDevDemo() {
         const q = new URLSearchParams(window.location.search);
         const sp = Number(q.get('sp') ?? 54);
         const shiny = q.get('shiny') === '1';
+        // &natal=1: o time todo de carta Evento de Natal (o gorro no chute e na comemoração)
+        const natal = q.get('natal') === '1';
         // &k=N: começa a busca na semente N (outro gol, quando o primeiro sai embolado)
         const k0 = Number(q.get('k') ?? 0);
         for (let k = k0; k < k0 + 400; k++) {
@@ -1315,6 +1317,7 @@ export function runDevDemo() {
             const lineup = [95, 68, sp, sp, sp].map((id) => ({
                 ...createInstance(id, rng),
                 ...(shiny ? { shiny } : {}),
+                ...(natal ? { special: { kind: 'evento', type: 'Ice', event: NATAL_EVENT } as Special } : {}),
             }));
             const run = {
                 ...base,
