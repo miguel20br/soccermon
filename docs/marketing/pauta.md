@@ -91,7 +91,7 @@ do link no TikTok, vídeo pronto 2 dias antes pra ele ver. Ele também quer um v
 | # | Quando | Série | O quê | Status |
 |---|---|---|---|---|
 | 24a | seg 30/11 ~16h | Teaser animado | "Quem acendeu o Natal?" (16,8 s): o Pikachu acende as luzes e chovem gorros | **no ar** nas 3 redes (TikTok refeito por causa da legenda) |
-| 24 | **ter 01/12 19h** (era seg 30/11) | Soccermon News #3 | a 0.10.0, v3 (tela limpa, Ditto na escada, caso Jigglypuff refeito); roteiro v3 aprovado 01/12 | em produção; ele revisa antes de agendar |
+| 24 | **ter 01/12 19h** (era seg 30/11) | Soccermon News #3 | a 0.10.0, v3 (tela limpa, Ditto na escada, caso Jigglypuff refeito); roteiro v3 aprovado 01/12 | **agendado** 01/12 pelo Buffer pras 19h, v4 108 s com as falas dele (TikTok 6b0f19b5a411b89602e3fefa, IG 6b0f19b6b1ec587c367f02da, YT 6b0f19b79167db00b2388b76); vídeo soccermon-midia/24-news-03.mp4 |
 | 25 | qua 02/12 19h | Lance da semana #3 | comemoração nova da Jigglypuff (gol e ela rabisca a cara do rival), 10–12 s | aprovado |
 | 26 | sex 04/12 19h | Vestiário do Pallet FC ep. 3 | **Amigo secreto:** o Ditto tira ele mesmo e se dá de presente; o Snorlax dorme na hora de entregar (mockumentary, 40–50 s) | roteiro v1 esperando o ok |
 | 27 | dom 06/12 19h | Teaser | "Amanhã começa o Evento de Natal" (cartas de Natal, Desafio, Copa de Natal), 10 s | aprovado |
