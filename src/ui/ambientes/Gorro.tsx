@@ -7,8 +7,9 @@ import './natal.css';
 
 /**
  * Gorro de Natal (docs/planos/natal.md) em pixel art, na cabeça do sprite do menu, só com o tema de Natal e só onde a
- * tela pede (`hat` no `FieldSprite`: capitão da Home, Arena, pódio). Nunca no campo da partida. Cada pixel do gorro
- * é um pixel do sprite (a mesma escala inteira, `css`). A âncora é por espécie e por direção
+ * tela pede (`hat` no `FieldSprite`: capitão da Home, Arena, pódio). Na partida, só a carta Evento de Natal
+ * (`src/game/gorro-quadra.ts`). Cada pixel do gorro é um pixel do sprite (a mesma escala inteira, `css`). A âncora
+ * é por espécie e por direção
  * (`src/data/gorro-ancoras.json`, revisada na galeria `?lab=gorro`) e o gorro acompanha a cabeça quadro a quadro
  * (`src/data/gorro-quadros.json`, de `scripts/build-gorro-quadros.ts`). Sem âncora revisada, sem gorro: Butterfree,
  * Magikarp, Tauros e Pinsir (cabeça escondida atrás de asa, chifre ou corcova) ficam sem.

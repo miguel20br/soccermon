@@ -9,6 +9,7 @@ import { maxFxType } from '../../engine/match';
 import { moveProfile } from '../../engine/moves';
 import type { LeaderId } from '../../engine/rival-coach';
 import type { MatchResult } from '../../engine/runners/batch-runner';
+import { isNatalCard } from '../../engine/specials';
 import {
     Action,
     FLAG_BUFF,
@@ -176,6 +177,7 @@ import { COURTS, WOOD } from '../court-themes';
 import { EventBus } from '../EventBus';
 import { blinkSchedule, evolutionView, RIVAL_EVO_MS } from '../evolution-view';
 import { FlatEllipse } from '../flat-ellipse';
+import { makeGorro, placeGorro } from '../gorro-quadra';
 import { drawStars, drawStatusIcon, dust, effectWord, readableColor, shockwave } from '../hit-fx';
 import {
     hurtSecondsAt,
@@ -733,6 +735,8 @@ interface PlayerView {
     stretched: boolean;
     /** Goleiro na área: a direção mostrada e quando ela trocou (histerese, `holdFacing`). */
     faceHold: FacingHold | null;
+    /** Gorro de Natal: só na carta Evento de Natal (`gorro-quadra.ts`). */
+    gorro: Phaser.GameObjects.Image | null;
 }
 
 /** Corpo inclinado (rad) e esticado (escala em x e y) num mergulho ou reação. */
@@ -744,6 +748,8 @@ const POSE_CHARGE_MS = 450;
 
 export class MatchScene extends Phaser.Scene {
     private md!: MatchSceneData;
+    /** Cartas Evento de Natal dos dois times (uid): elas jogam de gorro. */
+    private natalUids = new Set<string>();
     private snaps: MatchSnapshot[] = [];
     private matchEvents: MatchEvent[] = [];
     /** Sinergias secretas da partida: o lance (o mesmo objeto do evento) em que cada uma acontece pela 1ª vez. */
@@ -1118,9 +1124,14 @@ export class MatchScene extends Phaser.Scene {
         if (this.md.boards?.length) drawBoards(this, this.md.boards);
         if (natalOn && !this.md.reduceMotion) this.snowfall();
         ensureBallTexture(this);
+        this.natalUids = new Set(
+            (this.md.setups ?? []).flatMap((t) => [...t.lineup, ...t.bench].filter(isNatalCard).map((p) => p.uid)),
+        );
         for (const p of result.roster) {
             createSpeciesAnims(this, skinOf(p.speciesId, p.shiny));
-            this.players.push(this.createPlayerView(p.speciesId, p.team, p.name, p.shiny, p.captain));
+            const view = this.createPlayerView(p.speciesId, p.team, p.name, p.shiny, p.captain);
+            this.setGorro(view, this.natalUids.has(p.uid));
+            this.players.push(view);
         }
         for (const id of this.allSpecies()) createSpeciesAnims(this, id);
         for (const p of result.finalRoster) createExtraAnims(this, skinOf(p.speciesId, p.shiny));
@@ -1149,6 +1160,8 @@ export class MatchScene extends Phaser.Scene {
         this.updateUiScale();
         this.quality = this.registry.get('quality') as Quality | undefined;
         this.game.events.on(Phaser.Core.Events.PRE_RENDER, this.pixelGrid, this);
+        // depois do pixelGrid: o gorro vai no lugar já encaixado do sprite
+        this.game.events.on(Phaser.Core.Events.PRE_RENDER, this.placeGorros, this);
         this.game.events.on(Phaser.Core.Events.POST_RENDER, this.unsnap, this);
 
         EventBus.on('match:set-speed', this.onSpeed, this);
@@ -1192,6 +1205,7 @@ export class MatchScene extends Phaser.Scene {
             EventBus.off('match:replace', this.onReplace, this);
             this.scale.off('resize', onResize);
             this.game.events.off(Phaser.Core.Events.PRE_RENDER, this.pixelGrid, this);
+            this.game.events.off(Phaser.Core.Events.PRE_RENDER, this.placeGorros, this);
             this.game.events.off(Phaser.Core.Events.POST_RENDER, this.unsnap, this);
         };
         this.sys.events.once('shutdown', () => this.unbind?.());
@@ -1783,6 +1797,7 @@ export class MatchScene extends Phaser.Scene {
             tilt: 0,
             stretched: false,
             faceHold: null,
+            gorro: null,
         };
         this.refreshTint(view);
         // tocar no Pokémon abre o painel dele (src/ui/components/PlayerInspect.tsx) e pausa a partida
@@ -1895,6 +1910,20 @@ export class MatchScene extends Phaser.Scene {
     }
 
     /** Setinha do seu time: logo acima da cabeça (topo visível do sprite no Idle). */
+    /** Liga ou tira o gorro de Natal de um jogador (a carta que está em quadra é Evento de Natal?). */
+    private setGorro(view: PlayerView, on: boolean) {
+        if (on && !view.gorro) view.gorro = makeGorro(this);
+        else if (!on && view.gorro) {
+            view.gorro.destroy();
+            view.gorro = null;
+        }
+    }
+
+    /** O gorro na cabeça, no quadro de agora; na evolução e na cerimônia do título (ela põe o gorro dela), some. */
+    private placeGorros() {
+        for (const v of this.players) if (v.gorro) placeGorro(v.gorro, v.sprite, v.speciesId, !v.evolving && !this.cer);
+    }
+
     private placeArrow(view: PlayerView, x: number, y: number, depth: number) {
         if (!view.arrow) return;
         const h = view.sprite.frame.realHeight * view.sprite.scaleY;
@@ -3971,6 +4000,7 @@ export class MatchScene extends Phaser.Scene {
                 const at = { x: view.sprite.x, y: view.sprite.y };
                 createSpeciesAnims(this, skinOf(e.inSpeciesId, e.inShiny));
                 this.swapSpecies(view, e.inSpeciesId, e.in, e.inShiny);
+                this.setGorro(view, this.natalUids.has(e.inUid));
                 this.updateUiScale();
                 if (!silent) {
                     // quem sai anda até a lateral (perto do banco do time); quem entra sai de lá e vai para a quadra.

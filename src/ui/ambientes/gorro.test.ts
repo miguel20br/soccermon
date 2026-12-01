@@ -28,13 +28,15 @@ describe('gorro de Natal em pixel', () => {
         expect(gorroRects('longo', true).w).toBe(gorroRects('longo', false).w);
     });
 
-    it('toda espécie com âncora tem a cabeça seguida em cada quadro do Idle (rode scripts/build-gorro-quadros.ts)', () => {
+    it('toda espécie com âncora tem a cabeça seguida em cada quadro do Idle, da Pose e do Walk (rode scripts/build-gorro-quadros.ts)', () => {
         for (const [id, a] of Object.entries(anc)) {
             expect(a.p, id).toHaveLength(8);
             const sheet = JSON.parse(readFileSync(`public/assets/field/menu/${id}.json`, 'utf8')) as {
                 anims: Record<string, { n: number; w: number; h: number }>;
             };
-            for (const anim of ['Idle', 'Pose']) {
+            // o Walk é o andar da partida (src/game/gorro-quadra.ts): toda espécie com gorro tem
+            expect(sheet.anims.Walk, `${id} Walk`).toBeDefined();
+            for (const anim of ['Idle', 'Pose', 'Walk']) {
                 const s = sheet.anims[anim];
                 if (!s) continue;
                 const o = quadros[id]?.[anim];

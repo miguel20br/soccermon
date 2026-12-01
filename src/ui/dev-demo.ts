@@ -15,7 +15,7 @@ import { Rng } from '../engine/rng';
 import { runMatch } from '../engine/runners/batch-runner';
 import { LiveRunner } from '../engine/runners/live-runner';
 import { shopOffers, winEarnings } from '../engine/shop';
-import { EVENT_TYPES, ICONS, type Special } from '../engine/specials';
+import { EVENT_TYPES, ICONS, NATAL_EVENT, type Special } from '../engine/specials';
 import type { MatchOrder } from '../engine/state';
 import { EventBus } from '../game/EventBus';
 import { comemoracaoOf } from '../game/walkout-plan';
@@ -128,6 +128,7 @@ export function runDevDemo() {
         demo !== 'rota-fim' &&
         demo !== 'fora' &&
         demo !== 'escanteio' &&
+        demo !== 'gorro' &&
         demo !== 'conta' &&
         demo !== 'lider' &&
         demo !== 'colecao' &&
@@ -1424,6 +1425,31 @@ export function runDevDemo() {
                 return;
             }
         }
+        return;
+    }
+    // ?demo=gorro: Pikachu e Charizard com a carta Evento de Natal (de gorro na partida) e Charmander comum (sem gorro)
+    if (demo === 'gorro') {
+        store.newRun('Demo FC', 'gorro');
+        const run = useGame.getState().run!;
+        const rng = new Rng('gorro', 'demo');
+        const natal: Special = { kind: 'evento', type: 'Ice', event: NATAL_EVENT };
+        const lineup = [143, 4, 25, 68, 6].map((id) => {
+            const p = createInstance(id, rng);
+            return id === 25 || id === 6 ? { ...p, special: natal } : p;
+        });
+        useGame.setState({
+            run: {
+                ...run,
+                formation: '1-2-1',
+                picks: lineup,
+                lineup: lineup.map((p) => p.uid),
+                bench: [],
+                captainUid: lineup[3].uid,
+                draftRound: 7,
+                status: 'lineup',
+            },
+            screen: 'lineup',
+        });
         return;
     }
     if (demo === 'evolucao') {

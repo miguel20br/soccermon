@@ -2,8 +2,9 @@
  * Gorro de Natal (src/ui/ambientes/Gorro.tsx): a cabeça sobe e desce até 5 px nos quadros do Idle (e muda de lugar na
  * Pose), e o gorro parado no quadro 0 afundava nos olhos ou flutuava. Este script segue a cabeça quadro a quadro: pega
  * o pedaço do quadro Idle 0 logo embaixo da aba (a âncora revisada em src/data/gorro-ancoras.json) e procura o
- * deslocamento (dx, dy) em que ele casa melhor em cada quadro do Idle e da Pose, nas 8 direções.
- * Saída: src/data/gorro-quadros.json, { id: { Idle: [dir][dx0, dy0, dx1, dy1, ...], Pose: ... } }.
+ * deslocamento (dx, dy) em que ele casa melhor em cada quadro do Idle, da Pose e do Walk (o andar da partida,
+ * src/game/gorro-quadra.ts), nas 8 direções.
+ * Saída: src/data/gorro-quadros.json, { id: { Idle: [dir][dx0, dy0, dx1, dy1, ...], Pose: ..., Walk: ... } }.
  *
  * Uso: npx tsx scripts/build-gorro-quadros.ts   (rode de novo ao mexer numa âncora; o teste do Gorro cobra)
  */
@@ -13,7 +14,7 @@ import ANCORAS from '../src/data/gorro-ancoras.json' with { type: 'json' };
 import FEET from '../src/data/sprite-feet.json' with { type: 'json' };
 import { type Ancora, gorroPos } from '../src/ui/ambientes/gorro-pixel';
 
-const ANIMS = ['Idle', 'Pose'] as const;
+const ANIMS = ['Idle', 'Pose', 'Walk'] as const;
 type MenuAnim = { w: number; h: number; y: number; n: number };
 
 const out: Record<string, Partial<Record<(typeof ANIMS)[number], number[][]>>> = {};
