@@ -3,8 +3,10 @@
 ## 0.10.1 · Evento de Natal, Ditto disfarçado e loja no Duelo (2026-12-07)
 
 ### Natal (de 07/12 a 05/01)
-- Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair no draft, na recompensa e no Mercado da Copa e da Rota
-- Cartas Evento de Natal jogam a partida de gorro (nos 39 Pokémon que usam gorro nos menus)
+- Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair em qualquer Pokémon no draft, na recompensa e no Mercado da Copa e da Rota
+- Cartas Evento de Natal jogam a partida de gorro, nos 151 Pokémon e em todas as animações (chute, passe, comemoração e fim de jogo)
+- O pacote do Mercado é de tipo Gelo durante o evento
+- A carta Evento de Natal aparece com o papel de presente vermelho também na escalação
 
 ### Cartas e pacotes
 - O Ditto sai do pacote disfarçado de outro Pokémon do mesmo metal, com os olhinhos de ponto do Ditto, e fica disfarçado até você tocar nele

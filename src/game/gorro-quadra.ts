@@ -9,7 +9,8 @@ import { type GorroTipo, gorroRects } from '../ui/ambientes/gorro-pixel';
  * carta de Natal em campo (`GORRO_JSON`, ~1 MB fora do bundle).
  */
 export const GORRO_JSON = 'gorro-quadra';
-export const GORRO_URL = 'assets/field/gorro.json';
+// /assets fica 1 semana no cache (vercel.json): ao regerar o arquivo, suba o `v`
+export const GORRO_URL = 'assets/field/gorro.json?v=1';
 /** id → desenho e, por animação e linha (direção), [x0, y0, espelho0, x1, ...]: o canto do gorro em px do quadro. */
 type Quadra = Record<string, { t: GorroTipo; a: Record<string, number[][]> }>;
 

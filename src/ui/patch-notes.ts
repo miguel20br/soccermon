@@ -16,8 +16,10 @@ export const PATCH_NOTES: PatchNotes[] = [
             {
                 title: 'Natal (de 07/12 a 05/01)',
                 lines: [
-                    'Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair no draft, na recompensa e no Mercado da Copa e da Rota',
-                    'Cartas Evento de Natal jogam a partida de gorro (nos 39 Pokémon que usam gorro nos menus)',
+                    'Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair em qualquer Pokémon no draft, na recompensa e no Mercado da Copa e da Rota',
+                    'Cartas Evento de Natal jogam a partida de gorro, nos 151 Pokémon e em todas as animações (chute, passe, comemoração e fim de jogo)',
+                    'O pacote do Mercado é de tipo Gelo durante o evento',
+                    'A carta Evento de Natal aparece com o papel de presente vermelho também na escalação',
                 ],
             },
             {
@@ -3297,8 +3299,10 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
             {
                 title: 'Christmas (Dec 7 to Jan 5)',
                 lines: [
-                    'Christmas Event in place of the type week: Christmas Event cards can turn up in the draft, the reward and the Market of the Cup and the Road',
-                    'Christmas Event cards play the match wearing a Santa hat (on the 39 Pokémon that wear it in the menus)',
+                    'Christmas Event in place of the type week: Christmas Event cards can turn up on any Pokémon in the draft, the reward and the Market of the Cup and the Road',
+                    'Christmas Event cards play the match wearing a Santa hat, on all 151 Pokémon and in every animation (shot, pass, celebration and full time)',
+                    'The Market pack is Ice type during the event',
+                    'The Christmas Event card shows its red gift wrap in the lineup too',
                 ],
             },
             {

@@ -12,7 +12,9 @@
  *   { id: { t: desenho, a: { Anim: [linha][x0, y0, espelho0, x1, ...] } } }, o canto do gorro em px do quadro (no
  *   giro do chute ou da comemoração a cabeça vira pra outra direção no meio da animação: cada quadro tem o seu lado).
  *
- * Uso: npx tsx scripts/build-gorro-quadros.ts   (rode de novo ao mexer numa âncora; os testes do gorro cobram)
+ * Uso: npx tsx scripts/build-gorro-quadros.ts   (rode de novo ao mexer numa âncora; os testes do gorro cobram; suba o
+ * `v` do GORRO_URL em src/game/gorro-quadra.ts, que o /assets fica 1 semana no cache)
+ * ONLY=1,25 refaz só essas espécies (~4 s cada).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
