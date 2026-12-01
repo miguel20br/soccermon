@@ -150,6 +150,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 focusUid={shown === null ? null : (lineup[shown]?.uid ?? null)}
                 dimOf={lit.size ? (inst) => !lit.has(inst.uid) : undefined}
                 noSynergies
+                takerList
                 lying={wide}
                 lead={
                     <>

@@ -25,6 +25,7 @@ import { EdgeMark, FormationIdentity } from '../components/FormationIdentity';
 import { FutCard } from '../components/FutCard';
 import { LinkChips, SecretChip, SynergyChip } from '../components/LinkChips';
 import { HudIcon } from '../components/MatchHud';
+import { MonIcon } from '../components/MonIcon';
 import { cardSprite } from '../components/PokeCard';
 import { useMedia, WIDE } from '../components/Prancheta';
 
@@ -351,6 +352,7 @@ export function LineupEditor({
     dimOf,
     noSynergies,
     lying,
+    takerList,
 }: {
     title: string;
     formation: FormationId;
@@ -397,6 +399,8 @@ export function LineupEditor({
     noSynergies?: boolean;
     /** Quadra deitada também fora do celular deitado (o PC do Time Ultimate: a quadra larga no meio). */
     lying?: boolean;
+    /** Time Ultimate: o cobrador numa lista (como o capitão) que fecha ao escolher, no lugar das setas. */
+    takerList?: boolean;
 }) {
     const [selected, setSelected] = useState<SlotRef | null>(null);
     const [detail, setDetail] = useState<string | null>(null);
@@ -662,60 +666,119 @@ export function LineupEditor({
                         hint={takerName}
                         title={t('team.lineup.setPiece')}
                     >
-                        <div className="vt-pick">
-                            <h3 className="bc-lbl">{t('team.lineup.corner')}</h3>
-                            <div className="bc-seg">
-                                {CORNER_PLANS.map((pl) => (
-                                    <button
-                                        key={pl}
-                                        type="button"
-                                        className={cornerPlan === pl ? 'on' : undefined}
-                                        aria-pressed={cornerPlan === pl}
-                                        disabled={locked}
-                                        onClick={() => onCorner({ cornerPlan: pl })}
-                                    >
-                                        {d.common.cornerPlan[pl]}
-                                    </button>
-                                ))}
-                            </div>
-                            <p className="tactic-desc vt-fade" key={cornerPlan}>
-                                {d.team.lineup.cornerDesc[cornerPlan]}
-                            </p>
-                            <div className="corner-taker">
-                                <h3>{t('team.lineup.cornerTaker')}</h3>
-                                <Stepper
-                                    label={t('team.lineup.cornerTaker')}
-                                    value={cornerTakerUid ?? ''}
-                                    disabled={locked}
-                                    wrap
-                                    options={[
-                                        {
-                                            value: '',
-                                            label: t('team.lineup.cornerAuto', {
-                                                name: autoTaker ? viewInstance(autoTaker).displayName : '?',
-                                            }),
-                                        },
-                                        ...cornerField.map((f) => ({
-                                            value: f.inst.uid,
-                                            label: t('team.lineup.cornerTakerOpt', {
-                                                name: viewInstance(f.inst).displayName,
-                                                pos: d.common.pos[f.role],
-                                                n: Math.round(f.passing),
-                                            }),
-                                        })),
-                                        ...(chosenTaker && takerOff
-                                            ? [{ value: chosenTaker.uid, label: viewInstance(chosenTaker).displayName }]
-                                            : []),
-                                    ]}
-                                    onChange={(uid) => onCorner({ cornerTakerUid: uid || null })}
-                                />
-                            </div>
-                            {chosenTaker && takerOff && (
-                                <p className="tactic-desc">
-                                    {t('team.lineup.cornerTakerOff', { name: viewInstance(chosenTaker).displayName })}
+                        {(close) => (
+                            <div className="vt-pick">
+                                <h3 className="bc-lbl">{t('team.lineup.corner')}</h3>
+                                <div className="bc-seg">
+                                    {CORNER_PLANS.map((pl) => (
+                                        <button
+                                            key={pl}
+                                            type="button"
+                                            className={cornerPlan === pl ? 'on' : undefined}
+                                            aria-pressed={cornerPlan === pl}
+                                            disabled={locked}
+                                            onClick={() => onCorner({ cornerPlan: pl })}
+                                        >
+                                            {d.common.cornerPlan[pl]}
+                                        </button>
+                                    ))}
+                                </div>
+                                <p className="tactic-desc vt-fade" key={cornerPlan}>
+                                    {d.team.lineup.cornerDesc[cornerPlan]}
                                 </p>
-                            )}
-                        </div>
+                                <div className="corner-taker">
+                                    <h3>{t('team.lineup.cornerTaker')}</h3>
+                                    {takerList ? (
+                                        <ul className="ut-slot-list">
+                                            {[{ inst: undefined, role: undefined, passing: 0 }, ...cornerField].map(
+                                                (f) => {
+                                                    const uid = f.inst?.uid ?? '';
+                                                    const on = (cornerTakerUid ?? '') === uid;
+                                                    return (
+                                                        <li key={uid || 'auto'}>
+                                                            <button
+                                                                type="button"
+                                                                className={`ut-slot-row ut-cap-pick${on ? ' on' : ''}`}
+                                                                aria-pressed={on}
+                                                                disabled={locked}
+                                                                onClick={() => {
+                                                                    onCorner({ cornerTakerUid: uid || null });
+                                                                    close();
+                                                                }}
+                                                            >
+                                                                {f.inst ? (
+                                                                    <MonIcon
+                                                                        id={f.inst.speciesId}
+                                                                        shiny={f.inst.shiny}
+                                                                    />
+                                                                ) : (
+                                                                    <i aria-hidden />
+                                                                )}
+                                                                <span>
+                                                                    {f.inst
+                                                                        ? viewInstance(f.inst).displayName
+                                                                        : t('team.lineup.cornerAuto', {
+                                                                              name: autoTaker
+                                                                                  ? viewInstance(autoTaker).displayName
+                                                                                  : '?',
+                                                                          })}
+                                                                </span>
+                                                                <small className="ut-slot-pos">
+                                                                    {f.role && d.common.posShort[f.role]}
+                                                                </small>
+                                                                <b className="cb-num">
+                                                                    {f.inst ? Math.round(f.passing) : ''}
+                                                                </b>
+                                                                {on ? <HudIcon kind="flag" /> : <i aria-hidden />}
+                                                            </button>
+                                                        </li>
+                                                    );
+                                                },
+                                            )}
+                                        </ul>
+                                    ) : (
+                                        <Stepper
+                                            label={t('team.lineup.cornerTaker')}
+                                            value={cornerTakerUid ?? ''}
+                                            disabled={locked}
+                                            wrap
+                                            options={[
+                                                {
+                                                    value: '',
+                                                    label: t('team.lineup.cornerAuto', {
+                                                        name: autoTaker ? viewInstance(autoTaker).displayName : '?',
+                                                    }),
+                                                },
+                                                ...cornerField.map((f) => ({
+                                                    value: f.inst.uid,
+                                                    label: t('team.lineup.cornerTakerOpt', {
+                                                        name: viewInstance(f.inst).displayName,
+                                                        pos: d.common.pos[f.role],
+                                                        n: Math.round(f.passing),
+                                                    }),
+                                                })),
+                                                ...(chosenTaker && takerOff
+                                                    ? [
+                                                          {
+                                                              value: chosenTaker.uid,
+                                                              label: viewInstance(chosenTaker).displayName,
+                                                          },
+                                                      ]
+                                                    : []),
+                                            ]}
+                                            onChange={(uid) => onCorner({ cornerTakerUid: uid || null })}
+                                        />
+                                    )}
+                                </div>
+                                {chosenTaker && takerOff && (
+                                    <p className="tactic-desc">
+                                        {t('team.lineup.cornerTakerOff', {
+                                            name: viewInstance(chosenTaker).displayName,
+                                        })}
+                                    </p>
+                                )}
+                            </div>
+                        )}
                     </SheetRow>
                 </section>
 

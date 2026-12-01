@@ -175,7 +175,10 @@ export function InfoSheet({
     );
 }
 
-/** Linha que abre uma Sheet (no lugar do `<details>`: acordeão só dentro de Sheet). */
+/**
+ * Linha que abre uma Sheet (no lugar do `<details>`: acordeão só dentro de Sheet). `children` como função recebe o
+ * `close`: escolha única (capitão, cobrador) fecha a folha ao escolher.
+ */
 export function SheetRow({
     icon,
     label,
@@ -188,10 +191,11 @@ export function SheetRow({
     label: ReactNode;
     hint?: ReactNode;
     title: string;
-    children: ReactNode;
+    children: ReactNode | ((close: () => void) => ReactNode);
     className?: string;
 }) {
     const [open, setOpen] = useState(false);
+    const close = () => setOpen(false);
     return (
         <>
             <button
@@ -205,8 +209,8 @@ export function SheetRow({
                 {hint && <span className="muted">{hint}</span>}
                 <HudIcon kind="next" />
             </button>
-            <Sheet open={open} onClose={() => setOpen(false)} title={title}>
-                {children}
+            <Sheet open={open} onClose={close} title={title}>
+                {typeof children === 'function' ? children(close) : children}
             </Sheet>
         </>
     );

@@ -23,4 +23,12 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(squad).toContain('onClick={fromWhy(() => setBenchFor(i))}');
         expect(squad).toMatch(/onClick=\{fromWhy\(\(\) =>\s+openCard\(/);
     });
+
+    it('cobrador de escanteio numa lista como a do capitão (no lugar das setas), que fecha ao escolher', () => {
+        expect(src('./Squad.tsx')).toMatch(/\n\s+takerList\n/);
+        const lineup = src('../screens/Lineup.tsx');
+        expect(lineup).toMatch(/takerList \? \(\s+<ul className="ut-slot-list">/);
+        expect(lineup).toMatch(/onCorner\(\{ cornerTakerUid: uid \|\| null \}\);\s+close\(\);/);
+        expect(src('../kit/controls.tsx')).toContain("typeof children === 'function' ? children(close) : children");
+    });
 });
