@@ -15,9 +15,6 @@ export const roundTexId = (src: string) =>
     src.replace(/(?<!varying float )\boutTexDatum\b/g, 'floor(outTexDatum + 0.5)');
 
 interface ShaderCtx {
-    readonly FRAGMENT_SHADER: number;
-    readonly SHADER_TYPE: number;
-    getShaderParameter(shader: never, pname: number): unknown;
     shaderSource(shader: never, source: string): void;
 }
 type Ctor = { prototype: ShaderCtx } | undefined;
@@ -28,9 +25,11 @@ export function installTexIdFix(w: { WebGLRenderingContext?: Ctor; WebGL2Renderi
         const P = C?.prototype as (ShaderCtx & { texIdFix?: true }) | undefined;
         if (!P || P.texIdFix) continue;
         const shaderSource = P.shaderSource;
+        // fragment shader = o que não escreve `gl_Position` (todo vertex shader escreve). Antes perguntava o tipo com
+        // `getShaderParameter`, que trava a página até a GPU esvaziar a fila: ~90 ms em 20 s de partida no perfil, e
+        // no meio do jogo a cada variante nova de shader do lote.
         P.shaderSource = function (this: ShaderCtx, sh: never, src: string) {
-            const frag =
-                src.includes('outTexDatum') && this.getShaderParameter(sh, this.SHADER_TYPE) === this.FRAGMENT_SHADER;
+            const frag = src.includes('outTexDatum') && !src.includes('gl_Position');
             shaderSource.call(this, sh, frag ? roundTexId(src) : src);
         };
         P.texIdFix = true;
