@@ -2465,6 +2465,13 @@ button.pc2.pc2-fx:hover {
     gap: 14px;
     justify-content: center;
 }
+.cg-par {
+    display: flex;
+    gap: 8px;
+}
+.cg-par .cg-item {
+    width: 13em;
+}
 .cg-row .cg-item {
     margin: 0;
     display: flex;
@@ -3376,7 +3383,8 @@ button.pc2.pc2-fx:hover {
     bottom: -0.1em;
     z-index: 2;
     width: 11em;
-    height: 11em;
+    /* carta de Natal: o GIF com o gorro tem linhas a mais em cima; a caixa cresce pra cima na mesma proporção (cardArt) */
+    height: calc(11em * (1 + var(--gorro, 0)));
     object-fit: contain;
     transform: translate(calc((var(--mx, 50%) - 50%) * -0.04), calc((var(--my, 50%) - 50%) * -0.04));
     filter: drop-shadow(0 0.2em 0.15em rgba(0, 0, 0, 0.35));

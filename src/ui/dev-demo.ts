@@ -168,6 +168,12 @@ export function runDevDemo() {
         if (fase) g().chooseFormation('1-2-1');
         if (fase === 'vaga' || fase === 'opcoes') g().pick(g().run!.options[0].uid, { zone: 'lineup', index: 1 });
         if (fase === 'opcoes') g().chooseSlot({ zone: 'lineup', index: 2 });
+        // &natal=1: as opções são cartas Evento de Natal (o gorro na arte da carta)
+        const run = g().run;
+        if (run && new URLSearchParams(window.location.search).get('natal') === '1') {
+            const natal: Special = { kind: 'evento', type: 'Ice', event: NATAL_EVENT };
+            useGame.setState({ run: { ...run, options: run.options.map((o) => ({ ...o, special: natal })) } });
+        }
         g().go('draft');
         return;
     }

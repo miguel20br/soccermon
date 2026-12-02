@@ -78,7 +78,8 @@ export function pixelFit(target: number, natural: number, z = 1, dpr = 1, over =
 /**
  * Aplica `pixelFit` nos `img[data-px]` de `root`: a altura que o CSS dá ao sprite é o alvo. `data-px="box"` (vaga da
  * prancheta) mantém a caixa do CSS (a sobra ou o excesso vai na margem de cima, o pé no mesmo lugar); `data-px="tight"`
- * (foto do VERSUS, sem folga em volta) passa no máximo 20% do alvo.
+ * (foto do VERSUS, sem folga em volta) passa no máximo 20% do alvo. `data-pad`: linhas transparentes a mais em cima do GIF
+ * (o gorro da carta de Natal, `cardArt`), fora da conta da escala; a imagem cresce pra cima e o Pokémon fica igual.
  */
 export function fitPixelSprites(root: ParentNode) {
     const dpr = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
@@ -88,9 +89,12 @@ export function fitPixelSprites(root: ParentNode) {
         img.style.marginTop = '';
         const t = Number.parseFloat(getComputedStyle(img).height);
         if (!(t > 0)) continue;
-        const h = pixelFit(t, img.naturalHeight, uiZoom(img), dpr, img.dataset.px === 'tight' ? 1.2 : 1.3);
-        img.style.height = `${h}px`;
-        if (img.dataset.px === 'box') img.style.marginTop = `${t - h}px`;
+        const pad = Number(img.dataset.pad) || 0;
+        const body = img.naturalHeight - pad;
+        const h = pixelFit(t, body, uiZoom(img), dpr, img.dataset.px === 'tight' ? 1.2 : 1.3);
+        const extra = (pad * h) / body;
+        img.style.height = `${h + extra}px`;
+        if (img.dataset.px === 'box') img.style.marginTop = `${t - h - extra}px`;
     }
 }
 
