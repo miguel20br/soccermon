@@ -114,6 +114,7 @@ export const home: typeof pt = {
     },
     modes: {
         aria: 'Game modes',
+        selo: { daily: 'New Daily Cup', pack: 'Pack ready', packIn: 'Free pack in {h}h' },
         back: 'Game modes',
         last: 'LAST PLAYED',
         /** Selo do Time Ultimate com a bandeira ?lab=ultimate (só dev e prévias). */

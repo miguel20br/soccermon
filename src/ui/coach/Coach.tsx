@@ -44,7 +44,8 @@ export function markSeen(ids: readonly CoachId[]) {
 
 /**
  * Dicas da primeira vez (coach marks, cara-de-jogo.md decisão 14): um dedo apontando pro elemento de verdade e uma
- * linha ao lado, sem apagar a tela (dá pra tocar em tudo). Some quando a pessoa toca no elemento.
+ * linha ao lado, com o resto da tela escuro e um recorte em volta do alvo (0.10.1; o escuro é só visual, dá pra tocar
+ * em tudo). O único componente de tutorial que aponta botão: toda tela usa este. Some quando a pessoa toca no elemento.
  * `targets` são seletores CSS, um por balão, na ordem; os textos vêm de `help.coach[id]`. Aparece uma vez por modo
  * (o flag vai pro save assim que o 1º balão aparece), respeita "Dicas" nas configurações, sempre dá pra pular, e
  * volta pela Ajuda. Se o elemento ainda não existe (ou sumiu), espera ele aparecer.

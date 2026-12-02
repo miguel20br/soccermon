@@ -625,8 +625,9 @@ export function Estadio({
                     {/* "Fulano te chamou pro Duelo" (na Home o aviso por cima não aparece: fica aqui, onde todo mundo chega) */}
                     <FriendChallenge />
                     <ParkedRuns />
-                    {/* Desafio de Natal (07/12 a 05/01): a barra com cara de letreiro; antes, a contagem */}
-                    {hydrated && <DesafioStrip variant="led" />}
+                    {/* Desafio de Natal (07/12 a 05/01): a barra com cara de letreiro; antes, a contagem. Quem nunca
+                        terminou uma copa não vê (jornadas da 0.10.1: o "Entre com Google" acima do JOGAR parecia pedir conta) */}
+                    {hydrated && cups > 0 && <DesafioStrip variant="led" />}
                     <PlayBar main={main} sheet={plan.sheet.map(mode)} onPick={setChosen} />
                     {/* a placa Modos (revisão dos menus, E1): o caminho visível pro menu de modos (Time Ultimate,
                         História); o logo continua abrindo também. À esquerda, acima das placas, espelhando o ranking */}

@@ -111,6 +111,25 @@ export function Ultimate() {
         const left = packsReady(after, utNow()) + after.bigPacks + after.evMini + after.evBig;
         setPack(packs.length ? { packs, kind: 'mini', full: left > 0 && pendingFull(after) } : null);
     };
+    /**
+     * O verdão do Início sem time ("ABRA O 1º PACOTE"): abre os pacotes guardados ali mesmo e, ao fechar, emenda no
+     * Pick guardado (o Seu primeiro craque); no fim o time já está nas vagas e o Início mostra o JOGAR. Sem pacote nem
+     * Pick, vai pra Loja (comprar). Jornadas da 0.10.1: antes o verdão levava pra Loja, com 3 caminhos de uma vez.
+     */
+    const [chain, setChain] = useState(false);
+    const nextPick = () => {
+        const p = useGame.getState().ultimate.picks[0];
+        setChain(false);
+        if (p) setPick(p);
+    };
+    const openFirst = () => {
+        const s = useGame.getState().ultimate;
+        if (packsReady(s, utNow()) + s.bigPacks + s.evMini + s.evBig > 0) {
+            setChain(!pendingFull(s));
+            openKind();
+        } else if (s.picks.length) setPick(s.picks[0]);
+        else setTab('shop');
+    };
     const toClub = (s: ClubSeg) => {
         setSeg(s);
         setTab('club');
@@ -168,7 +187,12 @@ export function Ultimate() {
                 aria-labelledby={`ut-tab-${tab}`}
             >
                 {tab === 'home' ? (
-                    <Home onTab={setTab} onPending={toPending} onSquad={() => toClub('squad')} />
+                    <Home
+                        onTab={setTab}
+                        onPending={toPending}
+                        onSquad={() => toClub('squad')}
+                        onOpenPacks={openFirst}
+                    />
                 ) : tab === 'play' ? (
                     <Play onPacks={() => setTab('shop')} />
                 ) : tab === 'club' ? (
@@ -213,9 +237,13 @@ export function Ultimate() {
                 <UtPackMoment
                     key={pack.packs.map((p) => p.cards[0]?.uid).join()}
                     open={pack}
-                    onClose={() => setPack(null)}
+                    onClose={() => {
+                        setPack(null);
+                        if (chain) nextPick();
+                    }}
                     onPending={() => {
                         setPack(null);
+                        setChain(false);
                         toPending();
                     }}
                 />

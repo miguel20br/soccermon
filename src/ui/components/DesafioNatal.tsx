@@ -112,6 +112,8 @@ export function DesafioStrip({ variant }: { variant: 'home' | 'led' }) {
     if (!v.visible) return null;
     const teaser = v.phase === 'teaser';
     const total = v.total ?? 0;
+    const next = DEGRAUS.find((d) => d.gols > total);
+    const toNext = v.phase === 'open' && v.total !== null && next ? next.gols - total : 0;
     return (
         <>
             <button
@@ -143,7 +145,10 @@ export function DesafioStrip({ variant }: { variant: 'home' | 'led' }) {
                                     ? t('natal.offline')
                                     : v.phase === 'closed'
                                       ? t('natal.closed')
-                                      : `${fmtInt(total, lang)} / ${fmtInt(GOAL, lang)}`}
+                                      : variant === 'home' && toNext
+                                        ? // menu de modos: o selo do que falta (quem volta vê o motivo de jogar hoje)
+                                          tn('natal.toNext', toNext, { n: fmtInt(toNext, lang) })
+                                        : `${fmtInt(total, lang)} / ${fmtInt(GOAL, lang)}`}
                             </span>
                         </span>
                         <Bar total={total} />

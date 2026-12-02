@@ -133,6 +133,8 @@ export const home = {
      */
     modes: {
         aria: 'Modos de jogo',
+        /** Selo no cartão do modo: o que está esperando quem volta (só com dado que o jogo já tem). */
+        selo: { daily: 'Copa do Dia nova', pack: 'Pacote pronto', packIn: 'Pacote grátis em {h} h' },
         /** Botão de voltar da Home pro menu de modos. */
         back: 'Modos de jogo',
         last: 'ÚLTIMO JOGADO',

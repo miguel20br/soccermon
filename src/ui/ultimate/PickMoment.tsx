@@ -1,5 +1,4 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { viewInstance } from '../../engine/instance';
 import { playCry, playSfx } from '../../game/audio';
 import { walkoutPick } from '../../game/walkout-plan';
 import { typeName } from '../../i18n';
@@ -78,8 +77,8 @@ const OUT_MS = 460;
  * (o verso com o símbolo do Soccermon, retorno de 09/11: "a carta virada, não a silhueta"); tocar vira uma, "Virar
  * todas" vira o resto em sequência, e a melhor (se for Ouro ou edição) vira com o walkout. As animações são as de sempre
  * (retorno de 09/11): o rasgo com o dedo, o leque de versos, a frente entrando com a saída de carta do pacote e o som
- * dele, e o walkout depois que a sequência acaba, com a carta guardada até lá. "Ficar com" acende quando
- * todas viraram e uma foi escolhida; as outras somem.
+ * dele, e o walkout depois que a sequência acaba, com a carta guardada até lá. Tocar numa carta virada abre a ficha,
+ * e o Escolher da ficha já fica com ela (um passo só, jornadas da 0.10.1); as outras somem.
  */
 export function UtPickMoment({ pick, onClose }: { pick: UtPick; onClose: () => void }) {
     const { t } = useT();
@@ -89,7 +88,6 @@ export function UtPickMoment({ pick, onClose }: { pick: UtPick; onClose: () => v
     const [open, setOpen] = useState(false);
     /** Virada de cada carta: -1 de costas; senão a vez dela na sequência (o atraso do giro). */
     const [up, setUp] = useState<number[]>(() => opts.map(() => -1));
-    const [sel, setSel] = useState<number | null>(null);
     const best = walkoutPick(opts);
     const [walk, setWalk] = useState<'idle' | 'wait' | 'on' | 'done'>('idle');
     useEffect(() => {
@@ -123,7 +121,10 @@ export function UtPickMoment({ pick, onClose }: { pick: UtPick; onClose: () => v
     };
     const all = up.every((x) => x >= 0);
     const tear = useTear();
-    const chosen = sel === null ? null : opts[sel];
+    const keep = (i: number) => {
+        useGame.getState().ultimateChoosePick(pick.uid, opts[i].uid);
+        onClose();
+    };
     const label = name(pick);
     const warn = usePickWarn()(pick.min, pick.n);
     return (
@@ -144,9 +145,7 @@ export function UtPickMoment({ pick, onClose }: { pick: UtPick; onClose: () => v
                         {opts.map((c, i) => (
                             <div
                                 key={c.uid}
-                                className={`cpack-card ut-pick-opt${sel === i ? ' on' : ''}${
-                                    i === best && walk === 'done' ? ' k-pop' : ''
-                                }`}
+                                className={`cpack-card ut-pick-opt${i === best && walk === 'done' ? ' k-pop' : ''}`}
                             >
                                 {/* de costas: o verso com o símbolo; virada, as duas faces giram juntas (a frente por cima) */}
                                 <div
@@ -176,17 +175,13 @@ export function UtPickMoment({ pick, onClose }: { pick: UtPick; onClose: () => v
                                         >
                                             <FutCard
                                                 inst={c}
-                                                selected={sel === i}
-                                                // tocar na carta abre a ficha, e o Escolher fica só nela (sem botão
-                                                // embaixo de cada carta)
+                                                // tocar na carta abre a ficha, e o Escolher dela já fica com a carta
+                                                // (sem botão embaixo de cada carta nem um "Ficar com" depois)
                                                 modalActions={[
                                                     {
-                                                        label:
-                                                            sel === i
-                                                                ? t('ultimate.pick.chosen')
-                                                                : t('ultimate.pick.choose'),
+                                                        label: t('ultimate.pick.choose'),
                                                         primary: true,
-                                                        onClick: () => setSel(i),
+                                                        onClick: () => keep(i),
                                                     },
                                                 ]}
                                             />
@@ -200,23 +195,9 @@ export function UtPickMoment({ pick, onClose }: { pick: UtPick; onClose: () => v
             </div>
             {open && (
                 <div className="ut-pack-acts">
-                    {/* sem escolha, a dica em texto (um botão gordo desabilitado parecia quebrado) */}
-                    {all && !chosen ? (
+                    {/* todas viradas: a dica em texto (a escolha mora na ficha de cada carta) */}
+                    {all ? (
                         <p className="ut-pick-hint">{t('ultimate.pick.tapOne')}</p>
-                    ) : all && chosen ? (
-                        <button
-                            type="button"
-                            className="btn confirm big k-pop"
-                            onClick={() => {
-                                useGame.getState().ultimateChoosePick(pick.uid, chosen.uid);
-                                onClose();
-                            }}
-                        >
-                            {t('ultimate.pick.keep', {
-                                name: viewInstance(chosen).displayName,
-                                n: viewInstance(chosen).overall,
-                            })}
-                        </button>
                     ) : (
                         <button type="button" className="btn ut-pick-all" onClick={() => flip(opts.map((_, i) => i))}>
                             {t('ultimate.pick.flipAll')}

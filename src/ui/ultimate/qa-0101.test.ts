@@ -122,10 +122,10 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(src('./ultimate.css')).not.toMatch(/\n\.ut-slot-row \{/);
     });
 
-    it('escolha 1 de 5: tocar na carta abre a ficha, e o Escolher fica só nela', () => {
+    it('escolha 1 de 5: tocar na carta abre a ficha, e o Escolher fica só nela (e já fica com a carta, jornadas)', () => {
         const pick = src('./PickMoment.tsx');
         expect(pick).not.toContain('onTap=');
         expect(pick).not.toMatch(/<FutCard[^/]*\baction=\{/);
-        expect(pick).toMatch(/modalActions=\{\[\s+\{[\s\S]{0,400}primary: true,\s+onClick: \(\) => setSel\(i\),/);
+        expect(pick).toMatch(/modalActions=\{\[\s+\{[\s\S]{0,400}primary: true,\s+onClick: \(\) => keep\(i\),/);
     });
 });

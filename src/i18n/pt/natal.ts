@@ -14,6 +14,8 @@ export const natal = {
     /** Na faixa (uma linha só, cabe no 320). */
     onlineShort: 'Entre com Google pra participar',
     offline: 'Só online',
+    /** No menu de modos, no lugar do placar: quanto falta pro próximo degrau (prêmio). */
+    toNext: 'Falta {n} gol|Faltam {n} gols',
     open: 'Ver os prêmios',
     /** Letreiro de LED do Estádio (vai em maiúsculas). */
     led: 'Desafio de Natal {total} de {goal} gols',

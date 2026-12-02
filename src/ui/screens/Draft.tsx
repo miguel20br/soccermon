@@ -8,7 +8,7 @@ import { computeLinks } from '../../engine/links';
 import { computeSynergies } from '../../engine/synergy';
 import { formationText } from '../../i18n';
 import { rich, useT } from '../../i18n/react';
-import { type SlotRef, slotRole, useGame } from '../../store/game-store';
+import { nextDraftSlot, type SlotRef, slotRole, useGame } from '../../store/game-store';
 import { isLong } from '../../store/long-cup';
 import { isNovo } from '../../store/profile';
 import { useCardModal } from '../card-modal';
@@ -221,6 +221,13 @@ export function Draft() {
             boardRef.current?.querySelector<HTMLElement>('.slot.target')?.focus({ preventScroll: true });
     }, [focus, run?.draftRound]);
     useFitBoard(boardRef, `${focus}|${run?.draftRound}|${selected}`);
+    // a próxima vaga vazia já vem acesa, com as 3 cartas (tocar no time troca de vaga): um toque a menos por escolha.
+    // Antes da pintura, pra quadra de "Escolha uma posição" não piscar entre uma escolha e outra
+    const needSlot = run?.status === 'drafting' && !run.draftSlot;
+    useLayoutEffect(() => {
+        const r = useGame.getState().run;
+        if (needSlot && r) chooseSlot(nextDraftSlot(r));
+    }, [needSlot, chooseSlot]);
     if (!run) return null;
 
     // Copa Relâmpago: a 1ª formação e o 1º draft (a Rota e a Copa do Dia não entram)
@@ -310,7 +317,9 @@ export function Draft() {
                 setSelected(null);
             });
         } else {
+            // troca a vaga da vez (pela folha do time) e volta pras cartas
             chooseSlot(slot);
+            setTeamOpen(false);
         }
     };
 
@@ -318,9 +327,15 @@ export function Draft() {
         if (uid) return 'idle' as const; // ocupada: toca e abre a carta (nada move no draft)
         if (isCaptain) return chosen ? ('target' as const) : ('locked' as const);
         if (run.draftSlot) {
-            return run.draftSlot.zone === slot.zone && run.draftSlot.index === slot.index ? 'selected' : 'locked';
+            // a da vez acesa; as outras vazias continuam tocáveis (na folha do time) pra trocar de vaga
+            return run.draftSlot.zone === slot.zone && run.draftSlot.index === slot.index ? 'selected' : 'target';
         }
         return 'target' as const;
+    };
+    /** A faixa do time em cima das cartas só mostra (tocar abre a folha): as outras vagas ficam apagadas. */
+    const stripState = (slot: SlotRef, uid: string) => {
+        const st = slotState(slot, uid);
+        return st === 'target' && run.draftSlot ? ('locked' as const) : st;
     };
 
     const board = (
@@ -379,11 +394,13 @@ export function Draft() {
                     </div>
                 </div>
 
+                {/* a 1ª copa começa no capitão (sem a tela de formação): o balão do mata-mata vem aqui */}
+                {quick && isCaptain && <Coach id="relampago" targets={['.draft-head h1']} />}
                 {quick && (
                     <Coach
                         id="relampagoDraft"
-                        targets={['.slot.empty']}
-                        when={run.status === 'drafting' && !run.draftSlot}
+                        targets={['.dp-team']}
+                        when={run.status === 'drafting' && !!run.draftSlot}
                     />
                 )}
                 {focus === 'board' ? (
@@ -396,7 +413,7 @@ export function Draft() {
                         <DraftTeam
                             run={run}
                             byUid={byUid}
-                            stateOf={slotState}
+                            stateOf={stripState}
                             label={t('reward.yourTeam')}
                             onOpen={() => setTeamOpen(true)}
                         />
@@ -416,16 +433,12 @@ export function Draft() {
                                     >
                                         {(() => {
                                             const links = !isCaptain && role !== 'ANY' ? newLinks(filled, o) : [];
-                                            const syn = !isCaptain && role !== 'ANY' ? newSynergies(filled, o) : [];
                                             const novo = isNovo(dex, o.speciesId);
-                                            if (!links.length && !syn.length && !novo) return null;
+                                            if (!links.length && !novo) return null;
                                             return (
                                                 <div className="option-links">
                                                     {novo && <NovoSeal />}
-                                                    {links.length + syn.length > 0 && <>{t('team.draft.activates')} </>}
-                                                    {syn.map((s) => (
-                                                        <SynergyChip key={s.type} s={s} plus fresh />
-                                                    ))}
+                                                    {links.length > 0 && <>{t('team.draft.activates')} </>}
                                                     {links.map((l) => (
                                                         <LinkChip
                                                             key={l.def.id}
@@ -498,6 +511,17 @@ export function Draft() {
                                             )}
                                         />
                                         {isCaptain && <CaptainMax inst={o} />}
+                                        {(() => {
+                                            // embaixo da carta, a sinergia de tipo que ela forma ou sobe ("+Voador ×2
+                                            // +3%"), com a conta de computeSynergies, a mesma do motor (modifiers.ts).
+                                            // Uma linha só: a mais forte (o bônus não soma, vale a melhor do jogador)
+                                            const best = !isCaptain && role !== 'ANY' && newSynergies(filled, o)[0];
+                                            return best ? (
+                                                <div className="option-links option-syn">
+                                                    <SynergyChip s={best} plus fresh />
+                                                </div>
+                                            ) : null;
+                                        })()}
                                     </div>
                                 ))}
                             </div>

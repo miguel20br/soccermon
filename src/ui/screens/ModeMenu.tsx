@@ -8,10 +8,12 @@ import { plural } from '../../i18n';
 import type { Lang } from '../../i18n/lang';
 import { useT } from '../../i18n/react';
 import { ligaShown } from '../../league/rules';
+import { dailyDay } from '../../store/daily';
 import { useGame } from '../../store/game-store';
 import { KANTO_BADGES } from '../../store/missions';
 import { clubColorHex } from '../../store/profile';
 import { utNow } from '../../store/ultimate/clock';
+import { nextPackIn, stackCount } from '../../store/ultimate/ultimate';
 import { ClockCtx, useSceneClock } from '../ambientes/clock';
 import { CourtFloor, clubVars, Stands } from '../ambientes/Estadio';
 import { FieldSprite } from '../ambientes/FieldSprite';
@@ -398,6 +400,26 @@ export function Chips({ id, slice }: { id: ModeId; slice?: boolean }) {
     );
 }
 
+/**
+ * O selo de cada cartão (jornadas da 0.10.1, quem volta no dia seguinte): o que está esperando, só com dado que o jogo
+ * já tem. Clássico: a Copa do Dia de hoje ainda não jogada. Time Ultimate: pacote pra abrir, ou quando chega o grátis.
+ */
+export function useModeSelos(): Partial<Record<ModeId, string>> {
+    const { t } = useT();
+    const playedToday = useGame((s) => s.daily.some((e) => e.day === dailyDay()));
+    const u = useGame((s) => s.ultimate);
+    const now = utNow();
+    const next = nextPackIn(u, now);
+    return {
+        ...(!playedToday && { atual: t('home.modes.selo.daily') }),
+        ...(stackCount(u, now) > 0
+            ? { ultimate: t('home.modes.selo.pack') }
+            : next !== null && {
+                  ultimate: t('home.modes.selo.packIn', { h: Math.max(1, Math.ceil(next / 3_600_000)) }),
+              }),
+    };
+}
+
 /** O que o modo é, numa linha (em cima dos itens, na fatia aberta). */
 export function Tag({ id }: { id: ModeId }) {
     return <span className="mm-tag">{useMode(id).tag}</span>;
@@ -571,6 +593,7 @@ export function ModeSlices({
     onUltimate?: () => void;
 }) {
     const { d } = useT();
+    const selos = useModeSelos();
     const [sel, setSel] = useState<ModeId>(LAST);
     const playable = (m: ModeId) => m === LAST || (m === 'ultimate' && !!onUltimate);
     // o "Chega em…" guarda o último trancado aberto: voltando pro Copa, ele some com o texto certo
@@ -619,6 +642,7 @@ export function ModeSlices({
                             <b className="cb-num mm-plate">
                                 <span>{d.home.modes[m].name}</span>
                             </b>
+                            {playable(m) && selos[m] && <span className="mm-selo">{selos[m]}</span>}
                             {!playable(m) && (
                                 <span className="tv-soon">
                                     <Soon id={m} />

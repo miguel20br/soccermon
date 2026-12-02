@@ -13,6 +13,7 @@ export const natal: typeof pt = {
     online: 'Online only: sign in with Google to add your goals',
     onlineShort: 'Sign in with Google to join',
     offline: 'Online only',
+    toNext: '{n} goal to go|{n} goals to go',
     open: 'See the rewards',
     led: 'Christmas Challenge {total} of {goal} goals',
     ledTeaser: 'Christmas Event starts in {time}',

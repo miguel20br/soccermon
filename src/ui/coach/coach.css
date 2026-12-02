@@ -1,5 +1,6 @@
-/* Dicas da primeira vez (Coach.tsx): um dedo apontando pro alvo e uma linha ao lado, sem apagar a tela. Só a
-   linha recebe toque; o resto da tela continua tocável. */
+/* Dicas da primeira vez (Coach.tsx): um dedo apontando pro alvo e uma linha ao lado, com o resto da tela escuro e um
+   recorte em volta do alvo (0.10.1). O escuro é só visual: a tela continua tocável e a linha é a única caixa que
+   recebe toque. Entra e sai com o fade de 220 ms do .coach; o recorte anda junto com o alvo (240 ms). */
 .coach {
     position: fixed;
     inset: 0;
@@ -14,11 +15,12 @@
 .coach.paused .coach-balloon {
     pointer-events: none;
 }
-/* o alvo ganha um contorno que pulsa (sem véu em volta) */
+/* o alvo ganha um contorno que pulsa, e a sombra enorme do recorte escurece o resto da tela (~65%) */
 .coach-ring {
     position: fixed;
     border-radius: 10px;
     outline: 2px solid var(--yellow);
+    box-shadow: 0 0 0 200vmax rgb(4 6 22 / 0.65);
     pointer-events: none;
     animation: coach-ring 1.4s var(--ease-out) infinite;
 }

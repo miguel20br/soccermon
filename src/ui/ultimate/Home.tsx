@@ -61,10 +61,13 @@ export function Home({
     onTab,
     onPending,
     onSquad,
+    onOpenPacks,
 }: {
     onTab: (t: UtTab) => void;
     onPending: () => void;
     onSquad: () => void;
+    /** O verdão sem time: abre os pacotes ali mesmo e emenda no craque (Ultimate.tsx, `openFirst`). */
+    onOpenPacks: () => void;
 }) {
     const { t, tn, d, lang } = useT();
     const now = useNow();
@@ -196,7 +199,7 @@ export function Home({
                     />
                 ) : (
                     <div className="es-go">
-                        <button type="button" className="btn cb cb-green es-play" onClick={() => onTab('shop')}>
+                        <button type="button" className="btn cb cb-green es-play" onClick={onOpenPacks}>
                             <i className="cb-shine" aria-hidden />
                             <b className="es-play-verb">
                                 {u.cards.length ? t('ultimate.play.toPacks') : d.ultimate.first.steps.pack}

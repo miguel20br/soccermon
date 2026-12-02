@@ -73,7 +73,7 @@ export function SecretChip({ id, known }: { id: string; known: boolean }) {
 export const monoAura = (type: string) =>
     ({ '--a1': TYPE_COLOR[type], '--a2': '#fff6d0', '--a3': TYPE_COLOR[type] }) as CSSProperties;
 
-/** Selo de uma sinergia de tipo ("Fogo ×3 +6%"; `plus`: "+Fogo 3", a que a carta da escolha ativa ou sobe). */
+/** Selo de uma sinergia de tipo ("Fogo ×3 +6%"; `plus`: "+Fogo ×3 +6%", a que a carta da escolha do draft ativa ou sobe). */
 export function SynergyChip({ s, plus, fresh }: { s: Synergy; plus?: boolean; fresh?: boolean }) {
     const { t, lang } = useT();
     const pct = Math.round((s.bonus - 1) * 100);
@@ -94,8 +94,9 @@ export function SynergyChip({ s, plus, fresh }: { s: Synergy; plus?: boolean; fr
             title={t('team.synTitle', { type: typeName(s.type, lang), n: s.count, pct })}
         >
             {plus ? (
+                // no draft, embaixo da carta: o tipo, quantos ficam e o bônus ("+Voador ×2 +3%")
                 <>
-                    +{typeName(s.type, lang)} <b>{s.count}</b>
+                    +{typeName(s.type, lang)} ×{s.count} <b>+{pct}%</b>
                 </>
             ) : (
                 <>

@@ -434,6 +434,65 @@
     text-align: center;
     border-radius: 10px;
 }
+/* embaixo da carta: o que ela forma com o time ("+Voador ×2 +3%"). Pendurado embaixo da coluna (fora do fluxo), pra
+   carta com o chip não subir em relação às outras */
+.draft-pick3 .option:has(> .option-syn) {
+    position: relative;
+}
+.draft-pick3 .option-syn {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 4px 0 0;
+}
+.draft-pick3 .option-syn .link-chip {
+    white-space: nowrap;
+}
+/* coluna estreita (320, deitado): o chip encolhe; na mais estreita quebra em duas linhas em vez de cortar o "+3%" */
+@container (max-width: 110px) {
+    .draft-pick3 .option-syn .link-chip {
+        padding-inline: 3px;
+        font-size: 9px;
+    }
+}
+@container (max-width: 80px) {
+    .draft-pick3 .option-syn .link-chip {
+        white-space: normal;
+        line-height: 1.15;
+    }
+}
+/* a linha do chip embaixo da carta: a carta encolhe pra caber (a altura que as cartas deixam pro resto) e a grade
+   guarda o lugar dele embaixo (no deitado, duas linhas) */
+.draft-pick3:has(.option-syn) {
+    --k-pick-reserve: 456px;
+    padding-bottom: 32px;
+}
+/* celular baixo em pé (320x568): não sobra altura embaixo da carta (o botão já encosta na barra); o chip sobe pro
+   lugar do selo NOVO, em cima da carta, e a coluna não cresce */
+@media (max-height: 600px) and (orientation: portrait) {
+    .draft-pick3,
+    .draft-pick3:has(.option-syn) {
+        --k-pick-reserve: 450px;
+        padding-bottom: 0;
+    }
+    .draft-pick3 .option-syn {
+        position: static;
+        order: -1;
+        margin: 0 0 4px;
+    }
+    .draft-pick3 .option:has(.option-syn) .option-links:not(.option-syn):not(:has(.link-chip)) {
+        display: none;
+    }
+    /* as cartas com o botão de 44 px passavam da barra de baixo (o Escalar ficava atrás dela): as cartas medem pelo
+       conteúdo e a faixa do time cede a altura (a quadra dentro dela encolhe por zoom) */
+    .draft-pick > .cpack-stage {
+        flex-shrink: 0;
+    }
+    .draft-pick > .dp-team {
+        min-height: 88px;
+    }
+}
 .draft-pick3 .option-fit {
     max-width: 100%;
 }
@@ -513,6 +572,9 @@
     }
     .draft-pick3 {
         --k-pick-reserve: 272px; /* +14 do botão de 44 px e +22 da linha do título (01/12) */
+    }
+    .draft-pick3:has(.option-syn) {
+        --k-pick-reserve: 298px; /* +26 da sinergia embaixo da carta (0.10.1) */
     }
     /* o golpe máximo só com o nome (a etiqueta "Golpe máximo" descia abaixo da barra de baixo) */
     .draft-pick3 .option-max small {

@@ -685,6 +685,12 @@ function rollCaptains(run: RunState): PokemonInstance[] {
     return opts.map((o) => rollSpecial(o, run.eventType ?? null));
 }
 
+/** A próxima vaga vazia do draft: a 1ª da quadra, depois a do banco (a que o draft acende e o "Monta pra mim" enche). */
+export function nextDraftSlot(run: Pick<RunState, 'lineup' | 'bench'>): SlotRef {
+    const i = run.lineup.indexOf('');
+    return i >= 0 ? { zone: 'lineup', index: i } : { zone: 'bench', index: run.bench.indexOf('') };
+}
+
 function rollOptions(run: RunState, slot: SlotRef): PokemonInstance[] {
     const taken = new Set(run.picks.map((p) => p.speciesId));
     const role = slotRole(run, slot);
@@ -1626,6 +1632,10 @@ export const useGame = create<GameStore>()(
                             rematch: true,
                         });
                     }
+                    // a 1ª Copa Relâmpago da vida pula a tela de formação e começa no Losango (o padrão); a troca fica
+                    // na escalação (jornadas da 0.10.1: menos uma tela antes do 1º Pokémon). Só a tela: o jogo é o mesmo
+                    const firstCup =
+                        !rematchOf && !mode && !daily && !getState().onboarded && getState().records.cups === 0;
                     // começar outra por cima de uma copa em jogo é abandonar a atual: a sequência de títulos zera;
                     // trocar uma Copa do Dia no meio por outra copa encerra a tentativa do dia
                     const { records } = getState();
@@ -1644,6 +1654,7 @@ export const useGame = create<GameStore>()(
                             },
                         }),
                     });
+                    if (firstCup) getState().chooseFormation(DEFAULT_FORMATION);
                 },
 
                 rematch: () => {
@@ -1671,7 +1682,10 @@ export const useGame = create<GameStore>()(
 
                 chooseSlot: (slot) => {
                     const run = getState().run;
-                    if (run?.status !== 'drafting' || run.draftSlot) return; // vaga travada até escolher
+                    if (run?.status !== 'drafting') return;
+                    // a vaga da vez já vem acesa (nextDraftSlot); tocar em outra vazia troca. As 3 de cada vaga saem da
+                    // semente da rodada e da posição, então trocar e voltar mostra as mesmas (não é um sorteio a mais)
+                    if (run.draftSlot?.zone === slot.zone && run.draftSlot.index === slot.index) return;
                     const zone = slot.zone === 'lineup' ? run.lineup : run.bench;
                     if (zone[slot.index] !== '') return;
                     const options = rollOptions(run, slot);
@@ -1748,14 +1762,7 @@ export const useGame = create<GameStore>()(
                             );
                             getState().pick(pool[fit.option].uid, slots[fit.role]);
                         } else if (r?.status === 'drafting') {
-                            if (!r.draftSlot) {
-                                const lineup = r.lineup.indexOf('');
-                                getState().chooseSlot(
-                                    lineup >= 0
-                                        ? { zone: 'lineup', index: lineup }
-                                        : { zone: 'bench', index: r.bench.indexOf('') },
-                                );
-                            }
+                            if (!r.draftSlot) getState().chooseSlot(nextDraftSlot(r));
                             const now = getState().run!;
                             if (!now.draftSlot || !now.options.length) return;
                             getState().pick(

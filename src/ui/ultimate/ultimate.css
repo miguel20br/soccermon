@@ -2925,10 +2925,6 @@
     display: grid;
     justify-items: center;
 }
-/* a escolhida brilha em azul (escolhido = azul; o brilho dourado do .selected é do Clássico) */
-.ut-pick-opt.on .fut-wrap.selected .fut-card2 {
-    filter: drop-shadow(0 0 4px var(--blue-hi)) drop-shadow(0 0 10px var(--blue-c));
-}
 [data-reduce-motion="true"] .ut-pick-face.up > *,
 [data-reduce-motion="true"] .ut-pick-face.up .fut-wrap {
     animation: none;
