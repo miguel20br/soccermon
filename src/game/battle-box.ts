@@ -29,9 +29,9 @@ export class BattleBox {
                 fontSize: '15px',
                 color: '#303030',
                 wordWrap: { width: width - 32 },
+                resolution: 2,
             })
-            .setOrigin(0, 0.5)
-            .setResolution(2);
+            .setOrigin(0, 0.5);
         this.container = scene.add.container(x, y, [g, this.text]).setDepth(8000).setAlpha(0);
     }
 

@@ -354,11 +354,10 @@ export class Cinematics {
             color: c,
             stroke: '#000000',
             strokeThickness: 4,
+            resolution: 2,
         });
         const small = this.scene.add.text(0, 0, sub.toUpperCase(), style(13, '#ffffff')).setOrigin(0, 0.5);
         const big = this.scene.add.text(0, 0, title, style(22, '#ffffff')).setOrigin(0, 0.5);
-        small.setResolution(2);
-        big.setResolution(2);
         const pad = 12 * s;
         const w = Math.max(small.width, big.width) + pad * 2;
         const h = 54 * s;
@@ -406,6 +405,7 @@ export class Cinematics {
             color: c,
             stroke: '#000000',
             strokeThickness: 4,
+            resolution: 2,
         });
         // linha de cima: quem ataca (cor do time) → quem é atingido (cor do time adversário)
         const parts = [this.scene.add.text(0, 0, opts.userName.toUpperCase(), lineStyle(hexColor(opts.userColor)))];
@@ -431,7 +431,7 @@ export class Cinematics {
         }
         let cursor = 0;
         for (const t of parts) {
-            t.setOrigin(0, 0.5).setResolution(2).setX(cursor);
+            t.setOrigin(0, 0.5).setX(cursor);
             cursor += t.width;
         }
         const small = this.scene.add.container(0, 0, parts);
@@ -444,9 +444,9 @@ export class Cinematics {
                 color: '#ffffff',
                 stroke: '#000000',
                 strokeThickness: 5,
+                resolution: 2,
             })
-            .setOrigin(0, 0.5)
-            .setResolution(2);
+            .setOrigin(0, 0.5);
         const pad = 12 * s;
         const w = Math.max(cursor, big.width) + pad * 2;
         const h = 54 * s;
@@ -638,18 +638,18 @@ export class Cinematics {
                 color: '#ffffff',
                 stroke: '#0d1024',
                 strokeThickness: 7,
+                resolution: 2,
             })
-            .setOrigin(0, 0.5)
-            .setResolution(2);
+            .setOrigin(0, 0.5);
         const tag = scene.add
             .text(x + 10, 27, opts.typeLabel.toUpperCase(), {
                 fontFamily: 'Galmuri11, monospace',
                 fontSize: '22px',
                 fontStyle: 'bold',
                 color: Phaser.Display.Color.IntegerToColor(opts.typeInk).rgba,
+                resolution: 2,
             })
-            .setOrigin(0, 0.5)
-            .setResolution(2);
+            .setOrigin(0, 0.5);
         const tagBg = scene.add.graphics();
         tagBg.fillStyle(0x0d1024, 1).fillRoundedRect(x, 27 - 14, tag.width + 20, 28, 4);
         content.push(big, tagBg, tag);
@@ -661,9 +661,9 @@ export class Cinematics {
                     fontSize: '20px',
                     fontStyle: 'bold',
                     color: '#ffffff',
+                    resolution: 2,
                 })
-                .setOrigin(0, 0.5)
-                .setResolution(2);
+                .setOrigin(0, 0.5);
             const plate = scene.add.graphics();
             plate.fillStyle(0x0d1024, 1).fillRoundedRect(x, -h / 2 - 27, who.width + 24, 30, 5);
             plate.lineStyle(2, opts.color, 1).strokeRoundedRect(x, -h / 2 - 27, who.width + 24, 30, 5);
@@ -679,9 +679,9 @@ export class Cinematics {
                     color: opts.note.color,
                     stroke: '#0d1024',
                     strokeThickness: 6,
+                    resolution: 2,
                 })
-                .setOrigin(0, 0.5)
-                .setResolution(2);
+                .setOrigin(0, 0.5);
             content.push(note);
             tagEnd += 18 + note.width;
         }
@@ -1049,10 +1049,10 @@ export class Cinematics {
                 color: opts.color,
                 stroke: opts.stroke,
                 strokeThickness: 10,
+                resolution: 2,
             })
             .setOrigin(0.5)
-            .setScale(0.2)
-            .setResolution(2);
+            .setScale(0.2);
         const children: Phaser.GameObjects.GameObject[] = [t];
         let below = t.height / 2;
         let above = below;
@@ -1064,10 +1064,10 @@ export class Cinematics {
                     color: '#ffffff',
                     stroke: '#000000',
                     strokeThickness: 4,
+                    resolution: 2,
                 })
                 .setOrigin(0.5)
-                .setAlpha(0)
-                .setResolution(2);
+                .setAlpha(0);
             this.scene.tweens.add({ targets: sub, alpha: 1, delay: 180, duration: 200 });
             children.push(sub);
             if (opts.subAbove) {
@@ -1130,9 +1130,9 @@ function makeTagKit(scene: Phaser.Scene): TagKit {
                 fontStyle: 'bold',
                 color: '#ffffff',
                 ...(stroke ? { stroke: '#0d1024', strokeThickness: stroke } : {}),
+                resolution: 2,
             })
-            .setOrigin(0, 0.5)
-            .setResolution(2);
+            .setOrigin(0, 0.5);
     const [band, frame, chip, plate] = [0, 1, 2, 3].map(() => scene.add.graphics());
     const img = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
     const kit = { band, frame, chip, plate, img, big: text(40, 7), small: text(34, 7), tag: text(21) };

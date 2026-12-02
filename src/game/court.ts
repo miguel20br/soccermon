@@ -170,9 +170,9 @@ export function drawBanner(scene: Phaser.Scene, team: 0 | 1, text: string, color
             fontFamily: 'Galmuri11, monospace',
             fontSize: '30px',
             color: `#${ink.toString(16).padStart(6, '0')}`,
+            resolution: 3,
         })
         .setOrigin(0.5)
-        .setResolution(3)
         .setDepth(-998);
     const w = Math.min(half - 20, label.width + 28);
     label.setScale(Math.min(1, (w - 16) / label.width));
@@ -218,9 +218,9 @@ export function drawBoards(scene: Phaser.Scene, boards: readonly { text: string;
                 fontSize: '24px',
                 fontStyle: 'bold italic',
                 color: '#ffffff',
+                resolution: 3,
             })
             .setOrigin(0.5)
-            .setResolution(3)
             .setDepth(-998);
         label.setScale(Math.min(1, (w - 12) / label.width));
     });

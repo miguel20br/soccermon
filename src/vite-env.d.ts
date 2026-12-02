@@ -7,6 +7,7 @@ declare module 'zzfx' {
         sampleRate: number;
         audioContext: AudioContext;
         buildSamples(...parameters: number[]): number[];
+        playSamples(sampleChannels: ArrayLike<number>[]): AudioBufferSourceNode;
     };
 }
 

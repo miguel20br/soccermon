@@ -134,10 +134,10 @@ export function effectWord(
             color: Phaser.Display.Color.IntegerToColor(color).rgba,
             stroke: '#000000',
             strokeThickness: 4,
+            resolution: 2,
         })
         .setOrigin(0.5, 1)
         .setDepth(depth)
-        .setResolution(2)
         .setScale(0.6);
     // não corta na beira da quadra
     const v = scene.cameras.main.worldView;

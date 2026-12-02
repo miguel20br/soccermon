@@ -1,4 +1,4 @@
-import { ZZFX, zzfx } from 'zzfx';
+import { ZZFX } from 'zzfx';
 import type { CryStyle } from '../store/game-store';
 import { CRY_FADE_AT, CRY_MAX_MS, cryGain, cryPlayMs } from './cry-level';
 import { MAX_EXTRA, MAX_MOVE, MAX_TAP, type MaxSound } from './max-sfx';
@@ -59,6 +59,32 @@ export function setGoalCry(on: boolean) {
     goalCryOn = on;
 }
 
+/** Versões guardadas de cada efeito (nome + tom), tocadas em rodízio: o ZzFX sorteia um pouco o tom a cada síntese. */
+export const SFX_VARIANTS = 4;
+const sfxCache = new Map<string, { samples: Float32Array[]; next: number }>();
+/**
+ * Amostras do efeito: sintetiza as SFX_VARIANTS primeiras vezes e depois reusa (sintetizar a cada lance custava CPU na
+ * partida). ponytail: o mapa zera passando de 64 entradas (os tons do gol sobem com o placar); LRU se precisar.
+ */
+function sfxSamples(name: SfxName, pitch: number): Float32Array {
+    const key = `${name}:${pitch}`;
+    let e = sfxCache.get(key);
+    if (!e) {
+        if (sfxCache.size >= 64) sfxCache.clear();
+        e = { samples: [], next: 0 };
+        sfxCache.set(key, e);
+    }
+    if (e.samples.length < SFX_VARIANTS) {
+        const p = [...SFX[name]] as number[];
+        p[2] *= pitch;
+        const s = Float32Array.from(ZZFX.buildSamples(...p));
+        e.samples.push(s);
+        return s;
+    }
+    e.next = (e.next + 1) % SFX_VARIANTS;
+    return e.samples[e.next];
+}
+
 /**
  * `pitch` multiplica a frequência (1 = normal; 2^(1/12) ≈ 1,06 = um semitom acima). `at` = hora do AudioContext em
  * que o som sai (no tempo da música: `heardAt` em `music.ts`); sem ela, já. Devolve a fonte (pra calar antes).
@@ -66,11 +92,10 @@ export function setGoalCry(on: boolean) {
 export function playSfx(name: SfxName, pitch = 1, at?: number): AudioBufferSourceNode | undefined {
     if (vol.master * vol.sfx <= 0) return;
     try {
-        const p = [...SFX[name]] as number[];
-        p[2] *= pitch;
-        if (at === undefined) return zzfx(...p);
+        const s = sfxSamples(name, pitch);
+        // o mesmo caminho do zzfx() (panner e ganho do ZZFX), só sem sintetizar de novo
+        if (at === undefined) return ZZFX.playSamples([s]);
         const c = ZZFX.audioContext;
-        const s = ZZFX.buildSamples(...p);
         const b = c.createBuffer(1, s.length, ZZFX.sampleRate);
         b.getChannelData(0).set(s);
         const src = c.createBufferSource();

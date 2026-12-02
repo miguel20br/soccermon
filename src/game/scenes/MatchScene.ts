@@ -2894,9 +2894,9 @@ export class MatchScene extends Phaser.Scene {
                 color: '#ffffff',
                 stroke: '#000000',
                 strokeThickness: 4,
+                resolution: 2,
             })
-            .setOrigin(0.5, 1)
-            .setResolution(2);
+            .setOrigin(0.5, 1);
         const sp = view.sprite;
         const head = sp.y - (sp.originY - headTop(view.skin)) * sp.frame.realHeight * sp.scaleY;
         const k = trick.pose.huh;
@@ -3015,9 +3015,9 @@ export class MatchScene extends Phaser.Scene {
                 fontStyle: 'bold',
                 stroke: '#000000',
                 strokeThickness: 4,
+                resolution: 2,
             })
             .setOrigin(0.5, 1)
-            .setResolution(2)
             .setDepth(REACT_DEPTH + 1);
         const m = this.celebMarks[n];
         if (m.text !== text) m.setText(text);
@@ -3925,9 +3925,9 @@ export class MatchScene extends Phaser.Scene {
                     color,
                     stroke: '#0d1024',
                     strokeThickness: Math.round(4 * s),
+                    resolution: 2,
                 })
-                .setOrigin(0.5, 0)
-                .setResolution(2);
+                .setOrigin(0.5, 0);
         const big = text(title, 24, '#ffd75e');
         const small = sub ? text(sub.toUpperCase(), 15, '#ffffff') : null;
         const pad = 14 * s;
@@ -5093,10 +5093,10 @@ export class MatchScene extends Phaser.Scene {
                 color,
                 stroke: '#000000',
                 strokeThickness: 4,
+                resolution: 2,
             })
             .setOrigin(0.5)
-            .setDepth(9000)
-            .setResolution(2);
+            .setDepth(9000);
         // não corta na beira da quadra (o texto do nível é mais comprido)
         const v = this.cameras.main.worldView;
         const half = t.displayWidth / 2 + 4;
@@ -6701,11 +6701,11 @@ export class MatchScene extends Phaser.Scene {
                 color,
                 stroke,
                 strokeThickness: 10,
+                resolution: 2,
             })
             .setOrigin(0.5)
             .setDepth(9000)
-            .setScale(0.2)
-            .setResolution(2);
+            .setScale(0.2);
         this.tweens.add({
             targets: t,
             scale: 1,

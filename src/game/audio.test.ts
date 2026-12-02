@@ -76,3 +76,34 @@ describe('golpe máximo', () => {
             expect(readFileSync(`public/sfx/max-${name}.mp3`).length).toBeGreaterThan(1000);
     });
 });
+
+describe('efeitos (ZzFX)', () => {
+    afterEach(() => {
+        vi.resetModules();
+    });
+
+    it('sintetiza só as primeiras versões de cada efeito e depois reusa em rodízio (CPU da partida)', async () => {
+        const built: number[] = [];
+        const played: ArrayLike<number>[] = [];
+        vi.doMock('zzfx', () => ({
+            ZZFX: {
+                volume: 0.3,
+                buildSamples: (...p: number[]) => {
+                    built.push(p[2]);
+                    return [built.length];
+                },
+                playSamples: ([s]: ArrayLike<number>[]) => played.push(s),
+            },
+            zzfx: () => {},
+        }));
+        const { playSfx, SFX, SFX_VARIANTS } = await import('./audio');
+        for (let i = 0; i < 10; i++) playSfx('kick');
+        expect(built).toHaveLength(SFX_VARIANTS);
+        expect(played).toHaveLength(10);
+        // as versões variam (o sorteio do ZzFX) e voltam em rodízio
+        expect(new Set(played.map((s) => s[0])).size).toBe(SFX_VARIANTS);
+        // outro tom é outro efeito, com a frequência multiplicada
+        playSfx('kick', 2);
+        expect(built.at(-1)).toBe(SFX.kick[2] * 2);
+    });
+});

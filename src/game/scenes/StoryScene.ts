@@ -474,7 +474,7 @@ export class StoryScene extends Phaser.Scene {
             stroke: INK,
             strokeThickness: 7,
         };
-        const words = text.split(' ').map((w) => this.add.text(0, 0, w, style).setResolution(this.uiZoom * 2));
+        const words = text.split(' ').map((w) => this.add.text(0, 0, w, { ...style, resolution: this.uiZoom * 2 }));
         const gap = 12;
         const lines: Phaser.GameObjects.Text[][] = [[]];
         let width = 0;
@@ -520,21 +520,25 @@ export class StoryScene extends Phaser.Scene {
         g.fillStyle(0x2a3050, 1).fillRoundedRect(-3, -3, w + 6, h + 6, 10);
         g.fillStyle(0xf8f8f0, 1).fillRoundedRect(0, 0, w, h, 8);
         g.lineStyle(2, 0xd06040, 1).strokeRoundedRect(4, 4, w - 8, h - 8, 6);
-        this.boxText = this.add
-            .text(16, 16, '', {
-                fontFamily: FONT,
-                fontSize: '15px',
-                color: '#303030',
-                lineSpacing: 6,
-                wordWrap: { width: w - 32 },
-            })
-            .setResolution(this.uiZoom * 2);
+        this.boxText = this.add.text(16, 16, '', {
+            fontFamily: FONT,
+            fontSize: '15px',
+            color: '#303030',
+            lineSpacing: 6,
+            wordWrap: { width: w - 32 },
+            resolution: this.uiZoom * 2,
+        });
         const tag = this.add.graphics();
         tag.fillStyle(0x2a3050, 1).fillRoundedRect(10, -22, 150, 26, 6);
         this.boxName = this.add
-            .text(20, -9, '', { fontFamily: FONT, fontStyle: 'bold', fontSize: '12px', color: '#f0c040' })
-            .setOrigin(0, 0.5)
-            .setResolution(this.uiZoom * 2);
+            .text(20, -9, '', {
+                fontFamily: FONT,
+                fontStyle: 'bold',
+                fontSize: '12px',
+                color: '#f0c040',
+                resolution: this.uiZoom * 2,
+            })
+            .setOrigin(0, 0.5);
         this.box = this.add.container(12, 446, [tag, this.boxName, g, this.boxText]).setAlpha(0);
         this.ui.add(this.box);
     }
