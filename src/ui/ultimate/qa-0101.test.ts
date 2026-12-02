@@ -35,8 +35,8 @@ describe('auditoria do Clube (0.10.1)', () => {
     it('ficha aberta pela quadra tem as ações da grade de Cartas (Evoluir…), com botões de 44 px', () => {
         const squad = src('./Squad.tsx');
         expect(squad).toContain('const card = useCardActions(');
-        expect(squad).toContain('actions: card.actions(p)');
-        expect(squad).toContain('modalActions={card.actions(lineup[shown])}');
+        expect(squad).toContain('actions: actionsOf(p)');
+        expect(squad).toContain('modalActions={actionsOf(lineup[shown])}');
         expect(squad).toContain('{card.sheets}');
         expect(src('./Club.tsx')).toContain('const { actions, sheets } = useCardActions(onSquad);');
         expect(src('../styles.css')).toMatch(/\.modal-actions\.has-main > \.k-chip \{[^}]*min-height: 44px;/);
@@ -69,6 +69,6 @@ describe('auditoria do Clube (0.10.1)', () => {
 
     it('química: os ícones "Na coleção" abrem a ficha da carta', () => {
         expect(src('./Chemistry.tsx')).toMatch(/<button[\s\S]*?onClick=\{\(\) => onCard\(c\)\}\s*>\s*<MonIcon/);
-        expect(src('./Squad.tsx')).toContain('onCard={(c) => openCard(c, { actions: card.actions(c) })}');
+        expect(src('./Squad.tsx')).toContain('onCard={(c) => openCard(c, { actions: actionsOf(c) })}');
     });
 });

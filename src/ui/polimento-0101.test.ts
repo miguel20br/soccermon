@@ -27,4 +27,11 @@ describe('polimento da 0.10.1', () => {
         expect(src('./ultimate/PickMoment.tsx')).toMatch(/<FutCard[\s\S]{0,400}onTap=\{\(\) => setSel\(i\)\}/);
         expect(src('./components/FutCard.tsx')).toMatch(/if \(onTap\) return onTap\(\);\s*open\(inst/);
     });
+
+    it('Clube do UT: a ficha de um titular aberta pela quadra tem Trocar (a troca da vaga dele), não Escalar', () => {
+        expect(src('./ultimate/Club.tsx')).toMatch(/swap\s*\?\s*\{ label: t\('ultimate\.why\.swap'\), primary: true/);
+        const squad = src('./ultimate/Squad.tsx');
+        expect(squad).toMatch(/card\.actions\(c, i >= 0 \? \(\) => setSlot\(i\) : undefined\)/);
+        expect(squad).not.toMatch(/actions: card\.actions\(|modalActions=\{card\.actions\(/);
+    });
 });

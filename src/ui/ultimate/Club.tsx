@@ -390,8 +390,11 @@ export function useCardActions(onPlaced: () => void) {
             onClick: () => setEvo(c),
         };
     };
-    const actions = (c: PokemonInstance): CardAction[] => [
-        { label: t('ultimate.club.place'), primary: true, onClick: () => setPlace(c) },
+    /** `swap`: a carta é titular e a ficha abriu pela quadra; o principal vira Trocar (a lista de troca da vaga dele). */
+    const actions = (c: PokemonInstance, swap?: () => void): CardAction[] => [
+        swap
+            ? { label: t('ultimate.why.swap'), primary: true, disabled: !!u.live, onClick: swap }
+            : { label: t('ultimate.club.place'), primary: true, onClick: () => setPlace(c) },
         evoChip(c),
         { label: t('ultimate.club.compare'), onClick: () => setCompare(c) },
         {

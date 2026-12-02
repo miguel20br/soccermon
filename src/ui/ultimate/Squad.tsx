@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FORMATIONS } from '../../engine/formations';
-import { viewInstance } from '../../engine/instance';
+import { type PokemonInstance, viewInstance } from '../../engine/instance';
 import { useT } from '../../i18n/react';
 import type { SlotRef } from '../../store/game-store';
 import { useGame } from '../../store/game-store';
@@ -97,6 +97,11 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
         lineup.findIndex((p) => p.uid === capUid),
     );
     const shown = focus ?? (wide ? capIndex : null);
+    // a ficha de um titular aberta pela quadra: Trocar no lugar do Escalar (ele já joga; 01/12)
+    const actionsOf = (c: PokemonInstance) => {
+        const i = lineup.findIndex((p) => p.uid === c.uid);
+        return card.actions(c, i >= 0 ? () => setSlot(i) : undefined);
+    };
     const focusUid = focus === null ? null : (lineup[focus]?.uid ?? null);
     // a vaga em destaque é a do titular do painel (no PC, o capitão até tocar noutro)
     const lit = new Set(focus === null || !lineup[focus] ? [] : [focusUid!, ...chemWhy(ch, lineup, focus).partners]);
@@ -133,7 +138,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                     type="button"
                     className="btn small"
                     onClick={fromWhy(() =>
-                        openCard(p, { position: roles[i], captain: p.uid === capUid, actions: card.actions(p) }),
+                        openCard(p, { position: roles[i], captain: p.uid === capUid, actions: actionsOf(p) }),
                     )}
                 >
                     <HudIcon kind="cards" />
@@ -167,7 +172,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 lead={
                     <>
                         {wide && <TeamCard u={u} />}
-                        <Chemistry u={u} onCard={(c) => openCard(c, { actions: card.actions(c) })} />
+                        <Chemistry u={u} onCard={(c) => openCard(c, { actions: actionsOf(c) })} />
                     </>
                 }
                 aside={
@@ -183,7 +188,7 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                                             size="sm"
                                             position={roles[shown]}
                                             captain={lineup[shown].uid === capUid}
-                                            modalActions={card.actions(lineup[shown])}
+                                            modalActions={actionsOf(lineup[shown])}
                                         />
                                     }
                                     actions={whyActions(shown)}
