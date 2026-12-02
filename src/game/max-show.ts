@@ -38,6 +38,23 @@ export const MAX_N12 = {
 };
 
 /**
+ * A bicuda do duelo no ar (MatchScene `followShowdownBall`): a câmera lenta bem devagar na saída do pé (`depart` nos
+ * `departTicks` ticks do chute), sobe pra `cruise` no meio e acelera até `goal` nos `nearM` m finais. Até 02/12/2026 ela
+ * pesava pra 0,17 perto do gol e a bola ficava mais de 1 s quase parada na boca dele (Miguel: "antes dela entrar no gol
+ * ela dá uma travada"); agora entra no gol em velocidade cheia e o peso vem da rede (hitstop, tremida e o som `rede`).
+ */
+export const SD_FLIGHT = { depart: 0.13, departTicks: 3, cruise: 0.85, goal: 1, nearM: 8 };
+
+/** O fator de tempo da bicuda do duelo (1 = normal) `since` ticks depois do chute, com a bola a `distM` m do gol. */
+export function sdFlightFactor(since: number, distM: number): number {
+    const f = SD_FLIGHT;
+    const k = Math.min(1, Math.max(0, distM) / f.nearM);
+    const far = f.goal + (f.cruise - f.goal) * k;
+    const ramp = Math.min(1, Math.max(0, (since - f.departTicks) / 2));
+    return f.depart + (far - f.depart) * ramp;
+}
+
+/**
  * Carga no pé do capitão durante a parada (`ms`): anéis da cor do tipo fechando nele e (N2, N3) faíscas sugadas; no N3
  * a energia gira em volta dele a cena inteira.
  */

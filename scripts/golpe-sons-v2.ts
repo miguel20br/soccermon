@@ -662,18 +662,22 @@ const mistura: Pack = {
 
 /**
  * Sons a mais do pacote D (golpe universal, 30/10/2026; só vão pro jogo, sem comparar com os outros pacotes): a bicuda
- * do goleiro capitão (o couro estalando no bumbo, o "fuuu" da bola indo embora e moedas subindo) e a entrada da cena do
- * especial N3 (o "tchiiing" de sinos com o vento subindo; o golpe N3 cai no fim da cena, ~0,8 s depois).
+ * do goleiro capitão (o couro estalando no bumbo, o "fuuu" da bola indo embora e moedas subindo), a entrada da cena do
+ * especial N3 (o "tchiiing" de sinos com o vento subindo; o golpe N3 cai no fim da cena, ~0,8 s depois) e a bola da
+ * bicuda estufando a rede (Miguel, 02/12/2026: "a bicuda tá meio sem peso sonoro"; a bicuda ganhou um 808 grave por
+ * baixo e a rede, o "BUM" dela: 808 comprido, 909 seco, clap e o estalo dos fios).
  */
-type Extra = 'bicuda' | 'especial';
+type Extra = 'bicuda' | 'especial' | 'rede';
 const EXTRAS: Record<Extra, { som: () => Stereo; alvo: number; max: number }> = {
     bicuda: {
-        alvo: -9,
+        alvo: -8,
         max: 0.95,
         som: () => {
             const b = new Bus()
                 .add(kick({ f0: 200, f1: 42, pt: 0.03, tau: 0.12, click: 1, drive: 2.2 }), 0, 1)
                 .add(sat(sub(80, 42, 0.22, 0.8), 1.8), 0, 0.55)
+                // o peso (02/12): um 808 grave e comprido por baixo do couro, saturado pro celular ouvir
+                .add(kick({ f0: 120, f1: 36, pt: 0.05, tau: 0.22, click: 0, drive: 2.6 }), 0.003, 1.1)
                 .add(punch(200, 0.06), 0, 0.5)
                 .add(clap(), 0, 0.5)
                 .add(tchak(71, 2200), 0, 0.8)
@@ -727,6 +731,36 @@ const EXTRAS: Record<Extra, { som: () => Stereo; alvo: number; max: number }> = 
             );
             shimmer(b, 0.1, 0.6, [100, 105, 107, 112], 10, 0.05, 78);
             return b.room(0.3, 1.2).done(0.9);
+        },
+    },
+    rede: {
+        alvo: -7,
+        max: 1.2,
+        som: () => {
+            // o "BUM": 808 grave e comprido + grave puro, o 909 seco por cima (o soco), o "pá" pro celular e o clap
+            const b = new Bus()
+                .add(kick({ f0: 150, f1: 36, pt: 0.05, tau: 0.3, click: 0.6, drive: 2.6 }), 0, 1)
+                .add(sat(sub(70, 34, 0.35, 1), 2), 0.004, 0.6)
+                .add(kick({ f0: 280, f1: 85, pt: 0.012, tau: 0.045, click: 1, drive: 3 }), 0, 0.55)
+                .add(punch(190, 0.07), 0, 0.7)
+                .add(clap(), 0.008, 1.1);
+            // o estalo da rede: três chicotadas dos fios (ruído em faixa, curtinho), de um lado pro outro
+            const snap = (seed: number, f: number) => env(svf(noise(0.12, seed), f, 1.2, 'bp'), 0.0005, 0.022);
+            b.add(snap(81, 2600), 0.004, 1, -0.35)
+                .add(snap(82, 3500), 0.02, 0.8, 0.35)
+                .add(snap(83, 1900), 0.038, 0.6, 0);
+            // a rede balançando: ruído escuro caindo devagar
+            b.add(
+                env(
+                    svf(noise(0.7, 84), (t) => 1800 - 1300 * t, 0.9, 'bp'),
+                    0.01,
+                    0.16,
+                    0.02,
+                ),
+                0.02,
+                0.3,
+            );
+            return b.room(0.2, 1.1).done(1.1);
         },
     },
 };
