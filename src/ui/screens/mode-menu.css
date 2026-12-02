@@ -1696,8 +1696,10 @@ button.mm-card,
     }
 }
 @media (max-width: 359px) and (orientation: portrait) {
+    /* a frase pára antes do capitão (o herói da fatia fica à direita e cobria o "pra copa") */
     .mm-s-atual .mm-tag {
         display: block;
+        max-width: calc(100% - 64px);
     }
     .mm-s-atual .mm-chips {
         display: none;

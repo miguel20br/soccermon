@@ -468,18 +468,23 @@
         line-height: 1.15;
     }
 }
+/* deitado no celular estreito (740x360): a coluna tem ~62 px; o chip em cima da carta quebra em duas linhas */
+@container (max-width: 72px) {
+    .draft-pick3 .option-syn .link-chip.link-chip {
+        white-space: normal;
+        line-height: 1.15;
+    }
+}
 /* a linha do chip embaixo da carta: a carta encolhe pra caber (a altura que as cartas deixam pro resto) e a grade
    guarda o lugar dele embaixo (no deitado, duas linhas) */
 .draft-pick3:has(.option-syn) {
     --k-pick-reserve: 456px;
     padding-bottom: 32px;
 }
-/* celular baixo em pé (320x568): não sobra altura embaixo da carta (o botão já encosta na barra); o chip sobe pro
-   lugar do selo NOVO, em cima da carta, e a coluna não cresce */
-@media (max-height: 600px) and (orientation: portrait) {
-    .draft-pick3,
+/* celular baixo em pé (320x568) e deitado: não sobra altura embaixo da carta (o botão já encosta na barra); o chip sobe
+   pro lugar do selo NOVO, em cima da carta, e a coluna não cresce */
+@media (max-height: 600px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px) {
     .draft-pick3:has(.option-syn) {
-        --k-pick-reserve: 450px;
         padding-bottom: 0;
     }
     .draft-pick3 .option-syn {
@@ -502,18 +507,25 @@
         padding-inline: 3px;
         font-size: 9px;
     }
+    /* a faixa do time só mostra onde a carta cai: sem rótulo, nome nem nota (encolhida, o texto de 9 px encavalava e,
+       deitado, o Fixo cobria o Goleiro); tocar nela abre o time inteiro com tudo escrito */
+    .dp-fit .slot.filled :is(.pos-badge, .slot-name, .slot-rating, .slot-evo, .slot-edition),
+    .dp-fit .slot.empty .slot-empty {
+        display: none;
+    }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+    .draft-pick3,
+    .draft-pick3:has(.option-syn) {
+        --k-pick-reserve: 460px;
+    }
     /* as cartas com o botão de 44 px passavam da barra de baixo (o Escalar ficava atrás dela): as cartas medem pelo
        conteúdo e a faixa do time cede a altura (a quadra dentro dela encolhe por zoom) */
     .draft-pick > .cpack-stage {
         flex-shrink: 0;
     }
     .draft-pick > .dp-team {
-        min-height: 88px;
-    }
-    /* a faixa baixa só mostra onde a carta cai: sem rótulo, nome nem nota (encolhida, o texto de 9 px encavalava);
-       tocar nela abre o time inteiro com tudo escrito */
-    .dp-fit .slot.slot :is(.pos-badge, .slot-name, .slot-rating, .slot-empty, .slot-evo, .slot-edition) {
-        display: none;
+        min-height: 80px;
     }
 }
 .draft-pick3 .option-fit {
@@ -596,8 +608,9 @@
     .draft-pick3 {
         --k-pick-reserve: 272px; /* +14 do botão de 44 px e +22 da linha do título (01/12) */
     }
+    /* a sinergia vai em cima da carta, no lugar do NOVO; no deitado estreito ela quebra em duas linhas (+12) */
     .draft-pick3:has(.option-syn) {
-        --k-pick-reserve: 298px; /* +26 da sinergia embaixo da carta (0.10.1) */
+        --k-pick-reserve: 284px;
     }
     /* o golpe máximo só com o nome (a etiqueta "Golpe máximo" descia abaixo da barra de baixo) */
     .draft-pick3 .option-max small {

@@ -101,7 +101,7 @@ describe('quem volta: selos no menu de modos', () => {
             /\.mm-s-atual \.mm-tag \{\s+display: none;\s+\}\s+[^@]*\.mm-s-atual \.mm-chips \{\s+display: block;\s+text-wrap: balance;/,
         );
         expect(css).toMatch(
-            /@media \(max-width: 359px\) and \(orientation: portrait\) \{\s+\.mm-s-atual \.mm-tag \{\s+display: block;\s+\}\s+\.mm-s-atual \.mm-chips \{\s+display: none;/,
+            /@media \(max-width: 359px\) and \(orientation: portrait\) \{\s+\/\*[^*]*\*\/\s+\.mm-s-atual \.mm-tag \{\s+display: block;\s+max-width: calc\(100% - 64px\);\s+\}\s+\.mm-s-atual \.mm-chips \{\s+display: none;/,
         );
     });
 });
@@ -141,7 +141,7 @@ describe('draft no celular baixo (320x568)', () => {
             /\.draft-pick3 \.option:has\(\.option-syn\) \.option-links:not\(\.option-syn\),\s+\.draft-pick3 \.option-links:has\(\.link-chip\) \.novo-seal,\s+\.draft-pick3 \.option-links \.link-chip ~ \.link-chip \{\s+display: none;/,
         );
         expect(css).toMatch(
-            /\.dp-fit \.slot\.slot :is\(\.pos-badge, \.slot-name, \.slot-rating, \.slot-empty, \.slot-evo, \.slot-edition\) \{\s+display: none;/,
+            /\.dp-fit \.slot\.filled :is\(\.pos-badge, \.slot-name, \.slot-rating, \.slot-evo, \.slot-edition\),\s+\.dp-fit \.slot\.empty \.slot-empty \{\s+display: none;/,
         );
     });
 });

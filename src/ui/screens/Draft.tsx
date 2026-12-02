@@ -210,6 +210,9 @@ export function Draft() {
     const openCard = useCardModal((s) => s.open);
     const [coachOn, setCoachOn] = useState(false);
     const firstFocus = useRef(true);
+    // coluna estreita (320 e celular deitado): "Escalar (Ala)" passava da largura do botão e encostava no do lado; o
+    // título já diz a vaga
+    const narrow = useMedia('(max-width: 359px), (orientation: landscape) and (max-height: 520px)');
     // biome-ignore lint/correctness/useExhaustiveDependencies: a cada troca de foco ou rodada
     useEffect(() => {
         if (firstFocus.current) {
@@ -497,7 +500,7 @@ export function Draft() {
                                                             ? t('team.draft.chooseThis')
                                                             : // vaga do banco: só "Escalar" (o título já diz que é pro banco;
                                                               // "Escalar (o banco)" não cabia no chip e vazava pra carta do lado)
-                                                              roleLabel && role !== 'ANY'
+                                                              roleLabel && role !== 'ANY' && !narrow
                                                               ? t('team.draft.signAs', { pos: roleLabel })
                                                               : t('team.draft.sign'),
                                                         primary: true,
