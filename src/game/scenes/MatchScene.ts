@@ -191,7 +191,17 @@ import {
 } from '../hit-react';
 import { firstFit, labelText, type Rect } from '../label-fit';
 import { MAX_MOVE } from '../max-sfx';
-import { chargeFx, drawProjectile, impactFx, MAX_CHARGE_MS, MAX_N12, releaseFx, typeBackdrop } from '../max-show';
+import {
+    chargeFx,
+    drawProjectile,
+    impactFx,
+    MAX_CHARGE_MS,
+    MAX_N12,
+    releaseFx,
+    SD_FLIGHT,
+    sdFlightFactor,
+    typeBackdrop,
+} from '../max-show';
 import { castMove, preloadMoveFx } from '../move-fx';
 import { duckMusic, musicDucked, unduckMusic } from '../music';
 import { N3Story } from '../n3-story';
@@ -435,7 +445,7 @@ const MAX_TRAIL_TICKS = 16;
  * até a 1ª fala, o close de
  * quem fala (`close`, zoom de `zMin` a `closeMax`) com push-in `push`, o grito do goleiro mais perto (`shoutClose`,
  * `shoutMax`) e a bicuda armada (`kickZoom`); ângulo holandês `dutch` (`dutchImpact`, `dutchShout`), chicote em `whipMs`.
- * No voo, a câmera lenta é `depart` nos `departTicks` da saída do pé, `slowFar` no meio e `slowNear` nos `nearM` m finais,
+ * No voo, a câmera lenta é a do `SD_FLIGHT` (max-show.ts: devagar na saída do pé, a bola entra no gol em velocidade cheia),
  * a câmera abre pra `flyZoom` com a bola `lead` da tela atrás do meio. O gol: `goalZoom` por `goalHold` ms. Pra dar
  * tempo de ler (Miguel, 03/11/2026): o quadro de impacto fica `impactFrameMs` (2 cores e negativo), GOOOOL! e BICUDA!
  * ficam `wordMs` cada (BICUDA! entra `bicudaWordAt` depois do gol, com o GOOOOL! já fora).
@@ -462,11 +472,6 @@ const SD = {
     dutchImpact: 0.21,
     dutchShout: 0.25,
     whipMs: 200,
-    depart: 0.13,
-    departTicks: 3,
-    slowFar: 0.85,
-    slowNear: 0.17,
-    nearM: 8,
     flyZoom: 1.6,
     lead: 0.2,
     goalZoom: 2.3,
@@ -4109,6 +4114,8 @@ export class MatchScene extends Phaser.Scene {
                 impactFx(this, this.ball.x, this.ball.y, m.type, m.level, BALL_DEPTH - 3, reduce);
                 if (m.level === 3) shockwave(this, this.ball.x, this.ball.y, m.type, BALL_DEPTH - 3, !reduce);
                 const [ms, k] = MAX_IMPACT_SHAKE[m.level];
+                // a bicuda N1/N2 no gol: o "BUM" da rede
+                if (e.type === 'goal' && m.level < 3 && this.maxRun?.bicuda) playMax('rede');
                 // o N2 e a bicuda no gol: a rede estufa na cor do tipo (o N3 estufa na chegada de cinema)
                 if (e.type === 'goal' && m.level < 3 && (m.level === 2 || this.maxRun?.bicuda))
                     netRipple(
@@ -5869,7 +5876,7 @@ export class MatchScene extends Phaser.Scene {
             crowdFlash(this.fx, this, edgePoints(this.rig, this.sdSafe(), 10), 900, FOCUS_DEPTH - 50, reduce);
             this.rig.move({ zoom: this.rig.s.zoom * 0.9, rot: this.rig.s.rot * 0.4 }, 420, 'Sine.easeOut');
         }
-        this.maxSlow = { until: tick + TICK_RATE * 3, factor: SD.depart, level: 3, type, color };
+        this.maxSlow = { until: tick + TICK_RATE * 3, factor: SD_FLIGHT.depart, level: 3, type, color };
         // a chegada explode no tipo do goleiro (o 'max' marcou a do golpe dele)
         this.maxImpact = { tick, type, level: 3 };
         this.sdFly = {
@@ -5887,8 +5894,8 @@ export class MatchScene extends Phaser.Scene {
     }
 
     /**
-     * A bicuda no ar: a câmera lenta bem devagar na saída do pé (`SD.depart`) e depois pesando conforme a bola chega no gol
-     * (`slowFar` a `slowNear`); a câmera de cinema abre pra `flyZoom`, endireita e vai junto com a bola, com espaço pro gol
+     * A bicuda no ar: a câmera lenta bem devagar na saída do pé e depois acelerando até a velocidade cheia na boca do gol
+     * (`sdFlightFactor`; o peso fica pra rede, em `showdownGoal`); a câmera de cinema abre pra `flyZoom`, endireita e vai junto com a bola, com espaço pro gol
      * na frente e as linhas de velocidade. "Reduzir movimento": a quadra inteira num corte, parada.
      */
     private followShowdownBall(delta: number) {
@@ -5903,17 +5910,14 @@ export class MatchScene extends Phaser.Scene {
         }
         const since = this.playTick - f.kick;
         const goalX = toPx(f.team === 0 ? L : 0, 0).x;
-        const k = Math.min(1, Math.abs(goalX - this.ball.x) / PPM / SD.nearM);
-        const far = SD.slowNear + (SD.slowFar - SD.slowNear) * k * k;
-        const ramp = Math.min(1, Math.max(0, (since - SD.departTicks) / 2));
-        const factor = SD.depart + (far - SD.depart) * ramp;
+        const factor = sdFlightFactor(since, Math.abs(goalX - this.ball.x) / PPM);
         if (this.maxSlow) this.maxSlow.factor = factor;
-        // o trecho rápido do meio: mais linha de velocidade e o rastro mais grosso (0 = câmera lenta, 1 = bola voando)
-        f.speed = Math.max(0, (factor - SD.slowNear) / (SD.slowFar - SD.slowNear));
+        // a bola voando: mais linha de velocidade e o rastro mais grosso (0 = câmera lenta da saída, 1 = bola voando)
+        f.speed = Phaser.Math.Clamp((factor - SD_FLIGHT.depart) / (SD_FLIGHT.cruise - SD_FLIGHT.depart), 0, 1);
         // o tempo voltou de vez: o goleiro e quem chutou voltam pro motor
         if (since > 10 && f.gk.act) this.sdAct(f.gk, null);
         if (!this.rig.active) return;
-        if (!f.following && since >= SD.departTicks) {
+        if (!f.following && since >= SD_FLIGHT.departTicks) {
             f.following = true;
             const safe = this.sdSafe();
             if (this.md.reduceMotion)
@@ -6007,6 +6011,8 @@ export class MatchScene extends Phaser.Scene {
         this.sdFly = null;
         f?.stream?.stop();
         f?.lines?.stop();
+        // a bola estufa a rede em velocidade cheia: o "BUM" grave (o hitstop e a tremida vêm do punch('boom') do gol)
+        playMax('rede');
         netRipple(this, gk.team === 0 ? 1 : 0, y, color, reduce);
         impactFrame(this, color, SD.impactFrameMs, reduce, false);
         cineShock(this, x, y, color, 1.8, BALL_DEPTH - 1, reduce);

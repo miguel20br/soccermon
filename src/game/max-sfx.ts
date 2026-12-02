@@ -14,7 +14,8 @@ export type MaxSound =
     | 'golpe-n3'
     | 'bicuda'
     | 'especial'
-    | 'stinger';
+    | 'stinger'
+    | 'rede';
 
 /** Toque por nota: perfeito (na batida), bom, fora. */
 export const MAX_TAP: Record<MaxGrade, MaxSound> = { 2: 'tap-perfeito', 1: 'tap-bom', 0: 'tap-fora' };
@@ -22,6 +23,7 @@ export const MAX_TAP: Record<MaxGrade, MaxSound> = { 2: 'tap-perfeito', 1: 'tap-
 export const MAX_MOVE: Record<1 | 2 | 3, MaxSound> = { 1: 'golpe-n1', 2: 'golpe-n2', 3: 'golpe-n3' };
 /**
  * Golpe universal (motor 17): a bicuda do goleiro capitão (N1 e N2), a entrada da cena do especial N3 e o stinger dele
- * (01/11/2026: a subida na cena, o chute e o SOC-CER-MON no voo da bola; `scripts/musica/pecas/especial-n3.mjs`).
+ * (01/11/2026: a subida na cena, o chute e o SOC-CER-MON no voo da bola; `scripts/musica/pecas/especial-n3.mjs`) e a
+ * bola da bicuda estufando a rede (02/12/2026: o "BUM" grave, 808 e 909 com o estalo dos fios).
  */
-export const MAX_EXTRA: readonly MaxSound[] = ['bicuda', 'especial', 'stinger'];
+export const MAX_EXTRA: readonly MaxSound[] = ['bicuda', 'especial', 'stinger', 'rede'];
