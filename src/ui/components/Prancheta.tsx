@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { type CSSProperties, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { FORMATIONS, type FormationId, formationOf } from '../../engine/formations';
 import { type PokemonInstance, viewInstance } from '../../engine/instance';
 import type { MatchResult } from '../../engine/runners/batch-runner';
@@ -9,6 +9,7 @@ import { useT } from '../../i18n/react';
 import { Stepper } from '../kit/controls';
 import { ConfirmSheet } from '../kit/Sheet';
 import { boardAt, snapAt, whoAt } from '../match-view';
+import { mediaQuery } from '../media-query';
 import { subSummary } from '../rating';
 import { FormationBoard } from './FormationBoard';
 import { cardSprite } from './PokeCard';
@@ -22,13 +23,18 @@ const STEP_TICKS = 10;
 const PORTRAIT = '(max-width: 1050px) and (orientation: portrait)';
 
 export function useMedia(query: string): boolean {
-    return useSyncExternalStore(
-        (cb) => {
-            const m = window.matchMedia(query);
+    // assinatura estável: uma função nova a cada render fazia o React desassinar e assinar de novo toda vez
+    const subscribe = useCallback(
+        (cb: () => void) => {
+            const m = mediaQuery(query);
             m.addEventListener('change', cb);
             return () => m.removeEventListener('change', cb);
         },
-        () => window.matchMedia(query).matches,
+        [query],
+    );
+    return useSyncExternalStore(
+        subscribe,
+        () => mediaQuery(query).matches,
         // render do servidor (testes): sem tela, nenhuma consulta bate
         () => false,
     );

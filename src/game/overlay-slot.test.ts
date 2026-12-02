@@ -40,4 +40,17 @@ describe('uma sobreposição por vez na quadra (celular)', () => {
         expect(claimOverlay('emote', PRIO_REACTION, 2600)).toBe(true);
         expect(overlayBusy()).toBe(false);
     });
+
+    it('o matchMedia sai uma vez só: o overlayBusy roda a cada quadro da partida', () => {
+        const matchMedia = vi.fn(() => ({ matches: true }));
+        vi.stubGlobal('window', { ...globalThis.window, matchMedia });
+        try {
+            setPhoneForTest(null);
+            expect(claimOverlay('drama', PRIO_GOAL, 1500)).toBe(true);
+            for (let i = 0; i < 100; i++) expect(overlayBusy()).toBe(true);
+            expect(matchMedia).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
 });

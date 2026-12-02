@@ -1,3 +1,5 @@
+import { mediaQuery } from '../ui/media-query';
+
 /**
  * Uma sobreposição por vez na quadra do celular (faxina de 27/10: um gol empilhava "GOOOOL!", a faixa do lance, o
  * retrato do rival, a faixa do golpe e a narração). Quem quer aparecer pede a vaga com a prioridade:
@@ -17,11 +19,14 @@ const PHONE = '(max-width: 700px), (orientation: landscape) and (max-height: 520
 let owner: { id: string; prio: OverlayPrio; until: number } | null = null;
 const listeners = new Set<(id: string | null) => void>();
 const now = () => performance.now();
-let phoneTest = () => typeof window !== 'undefined' && !!window.matchMedia?.(PHONE).matches;
+/** Uma MediaQueryList só (`mediaQuery`): o `overlayBusy` roda a cada quadro e o `matchMedia` novo por chamada
+ * aparecia no perfil da partida. */
+const phoneNow = () => typeof window !== 'undefined' && !!window.matchMedia && mediaQuery(PHONE).matches;
+let phoneTest = phoneNow;
 
 /** Testes: força o modo celular (ou volta pro matchMedia com `null`). */
 export function setPhoneForTest(on: boolean | null) {
-    phoneTest = on === null ? () => !!window.matchMedia?.(PHONE).matches : () => on;
+    phoneTest = on === null ? phoneNow : () => on;
     owner = null;
 }
 
@@ -48,7 +53,7 @@ export function overlayFreeIn(prio: OverlayPrio): number {
 
 /** A vaga está com alguém agora (a caixa de narração do Phaser fica quieta enquanto isso). */
 export function overlayBusy(): boolean {
-    return phoneTest() && !!owner && owner.until > now();
+    return !!owner && owner.until > now() && phoneTest();
 }
 
 /** Avisa quem pegou a vaga (pra quem estava na tela sair). */
