@@ -77,4 +77,8 @@ describe('polimento da 0.10.1', () => {
         expect(bc).toMatch(/\.app:has\(\.bc\) > \.topbar \.brand::after \{[^}]*inset: -7px -10px;/);
         expect(src('./styles.css')).toMatch(/\.ht-sub-row \.btn \{\s*min-height: 44px;/);
     });
+
+    it('Mercado: o chip do Patrocínio não muda de largura de Comprar pra Comprado (pulava pro lado)', () => {
+        expect(src('./shop.css')).toMatch(/\.k-sponsor > \.shop-buy \{[^}]*min-width: 96px;/);
+    });
 });

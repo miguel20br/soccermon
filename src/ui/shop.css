@@ -209,6 +209,8 @@ button.sp-slot:hover {
     margin-top: -10px;
     margin-right: 14px;
     justify-self: end;
+    /* cabe "Comprado": o chip não muda de largura (nem pula pro lado) ao trocar de Comprar pra Comprado (01/12) */
+    min-width: 96px;
 }
 .shop-offer.sold {
     opacity: 0.45;
