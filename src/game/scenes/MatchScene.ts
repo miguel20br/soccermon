@@ -209,6 +209,7 @@ import { claimOverlay, PRIO_GOAL } from '../overlay-slot';
 import { cutPortraitBg } from '../portrait-cut';
 import { BASE_SPRITE_SCALE, gridShift, pixelFont, spriteScaleFor } from '../quality';
 import { paintCup } from '../room-art';
+import { warmBatchShaders } from '../shader-warm';
 import type { Quality } from '../sharp-canvas';
 import {
     BOOM_BLINK,
@@ -1238,6 +1239,12 @@ export class MatchScene extends Phaser.Scene {
             ) => this.moveFx(by, id, MOVES[id]?.type ?? 'Normal', t, true);
         }
         EventBus.emit('current-scene-ready', this);
+        // VERSUS na frente: compila agora as variantes do shader do lote que apareciam nos primeiros segundos de jogo
+        let alive = true;
+        this.sys.events.once('destroy', () => {
+            alive = false;
+        });
+        warmBatchShaders(this.sys.renderer as unknown as Parameters<typeof warmBatchShaders>[0], () => alive);
     }
 
     /** Folhas de sprite que a partida pode usar (escalações, bancos; shiny com a folha shiny). */
