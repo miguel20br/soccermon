@@ -32,7 +32,8 @@
 - No PC, Trocar, Banco e Ver carta ficam logo embaixo da carta do titular
 - Nota, química e força do time contam até o número novo depois de uma troca
 - No painel de química, tocar numa carta da coleção abre a ficha dela
-- No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta abre a ficha, e o Escolher fica nela
+- No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta abre a ficha, e o Escolher da ficha já fica com a carta
+- Na primeira vez, o botão Abra o 1º pacote abre os pacotes na hora e emenda no Seu primeiro craque; no fim, o time está pronto pra jogar
 - Quadra do Clube com o mesmo toque da escalação da Copa: toque em dois pra trocar de vaga, até com o banco. Tocar duas vezes no mesmo mostra a química dele
 - Capitão, tática, formação e bola parada logo embaixo da quadra do Clube
 - A lista de Trocar mostra como fica a química do time com cada carta
@@ -41,12 +42,16 @@
 ### Copa
 - Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)
 - Botão Capitão na ficha de um titular da escalação
+- No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time
+- Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta
+- A primeira Copa Relâmpago começa direto no capitão, no Losango. A formação pode ser trocada na escalação
 
 ### Telas e menus
 - O botão voltar do celular fecha o menu de modos aberto pelo Estádio (antes saía do jogo), e o menu ganhou um botão de voltar
 - Escolher, Escalar, Contratar, Comprar e Tirar com botões maiores no celular
 - Configurações: a página rola inteira e Mais opções desce até o Som
 - Draft com o celular deitado mostra o que você está escolhendo
+- Draft no celular pequeno: o botão Escalar não fica mais atrás da barra de baixo
 - Celular pequeno: o Escolher da MT na recompensa aparece inteiro e os Comprar do Mercado não encostam mais um no outro
 - Menu de modos no celular pequeno sem sprites por cima dos textos
 - O Modo Clássico mostra a Copa do Dia no menu de modos
@@ -55,6 +60,9 @@
 - Partida no celular: botões de velocidade e Substituir maiores
 - Escalação no celular: o banco aparece inteiro acima do botão de jogar
 - O selo Nova das notícias vale por 7 dias
+- Menu de modos com selos: Copa do Dia nova, Pacote pronto ou quando chega o pacote grátis, e quantos gols faltam pro próximo prêmio do Desafio de Natal
+- Quem ainda não terminou uma copa não vê a faixa do Desafio de Natal no Estádio
+- Dicas da primeira vez: o resto da tela fica escuro e só o botão da dica fica aceso
 
 ## 0.10.0 · Copa de Natal, sinergias secretas e menus novos (2026-11-30)
 
