@@ -41,6 +41,8 @@ interface FutCardProps {
     inModal?: boolean;
     /** Botão "Ver carta completa" embaixo (painel da partida, escalação): deixa claro que tocar abre mais. */
     fullButton?: boolean;
+    /** Tocar na carta faz isto em vez de abrir a carta completa (escolha 1 de 5 do UT: tocar já escolhe). */
+    onTap?: () => void;
 }
 
 /** Ícone de "abrir/expandir" (quatro cantos), desenhado em SVG. */
@@ -80,6 +82,7 @@ export function FutCard({
     modalNote,
     inModal = false,
     fullButton = false,
+    onTap,
 }: FutCardProps) {
     const open = useCardModal((s) => s.open);
     const canPick = useGame((s) => canPickMoves(s.run) && s.run?.picks.some((p) => p.uid === inst.uid));
@@ -117,6 +120,7 @@ export function FutCard({
             suppressClick.current = false;
             return;
         }
+        if (onTap) return onTap();
         open(inst, { position: pos, captain, note: modalNote, actions: modalActions ?? (action ? [action] : []) });
     };
 

@@ -177,6 +177,8 @@ export function UtPickMoment({ pick, onClose }: { pick: UtPick; onClose: () => v
                                             <FutCard
                                                 inst={c}
                                                 selected={sel === i}
+                                                // tocar na carta já escolhe: abrir a ficha mostrava um 2º "Escolher"
+                                                onTap={() => setSel(i)}
                                                 action={{
                                                     label:
                                                         sel === i

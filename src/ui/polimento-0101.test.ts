@@ -22,4 +22,9 @@ describe('polimento da 0.10.1', () => {
         expect(css).not.toMatch(/\.set-panel \{[^}]*overflow-y: auto/);
         expect(src('./screens/Settings.tsx')).toMatch(/getElementById\('set-more'\)[\s\S]{0,40}scrollIntoView/);
     });
+
+    it('Time Ultimate, escolha 1 de 5: tocar na carta escolhe (não abre a ficha com um 2º "Escolher")', () => {
+        expect(src('./ultimate/PickMoment.tsx')).toMatch(/<FutCard[\s\S]{0,400}onTap=\{\(\) => setSel\(i\)\}/);
+        expect(src('./components/FutCard.tsx')).toMatch(/if \(onTap\) return onTap\(\);\s*open\(inst/);
+    });
 });
