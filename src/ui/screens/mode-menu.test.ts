@@ -2,11 +2,20 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('idb-keyval', () => ({ get: async () => undefined, set: async () => {}, del: async () => {} }));
 vi.mock('../../game/audio', () => ({ playSfx: () => {}, playCry: () => {} }));
+vi.stubGlobal('__APP_VERSION__', '0.0.0');
+vi.stubGlobal('__SMOKE__', false);
 
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { myMon } from '../ambientes/metas';
-import { cutTo, daysUntil, modeTopics, passers, sliceTopics, soonDate, ULTIMATE_AT } from './ModeMenu';
+import { cutTo, daysUntil, Head, modeTopics, passers, sliceTopics, soonDate, ULTIMATE_AT } from './ModeMenu';
 
 describe('menu de modos', () => {
+    it('aberto pelo Estádio tem o voltar no topo; na abertura do jogo, não (01/12: a tela não tinha saída)', () => {
+        expect(renderToStaticMarkup(createElement(Head, { onBack: () => {} }))).toContain('mm-back');
+        expect(renderToStaticMarkup(createElement(Head))).not.toContain('mm-back');
+    });
+
     it('conta os dias até o Ultimate pra cima e para no zero', () => {
         expect(daysUntil(ULTIMATE_AT, new Date('2026-10-29T12:00:00-03:00'))).toBe(29);
         expect(daysUntil(ULTIMATE_AT, new Date('2026-11-26T23:00:00-03:00'))).toBe(1);

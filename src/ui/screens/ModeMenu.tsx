@@ -18,11 +18,13 @@ import { FieldSprite } from '../ambientes/FieldSprite';
 import { avatarMon, type Mon, myMon } from '../ambientes/metas';
 import { TopBar } from '../ambientes/TopBar';
 import { clubWild } from '../ambientes/wild';
+import { useBackLayer } from '../back-nav';
 import { KantoBadge } from '../components/BadgeCase';
 import { PackArt } from '../components/CardPack';
 import { DesafioStrip } from '../components/DesafioNatal';
 import { Logo } from '../components/LogoHits';
 import { HudIcon } from '../components/MatchHud';
+import { MenuIcon } from '../components/MenuIcon';
 import { PokeCard2 } from '../components/PokeCard2';
 import { TopActions } from '../components/TopActions';
 import { reduceMotionOn } from '../settings-sync';
@@ -402,14 +404,29 @@ export function Tag({ id }: { id: ModeId }) {
 }
 
 /** O topo: logo, o treinador, Novidades, Ajuda e a engrenagem (o mesmo canto da Home). Memo: abrir uma fatia não refaz o topo. */
-export const Head = memo(function Head() {
+export const Head = memo(function Head({ onBack }: { onBack?: () => void }) {
+    const { t } = useT();
     return (
         <header className="mm-top k-topbar" style={{ '--n': 0 } as CSSProperties}>
-            {/* celular em pé: o logo inteiro ficaria abaixo dos 120 px do guia; lá vai o símbolo */}
-            <span className="mm-brand">
-                <Logo className="mm-logo" alt="Soccermon" />
-                <img className="mm-symbol" src="assets/ui/simbolo.svg" alt="Soccermon" width="40" height="40" />
-            </span>
+            {/* aberto pela placa Modos do Estádio: o mesmo voltar das telas de menu (o voltar do celular faz igual), no
+                lugar do logo, como na barra das telas de menu (com os dois, o nome do treinador cortava no 390) */}
+            {onBack ? (
+                <button
+                    type="button"
+                    className="help-fab amb-modes mm-back"
+                    aria-label={t('common.ui.back')}
+                    title={t('common.ui.back')}
+                    onClick={onBack}
+                >
+                    <MenuIcon kind="back" />
+                </button>
+            ) : (
+                // celular em pé: o logo inteiro ficaria abaixo dos 120 px do guia; lá vai o símbolo
+                <span className="mm-brand">
+                    <Logo className="mm-logo" alt="Soccermon" />
+                    <img className="mm-symbol" src="assets/ui/simbolo.svg" alt="Soccermon" width="40" height="40" />
+                </span>
+            )}
             <TopBar />
             <TopActions profile={false} />
         </header>
@@ -543,10 +560,13 @@ export function ModeSlices({
     look = 'c2',
     onPlay,
     onUltimate,
+    onBack,
 }: {
     big: boolean;
     look?: SliceLook;
     onPlay?: () => void;
+    /** Aberto pelo Estádio: o `‹` no topo (na abertura do jogo não há pra onde voltar). */
+    onBack?: () => void;
     /** Com o modo aberto (`ultimateOn`: a partir de 27/11, ou `?lab=ultimate` no dev e nas prévias): o JOGAR leva pra ele. */
     onUltimate?: () => void;
 }) {
@@ -567,7 +587,7 @@ export function ModeSlices({
     };
     return (
         <div className={`mm-c mm-${look} mm-tvs`}>
-            <Head />
+            <Head onBack={onBack} />
             {/* Desafio de Natal: a faixa pequena (antes de 07/12, a contagem); tocar abre os 8 degraus */}
             <DesafioStrip variant="home" />
             <div ref={stack} className={`mm-c-stack mm-sel-${sel}${playable('ultimate') ? ' mm-ut-open' : ''}`}>
@@ -654,12 +674,16 @@ export function ModeMenu({
     phase,
     onPlay,
     onUltimate,
+    onBack,
 }: {
     phase: 'in' | 'on' | 'out';
     onPlay: () => void;
     onUltimate?: () => void;
+    /** Aberto pela placa Modos do Estádio: o `‹` e o voltar do celular fecham o menu (sem isso, o voltar saía do site). */
+    onBack?: () => void;
 }) {
     const { t } = useT();
+    useBackLayer(!!onBack && phase !== 'out', () => onBack?.());
     const { clock, big } = useMenuScene();
     const root = useRef<HTMLElement>(null);
     // voltando da Home (fade de entrada), o foco vai pro JOGAR do menu
@@ -683,7 +707,7 @@ export function ModeMenu({
     return (
         <ClockCtx.Provider value={clock}>
             <section ref={root} className={`mm-root mm-menu mm-${phase}`} aria-label={t('home.modes.aria')}>
-                <ModeSlices big={big} onPlay={play} onUltimate={onUltimate} />
+                <ModeSlices big={big} onPlay={play} onUltimate={onUltimate} onBack={onBack} />
             </section>
         </ClockCtx.Provider>
     );

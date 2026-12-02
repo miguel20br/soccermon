@@ -81,7 +81,14 @@ const Ambientes = lazy(() => loadAmbientes().then((m) => ({ default: m.Ambientes
 // o menu de modos (antes da Home, pra quem já jogou): pedaço à parte também
 // pedaço que não chega (rede ruim, versão nova no ar): no lugar do menu, um "JOGAR" que sai sozinho pra Home (o
 // chunk-reload cuida da versão nova). ponytail: o lazy guarda a falha; o botão de modos da Home só volta pra ela até recarregar
-function NoMenu({ onPlay }: { phase: 'in' | 'on' | 'out'; onPlay: () => void; onUltimate?: () => void }): ReactNode {
+function NoMenu({
+    onPlay,
+}: {
+    phase: 'in' | 'on' | 'out';
+    onPlay: () => void;
+    onUltimate?: () => void;
+    onBack?: () => void;
+}): ReactNode {
     // biome-ignore lint/correctness/useExhaustiveDependencies: sai uma vez, na montagem
     useEffect(() => onPlay(), []);
     return null;
@@ -170,6 +177,8 @@ export default function App() {
     const [ultimateLab] = useState(readUltimate);
     // menu de modos: decidido uma vez, quando o save carrega (modeMenuDue); 'in'/'out' = fade com a Home embaixo
     const [menu, setMenu] = useState<'in' | 'on' | 'out' | null>(null);
+    // aberto pela placa Modos do Estádio (não na abertura do jogo): ganha o voltar, que fecha e mostra o Estádio
+    const [menuFromHome, setMenuFromHome] = useState(false);
     const menuDecided = useRef(false);
     useEffect(
         () =>
@@ -398,7 +407,14 @@ export default function App() {
                 <>
                     {/* cada um no seu Suspense: a Home carregando embaixo não tira o menu da tela no fade */}
                     <Suspense fallback={null}>
-                        {menu !== 'on' && <Ambientes onModes={() => tvMenu('on') || fadeMenu('in', 'on')} />}
+                        {menu !== 'on' && (
+                            <Ambientes
+                                onModes={() => {
+                                    setMenuFromHome(true);
+                                    return tvMenu('on') || fadeMenu('in', 'on');
+                                }}
+                            />
+                        )}
                     </Suspense>
                     <Suspense fallback={null}>
                         {menu && (
@@ -406,6 +422,7 @@ export default function App() {
                                 phase={menu}
                                 onPlay={() => tvMenu(null) || fadeMenu('out', null)}
                                 onUltimate={ultimateLab ? () => useGame.getState().go('ultimate') : undefined}
+                                onBack={menuFromHome ? () => tvMenu(null) || fadeMenu('out', null) : undefined}
                             />
                         )}
                     </Suspense>
