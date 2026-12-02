@@ -59,4 +59,9 @@ describe('polimento da 0.10.1', () => {
             /\.mm-say,\s*:is\(\.mm-s-atual, \.mm-s-ultimate\) \.mm-sc \.mm-pt \{\s*display: none;/,
         );
     });
+
+    it('Laboratório: um nome só no celular, deitado e no PC', () => {
+        expect(src('./ambientes/Lab.tsx')).not.toContain('labShort');
+        expect(src('../i18n/pt/home.ts')).toContain("labTitle: 'Laboratório',");
+    });
 });

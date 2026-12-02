@@ -75,9 +75,7 @@ export const home = {
         neonEndsShort: 'termina em {left}',
         neonCoverTap: 'Toque pra continuar',
         ledLiga: 'LIGA ABRE EM {d} DIAS',
-        labTitle: 'Laboratório do Carvalho',
-        /** No celular deitado e estreito o nome inteiro não cabe numa linha. */
-        labShort: 'Laboratório',
+        labTitle: 'Laboratório',
         arenaTitle: 'Arena',
         sedeTitle: 'Sede do clube',
         soonArcade: 'Arcade',

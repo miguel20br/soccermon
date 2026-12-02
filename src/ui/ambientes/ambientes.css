@@ -3303,15 +3303,6 @@
         box-shadow: 0 3px 0 var(--bc-edge);
     }
 }
-/* celular em pé: o nome curto onde o comprido não cabe (Laboratório) */
-@media (max-width: 429px) {
-    .amb-lab .rm-full {
-        display: none;
-    }
-    .amb-lab .rm-short {
-        display: inline;
-    }
-}
 @media (orientation: landscape) and (max-height: 520px) {
     .rt-head,
     .rm-head {

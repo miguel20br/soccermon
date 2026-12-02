@@ -71,8 +71,6 @@ export const home: typeof pt = {
         neonCoverTap: 'Tap to continue',
         ledLiga: 'LEAGUE OPENS IN {d} DAYS',
         labTitle: "Oak's Lab",
-        /** No celular deitado e estreito o nome inteiro não cabe numa linha. */
-        labShort: "Oak's Lab",
         arenaTitle: 'Arena',
         sedeTitle: 'Club house',
         soonArcade: 'Arcade',
