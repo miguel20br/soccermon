@@ -26,10 +26,9 @@ describe('sprite cortado no WebGL por software (id da textura interpolado)', () 
     it('instalado no WebGL, reescreve só o fragment shader, uma vez', () => {
         const seen: string[] = [];
         class Ctx {
-            FRAGMENT_SHADER = 1;
-            SHADER_TYPE = 2;
-            getShaderParameter(sh: { type: number }) {
-                return sh.type;
+            // perguntar o tipo ao WebGL trava a página até a GPU terminar a fila (o pico no meio da partida)
+            getShaderParameter() {
+                throw new Error('getShaderParameter é síncrono: não usar no shaderSource');
             }
             shaderSource(_sh: unknown, src: string) {
                 seen.push(src);
@@ -39,9 +38,9 @@ describe('sprite cortado no WebGL por software (id da textura interpolado)', () 
         installTexIdFix(w as never);
         installTexIdFix(w as never);
         const gl = new Ctx();
-        const vert = 'void main(){ outTexDatum = inTexDatum; }';
-        gl.shaderSource({ type: 0 }, vert);
-        gl.shaderSource({ type: 1 }, getTexture);
+        const vert = 'void main(){ outTexDatum = inTexDatum; gl_Position = vec4(inPosition, 0.0, 1.0); }';
+        gl.shaderSource({}, vert);
+        gl.shaderSource({}, getTexture);
         expect(seen[0]).toBe(vert);
         expect(seen[1]).toContain('if (floor(outTexDatum + 0.5) == 0.0)');
         expect(seen[1]).not.toContain('floor(floor(');

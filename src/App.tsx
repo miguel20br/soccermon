@@ -29,7 +29,9 @@ import { Toast } from './ui/kit/Toast';
 import { requestBack, requestLeave } from './ui/leave-guard';
 import { FriendInvite, FriendVitrine } from './ui/profile/FriendsTab';
 import { PlayerCardModal } from './ui/profile/PlayerCard';
-import { CardGallery } from './ui/screens/CardGallery';
+// o CSS do Time Ultimate continua no index-*.css, no mesmo lugar de quando vinha pela galeria das cartas (agora lazy):
+// o cartão do UT no menu de modos usa regras dele (ut-mode-*) e a ordem da cascata não muda. Tirar daqui é proposta.
+import './ui/ultimate/ultimate.css';
 import { Collection } from './ui/screens/Collection';
 import { Credits } from './ui/screens/Credits';
 import { CupMap, EventScreen, GroupScreen, Training } from './ui/screens/CupMap';
@@ -39,7 +41,6 @@ import { Help } from './ui/screens/Help';
 import { Liga } from './ui/screens/Liga';
 import { Lineup } from './ui/screens/Lineup';
 import { Match } from './ui/screens/Match';
-import { PositionLab } from './ui/screens/PositionLab';
 import { DoorSheets, Profile } from './ui/screens/Profile';
 import { Result } from './ui/screens/Result';
 import { Reward } from './ui/screens/Reward';
@@ -55,6 +56,10 @@ import { ResetNotice } from './ui/ultimate/ResetNotice';
 /** Telas de dentro da copa: a barra da copa (fase, ₽, sorteios) no lugar do logo (revamp-ui, 0.9.23). */
 const CUP_SCREENS: Screen[] = ['draft', 'lineup', 'result', 'reward', 'shop', 'map', 'treino', 'event', 'group'];
 
+// galeria das cartas (?cards=1) e revisão de posições (?lab=posicoes): só dev, prévias e o link da revisão; fora do
+// index-*.js que todo mundo baixa
+const CardGallery = lazy(() => import('./ui/screens/CardGallery').then((m) => ({ default: m.CardGallery })));
+const PositionLab = lazy(() => import('./ui/screens/PositionLab').then((m) => ({ default: m.PositionLab })));
 const RoomLab = lazy(() => import('./ui/screens/RoomLab').then((m) => ({ default: m.RoomLab })));
 const MoveLab = lazy(() => import('./ui/screens/MoveLab').then((m) => ({ default: m.MoveLab })));
 const VersusLab = lazy(() => import('./ui/components/VersusLab').then((m) => ({ default: m.VersusLab })));
@@ -297,7 +302,9 @@ export default function App() {
         };
         return (
             <div className="app">
-                <CardGallery onExit={exit} />
+                <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
+                    <CardGallery onExit={exit} />
+                </Suspense>
                 <CardModal />
             </div>
         );
@@ -350,7 +357,9 @@ export default function App() {
                         )}
                     </Suspense>
                 ) : (
-                    <PositionLab onExit={exit} />
+                    <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
+                        <PositionLab onExit={exit} />
+                    </Suspense>
                 )}
                 <PlayerCardModal />
                 <CardModal />
