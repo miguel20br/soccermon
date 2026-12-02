@@ -266,7 +266,8 @@ button.mm-card,
         --stand-h: calc(var(--px) * 24);
     }
 }
-@media (min-width: 900px) {
+/* PC (o celular deitado largo, 915x412, fica com as regras do celular deitado) */
+@media (min-width: 900px) and (min-height: 561px) {
     .mm-sc-atual {
         --px: 3px;
         --stand-h: calc(var(--px) * 44);
@@ -1478,7 +1479,7 @@ button.mm-card,
         --bs: 80px;
     }
 }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 561px) {
     .mm-c-stack {
         min-height: 560px;
     }
@@ -1547,10 +1548,39 @@ button.mm-card,
     .mm-c2 :is(.mm-s-ultimate, .mm-s-historia) .mm-slice-txt {
         right: calc(var(--cut) * 0.6 + 10px);
     }
-    /* aberto, o pacote sobe pra cima do AO VIVO e do nome */
-    .mm-ut-open .mm-s-ultimate:not(.on) {
-        --hb: 118px;
-        --hh: 38%;
+    /* fechado, a fatia do Time Ultimate não tem altura pro pacote em cima do AO VIVO e do nome (ele subia por cima da
+       faixa do Desafio de Natal): o pacote aparece com ela aberta, ao lado do texto */
+    .mm-ut-open .mm-s-ultimate:not(.on) .mm-hero {
+        display: none;
+    }
+    /* o texto fica embaixo da fatia, por cima da cena: sem os Pokémon da quadra, a bola, o capitão, o Eevee e o balão
+       do Blue (saía do cartão), como no 320, e com fundo escuro no Modo Clássico, pra ler em cima da quadra e da torcida */
+    :is(.mm-s-atual, .mm-s-ultimate) .mm-sc .mm-pt,
+    .mm-s-atual .mm-pass,
+    .mm-hero-atual,
+    .mm-say {
+        display: none;
+    }
+    .mm-s-atual .mm-slice-txt {
+        right: calc(var(--cut) + 14px);
+        padding: 6px 10px 8px;
+        margin: 0 0 -8px -10px;
+        border-radius: 8px;
+        background: rgb(8 11 34 / 0.78);
+    }
+    /* os itens que não cabem descem pra uma 2ª linha igual à 1ª (no 740 o "Duelo" passava do corte diagonal) */
+    .mm-s-atual .mm-chips {
+        display: block;
+        text-wrap: balance;
+    }
+    .mm-s-atual .mm-chips > span {
+        display: inline;
+        margin-right: 5px;
+    }
+    /* aberto, o pacote mais baixo: a carta que espia de cima dele encostava na borda do cartão */
+    .mm-c1 .mm-s-ultimate.on,
+    .mm-c2 .mm-s-ultimate.on {
+        --hh: 42%;
     }
 }
 /* o JOGAR fica no polegar; com um trancado aberto, o "Chega em…" toma o lugar dele (os dois na mesma célula) */

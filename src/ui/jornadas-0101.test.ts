@@ -124,6 +124,23 @@ describe('Time Ultimate pela 1ª vez', () => {
     });
 });
 
+describe('menu de modos no celular deitado (740x360, 844x390, 915x412)', () => {
+    it('sem Pokémon nem balão por cima do texto, texto com fundo e o pacote do UT dentro do cartão', () => {
+        const css = src('./screens/mode-menu.css');
+        const land = css.slice(css.indexOf('/* celular deitado: tudo numa tela, o JOGAR sem rolar */'));
+        expect(land).toMatch(
+            /:is\(\.mm-s-atual, \.mm-s-ultimate\) \.mm-sc \.mm-pt,\s+\.mm-s-atual \.mm-pass,\s+\.mm-hero-atual,\s+\.mm-say \{\s+display: none;/,
+        );
+        expect(land).toMatch(/\.mm-s-atual \.mm-slice-txt \{[^}]*background: rgb\(8 11 34 \/ 0\.78\);/);
+        expect(land).toMatch(/\.mm-ut-open \.mm-s-ultimate:not\(\.on\) \.mm-hero \{\s+display: none;/);
+        // o deitado largo (915x412) não pega as regras do PC (a pilha de 560 px passava da tela)
+        expect(css).toContain(
+            '@media (min-width: 900px) and (min-height: 561px) {\n    .mm-c-stack {\n        min-height: 560px;',
+        );
+        expect(src('./tv.css')).toContain('@media (min-width: 900px) and (min-height: 561px) {');
+    });
+});
+
 describe('balão do 1º acesso ao Time Ultimate', () => {
     it('sem time, um balão só, no verdão do 1º pacote', () => {
         expect(src('./ultimate/Home.tsx')).toContain(

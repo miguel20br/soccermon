@@ -674,7 +674,8 @@ export function ModeSlices({
 /** O relógio das cenas e o tamanho dos sprites (3x na tela larga), pro menu e pro laboratório. */
 export function useMenuScene() {
     const clock = useSceneClock(true);
-    const [big] = useState(() => window.matchMedia('(min-width: 900px)').matches);
+    // PC: sprites 3x (o celular deitado largo, 915x412, fica no 2x)
+    const [big] = useState(() => window.matchMedia('(min-width: 900px) and (min-height: 561px)').matches);
     return { clock, big };
 }
 

@@ -101,8 +101,8 @@
 :root[data-reduce-motion="true"] .mm-tvs .tv-onair > b::before {
     animation: none;
 }
-/* PC: as faixas um tico maiores (a fatia é larga) */
-@media (min-width: 900px) {
+/* PC: as faixas um tico maiores (a fatia é larga); o celular deitado largo (915x412) fica de fora */
+@media (min-width: 900px) and (min-height: 561px) {
     .mm-tvs :is(.tv-onair, .tv-soon) {
         height: 30px;
     }
