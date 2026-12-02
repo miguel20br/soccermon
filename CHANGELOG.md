@@ -5,6 +5,7 @@
 ### Natal (de 07/12 a 05/01)
 - Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair em qualquer Pokémon no draft, na recompensa e no Mercado da Copa e da Rota
 - Cartas Evento de Natal jogam a partida de gorro, nos 151 Pokémon e em todas as animações (chute, passe, comemoração e fim de jogo)
+- A arte das cartas Evento de Natal também tem gorro, nos 151 Pokémon e nos Shiny
 - O pacote do Mercado é de tipo Gelo durante o evento
 - A carta Evento de Natal aparece com o papel de presente vermelho também na escalação
 
