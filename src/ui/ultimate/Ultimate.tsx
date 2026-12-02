@@ -21,6 +21,7 @@ import { EvolutionOverlay } from '../components/EvolutionOverlay';
 import { HudIcon, type HudIconKind } from '../components/MatchHud';
 import { MenuHead } from '../components/MenuHead';
 import { ConfirmSheet } from '../kit/Sheet';
+import { preloadWalkout } from '../kit/WalkoutStage';
 import { metalLabel } from '../rarity';
 import { Club, type ClubSeg } from './Club';
 import { hms, useNow } from './clock';
@@ -85,6 +86,14 @@ export function Ultimate() {
     // biome-ignore lint/correctness/useExhaustiveDependencies: `tab` é o gatilho
     useEffect(() => {
         window.scrollTo({ top: 0 });
+    }, [tab]);
+    // Loja: os pacotes têm walkout (Phaser). O Phaser e a cena rodam aqui, num momento ocioso, e não no toque do pacote
+    // (era ~0,5 s de travada no 1º walkout). Rodar de novo é de graça (o navegador guarda o módulo)
+    useEffect(() => {
+        if (tab !== 'shop') return;
+        (window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300)))(() => {
+            preloadWalkout().catch(() => undefined);
+        });
     }, [tab]);
     // o pacote aberto (tela cheia por cima de tudo): da Loja ou do "Abrir agora" do pós-jogo
     const openMany = useGame((s) => s.ultimateOpenMany);
