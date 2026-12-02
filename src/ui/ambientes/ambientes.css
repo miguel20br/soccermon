@@ -4022,6 +4022,13 @@
     transform: translateY(3px) scale(0.95);
     transition-duration: 60ms;
 }
+/* toque de 44 px sem mudar o desenho de 34 (01/12), como o ‹ › e o "?" */
+.es-rank::before,
+.es-tomodes::before {
+    content: "";
+    position: absolute;
+    inset: -5px -2px;
+}
 
 /* ---------- uma placa por modo, em cima do JOGAR (PlayBar.tsx, 30/10) ---------- */
 .es-rail {

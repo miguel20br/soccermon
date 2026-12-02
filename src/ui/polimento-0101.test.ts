@@ -87,4 +87,8 @@ describe('polimento da 0.10.1', () => {
             /\.vt:has\(\.vt-door\) \.formation-board \.court \{\s*width: min\(100%, calc\(\(100 \* var\(--svh\) - 430px\)/,
         );
     });
+
+    it('Estádio: as placas Modos e Ranking de hoje têm área de toque de 44 px', () => {
+        expect(src('./ambientes/ambientes.css')).toMatch(/\.es-rank::before,\s*\.es-tomodes::before \{[^}]*inset: -5px -2px;/);
+    });
 });
