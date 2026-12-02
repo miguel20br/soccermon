@@ -227,6 +227,51 @@
         ],
         "createdAt": "2026-11-08T08:03:22.569Z",
         "reason": "Claude: a faixa de cima do #camera é o corpo da câmera de tripé desenhada em pixel art, não card; mesma exceção dos outros episódios"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "trailer/curtas/teaser-natal/index.html"
+        ],
+        "createdAt": "2026-12-01T19:38:05.336Z",
+        "reason": "Claude: composição de vídeo HyperFrames (teaser já postado em 30/11), não é página de interface"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "trailer/curtas/teaser-natal/index.html"
+        ],
+        "createdAt": "2026-12-01T19:38:05.346Z",
+        "reason": "Claude: composição de vídeo HyperFrames (teaser já postado em 30/11), não é página de interface"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "trailer/curtas/vestiario-amigo/index.html"
+        ],
+        "createdAt": "2026-12-01T20:16:37.004Z",
+        "reason": "Claude: composição de vídeo HyperFrames do Vestiário ep. 3 (tarja da série e luz de cena), não é página de interface"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "trailer/curtas/vestiario-amigo/index.html"
+        ],
+        "createdAt": "2026-12-01T20:16:37.013Z",
+        "reason": "Claude: composição de vídeo HyperFrames do Vestiário ep. 3 (tarja da série e luz de cena), não é página de interface"
+      },
+      {
+        "rule": "clipped-overflow-container",
+        "value": "*",
+        "files": [
+          "trailer/curtas/vestiario-amigo/index.html"
+        ],
+        "createdAt": "2026-12-02T12:39:57.216Z",
+        "reason": "Claude: composição de vídeo HyperFrames do Vestiário ep. 3; a .cena 1080x1920 corta de propósito o que sai do quadro (câmera), não é página de interface"
       }
     ]
   }

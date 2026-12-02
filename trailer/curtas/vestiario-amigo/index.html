@@ -13,6 +13,8 @@
     node vestiario-amigo/previa.mjs <folha.png> [pt|en] [passo]                   (folha de contato sem render)
     ../../scripts/pesado.sh npx hyperframes render vestiario-amigo -q high -w 1 --no-browser-gpu --variables '{"lingua":"en"}' -o <saida>.mp4
     ../../scripts/pesado.sh ./finalizar.sh <render.mp4> <saida-sem-extensao>
+  (02/12: o servidor do render dá 404 em midia/sprites.js pelo symlink ../midia; renderizar de uma cópia com a midia/ de
+  verdade: os .js/.svg/.woff2/.png, sp/ e som/amigo-14.wav, ~17 MB)
 -->
 <html lang="pt-BR" data-composition-variables='[{"id":"lingua","type":"string","label":"Língua (pt ou en)","default":"pt"}]'>
 <head>
@@ -106,12 +108,17 @@
 .fundo .camada { left: 60px; top: 60px; }
 .vinheta { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: radial-gradient(ellipse 80% 62% at 42% 55%, transparent 52%, rgb(5 8 20 / 60%)); }
 .escuro { position: absolute; inset: 0; z-index: 45; pointer-events: none; opacity: 0; }
-/* a tela final */
-#fim #logo { top: 200px; left: 220px; width: 640px; }
-#fim .tag { top: 345px; }
-#fim .site { top: 1000px; }
-#fim .selo { top: 1085px; }
-#fim .credito { top: 1225px; }
+/* a tela final (v2, 02/12): o logo e a tag em cima; o episódio (série, EP. 3 e o título); a roda inteira em volta da
+   árvore, no tapete; o site e o selo embaixo, fora da faixa de baixo e da coluna da direita do TikTok */
+#fim #logo { top: 170px; left: 220px; width: 640px; }
+#fim .tag { top: 315px; }
+#fim .epi { top: 455px; font-size: 46px; letter-spacing: 6px; -webkit-text-stroke: 12px #0e1430; text-shadow: 0 6px 0 #0e1430; color: #9aa6d8; }
+#fim .ep { top: 540px; }
+#fim .ep b { font-size: 76px; }
+#fim .tapete { left: 90px; top: 915px; width: 900px; height: 340px; }
+#fim .site { top: 1285px; }
+#fim .selo { top: 1370px; }
+#fim .credito { top: 1505px; }
 </style>
 </head>
 <body>
@@ -140,7 +147,7 @@
     // ===================== os textos (PT do roteiro v4; EN da v3 com as trocas da v4) =====================
     const TX = {
       pt: {
-        fita: 'VESTIÁRIO DO', ep: 'EP. 3', titulo: 'AMIGO SECRETO',
+        fita: 'VESTIÁRIO DO', serie: 'VESTIÁRIO DO PALLET FC', ep: 'EP. 3', titulo: 'AMIGO SECRETO',
         th1a: 'Esse ano não vai ter confusão nenhuma.', th1b: 'CERTEZA ABSOLUTA!',
         thD: 'Tirei o melhor do time.', revela: 'A REVELAÇÃO',
         pk: 'Meu amigo secreto pula, pula... e não sai do lugar.',
@@ -156,7 +163,7 @@
         tag: 'Temos que chutar!', selo: 'grátis no navegador<br>fan game sem fins lucrativos', credito: 'Música original: Soccermon',
       },
       en: {
-        fita: 'LOCKER ROOM', ep: 'EP. 3', titulo: 'SECRET SANTA',
+        fita: 'LOCKER ROOM', serie: 'PALLET FC LOCKER ROOM', ep: 'EP. 3', titulo: 'SECRET SANTA',
         th1a: 'No drama this year.', th1b: 'ABSOLUTELY NONE!',
         thD: 'I got the best guy on the team.', revela: 'THE REVEAL',
         pk: 'My Secret Santa jumps and jumps... and goes nowhere.',
@@ -1196,13 +1203,17 @@
       // as luzes apagadas: a sala escura, um resto de luz em cima dele
       const esc = div(cam, 'escuro', 'z-index:300;inset:-600px');
       esc.style.background = `radial-gradient(circle 260px at ${SL.x + 600}px ${SL.y - 90 + 600}px, rgb(5 8 20 / 5%), rgb(5 8 20 / 74%) 75%)`;
-      // devagar, a câmera chega nele (a roda vazia não fica parada) e, no punch-in, continua chegando
+      // devagar, a câmera chega nele (a roda vazia não fica parada) e, na fala, continua chegando até o close: um movimento
+      // só, sem corte. v2 (02/12): tinha um plano() de punch-in (2,6x) em slFala−0,4 e a 1ª aproximação acabava 20 ms
+      // depois dele; o quadro de 67,6 s saía no close e o seguinte voltava pro aberto (o "zoom de um quadro" na cara dele).
+      // A 2ª aproximação tem o começo fixo (fromTo), pra não depender da ordem do seek.
       {
         const [kx, ky] = [ABERTO.x + 1.25 * SL.x, ABERTO.y + 1.25 * (SL.y - 80)];
-        tl.to(cam, { scale: 1.42, x: kx - 1.42 * SL.x, y: ky - 1.42 * (SL.y - 80), duration: T.slFala[0] - 0.4 - T.vazia, ease: 'sine.inOut' }, T.vazia + 0.02);
+        const meio = { scale: 1.42, x: kx - 1.42 * SL.x, y: ky - 1.42 * (SL.y - 80) };
+        const t1 = T.slFala[0] - 0.38;
+        tl.to(cam, { ...meio, duration: t1 - (T.vazia + 0.02), ease: 'sine.inOut' }, T.vazia + 0.02);
+        tl.fromTo(cam, meio, { scale: 2.85, x: 540 - 2.85 * (SL.x - 20), y: 950 - 2.85 * (SL.y - 80), duration: T.final - T.slFala[0] + 0.35, ease: 'sine.inOut', immediateRender: false }, t1);
       }
-      plano(T.slFala[0] - 0.4, [SL.x - 20, SL.y - 80], 950, 2.6);
-      tl.to(cam, { scale: 2.85, x: 540 - 2.85 * (SL.x - 20), y: 950 - 2.85 * (SL.y - 80), duration: T.final - T.slFala[0] + 0.35, ease: 'sine.inOut' }, T.slFala[0] - 0.38);
       op(esc, T.vazia);
       op(esc, T.final, false);
       tarja(VEST, 'SLOWPOKE', TX.cargo.sl, T.slFala[0] - 0.3, T.slFala[1]);
@@ -1230,8 +1241,34 @@
       tl.set('#tag', { opacity: 1 }, t0 + 1.0);
       tl.fromTo('#tag', { scale: 1.6 }, { scale: 1, duration: 0.25, ease: 'back.out(2)', immediateRender: false }, t0 + 1.0);
       tl.to(['#site', '#selo', '#credito'], { opacity: 1, duration: 0.2 }, t0 + 0.3);
-      arvore(FC, 420, 1640, 9, 10);
-      const cx = caixaDitto(FC, 680, 1640, 9, 12);
+      // v2 (02/12, "meio vazia"): o episódio (série · EP. 3 e o título, carimbados como na abertura), o festão piscando em
+      // cima e a roda inteira de volta em volta da árvore, no tapete: pulam juntos quando a tag entra; o Slowpoke pula
+      // sozinho, um segundo e meio depois (com o presente no colo), e a caixa-Ditto pula duas vezes
+      const epi = div(fim, 'epi');
+      epi.textContent = `${TX.serie} · ${TX.ep}`;
+      const ep = div(fim, 'ep');
+      ep.innerHTML = `<b>${TX.titulo}</b>`;
+      op([epi, ep], 0, false);
+      carimbo(epi, t0 + 0.2, 1.8);
+      carimbo(ep, t0 + 0.35, 2.2);
+      festao(FC, -40, 40, 1160, 8, 8);
+      div(FC, 'tapete');
+      arvore(FC, 540, 1010, 8, 20);
+      // [id, x, y do pé, escala, direção]: atrás o Psyduck e o Snorlax dos lados da árvore; na frente o Magikarp (de lado,
+      // virado pro meio), o Pikachu, a caixa-Ditto e o Slowpoke
+      const roda = [[129, 195, 1190, 7, 2], [25, 420, 1200, 7.5, 0], [54, 300, 1020, 7, 0], [143, 775, 1020, 6.5, 0], [79, 895, 1195, 7.5, 0]].map(([id, x, y, e, d]) => {
+        const a = novo(FC, id, { escala: e, z: Math.round(y / 10), x, y });
+        if (window.GORRO_A[id]) chapeu(a);
+        if (id !== 79) P(a, t0, 'Idle', d, { vel: 0.7, de: id % 3 }); // o Slowpoke fica parado, a mesma cara
+        return a;
+      });
+      const sl = roda[4];
+      P(sl, t0, 'Idle', 0, { parado: 0 });
+      const colo = presente(sl.corpo, 9, 6, 2, 0.875 * sl.escala, 6);
+      gsap.set(colo.el, { x: -9, y: -12 });
+      roda.slice(0, 4).forEach((a, k) => salto(a, t0 + 1.05 + 0.07 * k, 60, 0.36));
+      salto(sl, t0 + 2.75, 30, 0.45);
+      const cx = caixaDitto(FC, 640, 1215, 7.5, 130, 0.8);
       gsap.set(cx.etq, { rotation: 14 });
       for (const k of [1.6, 2.6]) tl.to(cx.corpo, { keyframes: [{ scaleY: 0.82, scaleX: 1.14, duration: 0.08, ease: 'power2.out' }, { scaleY: 1.12, scaleX: 0.92, y: -90, duration: 0.18, ease: 'power2.out' }, { scaleY: 1, scaleX: 1, y: 0, duration: 0.16, ease: 'power2.in' }, { scaleY: 0.86, scaleX: 1.12, duration: 0.05 }, { scaleY: 1, scaleX: 1, duration: 0.14, ease: 'back.out(3)' }] }, t0 + k);
     }
