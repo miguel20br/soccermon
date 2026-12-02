@@ -196,12 +196,12 @@ export function Result() {
         </>
     );
     const thumb = (
-        // fim da copa: "Nova copa" em 1 toque na barra do polegar, "Menu" fantasma do lado
+        // fim da copa: "Nova copa" em 1 toque na barra do polegar, "Voltar ao início" fantasma do lado (o mesmo nome da partida e do Duelo)
         <div className={`bc-thumbbar${dailyEnd ? ' res-daily-bar' : ''}`}>
             {dailyEnd ? (
                 <>
-                    <button type="button" className="btn ghost" onClick={advance}>
-                        {t('result.menu')}
+                    <button type="button" className="btn ghost res-home" onClick={advance}>
+                        {t('common.ui.backHome')}
                     </button>
                     <button
                         type="button"
@@ -225,8 +225,8 @@ export function Result() {
                 </>
             ) : eliminated || champion ? (
                 <>
-                    <button type="button" className="btn ghost" onClick={advance}>
-                        {t('result.menu')}
+                    <button type="button" className="btn ghost res-home" onClick={advance}>
+                        {t('common.ui.backHome')}
                     </button>
                     <button
                         type="button"

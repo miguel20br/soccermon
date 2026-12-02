@@ -64,4 +64,10 @@ describe('polimento da 0.10.1', () => {
         expect(src('./ambientes/Lab.tsx')).not.toContain('labShort');
         expect(src('../i18n/pt/home.ts')).toContain("labTitle: 'Laboratório',");
     });
+
+    it('fim da copa: "Voltar ao início", o mesmo nome da partida e do Duelo (era "Menu")', () => {
+        const res = src('./screens/Result.tsx');
+        expect(res).not.toContain("t('result.menu')");
+        expect(res.match(/res-home" onClick=\{advance\}>\s*\{t\('common\.ui\.backHome'\)\}/g)).toHaveLength(2);
+    });
 });

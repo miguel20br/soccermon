@@ -6,7 +6,6 @@ export const result = {
     shareFailed: 'Não deu pra copiar :(',
     share: 'Compartilhar',
     newCup: 'Nova copa',
-    menu: 'Menu',
     /** Eliminado: o quanto faltou, numa linha (a fase já está no subtítulo). */
     nearMiss: {
         pens: 'Caiu nos pênaltis. Faltou muito pouco!',

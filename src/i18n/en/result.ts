@@ -7,7 +7,6 @@ export const result: typeof pt = {
     shareFailed: "Couldn't copy :(",
     share: 'Share',
     newCup: 'New cup',
-    menu: 'Menu',
     nearMiss: {
         pens: 'Out on penalties. So close!',
         one: 'Out by 1 goal. So close!',
