@@ -54,7 +54,18 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'No PC, Trocar, Banco e Ver carta ficam logo embaixo da carta do titular',
                     'Nota, química e força do time contam até o número novo depois de uma troca',
                     'No painel de química, tocar numa carta da coleção abre a ficha dela',
-                    'No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta já escolhe',
+                    'No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta abre a ficha, e o Escolher fica nela',
+                    'Quadra do Clube com o mesmo toque da escalação da Copa: toque em dois pra trocar de vaga, até com o banco. Tocar duas vezes no mesmo mostra a química dele',
+                    'Capitão, tática, formação e bola parada logo embaixo da quadra do Clube',
+                    'A lista de Trocar mostra como fica a química do time com cada carta',
+                    'Botão Capitão na ficha de um titular',
+                ],
+            },
+            {
+                title: 'Copa',
+                lines: [
+                    'Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)',
+                    'Botão Capitão na ficha de um titular da escalação',
                 ],
             },
             {
@@ -3368,7 +3379,18 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     "On PC, Swap, Bench and See card sit right under the starter's card",
                     'Team rating, chemistry and strength count up to the new number after a swap',
                     'In the chemistry panel, tapping a card from your collection opens its sheet',
-                    'In Your first star and the other pick 1 of 5 choices, tapping a card picks it',
+                    'In Your first star and the other pick 1 of 5 choices, tapping a card opens its sheet, and Choose is there',
+                    'The Club court swaps like the Cup lineup: tap two to swap their spots, bench included. Tap the same one twice to see their chemistry',
+                    'Captain, tactic, formation and set pieces right under the Club court',
+                    'The Swap list shows what the team chemistry becomes with each card',
+                    "Captain button on a starter's card sheet",
+                ],
+            },
+            {
+                title: 'Cup',
+                lines: [
+                    "Corner taker picked from a list, with each player's passing (it used to be arrows)",
+                    "Captain button on a starter's card sheet in the lineup",
                 ],
             },
             {

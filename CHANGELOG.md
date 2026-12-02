@@ -32,7 +32,15 @@
 - No PC, Trocar, Banco e Ver carta ficam logo embaixo da carta do titular
 - Nota, química e força do time contam até o número novo depois de uma troca
 - No painel de química, tocar numa carta da coleção abre a ficha dela
-- No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta já escolhe
+- No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta abre a ficha, e o Escolher fica nela
+- Quadra do Clube com o mesmo toque da escalação da Copa: toque em dois pra trocar de vaga, até com o banco. Tocar duas vezes no mesmo mostra a química dele
+- Capitão, tática, formação e bola parada logo embaixo da quadra do Clube
+- A lista de Trocar mostra como fica a química do time com cada carta
+- Botão Capitão na ficha de um titular
+
+### Copa
+- Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)
+- Botão Capitão na ficha de um titular da escalação
 
 ### Telas e menus
 - O botão voltar do celular fecha o menu de modos aberto pelo Estádio (antes saía do jogo), e o menu ganhou um botão de voltar
