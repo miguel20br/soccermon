@@ -40,4 +40,10 @@ describe('polimento da 0.10.1', () => {
             /@media \(max-width: 359px\) \{\s*\.reward-pick3 \.tm-card :is\(\.tm-meta, \.tactic-desc\) \{\s*display: none;/,
         );
     });
+
+    it('Mercado no 320: o Comprar cabe na largura da carta (encostava no da vizinha)', () => {
+        expect(src('./shop.css')).toMatch(
+            /@media \(max-width: 359px\) \{[^@]*\.shop-rack \.shop-offer > \.btn\.shop-buy \{\s*min-width: 0;\s*padding-inline: 4px;/,
+        );
+    });
 });

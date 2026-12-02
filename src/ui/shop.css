@@ -749,6 +749,11 @@ button.sp-slot:hover {
 }
 /* 320: a placa da marca estreita (só o ícone) e o texto do contrato menor */
 @media (max-width: 359px) {
+    /* o "Comprar · ₽4" mais largo que a carta de 96 px encostava no da vizinha (01/12) */
+    .shop-rack .shop-offer > .btn.shop-buy {
+        min-width: 0;
+        padding-inline: 4px;
+    }
     .shop-sponsor-rail .sp-card {
         grid-template-columns: 64px 1fr;
     }
