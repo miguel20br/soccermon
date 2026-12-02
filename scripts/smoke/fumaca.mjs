@@ -158,17 +158,15 @@ async function copa() {
             const cuts = await p.evaluate(() => window.__cuts);
             if (cuts) throw new Error(`o arrasto disparou ${cuts} corte(s) de TV`);
         });
-    await step(p, 'nova copa e formação', async () => {
+    await step(p, 'nova copa (a 1ª pula a formação)', async () => {
         await p
             .getByRole('button', { name: /Nova copa|Jogar Copa/ })
             .first()
             .click();
-        await p.locator('.fc-choose').waitFor({ timeout: 15000 });
-        await shot(p, '02-formacao');
-        // carrossel: a 2ª formação e "Escolher"
-        await p.locator('.fc-arrow.next').click();
-        await p.waitForTimeout(400);
-        await p.locator('.fc-choose').click();
+        // save novo: a 1ª Copa Relâmpago começa no capitão, no Losango (jornadas da 0.10.1); a formação é da escalação
+        await p.locator('.fut-action:visible').first().waitFor({ timeout: 15000 });
+        if (await vis(p, '.fc-choose')) throw new Error('a 1ª copa mostrou a tela de formação');
+        await shot(p, '02-capitao');
     });
     await step(p, 'draft', async () => {
         for (let round = 0; round < 30; round++) {
