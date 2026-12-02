@@ -3,6 +3,7 @@ import { createInstance, type PokemonInstance, viewInstance } from '../../engine
 import { Rng } from '../../engine/rng';
 import { NATAL_EVENT } from '../../engine/specials';
 import { FormationBoard } from '../components/FormationBoard';
+import { cardSprite } from '../components/PokeCard';
 import { PokeCard2 } from '../components/PokeCard2';
 import { METAL, metalOf } from '../rarity';
 
@@ -19,6 +20,17 @@ const SAMPLES = [86, 25, 144, 6, 126].map((id) => {
     };
     return { inst, label: `${species(id).name} · ${METAL[metalOf(viewInstance(inst).overall)].label}` };
 });
+/**
+ * Gorro na arte da carta (aprovado como ideia em 01/12): corpos diferentes, cada um sem e com o gorro lado a lado. O
+ * "sem" é a mesma carta com a arte de sempre (`art`).
+ */
+const GORRO = [25, 6, 95, 130, 94, 143, 129, 79, 150, 18, 144, 1].map(
+    (id): PokemonInstance => ({
+        ...createInstance(id, new Rng(`gorro-${id}`)),
+        shiny: false,
+        special: { kind: 'evento', type: 'Ice', event: NATAL_EVENT },
+    }),
+);
 /** As mesmas cartas na vaga da escalação (a vaga pintava azul-gelo; agora é o papel de presente da carta). */
 const BOARD = SAMPLES.map((s) => ({ ...s.inst, uid: `natal-${s.inst.speciesId}` }));
 const BOARD_BY = new Map(BOARD.map((p) => [p.uid, p]));
@@ -37,6 +49,21 @@ export function NatalCards() {
                         <PokeCard2 inst={inst} variant="metal" tipFocus />
                         <figcaption className="muted">{label}</figcaption>
                     </figure>
+                ))}
+            </div>
+            <h3 className="cb-sub">Gorro na arte: sem e com</h3>
+            <div className="cg-row">
+                {GORRO.map((inst) => (
+                    <div key={inst.speciesId} className="cg-par">
+                        <figure className="cg-item">
+                            <PokeCard2 inst={inst} variant="metal" art={cardSprite(inst)} />
+                            <figcaption className="muted">{species(inst.speciesId).name} · sem</figcaption>
+                        </figure>
+                        <figure className="cg-item">
+                            <PokeCard2 inst={inst} variant="metal" />
+                            <figcaption className="muted">{species(inst.speciesId).name} · com gorro</figcaption>
+                        </figure>
+                    </div>
                 ))}
             </div>
             <h3 className="cb-sub">Na vaga da escalação</h3>

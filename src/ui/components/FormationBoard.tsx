@@ -17,7 +17,7 @@ import { TYPE_COLOR } from '../type-colors';
 import { monoAura } from './LinkChips';
 import { HudIcon } from './MatchHud';
 import { natalArt } from './natal-art';
-import { cardSprite } from './PokeCard';
+import { cardArt } from './PokeCard';
 
 export type SlotState = 'idle' | 'selected' | 'target' | 'locked';
 
@@ -137,6 +137,8 @@ export function FormationBoard({
         const inst = uid ? byUid.get(uid) : undefined;
         const ghost = !inst && state === 'target' ? preview : null;
         const shown = inst ?? ghost;
+        // carta de Natal: o GIF com o gorro (pixelFit desconta as linhas a mais em cima)
+        const art = shown && cardArt(shown);
         const r = shown ? ratingAt(shown, role) : null;
         const clickable = !!onSlot && state !== 'locked';
         // projeção do selecionado (não no banco nem na própria vaga dele)
@@ -175,9 +177,10 @@ export function FormationBoard({
                         <img
                             key={inst?.uid ?? 'ghost'}
                             className={`pixel${ghost ? ' ghost' : ' slot-pop'}`}
-                            src={cardSprite(shown)}
+                            src={art?.src}
                             alt=""
                             data-px="box"
+                            data-pad={art?.pad || undefined}
                         />
                         {inst && <span className="slot-name">{viewInstance(inst).displayName}</span>}
                         {r && (

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import GORRO_CARTAS from '../../data/gorro-cartas.json';
 import { abilityEffect } from '../../engine/abilities';
 import type { AttrKey, Position } from '../../engine/attributes';
 import { MOVES, type Tier } from '../../engine/data';
@@ -6,6 +7,7 @@ import { type PokemonInstance, viewInstance } from '../../engine/instance';
 import { itemSprite } from '../../engine/items';
 import { cardAttributes } from '../../engine/modifiers';
 import { moveProfile } from '../../engine/moves';
+import { isNatalCard } from '../../engine/specials';
 import { abilityDesc, abilityName, dict, itemDesc, itemName, moveFutsal, moveName } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { ratingAt } from '../rating';
@@ -24,6 +26,24 @@ export const TIER_PT: Record<Tier, string> = dict('pt').common.tier;
 
 export const cardSprite = (inst: Pick<PokemonInstance, 'speciesId' | 'shiny'>) =>
     `assets/cards/${inst.shiny ? 'shiny/' : ''}${inst.speciesId}.gif`;
+
+/**
+ * A arte da carta: o GIF de sempre ou, na carta Evento de Natal, o mesmo GIF com o gorro na cabeça em todos os quadros
+ * (`scripts/build-gorro-cartas.ts`), que tem `pad` linhas transparentes a mais em cima pro gorro caber. `grow` é quanto a
+ * caixa da arte cresce pra cima (pad / lado maior do GIF original) pra o Pokémon ficar do mesmo tamanho e no mesmo
+ * lugar. Carta comum nunca tem gorro.
+ */
+export function cardArt(inst: Pick<PokemonInstance, 'speciesId' | 'shiny' | 'special'>) {
+    const g = isNatalCard(inst)
+        ? (GORRO_CARTAS as Record<string, { pad: number; m: number }>)[inst.speciesId]
+        : undefined;
+    if (!g) return { src: cardSprite(inst), pad: 0, grow: 0 };
+    return {
+        src: `assets/cards/natal/${inst.shiny ? 'shiny/' : ''}${inst.speciesId}.gif`,
+        pad: g.pad,
+        grow: g.pad / g.m,
+    };
+}
 
 /** Tipo com o ícone oficial + nome no idioma do jogo (src/ui/components/TypeIcon.tsx). */
 export function TypeBadge({ type }: { type: string }) {

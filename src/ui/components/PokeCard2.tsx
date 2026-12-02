@@ -25,7 +25,7 @@ import { CareerSealIcon, ShinySpark } from '../profile/icons';
 import { EDITION, type FINISH_LABEL, finishOf, type METAL, metalOf, RARITY } from '../rarity';
 import { ratingAt } from '../rating';
 import { TYPE_COLOR } from '../type-colors';
-import { cardSprite } from './PokeCard';
+import { cardArt, cardSprite } from './PokeCard';
 import './pokecard2.css';
 import { natalArt } from './natal-art';
 import { TaughtMark } from './TaughtMark';
@@ -394,6 +394,7 @@ function Metal({
     const mvp = mvpLevel(inst);
     const dLevel = edition === 'destaque' ? mvp : 0;
     const tr = d.tr;
+    const gorro = art ? null : cardArt(inst);
     return (
         <>
             {edition === 'evento' && <span className="pr-ev" />}
@@ -426,7 +427,14 @@ function Metal({
                     {captain && <span className="pc2-captain">C</span>}
                     {d.evo && <EvoBadge evo={d.evo} now={d.rating} tr={d.tr} pos={d.evo.pos} />}
                 </span>
-                <img className="pixel m-art" src={art ?? cardSprite(inst)} alt="" loading="lazy" draggable={false} />
+                <img
+                    className="pixel m-art"
+                    src={art ?? gorro?.src}
+                    style={gorro?.grow ? ({ '--gorro': gorro.grow } as CSSProperties) : undefined}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                />
                 {d.item && <img className="pixel m-item" src={itemSprite(d.item.id)} alt={d.item.name} />}
                 {tag && (
                     <Tip className="m-tag" text={editionTip(tr, inst, edition)} focusable={tipFocus}>
