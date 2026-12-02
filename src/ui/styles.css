@@ -2139,6 +2139,20 @@ button,
         font-size: 10px;
     }
 }
+/* 320: a MT do tamanho das outras (o texto, uma palavra por linha, esticava a carta e o Escolher dela caía atrás da
+   dica; 01/12). O tipo e a descrição do golpe ficam na carta aberta */
+@media (max-width: 359px) {
+    .reward-pick3 .tm-card :is(.tm-meta, .tactic-desc) {
+        display: none;
+    }
+    .reward-pick3 .tm-learners {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        overflow: hidden;
+    }
+}
 .detail-card {
     display: grid;
     justify-items: center;

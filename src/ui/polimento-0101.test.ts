@@ -34,4 +34,10 @@ describe('polimento da 0.10.1', () => {
         expect(squad).toMatch(/card\.actions\(c, i >= 0 \? \(\) => setSlot\(i\) : undefined\)/);
         expect(squad).not.toMatch(/actions: card\.actions\(|modalActions=\{card\.actions\(/);
     });
+
+    it('recompensa no 320: a MT não estica a carta (o Escolher dela ficava atrás da dica)', () => {
+        expect(src('./styles.css')).toMatch(
+            /@media \(max-width: 359px\) \{\s*\.reward-pick3 \.tm-card :is\(\.tm-meta, \.tactic-desc\) \{\s*display: none;/,
+        );
+    });
 });
