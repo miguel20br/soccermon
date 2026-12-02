@@ -546,6 +546,21 @@ function switchSection(p: Playing, sec: Section, at: number): Playing {
     return { ...p, sec, gain, t0: at, off, src: makeSource(p.loaded, sec, gain, at, off) };
 }
 
+let settled: Promise<void> | undefined;
+/**
+ * A página terminou de carregar (evento `load`) e ficou ociosa. Fora do navegador (testes, worker), na hora.
+ */
+export function pageSettled(): Promise<void> {
+    settled ??= new Promise<void>((done) => {
+        if (typeof window === 'undefined') return done();
+        const idle = () =>
+            (window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300)))(() => done());
+        if (document.readyState === 'complete') idle();
+        else window.addEventListener('load', idle, { once: true });
+    });
+    return settled;
+}
+
 async function apply() {
     const { id, move } = want;
     // silêncio ou volume zero: nada de baixar nem decodificar
@@ -570,6 +585,9 @@ async function apply() {
         hookGesture();
         return;
     }
+    // áudio já liberado na abertura (o navegador deixa tocar sem toque): a faixa espera a Home carregar, senão disputava a
+    // rede com ela (a do Natal tem 857 KB)
+    await pageSettled();
     // a regra (pra saber o que baixar junto): ponte e clap só quando a troca vai ter virada
     const pair = current ? `${current.id}>${id}` : '';
     const first = current && current.id !== id ? planOf({ move, since: since(pair, c.currentTime) }) : 'tempo';

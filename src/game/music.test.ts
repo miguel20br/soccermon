@@ -187,6 +187,36 @@ describe('música', () => {
         expect(a.decodes()).toBe(3);
     });
 
+    it('áudio liberado na abertura: a faixa só baixa depois de a página carregar e ficar ociosa', async () => {
+        const a = fakeAudio();
+        let onLoad: (() => void) | undefined;
+        let idle: (() => void) | undefined;
+        vi.stubGlobal('document', {
+            hidden: false,
+            readyState: 'loading',
+            createElement: () => ({ canPlayType: () => 'probably' }),
+        });
+        vi.stubGlobal('window', {
+            addEventListener: (ev: string, cb: () => void) => {
+                if (ev === 'load') onLoad = cb;
+            },
+            requestIdleCallback: (cb: () => void) => {
+                idle = cb;
+            },
+        });
+        const m = await import('./music');
+        m.playMusic('menu-natal');
+        await settle();
+        expect(a.fetched).toEqual([]);
+        onLoad?.();
+        await settle();
+        expect(a.fetched).toEqual([]);
+        idle?.();
+        await settle();
+        expect(a.fetched).toContain('music/menu-natal.json');
+        expect(a.started).toHaveLength(1);
+    });
+
     it('volume zero não baixa nem decodifica; subir o volume volta a faixa da tela', async () => {
         const a = fakeAudio();
         const m = await import('./music');
