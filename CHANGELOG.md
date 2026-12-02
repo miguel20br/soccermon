@@ -17,6 +17,9 @@
 - O intervalo entre os jogos do melhor de 3 passou de 30 para 45 segundos
 
 ### Time Ultimate
+- Batalhas de Treinador e Draft: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa. No Normal, vitórias 31% ⇒ 43% e derrotas 52% ⇒ 40% nas simulações
+- Difícil: o rival fica um ponto mais forte que antes (média do time dele +4 ⇒ +5 acima da sua). Com as duas mudanças, vitórias 22% ⇒ 35% e derrotas 64% ⇒ 45% nas simulações
+- Os desafios de líder de ginásio continuam com o líder reagindo na beira da quadra
 - Aviso no canto da partida quando um gol seu avança o objetivo de gols ou a Evolução de quem marcou
 - Evoluir, Treinar ou Ver Evolução direto na ficha da carta do Clube
 - A carta de um titular aberta pela quadra do Clube tem Trocar, Evoluir, Comparar e Trancar, com botões maiores

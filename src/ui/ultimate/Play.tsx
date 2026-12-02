@@ -1,5 +1,4 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react';
-import { cupRival } from '../../engine/cup';
 import { viewInstance } from '../../engine/instance';
 import { clubName } from '../../i18n';
 import { useT } from '../../i18n/react';
@@ -11,6 +10,7 @@ import {
     canPlay,
     gymReady,
     homeTeam,
+    matchRival,
     paidLevel,
     teamStrength,
     ultimateRival,
@@ -70,7 +70,7 @@ export function useKick() {
         try {
             const m = await simulateMatch(
                 live.home,
-                cupRival(live.rival, true),
+                matchRival(live.rival),
                 `${ultimateSeed(s.ultimate.salt, live.n)}-stage-0`,
                 live.orders,
             );

@@ -1,6 +1,6 @@
 import { computeAttributes, eligiblePositions } from '../../engine/attributes';
 import { ENGINE_VERSION } from '../../engine/config';
-import { CLUBS } from '../../engine/cup';
+import { CLUBS, CROWD, clubLeader, cupRival } from '../../engine/cup';
 import { SPECIES, species } from '../../engine/data';
 import { aiDraftTeam, rootOf } from '../../engine/draft';
 import { DEFAULT_FORMATION, FORMATIONS, type FormationId } from '../../engine/formations';
@@ -1155,8 +1155,18 @@ export function ultimateRival(salt: string, n: number, level: Level, myStrength:
         color: club.color,
         formation: club.formation,
         captainUid: t.captainUid,
+        // Miguel, 01/12/2026 (opção 1, `docs/planos/balanceamento-geral.md`): nas Batalhas e no Draft o rival joga sem o técnico
+        // IA e com a torcida a favor da Copa; o líder do desafio segue reagindo. Gravado aqui, no `live.rival`, pra a
+        // partida aberta não mudar no meio quando a regra muda (`matchRival`).
+        ...(gymClub ? { coach: clubLeader(club.name) } : { crowd: CROWD }),
     };
 }
+
+/**
+ * O rival como entra em campo (o chute e as ordens ao vivo). Partida aberta salva antes de 01/12/2026, sem técnico
+ * nem torcida gravados: segue com o técnico da Copa, como começou.
+ */
+export const matchRival = (rival: TeamSetup): TeamSetup => (rival.coach || rival.crowd ? rival : cupRival(rival, true));
 
 /**
  * O nível que a partida vale: o escolhido, ou o que o rival alcançou, se nenhum clube chega à altura (time muito forte
@@ -1677,7 +1687,7 @@ export function ultimateRun(s: { ultimate: UltimateSave }): RunState | null {
         tactic: home.tactic,
         cornerPlan: home.corner,
         cornerTakerUid: home.cornerTakerUid,
-        opponents: [live.rival],
+        opponents: [matchRival(live.rival)],
         stage: 0,
         results: [],
         rewards: [],

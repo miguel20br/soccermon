@@ -541,7 +541,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         try {
             const result = await simulateMatch(
                 lockedSetup,
-                cupRival(opponent, true),
+                // o Time Ultimate já entrega o rival como entra em campo (`matchRival`)
+                ultimate ? opponent : cupRival(opponent, true),
                 `${run.seed}-stage-${run.stage}`,
                 schedule,
             );

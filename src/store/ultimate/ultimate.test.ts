@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENGINE_VERSION, FUTSAL_5 } from '../../engine/config';
+import { CROWD, clubLeader } from '../../engine/cup';
 import { SPECIES } from '../../engine/data';
 import { EVO_THRESHOLD } from '../../engine/evolution';
 import { DEFAULT_FORMATION } from '../../engine/formations';
@@ -28,6 +29,7 @@ import {
     finishMatch,
     homeTeam,
     isRepeat,
+    matchRival,
     mergeUltimate,
     NO_MID_EVO,
     newUltimate,
@@ -45,6 +47,7 @@ import {
     teamStrength,
     ultimateOf,
     ultimateRival,
+    ultimateRun,
 } from './ultimate';
 
 const H = PACK_INTERVAL_MS;
@@ -205,6 +208,8 @@ describe('time e partida', () => {
         expect(avgs[0]).toBeLessThanOrEqual(avgs[1]);
         expect(avgs[1]).toBeLessThanOrEqual(avgs[3]);
         expect(Math.abs(avgs[1] - avg)).toBeLessThan(Math.abs(avgs[0] - avg) + 1 + Math.abs(LEVEL_GAP.facil));
+        // Difícil +4 ⇒ +5 (02/12): com o rival sem técnico, no +4 ele ficava colado no Normal (V−D −3 x +3)
+        expect(LEVEL_GAP).toEqual({ facil: -6, normal: 0, dificil: 5, mestre: 8 });
         // determinístico: a mesma semente, partida e média dão o mesmo rival
         expect(ultimateRival(u.salt, 0, 'facil', avg)).toEqual(ultimateRival(u.salt, 0, 'facil', avg));
         expect(homeTeam(u, 'Eu', 0).lineup).toHaveLength(STARTERS);
@@ -338,4 +343,43 @@ describe('sem evolução no meio da partida', () => {
         }
         expect(free).toBeGreaterThan(0);
     }, 60_000);
+});
+
+describe('rival sem técnico e com torcida nas Batalhas e no Draft (opção 1, 01/12/2026)', () => {
+    const u = openPack(openPack(newUltimate('rival', T0), T0)!.u, T0)!.u;
+    const home = homeTeam(u, 'Eu', 0);
+    const live = (rival: ReturnType<typeof ultimateRival>, gym?: string) => ({
+        n: 0,
+        level: 'normal' as const,
+        home,
+        rival,
+        orders: [],
+        tick: 120,
+        engine: ENGINE_VERSION,
+        ...(gym && { gym }),
+    });
+    /** A partida aberta salva, recarregada como o jogo faz (JSON da nuvem ou do aparelho), no formato da tela. */
+    const reopened = (l: ReturnType<typeof live>) =>
+        ultimateRun({ ultimate: ultimateOf(JSON.parse(JSON.stringify({ ...u, live: l }))) })!.opponents[0];
+
+    it('Batalha e Draft: sem técnico, torcida 0,96; desafio de líder: o líder reagindo, sem torcida', () => {
+        const battle = ultimateRival(u.salt, 0, 'normal', teamStrength(home));
+        expect(battle.coach).toBeUndefined();
+        expect(battle.crowd).toBe(CROWD);
+        expect(matchRival(battle)).toBe(battle);
+        const gym = ultimateRival(u.salt, 0, 'dificil', teamStrength(home), 'brock');
+        expect(gym.coach).toBe('brock');
+        expect(gym.crowd).toBeUndefined();
+        expect(reopened(live(battle))).toEqual(battle);
+        expect(reopened(live(gym, 'brock'))).toEqual(gym);
+    });
+
+    it('partida aberta de antes do ajuste (rival salvo sem técnico nem torcida) acaba como começou: com o técnico', () => {
+        const { coach: _, crowd: __, ...old } = ultimateRival(u.salt, 0, 'normal', teamStrength(home));
+        const back = reopened(live(old));
+        expect(back.coach).toBe(clubLeader(old.name));
+        expect(back.crowd).toBeUndefined();
+        // a mesma partida que o chute de antes simulava (`cupRival(live.rival, true)`)
+        expect(back).toEqual({ ...old, coach: clubLeader(old.name) });
+    });
 });

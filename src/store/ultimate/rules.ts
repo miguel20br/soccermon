@@ -51,7 +51,7 @@ export const LEVELS = ['facil', 'normal', 'dificil', 'mestre'] as const;
 export type Level = (typeof LEVELS)[number];
 
 /** O rival acompanha a média do seu time: média dos titulares dele = a sua + isto. */
-export const LEVEL_GAP: Record<Level, number> = { facil: -6, normal: 0, dificil: 4, mestre: 8 };
+export const LEVEL_GAP: Record<Level, number> = { facil: -6, normal: 0, dificil: 5, mestre: 8 };
 /** O clube do rival só entra no sorteio se monta um time com média a até isto do alvo (`ultimateRival`). */
 export const RIVAL_TOLERANCE = 2;
 
