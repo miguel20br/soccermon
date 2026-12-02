@@ -301,11 +301,13 @@ V / E / D em %:
 |---|---|---|
 | Fácil (−6) | 40 / 19 / 41 | 55 / 17 / 28 |
 | Normal (0) | 31 / 17 / 52 | 43 / 17 / 40 |
-| Difícil (+4) | 22 / 14 / 64 | 37 / 22 / 41 |
+| Difícil (+4 ⇒ +5) | 22 / 14 / 64 | 35 / 21 / 45 |
 | Mestre (+8) | 18 / 13 / 69 | 30 / 16 / 54 |
 
-Efeito colateral: o Difícil ficou colado no Normal (V−D −3 x +3). Gap do Difícil, só proposta (nada aplicado):
-+5 ⇒ 35 / 21 / 45 (−10, no meio); +6 ⇒ 29 / 17 / 54 (−25, igual ao Mestre). Mestre +10 ⇒ 26 / 14 / 60 (−34).
+O Difícil tinha ficado colado no Normal (+4: 37 / 22 / 41, V−D −3 x +3). Aprovado pelo Miguel (02/12): gap do Difícil
++4 ⇒ +5 (`LEVEL_GAP` em `src/store/ultimate/rules.ts`), medido com `--nivel dificil --so cap+jogo --n 100`: 35 / 21 / 45
+(V−D −10, entre o Normal e o Mestre). Fora (só medido): +6 ⇒ 29 / 17 / 54 (−25, igual ao Mestre); Mestre +10 ⇒ 26 / 14 /
+60 (−34).
 
 ## Rota: 1ª derrota sem amarelo, Final sem torcida e um Evento por linha (10/11/2026, motor 27)
 

@@ -208,6 +208,8 @@ describe('time e partida', () => {
         expect(avgs[0]).toBeLessThanOrEqual(avgs[1]);
         expect(avgs[1]).toBeLessThanOrEqual(avgs[3]);
         expect(Math.abs(avgs[1] - avg)).toBeLessThan(Math.abs(avgs[0] - avg) + 1 + Math.abs(LEVEL_GAP.facil));
+        // Difícil +4 ⇒ +5 (02/12): com o rival sem técnico, no +4 ele ficava colado no Normal (V−D −3 x +3)
+        expect(LEVEL_GAP).toEqual({ facil: -6, normal: 0, dificil: 5, mestre: 8 });
         // determinístico: a mesma semente, partida e média dão o mesmo rival
         expect(ultimateRival(u.salt, 0, 'facil', avg)).toEqual(ultimateRival(u.salt, 0, 'facil', avg));
         expect(homeTeam(u, 'Eu', 0).lineup).toHaveLength(STARTERS);

@@ -17,6 +17,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                 title: 'Time Ultimate',
                 lines: [
                     'Batalhas de Treinador e Draft: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa. No Normal, vitórias 31% ⇒ 43% e derrotas 52% ⇒ 40% nas simulações',
+                    'Difícil: o rival fica um ponto mais forte que antes (média do time dele +4 ⇒ +5 acima da sua). Com as duas mudanças, vitórias 22% ⇒ 35% e derrotas 64% ⇒ 45% nas simulações',
                     'Os desafios de líder de ginásio continuam com o líder reagindo na beira da quadra',
                 ],
             },
@@ -3277,6 +3278,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 title: 'Team Ultimate',
                 lines: [
                     'Trainer Battles and Draft: the rival no longer uses the coach (timeout, fly goalkeeper and max move) and plays with the crowd on your side, as in the Cup. On Normal, wins 31% ⇒ 43% and losses 52% ⇒ 40% in simulations',
+                    "Hard: the rival is one point stronger than before (their team average +4 ⇒ +5 above yours). With both changes, wins 22% ⇒ 35% and losses 64% ⇒ 45% in simulations",
                     'Gym Leader challenges still have the leader reacting from the touchline',
                 ],
             },
