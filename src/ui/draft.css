@@ -449,11 +449,17 @@
 .draft-pick3 .option-syn .link-chip {
     white-space: nowrap;
 }
-/* coluna estreita (320, deitado): o chip encolhe; na mais estreita quebra em duas linhas em vez de cortar o "+3%" */
+/* coluna estreita (320, deitado): o chip encolhe e perde o "×2" ("+Psíquico +3%" cabe nos 84 px do 320); na mais
+   estreita quebra em duas linhas em vez de cortar o "+3%" */
 @container (max-width: 110px) {
     .draft-pick3 .option-syn .link-chip {
         padding-inline: 3px;
         font-size: 9px;
+    }
+}
+@container (max-width: 90px) {
+    .draft-pick3 .option-syn .syn-n {
+        display: none;
     }
 }
 @container (max-width: 80px) {
@@ -481,8 +487,20 @@
         order: -1;
         margin: 0 0 4px;
     }
-    .draft-pick3 .option:has(.option-syn) .option-links:not(.option-syn):not(:has(.link-chip)) {
+    /* uma linha só em cima da carta: a sinergia, senão a 1ª dupla, senão o NOVO (cada um numa linha de 9 px) */
+    .draft-pick3 .option:has(.option-syn) .option-links:not(.option-syn),
+    .draft-pick3 .option-links:has(.link-chip) .novo-seal,
+    .draft-pick3 .option-links .link-chip ~ .link-chip {
         display: none;
+    }
+    .draft-pick3 .option-links:not(.option-syn) {
+        flex-wrap: nowrap;
+        font-size: 0;
+    }
+    .draft-pick3 .option-links .link-chip {
+        white-space: nowrap;
+        padding-inline: 3px;
+        font-size: 9px;
     }
     /* as cartas com o botão de 44 px passavam da barra de baixo (o Escalar ficava atrás dela): as cartas medem pelo
        conteúdo e a faixa do time cede a altura (a quadra dentro dela encolhe por zoom) */
@@ -491,6 +509,11 @@
     }
     .draft-pick > .dp-team {
         min-height: 88px;
+    }
+    /* a faixa baixa só mostra onde a carta cai: sem rótulo, nome nem nota (encolhida, o texto de 9 px encavalava);
+       tocar nela abre o time inteiro com tudo escrito */
+    .dp-fit .slot.slot :is(.pos-badge, .slot-name, .slot-rating, .slot-empty, .slot-evo, .slot-edition) {
+        display: none;
     }
 }
 .draft-pick3 .option-fit {

@@ -361,7 +361,7 @@ export const help: typeof pt = {
         bicuda: ['Bicuda duel: their keeper stopped your N3 and sends it back.'],
         utRepetida: ["A duplicate doesn't join the Club: sell it or swap it for the one you have."],
         ut: [
-            'Your team comes from packs. A free Mini arrives every 12 h.',
+            'Open your 1st pack: your team comes from it.',
             'Objectives pay Coins. In the Store, Coins buy packs and cards.',
         ],
         utClube: [

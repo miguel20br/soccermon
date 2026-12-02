@@ -874,9 +874,15 @@ button.mm-card,
         4px 4px 0 var(--cb-ink);
     transform: skewX(-14deg);
 }
-/* o selo do que está esperando quem volta ("Copa do Dia nova", "Pacote pronto"): pílula amarela embaixo do nome */
+/* o selo do que está esperando quem volta ("Copa do Dia nova", "Pacote pronto"): pílula amarela ao lado do AO VIVO
+   (sem espaço, desce pra linha de baixo, ainda em cima do nome) */
+.mm-onair-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+}
 .mm-selo {
-    margin: -4px 0 0 4px;
     padding: 3px 8px;
     border: 2px solid var(--cb-ink);
     border-radius: 999px;
@@ -1270,6 +1276,20 @@ button.mm-card,
 @media (max-width: 899px) and (orientation: portrait) {
     .mm-slice .mm-chips > span {
         font-size: 11px;
+    }
+    /* Modo Clássico em pé: uma linha de texto só, acima da torcida (com a frase e os 4 itens, o "Duelo" quebrava e
+       caía em cima da arquibancada e da faixa do clube). Os itens dizem o que tem; no 320 não cabem, fica a frase */
+    .mm-s-atual .mm-tag {
+        display: none;
+    }
+    /* os itens em duas linhas iguais ("Copa Relâmpago · Copa do Dia ·" / "Rota Índigo · Duelo"), sem um sozinho embaixo */
+    .mm-s-atual .mm-chips {
+        display: block;
+        text-wrap: balance;
+    }
+    .mm-s-atual .mm-chips > span {
+        display: inline;
+        margin-right: 5px;
     }
     .mm-c2 :is(.mm-s-ultimate, .mm-s-historia).on .cb-num {
         --gs: 21px;
@@ -1673,5 +1693,13 @@ button.mm-card,
 @media (max-width: 359px) {
     .mm-top .top-actions {
         gap: 4px;
+    }
+}
+@media (max-width: 359px) and (orientation: portrait) {
+    .mm-s-atual .mm-tag {
+        display: block;
+    }
+    .mm-s-atual .mm-chips {
+        display: none;
     }
 }

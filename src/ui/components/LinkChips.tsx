@@ -96,7 +96,7 @@ export function SynergyChip({ s, plus, fresh }: { s: Synergy; plus?: boolean; fr
             {plus ? (
                 // no draft, embaixo da carta: o tipo, quantos ficam e o bônus ("+Voador ×2 +3%")
                 <>
-                    +{typeName(s.type, lang)} ×{s.count} <b>+{pct}%</b>
+                    +{typeName(s.type, lang)} <span className="syn-n">×{s.count}</span> <b>+{pct}%</b>
                 </>
             ) : (
                 <>

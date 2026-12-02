@@ -631,18 +631,22 @@ export function ModeSlices({
                         <Hero id={m} scale={big ? 4 : 3} />
                         <span className="mm-slice-txt">
                             {playable(m) && (
-                                <span className="tv-onair">
-                                    <b>
-                                        {m === LAST || utNow() >= ULTIMATE_OPENS_AT
-                                            ? d.home.live
-                                            : d.home.modes.preview}
-                                    </b>
+                                // o selo do que está esperando vai ao lado do AO VIVO (embaixo do nome ele empurrava
+                                // os itens do Clássico pra cima da torcida)
+                                <span className="mm-onair-row">
+                                    <span className="tv-onair">
+                                        <b>
+                                            {m === LAST || utNow() >= ULTIMATE_OPENS_AT
+                                                ? d.home.live
+                                                : d.home.modes.preview}
+                                        </b>
+                                    </span>
+                                    {selos[m] && <span className="mm-selo">{selos[m]}</span>}
                                 </span>
                             )}
                             <b className="cb-num mm-plate">
                                 <span>{d.home.modes[m].name}</span>
                             </b>
-                            {playable(m) && selos[m] && <span className="mm-selo">{selos[m]}</span>}
                             {!playable(m) && (
                                 <span className="tv-soon">
                                     <Soon id={m} />

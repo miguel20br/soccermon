@@ -384,7 +384,7 @@ export const help = {
         bicuda: ['Duelo da bicuda: o goleiro dele segurou o seu N3 e devolve.'],
         utRepetida: ['Repetida não entra no Clube: venda ou troque pela que você já tem.'],
         ut: [
-            'Seu time sai dos pacotes. Chega um Mini de graça a cada 12 h.',
+            'Abra seu 1º pacote: é dele que sai o time.',
             'Objetivos pagam Fichas. Na Loja, Fichas viram pacotes e cartas.',
         ],
         utClube: [

@@ -181,7 +181,9 @@ export function Home({
                 </button>
             )}
             <Highlights onTab={onTab} />
-            <Coach id="ut" targets={['#ut-tab-shop', '#ut-tab-goals']} />
+            {/* 1ª vez (sem time): um balão só, no verdão do 1º pacote (Fichas e Objetivos ficam pra depois); com time
+                (a Ajuda repete a dica), a Loja e os Objetivos */}
+            <Coach id="ut" targets={versus ? ['#ut-tab-shop', '#ut-tab-goals'] : ['.ut-home-go .es-play']} />
             {/* o JOGAR do Estádio (PlayBar), fixo embaixo; sem time, o convite pro pacote no lugar dele */}
             <div className="ut-home-go">
                 {versus ? (

@@ -74,7 +74,7 @@ describe('draft: a próxima vaga já vem acesa', () => {
 describe('draft: a sinergia que a carta forma, embaixo dela', () => {
     it('"+Voador ×2 +3%" com a conta de sempre (computeSynergies), embaixo da carta', () => {
         expect(src('./components/LinkChips.tsx')).toMatch(
-            /\+\{typeName\(s\.type, lang\)\} ×\{s\.count\} <b>\+\{pct\}%<\/b>/,
+            /\+\{typeName\(s\.type, lang\)\} <span className="syn-n">×\{s\.count\}<\/span> <b>\+\{pct\}%<\/b>/,
         );
         const draft = src('./screens/Draft.tsx');
         // depois da carta (e do golpe máximo do capitão), não em cima
@@ -90,8 +90,19 @@ describe('quem volta: selos no menu de modos', () => {
         const menu = src('./screens/ModeMenu.tsx');
         expect(menu).toMatch(/!playedToday && \{ atual: t\('home\.modes\.selo\.daily'\) \}/);
         expect(menu).toMatch(/stackCount\(u, now\) > 0\s+\? \{ ultimate: t\('home\.modes\.selo\.pack'\) \}/);
-        expect(menu).toContain('{playable(m) && selos[m] && <span className="mm-selo">{selos[m]}</span>}');
+        // ao lado do AO VIVO, não embaixo do nome (lá empurrava os itens do Clássico pra cima da torcida)
+        expect(menu).toMatch(
+            /<span className="mm-onair-row">\s+<span className="tv-onair">[\s\S]{0,600}\{selos\[m\] && <span className="mm-selo">\{selos\[m\]\}<\/span>\}\s+<\/span>/,
+        );
         expect(src('./components/DesafioNatal.tsx')).toMatch(/variant === 'home' && toNext/);
+        // em pé, o Modo Clássico tem uma linha de texto só, acima da torcida (o "Duelo" caía na arquibancada)
+        const css = src('./screens/mode-menu.css');
+        expect(css).toMatch(
+            /\.mm-s-atual \.mm-tag \{\s+display: none;\s+\}\s+[^@]*\.mm-s-atual \.mm-chips \{\s+display: block;\s+text-wrap: balance;/,
+        );
+        expect(css).toMatch(
+            /@media \(max-width: 359px\) and \(orientation: portrait\) \{\s+\.mm-s-atual \.mm-tag \{\s+display: block;\s+\}\s+\.mm-s-atual \.mm-chips \{\s+display: none;/,
+        );
     });
 });
 
@@ -110,6 +121,28 @@ describe('Time Ultimate pela 1ª vez', () => {
         expect(pick).toMatch(/primary: true,\s+onClick: \(\) => keep\(i\),/);
         expect(pick).not.toContain("t('ultimate.pick.keep'");
         expect(pick).not.toContain('setSel');
+    });
+});
+
+describe('balão do 1º acesso ao Time Ultimate', () => {
+    it('sem time, um balão só, no verdão do 1º pacote', () => {
+        expect(src('./ultimate/Home.tsx')).toContain(
+            `<Coach id="ut" targets={versus ? ['#ut-tab-shop', '#ut-tab-goals'] : ['.ut-home-go .es-play']} />`,
+        );
+    });
+});
+
+describe('draft no celular baixo (320x568)', () => {
+    it('o Escalar cabe acima da barra: as cartas medem pelo conteúdo e a faixa do time fica baixa e sem texto', () => {
+        const css = src('./draft.css');
+        expect(css).toMatch(/\.draft-pick > \.cpack-stage \{\s+flex-shrink: 0;/);
+        // uma linha só em cima da carta (a sinergia, senão a 1ª dupla, senão o NOVO): a coluna não cresce
+        expect(css).toMatch(
+            /\.draft-pick3 \.option:has\(\.option-syn\) \.option-links:not\(\.option-syn\),\s+\.draft-pick3 \.option-links:has\(\.link-chip\) \.novo-seal,\s+\.draft-pick3 \.option-links \.link-chip ~ \.link-chip \{\s+display: none;/,
+        );
+        expect(css).toMatch(
+            /\.dp-fit \.slot\.slot :is\(\.pos-badge, \.slot-name, \.slot-rating, \.slot-empty, \.slot-evo, \.slot-edition\) \{\s+display: none;/,
+        );
     });
 });
 
