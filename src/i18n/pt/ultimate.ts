@@ -186,7 +186,7 @@ export const ultimate = {
         flip: 'Virar a carta',
         flipAll: 'Virar todas',
         tapFlip: 'Toque numa carta pra virar',
-        tapOne: 'Toque numa carta',
+        tapOne: 'Toque numa carta pra ver',
         keep: 'Ficar com {name} ({n})',
         rest: 'As outras voltam pro mato.',
         buy: 'Pick com Fichas',

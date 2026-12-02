@@ -108,6 +108,9 @@ export const team = {
         /** Botão embaixo da carta (painel da partida, escalação). */
         full: 'Ver carta completa',
         pick: 'Golpes',
+        /** Na ficha de um titular (Copa e Time Ultimate): a braçadeira passa pra ele. */
+        makeCaptain: 'Capitão',
+        isCaptain: 'Já é o capitão',
         fullSub: 'golpes e atributos',
         fullAria: 'Ver a carta completa de {name}: golpes, atributos e habilidade',
         legendary: 'Lendário',

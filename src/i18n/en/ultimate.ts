@@ -184,7 +184,7 @@ export const ultimate: typeof pt = {
         flip: 'Flip the card',
         flipAll: 'Flip all',
         tapFlip: 'Tap a card to flip it',
-        tapOne: 'Tap a card',
+        tapOne: 'Tap a card to see it',
         keep: 'Keep {name} ({n})',
         rest: 'The others go back to the tall grass.',
         buy: 'Pick with Coins',

@@ -18,5 +18,7 @@ describe('showsMidEvo (barra "Evolução x%" da ficha)', () => {
         expect(showsMidEvo({ uid: 'b' }, ut)).toBe(true);
         expect(showsMidEvo({ uid: 'a', evo: 0 }, ut)).toBe(false);
         expect(showsMidEvo({ uid: 'c', evo: -1e6 }, ut)).toBe(false);
+        // as 5 do Pick do Time Ultimate ainda não estão no Clube: na tela do UT também não mostram
+        expect(showsMidEvo({ uid: 'b', evo: 0 }, ut, true)).toBe(false);
     });
 });

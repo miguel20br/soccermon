@@ -12,6 +12,7 @@ import {
     orderIndex,
     teamAverage,
     teamStrength,
+    setMember as teamWith,
     type UltimateSave,
 } from '../../store/ultimate/ultimate';
 import { useCardModal } from '../card-modal';
@@ -56,9 +57,10 @@ function TeamCard({ u }: { u: UltimateSave }) {
 }
 
 /**
- * Elenco: a prancheta da Copa com a química à vista (como no FC). Tocar num titular destaca os parceiros dele (os
- * outros apagam) e abre o "por que" da química com Trocar, Banco e Ver carta; no PC a química fica à esquerda da quadra
- * e o titular à direita, no celular o titular sobe numa folha. Tocar no banco abre a troca. Banco com 2.
+ * Elenco: a prancheta da Copa com a química à vista (como no FC), com o mesmo toque da Copa: toque em dois pra trocar de
+ * vaga, até com o banco. O 1º toque num titular destaca os parceiros dele (os outros apagam); no PC o "por que" da
+ * química dele (Trocar, Banco, Ver carta) fica à direita, no celular sobe numa folha ao tocar de novo nele. Tocar de
+ * novo num do banco abre a troca dele. O plano (capitão, tática, formação, bola parada) fica logo embaixo da quadra.
  */
 export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => void }) {
     const { t, tn, d } = useT();
@@ -68,8 +70,10 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
     const clubName = useGame((s) => s.profile.clubName);
     const byUid = useMemo(() => new Map(u.cards.map((c) => [c.uid, c])), [u.cards]);
     const [slot, setSlot] = useState<number | null>(null);
-    // o titular tocado (índice da vaga) e o Banco dele (a folha com os 2 do banco)
-    const [focus, setFocus] = useState<number | null>(null);
+    // a vaga marcada pelo 1º toque (a troca é o 2º toque noutra, como na Copa), a folha do porquê aberta no celular
+    // (toque de novo no mesmo) e o Banco do titular (a folha com os 2 do banco)
+    const [sel, setSel] = useState<SlotRef | null>(null);
+    const [why, setWhy] = useState<number | null>(null);
     const [benchFor, setBenchFor] = useState<number | null>(null);
     const wide = useMedia(WIDE);
     const openCard = useCardModal((s) => s.open);
@@ -96,7 +100,8 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
         0,
         lineup.findIndex((p) => p.uid === capUid),
     );
-    const shown = focus ?? (wide ? capIndex : null);
+    const focus = why ?? (sel?.zone === 'lineup' ? sel.index : null);
+    const shown = focus ?? (wide && !sel ? capIndex : null);
     // a ficha de um titular aberta pela quadra: Trocar no lugar do Escalar (ele já joga; 01/12)
     const actionsOf = (c: PokemonInstance) => {
         const i = lineup.findIndex((p) => p.uid === c.uid);
@@ -105,16 +110,17 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
     const focusUid = focus === null ? null : (lineup[focus]?.uid ?? null);
     // a vaga em destaque é a do titular do painel (no PC, o capitão até tocar noutro)
     const lit = new Set(focus === null || !lineup[focus] ? [] : [focusUid!, ...chemWhy(ch, lineup, focus).partners]);
-    const tapStarter = (i: number) => {
-        setFocus(focus === i ? null : i);
-        // celular: a folha sobe embaixo; a quadra vai pro topo da tela pra ver quem acende
-        if (!wide && focus !== i)
-            document.querySelector('.ut-panel .vt-board')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const open = (ref: SlotRef) => {
+        if (ref.zone === 'bench') return setSlot(orderIndex(ref.zone, ref.index));
+        if (wide) return; // no PC o porquê já está à direita
+        setWhy(ref.index);
+        // a folha sobe embaixo; a quadra vai pro topo da tela pra ver quem acende
+        document.querySelector('.ut-panel .vt-board')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     };
     // celular: Trocar, Banco e Ver carta fecham a folha do titular antes de abrir a sua (folha em cima de folha
     // deixava a de baixo aberta, já com o Pokémon que entrou)
     const fromWhy = (go: () => void) => () => {
-        if (!wide) setFocus(null);
+        if (!wide) setWhy(null);
         go();
     };
     const whyActions = (i: number) => {
@@ -201,9 +207,8 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 }
                 onFormation={(formation) => setTeam({ formation })}
                 onSwap={(a, b) => setMember(orderIndex(a.zone, a.index), order[orderIndex(b.zone, b.index)])}
-                onSlotTap={(ref: SlotRef) =>
-                    ref.zone === 'lineup' ? tapStarter(ref.index) : setSlot(orderIndex(ref.zone, ref.index))
-                }
+                onSelect={setSel}
+                onOpen={open}
                 onTactic={(tactic) => setTeam({ tactic })}
                 onCorner={(p) =>
                     setTeam({
@@ -211,64 +216,57 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                         ...(p.cornerTakerUid !== undefined && { cornerTakerUid: p.cornerTakerUid }),
                     })
                 }
-                side={
-                    <>
-                        {/* o capitão numa linha que abre a folha com os 5 titulares, como Tática e Formação logo
-                            abaixo (sem o select do sistema) */}
-                        <section className="panel bc-surface vt-plan ut-captain-box">
-                            <SheetRow
-                                className="vt-row"
-                                icon="armband"
-                                label={
-                                    cap
-                                        ? `${t('ultimate.team.captain')}: ${name(cap.uid)}`
-                                        : t('ultimate.team.captainNone')
-                                }
-                                title={t('ultimate.team.captain')}
-                            >
-                                {(close) => (
-                                    <ul className="ut-slot-list">
-                                        {order.slice(0, STARTERS).map((uid, i) => {
-                                            const c = byUid.get(uid)!;
-                                            const on = uid === capUid;
-                                            return (
-                                                <li key={uid}>
-                                                    <button
-                                                        type="button"
-                                                        className={`ut-slot-row ut-cap-pick${on ? ' on' : ''}`}
-                                                        aria-pressed={on}
-                                                        disabled={!!u.live}
-                                                        onClick={() => {
-                                                            setTeam({ captainUid: uid });
-                                                            close();
-                                                        }}
-                                                    >
-                                                        <MonIcon id={c.speciesId} shiny={c.shiny} />
-                                                        <span>{name(uid)}</span>
-                                                        <small className="ut-slot-pos">
-                                                            {d.common.posShort[FORMATIONS[u.team.formation].slots[i]]}
-                                                        </small>
-                                                        <b className="cb-num">{viewInstance(c).overall}</b>
-                                                        {on ? <HudIcon kind="armband" /> : <i aria-hidden />}
-                                                    </button>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                )}
-                            </SheetRow>
-                        </section>
-                    </>
+                side={null}
+                planBelow
+                // o capitão numa linha que abre a folha com os 5 titulares, como Tática e Formação logo abaixo
+                plan={
+                    <SheetRow
+                        className="vt-row"
+                        icon="armband"
+                        label={cap ? `${t('ultimate.team.captain')}: ${name(cap.uid)}` : t('ultimate.team.captainNone')}
+                        title={t('ultimate.team.captain')}
+                    >
+                        {(close) => (
+                            <ul className="ut-slot-list">
+                                {order.slice(0, STARTERS).map((uid, i) => {
+                                    const c = byUid.get(uid)!;
+                                    const on = uid === capUid;
+                                    return (
+                                        <li key={uid}>
+                                            <button
+                                                type="button"
+                                                className={`ut-slot-row ut-cap-pick${on ? ' on' : ''}`}
+                                                aria-pressed={on}
+                                                disabled={!!u.live}
+                                                onClick={() => {
+                                                    setTeam({ captainUid: uid });
+                                                    close();
+                                                }}
+                                            >
+                                                <MonIcon id={c.speciesId} shiny={c.shiny} />
+                                                <span>{name(uid)}</span>
+                                                <small className="ut-slot-pos">
+                                                    {d.common.posShort[FORMATIONS[u.team.formation].slots[i]]}
+                                                </small>
+                                                <b className="cb-num">{viewInstance(c).overall}</b>
+                                                {on ? <HudIcon kind="armband" /> : <i aria-hidden />}
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
+                    </SheetRow>
                 }
             />
             {!wide && (
                 <Sheet
-                    open={focus !== null && !!lineup[focus]}
-                    onClose={() => setFocus(null)}
-                    title={focus !== null && lineup[focus] ? name(lineup[focus].uid) : ''}
+                    open={why !== null && !!lineup[why]}
+                    onClose={() => setWhy(null)}
+                    title={why !== null && lineup[why] ? name(lineup[why].uid) : ''}
                     className="ut-why-sheet"
                 >
-                    {focus !== null && <ChemWhyPanel u={u} i={focus} actions={whyActions(focus)} />}
+                    {why !== null && <ChemWhyPanel u={u} i={why} actions={whyActions(why)} />}
                 </Sheet>
             )}
             {card.sheets}
@@ -318,6 +316,9 @@ function SlotSheet({
     const role = i === null ? null : roleOf(u.team.formation, i);
     const cur = i === null ? undefined : u.cards.find((c) => c.uid === u.team.order[i]);
     const curN = cur && i !== null ? ratingAtSlot(cur, i, u) : 0;
+    // a química do time se trocar por esta carta: a mesma troca do store (setMember) e a mesma conta da quadra (chemOf)
+    const chemNow = chemTotal(chemOf(u).ch);
+    const chemIf = (uid: string) => (i === null ? 0 : chemTotal(chemOf({ ...u, team: teamWith(u.team, i, uid) }).ch));
     const list =
         i === null
             ? []
@@ -327,7 +328,12 @@ function SlotSheet({
                           ? u.team.order.indexOf(c.uid) >= STARTERS
                           : c.uid !== cur?.uid && (all || !role || fitOf(c, role) !== 'off'),
                   )
-                  .map((c) => ({ c, n: ratingAtSlot(c, i, u), fit: role ? fitOf(c, role) : 'main' }))
+                  .map((c) => ({
+                      c,
+                      n: ratingAtSlot(c, i, u),
+                      fit: role ? fitOf(c, role) : 'main',
+                      chem: chemIf(c.uid),
+                  }))
                   .sort((a, b) => b.n - a.n);
     const title =
         i === null || !cur
@@ -368,7 +374,7 @@ function SlotSheet({
                 </div>
             )}
             <ul className="ut-slot-list" key={String(all)}>
-                {list.map(({ c, n, fit }) => {
+                {list.map(({ c, n, fit, chem }) => {
                     const v = viewInstance(c);
                     const k = u.team.order.indexOf(c.uid);
                     return (
@@ -389,6 +395,10 @@ function SlotSheet({
                                     {k >= 0 && !benchOnly && (
                                         <small className="muted"> · {t('ultimate.club.inTeam')}</small>
                                     )}
+                                    <small className="ut-slot-chem">
+                                        {t('ultimate.home.chem', { n: chem, max: STARTERS * 3 })}{' '}
+                                        {chem !== chemNow && <Diff n={chem - chemNow} />}
+                                    </small>
                                 </span>
                                 <small className="ut-slot-pos">
                                     {fit === 'off'

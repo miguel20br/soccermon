@@ -21,7 +21,7 @@ import {
     type UltimateSave,
     type UtPrize,
 } from '../../store/ultimate/ultimate';
-import type { CardAction } from '../card-modal';
+import { type CardAction, captainAction } from '../card-modal';
 import { Coach } from '../coach/Coach';
 import { PackArt } from '../components/CardPack';
 import { FutCard } from '../components/FutCard';
@@ -368,6 +368,7 @@ export function useCardActions(onPlaced: () => void) {
     const [evo, setEvo] = useState<PokemonInstance | null>(null);
     const lock = useGame((s) => s.ultimateLock);
     const quickSell = useGame((s) => s.ultimateQuickSell);
+    const setTeam = useGame((s) => s.ultimateTeam);
     // a Evolução na ficha da carta (o jogador procura aqui, não na aba Objetivos): o motivo fica no botão, que não some
     const evoChip = (c: PokemonInstance): CardAction => {
         const a = evoAction(u, c);
@@ -395,6 +396,10 @@ export function useCardActions(onPlaced: () => void) {
         swap
             ? { label: t('ultimate.why.swap'), primary: true, disabled: !!u.live, onClick: swap }
             : { label: t('ultimate.club.place'), primary: true, onClick: () => setPlace(c) },
+        // titular: o Capitão da ficha (o mesmo da Copa); no banco a braçadeira não vale
+        ...(u.team.order.slice(0, STARTERS).includes(c.uid)
+            ? [captainAction(t, c.uid === fieldCaptain(u.team), () => setTeam({ captainUid: c.uid }), !!u.live)]
+            : []),
         evoChip(c),
         { label: t('ultimate.club.compare'), onClick: () => setCompare(c) },
         {

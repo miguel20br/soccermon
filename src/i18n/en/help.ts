@@ -365,7 +365,7 @@ export const help: typeof pt = {
             'Objectives pay Coins. In the Store, Coins buy packs and cards.',
         ],
         utClube: [
-            'Tap a starter to swap their spot or see their chemistry.',
+            'Tap two to swap their spots, bench included. Tap the same one twice to see their chemistry.',
             'Chemistry comes from type, history and the right position, and raises stats.',
         ],
         utJogar: [

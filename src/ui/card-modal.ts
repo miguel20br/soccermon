@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { create } from 'zustand';
 import type { Position } from '../engine/attributes';
 import type { PokemonInstance } from '../engine/instance';
+import type { Translator } from '../i18n/react';
 
 export interface CardAction {
     label: string;
@@ -60,5 +61,16 @@ export const canPickMoves = (run: { status: string; lockedTeam?: unknown } | nul
  * A barra "Evolução x%" da ficha (enche jogando, evolui quando a bola parar) é da Copa. Carta do Time Ultimate não
  * evolui no meio da partida (lá é o Evoluir do Clube), e o time dele em campo vem com `evo` negativo (NO_MID_EVO).
  */
-export const showsMidEvo = (inst: Pick<PokemonInstance, 'uid' | 'evo'>, utCards: readonly { uid: string }[]) =>
-    (inst.evo ?? 0) >= 0 && !utCards.some((c) => c.uid === inst.uid);
+export const showsMidEvo = (
+    inst: Pick<PokemonInstance, 'uid' | 'evo'>,
+    utCards: readonly { uid: string }[],
+    /** Na tela do Time Ultimate toda carta é dele, até a que ainda não entrou no Clube (as 5 do Pick). */
+    onUt = false,
+) => !onUt && (inst.evo ?? 0) >= 0 && !utCards.some((c) => c.uid === inst.uid);
+
+/** "Capitão" na ficha de um titular, o mesmo botão na Copa e no Time Ultimate: a braçadeira passa pra ele. */
+export const captainAction = (t: Translator['t'], on: boolean, give: () => void, locked = false): CardAction => ({
+    label: on ? t('team.card.isCaptain') : t('team.card.makeCaptain'),
+    disabled: on || locked,
+    onClick: give,
+});

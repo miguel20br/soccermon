@@ -107,6 +107,9 @@ export const team: typeof pt = {
         peekHint: 'tap to see the full card',
         full: 'See full card',
         pick: 'Moves',
+        /** Na ficha de um titular (Copa e Time Ultimate): a braçadeira passa pra ele. */
+        makeCaptain: 'Captain',
+        isCaptain: 'Already captain',
         fullSub: 'moves and stats',
         fullAria: 'See the full card of {name}: moves, stats and Ability',
         legendary: 'Legendary',

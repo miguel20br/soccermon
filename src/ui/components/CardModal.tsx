@@ -172,7 +172,8 @@ function CardBody({
     const sp = view.species;
     const main = actions.some((a) => a.primary);
     const utCards = useGame((s) => s.ultimate.cards);
-    const evoTarget = peek || !showsMidEvo(inst, utCards) ? null : evolutionTarget(inst.speciesId, inst.uid);
+    const onUt = useGame((s) => s.screen === 'ultimate');
+    const evoTarget = peek || !showsMidEvo(inst, utCards, onUt) ? null : evolutionTarget(inst.speciesId, inst.uid);
     const evoPct = Math.max(0, Math.min(100, Math.round(((inst.evo ?? 0) / evoThreshold(run?.sponsors)) * 100)));
     const abilityWorks = Object.keys(abilityEffect(inst.ability)).length > 0;
     const item = inst.item ?? null;

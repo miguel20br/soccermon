@@ -177,15 +177,18 @@ export function UtPickMoment({ pick, onClose }: { pick: UtPick; onClose: () => v
                                             <FutCard
                                                 inst={c}
                                                 selected={sel === i}
-                                                // tocar na carta já escolhe: abrir a ficha mostrava um 2º "Escolher"
-                                                onTap={() => setSel(i)}
-                                                action={{
-                                                    label:
-                                                        sel === i
-                                                            ? t('ultimate.pick.chosen')
-                                                            : t('ultimate.pick.choose'),
-                                                    onClick: () => setSel(i),
-                                                }}
+                                                // tocar na carta abre a ficha, e o Escolher fica só nela (sem botão
+                                                // embaixo de cada carta)
+                                                modalActions={[
+                                                    {
+                                                        label:
+                                                            sel === i
+                                                                ? t('ultimate.pick.chosen')
+                                                                : t('ultimate.pick.choose'),
+                                                        primary: true,
+                                                        onClick: () => setSel(i),
+                                                    },
+                                                ]}
                                             />
                                         </div>
                                     )}
