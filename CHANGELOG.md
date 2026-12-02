@@ -19,6 +19,16 @@
 ### Time Ultimate
 - Aviso no canto da partida quando um gol seu avança o objetivo de gols ou a Evolução de quem marcou
 - Evoluir, Treinar ou Ver Evolução direto na ficha da carta do Clube
+- A carta aberta pela quadra do Clube também tem Escalar, Evoluir, Comparar e Trancar, com botões maiores
+- Capitão no banco não aparece mais como capitão: o "C" só vale em quadra e o Clube pede pra você escolher outro
+- Banco e Ver carta não deixam mais uma folha aberta por baixo depois da troca
+- Cobrador de escanteio escolhido numa lista, com o passe de cada um
+- Capitão, tática, formação e cobrador: a folha fecha quando você escolhe
+- A ficha da carta não mostra mais a barra de evolução da Copa
+- Depois da partida o Clube reabre na aba em que você estava
+- No PC, Trocar, Banco e Ver carta ficam logo embaixo da carta do titular
+- Nota, química e força do time contam até o número novo depois de uma troca
+- No painel de química, tocar numa carta da coleção abre a ficha dela
 
 ## 0.10.0 · Copa de Natal, sinergias secretas e menus novos (2026-11-30)
 
