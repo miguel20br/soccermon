@@ -15,4 +15,11 @@ describe('polimento da 0.10.1', () => {
         // a recompensa deitada não encolhe o botão de volta
         expect(src('./styles.css')).not.toMatch(/\.reward-grid \.fut-action \{\s*min-height: 30px/);
     });
+
+    it('Configurações: a página rola (sem lista presa no painel nem zoom de caber) e o Mais opções rola até o Som', () => {
+        const css = src('./settings.css');
+        expect(css).toMatch(/\.app:has\(> \.k-stage\.settings-screen\) \{\s*height: auto;\s*overflow: visible;/);
+        expect(css).not.toMatch(/\.set-panel \{[^}]*overflow-y: auto/);
+        expect(src('./screens/Settings.tsx')).toMatch(/getElementById\('set-more'\)[\s\S]{0,40}scrollIntoView/);
+    });
 });

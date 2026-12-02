@@ -82,6 +82,7 @@
 .set-more {
     display: grid;
     gap: inherit;
+    scroll-margin-top: 16px;
     animation: set-more-in 240ms var(--ease-out) both;
 }
 @keyframes set-more-in {
@@ -102,12 +103,18 @@
     gap: 0;
     justify-content: flex-start;
 }
-/* a lista rola dentro do painel; a tela não */
+/* a página rola, como uma página (01/12): com a lista rolando dentro do painel, o "Mais opções" abria abaixo da dobra
+   da caixa no 320 e deitado, e no PC o zoom de caber (useFitZoom) encolhia a tela inteira até ~10 px de texto */
+.app:has(> .k-stage.settings-screen) {
+    height: auto;
+    overflow: visible;
+}
+.k-stage.settings-screen,
+.settings-screen > .k-stage-body {
+    flex: none;
+    overflow: visible;
+}
 .set-panel {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
     display: grid;
     align-content: start;
     gap: 10px;

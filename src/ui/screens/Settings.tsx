@@ -246,7 +246,17 @@ export function Settings({ open = false }: { open?: boolean }) {
                     className="btn ghost small set-more-toggle"
                     aria-expanded={more}
                     aria-controls="set-more"
-                    onClick={() => setMore(!more)}
+                    onClick={() => {
+                        setMore(!more);
+                        // abriu: rola até o Som (no celular ele nascia abaixo da dobra e parecia que nada tinha mudado)
+                        if (!more)
+                            requestAnimationFrame(() =>
+                                document.getElementById('set-more')?.scrollIntoView({
+                                    behavior: reduceMotionOn() ? 'auto' : 'smooth',
+                                    block: 'start',
+                                }),
+                            );
+                    }}
                 >
                     <HudIcon kind={more ? 'up' : 'down'} />
                     {t('settings.screen.more')}
