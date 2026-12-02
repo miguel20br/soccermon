@@ -5,7 +5,11 @@
  * todos os quadros, 2x, sem repetir quadro quase igual ao anterior), pra conferir quadro a quadro de perto. As folhas
  * resumo-* têm o quadro 0 de cada espécie, 2x, pra ver o tamanho e o lugar do gorro de uma vez.
  *
- * Uso: npx tsx scripts/revisao-gorro-cartas.ts <pasta>   (ONLY=25,6 só essas; CABECA=1 folhas da cabeça; NATAL=<pasta>)
+ * Com ANTES=<pasta de GIFs com gorro de outra rodada> grava só as folhas lista-*: o quadro 0 de antes e de agora lado a
+ * lado, 4x (com ONLY, a lista de uma reclamação).
+ *
+ * Uso: npx tsx scripts/revisao-gorro-cartas.ts <pasta>   (ONLY=25,6 só essas; CABECA=1 folhas da cabeça; NATAL=<pasta>;
+ * ANTES=<pasta>)
  */
 import { mkdirSync } from 'node:fs';
 import sharp from 'sharp';
@@ -112,6 +116,41 @@ async function faixa(titulo: string, quadros: Buffer[], fw: number, fh: number, 
 }
 
 mkdirSync(out, { recursive: true });
+if (process.env.ANTES) {
+    const blocos: Bloco[] = [];
+    for (const id of ids) {
+        const [a, d] = [await readGif(`${process.env.ANTES}/${id}.gif`), await readGif(`${NATAL}/${id}.gif`)];
+        const [w, h] = [Math.max(a.w, d.w), Math.max(a.h, d.h)];
+        // alinhados por baixo (o `pad` de cada rodada muda só a altura de cima)
+        const q = async (g: Gif) => big(frame(g, 0, 0, g.h - h, w, h), w, h, 4);
+        const quadros = [await q(a), await q(d)];
+        blocos.push(await faixa(`#${id} ${nome(id)}: antes (rodada 1) | depois`, quadros, w * 4, h * 4, w * 8 + 12));
+    }
+    // duas espécies por linha quando cabem em 1560 px
+    const linhas: Bloco[] = [];
+    for (let i = 0; i < blocos.length; ) {
+        const part = [blocos[i++]];
+        if (i < blocos.length && part[0].w + blocos[i].w + 6 <= 1560) part.push(blocos[i++]);
+        const h = Math.max(...part.map((b) => b.h));
+        const png = await sharp({ create: { width: 1560, height: h, channels: 4, background: '#22222e' } })
+            .composite(part.map((b, k) => ({ input: b.png, left: k ? part[0].w + 6 : 0, top: 0 })))
+            .png()
+            .toBuffer();
+        linhas.push({ png, w: 1560, h });
+    }
+    let p = 0;
+    for (let i = 0; i < linhas.length; ) {
+        const part: Bloco[] = [];
+        let h = 0;
+        while (i < linhas.length && (part.length === 0 || h + linhas[i].h <= 1400)) {
+            h += linhas[i].h + 8;
+            part.push(linhas[i++]);
+        }
+        await folhas(part, part.length, () => `${out}/lista-${String(++p).padStart(2, '0')}.png`, 1560);
+    }
+    console.log('folhas lista em', out);
+    process.exit(0);
+}
 for (const shiny of [false, true]) {
     const dir = shiny ? 'shiny/' : '';
     const blocos: Bloco[] = [];
