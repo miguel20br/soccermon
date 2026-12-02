@@ -46,4 +46,11 @@ describe('polimento da 0.10.1', () => {
             /@media \(max-width: 359px\) \{[^@]*\.shop-rack \.shop-offer > \.btn\.shop-buy \{\s*min-width: 0;\s*padding-inline: 4px;/,
         );
     });
+
+    it('draft deitado: o título fica numa linha pequena (sumia: 3 cartas sem dizer o que se escolhe)', () => {
+        const css = src('./draft.css');
+        expect(css).not.toMatch(/\.pick-stage \.draft-head \{\s*display: none;/);
+        expect(css).not.toMatch(/\.formation-stage \.draft-head \{\s*display: none;/);
+        expect(css).toMatch(/:is\(\.pick-stage, \.formation-stage\) \.draft-head h1 \{\s*font-size: 14px;/);
+    });
 });

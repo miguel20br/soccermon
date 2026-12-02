@@ -241,11 +241,8 @@
 }
 /* celular deitado: o título sai (a fase está na barra da copa), placa e palavras ao lado da quadra */
 @media (orientation: landscape) and (max-height: 520px) {
-    .formation-stage .draft-head {
-        display: none;
-    }
     .fc {
-        --fc-reserve: 150px;
+        --fc-reserve: 196px; /* +46: a linha do título e o vão dela (01/12) */
         display: grid;
         grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
         grid-template-rows: auto auto 1fr auto;
@@ -493,16 +490,33 @@
     width: min(100%, 380px);
     margin: 0 auto;
 }
-/* celular deitado: o título sai (a fase está na barra da copa); miniatura e cartas com a altura que sobra */
+/* celular deitado: o título numa linha pequena, sem a placa, a dica e o progresso (sem ele eram 3 cartas e uma quadra
+   sem dizer o que se escolhe; 01/12); miniatura e cartas com a altura que sobra */
 @media (orientation: landscape) and (max-height: 520px) {
-    .pick-stage .draft-head {
+    :is(.pick-stage, .formation-stage) .draft-head {
+        flex: none;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+    :is(.pick-stage, .formation-stage) .draft-head :is(.bc-tag, .steps, .draft-title p) {
         display: none;
+    }
+    :is(.pick-stage, .formation-stage) .draft-head h1 {
+        font-size: 14px;
+        text-align: center;
     }
     .draft-pick {
         gap: 6px;
     }
     .draft-pick3 {
-        --k-pick-reserve: 250px; /* +14 do botão de 44 px (01/12) */
+        --k-pick-reserve: 272px; /* +14 do botão de 44 px e +22 da linha do título (01/12) */
+    }
+    /* o golpe máximo só com o nome (a etiqueta "Golpe máximo" descia abaixo da barra de baixo) */
+    .draft-pick3 .option-max small {
+        display: none;
     }
     /* sem altura pro "Ativa": fica só o selo da sinergia (que já pulsa), pra a carta e o botão não saírem da tela */
     .draft-pick3 .option-links {
