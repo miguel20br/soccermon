@@ -596,9 +596,10 @@
     flex: 1;
     background: var(--bg-2);
 }
-/* "Lances/Highlights" é mais comprido que "1x": cada botão do tamanho do texto */
+/* "Lances/Highlights" é mais comprido que "1x": cada botão do tamanho do texto; 44 px de altura (01/12: 38) */
 .bc-thumb .speed-seg button {
     flex: 1 1 auto;
+    min-height: 44px;
     padding-inline: 4px;
 }
 .bc-skip {
@@ -677,7 +678,14 @@
     gap: 6px;
 }
 .app:has(.bc) > .topbar .brand {
+    position: relative;
     min-height: 30px;
+}
+/* o símbolo tem 24x30 de desenho e 44x44 de toque (01/12): a área a mais é transparente e não mexe na barra */
+.app:has(.bc) > .topbar .brand::after {
+    content: "";
+    position: absolute;
+    inset: -7px -10px;
 }
 .app:has(.bc) > .topbar .brand span {
     font-size: 16px;

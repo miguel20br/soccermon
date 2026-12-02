@@ -70,4 +70,11 @@ describe('polimento da 0.10.1', () => {
         expect(res).not.toContain("t('result.menu')");
         expect(res.match(/res-home" onClick=\{advance\}>\s*\{t\('common\.ui\.backHome'\)\}/g)).toHaveLength(2);
     });
+
+    it('partida no celular: velocidades e Substituir com 44 px, e o Sair com área de toque de 44', () => {
+        const bc = src('./components/broadcast.css');
+        expect(bc).toMatch(/\.bc-thumb \.speed-seg button \{[^}]*min-height: 44px;/);
+        expect(bc).toMatch(/\.app:has\(\.bc\) > \.topbar \.brand::after \{[^}]*inset: -7px -10px;/);
+        expect(src('./styles.css')).toMatch(/\.ht-sub-row \.btn \{\s*min-height: 44px;/);
+    });
 });
