@@ -19,7 +19,7 @@
 ### Time Ultimate
 - Aviso no canto da partida quando um gol seu avança o objetivo de gols ou a Evolução de quem marcou
 - Evoluir, Treinar ou Ver Evolução direto na ficha da carta do Clube
-- A carta aberta pela quadra do Clube também tem Escalar, Evoluir, Comparar e Trancar, com botões maiores
+- A carta de um titular aberta pela quadra do Clube tem Trocar, Evoluir, Comparar e Trancar, com botões maiores
 - Capitão no banco não aparece mais como capitão: o "C" só vale em quadra e o Clube pede pra você escolher outro
 - Banco e Ver carta não deixam mais uma folha aberta por baixo depois da troca
 - Cobrador de escanteio escolhido numa lista, com o passe de cada um
@@ -29,6 +29,21 @@
 - No PC, Trocar, Banco e Ver carta ficam logo embaixo da carta do titular
 - Nota, química e força do time contam até o número novo depois de uma troca
 - No painel de química, tocar numa carta da coleção abre a ficha dela
+- No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta já escolhe
+
+### Telas e menus
+- O botão voltar do celular fecha o menu de modos aberto pelo Estádio (antes saía do jogo), e o menu ganhou um botão de voltar
+- Escolher, Escalar, Contratar, Comprar e Tirar com botões maiores no celular
+- Configurações: a página rola inteira e Mais opções desce até o Som
+- Draft com o celular deitado mostra o que você está escolhendo
+- Celular pequeno: o Escolher da MT na recompensa aparece inteiro e os Comprar do Mercado não encostam mais um no outro
+- Menu de modos no celular pequeno sem sprites por cima dos textos
+- O Modo Clássico mostra a Copa do Dia no menu de modos
+- Laboratório com o mesmo nome em todo tamanho de tela
+- Fim da copa: Voltar ao início no lugar de Menu
+- Partida no celular: botões de velocidade e Substituir maiores
+- Escalação no celular: o banco aparece inteiro acima do botão de jogar
+- O selo Nova das notícias vale por 7 dias
 
 ## 0.10.0 · Copa de Natal, sinergias secretas e menus novos (2026-11-30)
 
