@@ -17,7 +17,6 @@ import { reduceMotionOn } from '../settings-sync';
 import { simulateMatch } from '../sim-client';
 import { EmoteBar, EmoteBubbles, RivalEmotes } from './Emotes';
 import { rivalEmotes } from './emote-faces';
-import './duel.css';
 
 const BLUE = 0x3b6dff;
 const RED = 0xe0403a;

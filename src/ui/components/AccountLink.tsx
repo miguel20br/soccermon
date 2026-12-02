@@ -5,7 +5,6 @@ import { cupStageName, stageName, t } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { cupMatchNow, isLong } from '../../store/long-cup';
 import { Sheet } from '../kit/Sheet';
-import './account-link.css';
 
 /**
  * Fase da copa como na tela inicial: "Draft · escolha 3 de 7", "Escolhendo a recompensa", "Semifinal". Na Rota Índigo

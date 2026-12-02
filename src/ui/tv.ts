@@ -3,7 +3,6 @@ import { EventBus } from '../game/EventBus';
 import { reduceMotionOn } from './reduce-motion';
 import { neonOn } from './tema';
 import { uiZoom } from './ui-zoom';
-import './tv-cut.css';
 
 /**
  * A transmissão (cara-de-jogo.md, direção C; padrão desde 0.9.37): corte de TV em diagonal na troca de tela.

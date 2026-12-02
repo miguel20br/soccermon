@@ -14,6 +14,7 @@ import {
     rivalTypes,
 } from '../../engine/cup-map';
 import { evolutionTarget, evolveInstance, evoThreshold, type Stone, stoneInto } from '../../engine/evolution';
+import { FORMATIONS } from '../../engine/formations';
 import { type PokemonInstance, viewInstance } from '../../engine/instance';
 import { EventBus } from '../../game/EventBus';
 import type { MatchEvolution } from '../../game/scenes/MatchScene';
@@ -31,6 +32,9 @@ import {
 } from '../../store/long-cup';
 import { CASSINO, choiceTargets, type EventId, eventChoices, gambleWon, stoners } from '../../store/long-events';
 import { type House, houseOf } from '../../store/rota-map';
+import { ClockCtx, useSceneClock } from '../ambientes/clock';
+import { FieldSprite } from '../ambientes/FieldSprite';
+import { boardScale, SMALL, useMq } from '../ambientes/sprite-scale';
 import { Coach } from '../coach/Coach';
 import { CountUp } from '../components/CountUp';
 import { CasinoCounter, EventSet } from '../components/EventSet';
@@ -54,25 +58,19 @@ import {
 import { SponsorSlots } from '../components/SponsorCard';
 import { STONE_COLOR, StoneMark } from '../components/StoneMark';
 import { TypeIcons } from '../components/TypeIcon';
+import { Beat, useCascade } from '../kit/Cascade';
+import { InfoSheet, SeeAll } from '../kit/controls';
+import { Sheet } from '../kit/Sheet';
+import { Stage } from '../kit/Stage';
 import { portraitSrc } from '../portrait';
 import { Crest } from '../profile/Crest';
 import { useClubColor } from '../profile/club';
 import { lineupAverage } from '../rating';
 import { HOLD_MS } from '../rota-reveal';
 import { reduceMotionOn } from '../settings-sync';
+import { trainerSrc } from '../tema';
 import { RoomDialog } from '../trophy/RoomDialog';
 import { useHeld } from '../use-held';
-import '../long-cup.css';
-import '../trophy-room.css';
-import { FORMATIONS } from '../../engine/formations';
-import { ClockCtx, useSceneClock } from '../ambientes/clock';
-import { FieldSprite } from '../ambientes/FieldSprite';
-import { boardScale, SMALL, useMq } from '../ambientes/sprite-scale';
-import { Beat, useCascade } from '../kit/Cascade';
-import { InfoSheet, SeeAll } from '../kit/controls';
-import { Sheet } from '../kit/Sheet';
-import { Stage } from '../kit/Stage';
-import { trainerSrc } from '../tema';
 
 const ICON: Record<House, HudIconKind> = {
     jogo: 'players',

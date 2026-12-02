@@ -20,8 +20,7 @@ import { RewardReveal } from './ui/components/RewardReveal';
 import { TopActions } from './ui/components/TopActions';
 import { UnlockNotice } from './ui/components/UnlockNotice';
 import { runDevDemo } from './ui/dev-demo';
-import { Duel, duelCodeFromUrl } from './ui/duel/Duel';
-import { readDuelUt } from './ui/duel/link';
+import { duelCodeFromUrl, readDuelUt } from './ui/duel/link';
 import { readHud } from './ui/hud-lab';
 import { DoorLayer } from './ui/kit/DoorWipe';
 import { MomentLayer } from './ui/kit/MomentWipe';
@@ -29,24 +28,8 @@ import { Toast } from './ui/kit/Toast';
 import { requestBack, requestLeave } from './ui/leave-guard';
 import { FriendInvite, FriendVitrine } from './ui/profile/FriendsTab';
 import { PlayerCardModal } from './ui/profile/PlayerCard';
-// o CSS do Time Ultimate continua no index-*.css, no mesmo lugar de quando vinha pela galeria das cartas (agora lazy):
-// o cartão do UT no menu de modos usa regras dele (ut-mode-*) e a ordem da cascata não muda. Tirar daqui é proposta.
-import './ui/ultimate/ultimate.css';
-import { Collection } from './ui/screens/Collection';
-import { Credits } from './ui/screens/Credits';
-import { CupMap, EventScreen, GroupScreen, Training } from './ui/screens/CupMap';
-import { Daily } from './ui/screens/Daily';
-import { Draft } from './ui/screens/Draft';
-import { Help } from './ui/screens/Help';
-import { Liga } from './ui/screens/Liga';
-import { Lineup } from './ui/screens/Lineup';
-import { Match } from './ui/screens/Match';
-import { DoorSheets, Profile } from './ui/screens/Profile';
-import { Result } from './ui/screens/Result';
-import { Reward } from './ui/screens/Reward';
-import { Settings } from './ui/screens/Settings';
-import { Shop } from './ui/screens/Shop';
-import { TrophyRoom } from './ui/screens/TrophyRoom';
+import { DoorSheets } from './ui/screens/DoorSheets';
+import { loadTelas, tela } from './ui/telas-lazy';
 import { natalOn, neonOn } from './ui/tema';
 import { tvCut } from './ui/tv';
 import { noteUltimate, readUltimate, resumeUltimate, storedUltimate } from './ui/ultimate/flag';
@@ -55,6 +38,28 @@ import { ResetNotice } from './ui/ultimate/ResetNotice';
 // Movedex (?lab=golpes) usa o Phaser: vem num pedaço à parte, como a partida
 /** Telas de dentro da copa: a barra da copa (fase, ₽, sorteios) no lugar do logo (revamp-ui, 0.9.23). */
 const CUP_SCREENS: Screen[] = ['draft', 'lineup', 'result', 'reward', 'shop', 'map', 'treino', 'event', 'group'];
+
+// telas fora da Home (copa, Duelo, Perfil, Configurações...): pedaço à parte (src/ui/telas.ts), baixado quando a Home
+// fica ociosa; o CSS delas continua no index-*.css (src/ui/index-css.ts)
+const Collection = tela('Collection');
+const Credits = tela('Credits');
+const CupMap = tela('CupMap');
+const EventScreen = tela('EventScreen');
+const GroupScreen = tela('GroupScreen');
+const Training = tela('Training');
+const Daily = tela('Daily');
+const Draft = tela('Draft');
+const Help = tela('Help');
+const Liga = tela('Liga');
+const Lineup = tela('Lineup');
+const Match = tela<'Match', { liga?: boolean; ultimate?: boolean }>('Match');
+const Profile = tela('Profile');
+const Result = tela('Result');
+const Reward = tela('Reward');
+const Settings = tela('Settings');
+const Shop = tela('Shop');
+const TrophyRoom = tela('TrophyRoom');
+const Duel = tela('Duel');
 
 // galeria das cartas (?cards=1) e revisão de posições (?lab=posicoes): só dev, prévias e o link da revisão; fora do
 // index-*.js que todo mundo baixa
@@ -262,7 +267,11 @@ export default function App() {
     // "Jogar" não espera a rede e o pedaço não disputa banda com a Home
     useEffect(() => {
         const idle = () =>
-            (window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300)))(prefetchGame);
+            (window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300)))(() => {
+                prefetchGame();
+                // as telas da copa, do Duelo e do Perfil: o toque no JOGAR já as encontra prontas
+                loadTelas().catch(() => {});
+            });
         if (document.readyState === 'complete') idle();
         else window.addEventListener('load', idle, { once: true });
         return () => window.removeEventListener('load', idle);
@@ -437,32 +446,35 @@ export default function App() {
                     </Suspense>
                 </>
             )}
-            {screen === 'draft' && <Draft />}
-            {screen === 'lineup' && <Lineup />}
-            {screen === 'match' && <Match />}
-            {screen === 'result' && <Result />}
-            {screen === 'reward' && <Reward />}
-            {screen === 'shop' && <Shop />}
-            {screen === 'map' && <CupMap />}
-            {screen === 'treino' && <Training />}
-            {screen === 'event' && <EventScreen />}
-            {screen === 'group' && <GroupScreen />}
-            {screen === 'settings' && <Settings />}
-            {screen === 'credits' && <Credits />}
-            {screen === 'profile' && <Profile />}
-            {screen === 'help' && <Help />}
-            {screen === 'duel' && <Duel />}
-            {screen === 'daily' && <Daily />}
-            {screen === 'liga' && <Liga />}
-            {screen === 'liga-match' && <Match liga />}
-            {screen === 'ultimate' && (
-                <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
-                    <Ultimate />
-                </Suspense>
-            )}
-            {screen === 'ultimate-match' && <Match ultimate />}
-            {screen === 'trophies' && <TrophyRoom />}
-            {screen === 'collection' && <Collection />}
+            {/* telas do pedaço à parte (src/ui/telas.ts): quase sempre já baixadas, senão o aviso de carregando */}
+            <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
+                {screen === 'draft' && <Draft />}
+                {screen === 'lineup' && <Lineup />}
+                {screen === 'match' && <Match />}
+                {screen === 'result' && <Result />}
+                {screen === 'reward' && <Reward />}
+                {screen === 'shop' && <Shop />}
+                {screen === 'map' && <CupMap />}
+                {screen === 'treino' && <Training />}
+                {screen === 'event' && <EventScreen />}
+                {screen === 'group' && <GroupScreen />}
+                {screen === 'settings' && <Settings />}
+                {screen === 'credits' && <Credits />}
+                {screen === 'profile' && <Profile />}
+                {screen === 'help' && <Help />}
+                {screen === 'duel' && <Duel />}
+                {screen === 'daily' && <Daily />}
+                {screen === 'liga' && <Liga />}
+                {screen === 'liga-match' && <Match liga />}
+                {screen === 'ultimate' && (
+                    <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
+                        <Ultimate />
+                    </Suspense>
+                )}
+                {screen === 'ultimate-match' && <Match ultimate />}
+                {screen === 'trophies' && <TrophyRoom />}
+                {screen === 'collection' && <Collection />}
+            </Suspense>
             {/* Natal (ui/tema.ts): neve e festão por cima de toda tela; os ambientes têm os seus e a partida, a neve da quadra */}
             {natalOn &&
                 (screen === 'home' ? menu === 'on' : !['match', 'liga-match', 'ultimate-match'].includes(screen)) && (

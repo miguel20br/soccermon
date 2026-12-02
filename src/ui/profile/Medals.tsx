@@ -28,7 +28,6 @@ import { CareerSealIcon, CheckIcon } from './icons';
 import { NewBadge } from './news';
 import { sealTip } from './seal-tip';
 import { useSaveView } from './TrainerTab';
-import './medals.css';
 
 /** Desenho no meio de cada medalha (os mesmos símbolos do escudo). */
 export const MEDAL_GLYPH: Record<string, CrestSymbol> = {

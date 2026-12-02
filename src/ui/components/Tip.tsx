@@ -1,7 +1,6 @@
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { uiZoom } from '../ui-zoom';
-import './tip.css';
 
 /** Toque longo que abre a dica (o mesmo tempo da info rápida da carta). */
 export const TIP_PRESS_MS = 400;

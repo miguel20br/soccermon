@@ -4,7 +4,6 @@ import { ClockCtx, useSceneClock } from '../ambientes/clock';
 import { reduceMotionOn } from '../settings-sync';
 import { Logo } from './LogoHits';
 import { HudIcon } from './MatchHud';
-import '../animacoes.css';
 
 const CreditsParade = lazy(() => import('../screens/CreditsParade').then((m) => ({ default: m.CreditsParade })));
 

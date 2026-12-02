@@ -18,20 +18,19 @@ import {
     useGame,
 } from '../../store/game-store';
 import { DEFAULT_PROFILE, EMPTY_CAREER, seenCount } from '../../store/profile';
+import { backTarget } from '../back-nav';
 import { AccountBar } from '../components/AccountBar';
+import { HudIcon } from '../components/MatchHud';
 import { MenuHead, useMenuBackOf } from '../components/MenuHead';
 import { openPage } from '../doors';
 import { leaveWith } from '../feedback';
-import { privacyUrl } from '../links';
-import { reduceMotionOn } from '../settings-sync';
-import '../settings.css';
-import { backTarget } from '../back-nav';
-import { HudIcon } from '../components/MatchHud';
 import { readHud } from '../hud-lab';
 import { iosBrowser, promptInstall, useInstall } from '../install';
 import { InfoSheet, Stepper } from '../kit/controls';
 import { ConfirmSheet, Sheet } from '../kit/Sheet';
 import { Stage } from '../kit/Stage';
+import { privacyUrl } from '../links';
+import { reduceMotionOn } from '../settings-sync';
 
 /** Opção de jogo ‹ valor › (cara-de-jogo.md, decisão 12): o seletor do kit; com 2 valores, as duas setas alternam. */
 function Segmented<T extends string | number | boolean>({

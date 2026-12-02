@@ -22,12 +22,11 @@ import { useGame } from '../../store/game-store';
 import { careerWithUltimate } from '../../store/profile';
 import { HudIcon } from '../components/MatchHud';
 import { duelLink, isLocalDuel } from '../duel/link';
+import { SheetRow } from '../kit/controls';
 import { useAskText } from './AddFriendButton';
 import { Crest } from './Crest';
 import { usePublicPeer } from './PlayerCard';
 import { openTrainer, TrainerName } from './TrainerName';
-import './friends.css';
-import { SheetRow } from '../kit/controls';
 
 /** O escudo do clube do amigo (o de verdade, da vitrine dele; sem ela, o padrão na cor do clube). */
 const ClubBadge = ({ r }: { r: FriendRow }) => <Crest look={friendLook(r)} className="crest fr-crest" />;

@@ -10,7 +10,6 @@ import { GdxIcon } from '../golpedex/GdxIcon';
 import { TYPE_COLOR } from '../type-colors';
 import { cardSprite } from './PokeCard';
 import { TypeIcon } from './TypeIcon';
-import './tm.css';
 
 /** "MT do ginásio" na recompensa: a carta do disco e o passo a passo de ensinar (quem aprende, o que esquece). */
 

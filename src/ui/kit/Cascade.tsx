@@ -2,7 +2,6 @@ import { Children, type CSSProperties, type ReactNode, useEffect, useMemo, useSt
 import { playSfx } from '../../game/audio';
 import { reduceMotionOn } from '../settings-sync';
 import { beatTimes } from './beats';
-import './stage.css';
 
 /** O som de cada batida: o tom sobe um tom inteiro por batida (a escada do Balatro); a última bate grave. */
 const beatSound = (i: number, n: number) =>

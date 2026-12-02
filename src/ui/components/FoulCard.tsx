@@ -2,7 +2,6 @@ import { type CSSProperties, useEffect } from 'react';
 import { playSample } from '../../game/audio';
 import { useT } from '../../i18n/react';
 import { HudIcon } from './MatchHud';
-import '../long-cup.css';
 
 /**
  * Cartão da Copa longa no resultado (docs/planos/copa-longa.md). Amarelo: a 1ª derrota fora da Final; o cartão cai

@@ -3,7 +3,6 @@ import { isSponsorId, MAX_SPONSORS, SPONSOR_FAMILY, type SponsorId } from '../..
 import { sponsorText } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { HudIcon, type HudIconKind } from './MatchHud';
-import '../shop.css';
 
 export const SPONSOR_ICON: Record<SponsorId, HudIconKind> = {
     fanclube: 'heart',

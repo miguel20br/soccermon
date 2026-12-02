@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import './natal.css';
 
 /**
  * Neve do Natal (ui/tema.ts, `natalOn`): flocos de pixel caindo por cima do cenário, só CSS (`transform`), sem toque.

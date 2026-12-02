@@ -3,7 +3,6 @@ import { useT } from '../../i18n/react';
 import { HudIcon, type HudIconKind } from '../components/MatchHud';
 import { stepIndex } from './beats';
 import { Sheet } from './Sheet';
-import './stage.css';
 
 export interface StepOption<T> {
     value: T;

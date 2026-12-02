@@ -3,7 +3,6 @@ import { type CSSProperties, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '../../i18n/react';
 import { useFitZoom } from './Stage';
-import './stage.css';
 
 /**
  * Momento (cara-de-jogo.md, peça 2): overlay de tela cheia com o fundo da marca e os raios girando, por cima de tudo

@@ -1,8 +1,6 @@
 import { useT } from '../../i18n/react';
 import type { UtLegacy } from '../../store/ultimate/ultimate';
 import { HudIcon } from '../components/MatchHud';
-import '../kit/topbar.css';
-import './player-card.css';
 
 /** A estrela do nível do treinador (a mesma da barra de cima), no canto do avatar do cartão. */
 export function LevelStar({ level }: { level: number }) {

@@ -18,7 +18,6 @@ import {
 import { TYPE_COLOR } from '../type-colors';
 import { HudIcon } from './MatchHud';
 import { TypeBadge } from './PokeCard';
-import './max-special.css';
 
 const LEVELS = [1, 2, 3] as const;
 

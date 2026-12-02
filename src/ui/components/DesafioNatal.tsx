@@ -15,7 +15,6 @@ import { Sheet } from '../kit/Sheet';
 import { hms, useNow } from '../ultimate/clock';
 import { HudIcon } from './MatchHud';
 import { fmtInt, PrizeArt, prizeText } from './RewardReveal';
-import '../desafio.css';
 
 const GOAL = DEGRAUS[DEGRAUS.length - 1].gols;
 

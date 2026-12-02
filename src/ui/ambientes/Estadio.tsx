@@ -17,7 +17,6 @@ import { HudIcon } from '../components/MatchHud';
 import { PixelTrophy } from '../components/PixelTrophy';
 import { reduceMotionOn } from '../settings-sync';
 import { neonOn, useTimeLeft } from '../tema';
-import '../animacoes.css';
 import './neon.css';
 import { ParkedRuns } from '../components/ParkedRuns';
 import { ConfirmSheet } from '../kit/Sheet';

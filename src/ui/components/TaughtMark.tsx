@@ -1,7 +1,6 @@
 import type { PokemonInstance } from '../../engine/instance';
 import { isTaught } from '../../engine/modifiers';
 import { useT } from '../../i18n/react';
-import './tm.css';
 
 /**
  * Selo "MT" ao lado do nome do golpe ensinado por MT (golpe treinado: `TAUGHT_MOVE`) nas listas de golpes (carta,

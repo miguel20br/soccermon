@@ -35,12 +35,19 @@ import { duel, localId, makePeer, useDuel } from '../../net/session';
 import { isDraftComplete, type PlaybackSpeed, useGame } from '../../store/game-store';
 import { trainerFrame, trainerFx, trainerSrc } from '../../store/missions';
 import { rivalColor } from '../../store/profile';
+import { matchSecrets } from '../../store/secret-links';
 import { canPlay } from '../../store/ultimate/ultimate';
+import { backTarget } from '../back-nav';
 import { Coach } from '../coach/Coach';
 import { HudIcon, type HudIconKind } from '../components/MatchHud';
 import { MenuHead, useMenuBackOf } from '../components/MenuHead';
 import { ResultHero } from '../components/ResultHero';
 import { leaveWith } from '../feedback';
+import { ArenaBackdrop } from '../kit/backdrop';
+import { InfoSheet, OptionTile, SheetRow } from '../kit/controls';
+import { ConfirmSheet } from '../kit/Sheet';
+import { Stage } from '../kit/Stage';
+import { Toast } from '../kit/Toast';
 import { duelInPlay, LeaveConfirm } from '../leave-guard';
 import { hexCss, peerAvatar, peerMon, peerTitle } from '../profile/club';
 import { peerInfo, usePlayerCard, usePublicPeer } from '../profile/PlayerCard';
@@ -53,38 +60,18 @@ import { DuelMatch, useCountdown } from './DuelMatch';
 import {
     CONNECT_GIVEUP_MS,
     cupInviteShown,
+    duelCodeFromUrl,
     duelLink,
     entryCoach,
     isLocalDuel,
+    PENDING,
     readDuelUt,
     roomBarShown,
     roomLooksClosed,
 } from './link';
-import './duel.css';
-import { matchSecrets } from '../../store/secret-links';
-import { backTarget } from '../back-nav';
-import { ArenaBackdrop } from '../kit/backdrop';
-import { InfoSheet, OptionTile, SheetRow } from '../kit/controls';
-import { ConfirmSheet } from '../kit/Sheet';
-import { Stage } from '../kit/Stage';
-import { Toast } from '../kit/Toast';
-
-const PENDING = 'soccermon-duel-pending';
 
 // (dev) testes headless com duas abas leem e mexem no estado por aqui
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__soccermonDuel = { duel, useDuel, useGame };
-
-/** Código da sala no link (`?duelo=K7M2QX`), ou o que ficou guardado antes do login pelo Google. */
-export function duelCodeFromUrl(): string | null {
-    try {
-        const q = new URLSearchParams(window.location.search).get('duelo');
-        if (isRoomCode(q)) return q;
-        const kept = sessionStorage.getItem(PENDING);
-        return isRoomCode(kept) ? kept : null;
-    } catch {
-        return null;
-    }
-}
 
 const FROM = 'soccermon-duel-from';
 /** Quem mandou o link (`&de=`), guardado pra sobreviver ao login pelo Google. */

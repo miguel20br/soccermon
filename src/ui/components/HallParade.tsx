@@ -13,7 +13,6 @@ import { TrainerSprite } from '../profile/TrainerTab';
 import { reduceMotionOn } from '../settings-sync';
 import { cardSprite } from './PokeCard';
 import { Trophy } from './Trophy';
-import '../animacoes.css';
 
 /** Cada Pokémon na foto (era 1,7 s: o desfile ficou só no raro e mais curto, animacoes-novas.md A4). */
 const STEP_MS = 950;

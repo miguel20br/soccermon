@@ -9,7 +9,6 @@ import { moveName } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import { TYPE_COLOR } from '../type-colors';
-import './move-picker.css';
 
 /**
  * Escolher os golpes (`?lab=golpes-escolher`): toque numa vaga e depois no golpe que entra no lugar. A assinatura

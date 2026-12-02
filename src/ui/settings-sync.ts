@@ -3,7 +3,6 @@ import { setMusicVolumes } from '../game/music';
 import { setLang } from '../i18n';
 import { detectLang, htmlLang } from '../i18n/lang';
 import { DEFAULT_SETTINGS, type Settings, useGame } from '../store/game-store';
-import './motion.css';
 
 import { REDUCE_QUERY, reduceMotionOn } from './reduce-motion';
 

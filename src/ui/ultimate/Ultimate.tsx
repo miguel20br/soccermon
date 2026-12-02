@@ -15,6 +15,7 @@ import {
     stackCount,
     type UtPick,
 } from '../../store/ultimate/ultimate';
+import { backTarget } from '../back-nav';
 import { CountUp } from '../components/CountUp';
 import { EvolutionOverlay } from '../components/EvolutionOverlay';
 import { HudIcon, type HudIconKind } from '../components/MatchHud';
@@ -33,8 +34,6 @@ import { Play } from './Play';
 import { PACK_NAME_KEY, PackImg, packArt } from './pack-art';
 import { SeasonBar } from './Season';
 import { Shop } from './Shop';
-import './ultimate.css';
-import { backTarget } from '../back-nav';
 
 const TABS: UtTab[] = ['home', 'play', 'club', 'shop', 'goals'];
 /**

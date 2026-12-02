@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { musicAudible, onGanchoHit } from '../../game/music';
 import { natalOn } from '../tema';
-import './logo-hits.css';
 
 /** Sílabas do logo (SOC, CER, MON) em % da largura; cada uma pisca na batida do gancho da faixa que toca. */
 const SYLLABLES: [number, number][] = [

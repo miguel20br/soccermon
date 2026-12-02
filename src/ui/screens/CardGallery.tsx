@@ -25,7 +25,6 @@ import { sealTip } from '../profile/seal-tip';
 import { EDITION, FINISH_LABEL, finishOf, METAL, type Metal, metalOf } from '../rarity';
 import { TYPE_PT } from '../type-colors';
 import { Diamonds } from '../ultimate/Chemistry';
-import '../ultimate/ultimate.css';
 
 /**
  * Galeria de cartas (?cards=1, só no dev): só a carta do jogo (metal). Os estilos antigos ficam no arquivo

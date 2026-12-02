@@ -4,7 +4,6 @@ import { type AskResult, type AskTarget, friendAction, friendsOnline, useFriends
 import type { TKey } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { HudIcon } from '../components/MatchHud';
-import './friends.css';
 
 /** Texto do resultado de um pedido ("Pedido enviado pra Davi."). */
 export function useAskText() {

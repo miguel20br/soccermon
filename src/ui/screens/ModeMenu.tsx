@@ -33,7 +33,6 @@ import { reduceMotionOn } from '../settings-sync';
 import { uiZoom } from '../ui-zoom';
 import { ULTIMATE_OPENS_AT } from '../ultimate/flag';
 import '../ambientes/ambientes.css';
-import '../components/badges.css';
 import './mode-menu.css';
 import '../tv.css';
 import { trainerSrc } from '../tema';

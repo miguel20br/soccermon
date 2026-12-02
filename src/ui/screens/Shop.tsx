@@ -33,7 +33,6 @@ import { Stage } from '../kit/Stage';
 import { reduceMotionOn } from '../settings-sync';
 import { useHeld } from '../use-held';
 import { GainTarget } from './Reward';
-import '../shop.css';
 
 // o walkout (e a cena do Phaser dele) só baixa quando um pacote do Mercado tem carta de walkout
 const loadWalkout = () => import('../kit/WalkoutStage');

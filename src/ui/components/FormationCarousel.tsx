@@ -6,7 +6,6 @@ import { stepIndex } from '../kit/beats';
 import { InfoSheet } from '../kit/controls';
 import { FormationIdentity } from './FormationIdentity';
 import { HudIcon } from './MatchHud';
-import '../draft.css';
 
 const IDS = Object.keys(FORMATIONS) as FormationId[];
 /** Arrasto que troca de quadra (px); menos que isso é toque. */

@@ -45,8 +45,6 @@ import { markSeen, newsCount, useNews } from '../profile/news';
 import { PlatinumBlock } from '../profile/TrainerTab';
 import type { Metal } from '../rarity';
 import { RoomDialog } from '../trophy/RoomDialog';
-import '../profile/profile.css';
-import '../trophy-room.css';
 
 const RoomStage = lazy(() => import('../trophy/RoomStage').then((m) => ({ default: m.RoomStage })));
 

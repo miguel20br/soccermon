@@ -48,7 +48,6 @@ import { uiZoom } from '../ui-zoom';
 import { speciesGif } from './club';
 import { DexText } from './DexText';
 import { NewBadge, useNews } from './news';
-import './album.css';
 
 /** Sem importar a ficha (que puxa o som do grito): o Perfil público usa o Álbum. */
 const dexNo = (id: number) => String(id).padStart(3, '0');

@@ -10,6 +10,7 @@ import { type DailyRow, isError, league, leagueOnline, publicInfo, squadOf } fro
 import { dailyDay, dailyNumber, dailySticker, dailyStreak, daysInARow, putDaily, winsOf } from '../../store/daily';
 import { isCupInProgress, useGame } from '../../store/game-store';
 import { clubColorHex } from '../../store/profile';
+import { backTarget } from '../back-nav';
 import { Coach } from '../coach/Coach';
 import { AccountBar } from '../components/AccountBar';
 import { HudIcon } from '../components/MatchHud';
@@ -20,8 +21,6 @@ import { InfoSheet, SheetRow } from '../kit/controls';
 import { Stage } from '../kit/Stage';
 import { TrainerName } from '../profile/TrainerName';
 import { shareDaily } from '../share';
-import '../liga.css';
-import { backTarget } from '../back-nav';
 
 /** Copa do Dia de hoje: está jogando agora (a copa aberta é a do dia). */
 export function dailyInPlay() {

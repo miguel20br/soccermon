@@ -5,7 +5,6 @@ import type { Peer } from '../../net/duel-state';
 import { useGame } from '../../store/game-store';
 import { clubColorHex } from '../../store/profile';
 import { friendInfo, type PlayerInfo, peerInfo, strangerVitrineInfo, usePlayerCard } from './PlayerCard';
-import './friends.css';
 
 /**
  * Nome de treinador que abre o perfil dele (ranking, histórico do Duelo, lista e convites de amigo). Abre o cartão do

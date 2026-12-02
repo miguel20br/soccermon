@@ -4,14 +4,13 @@ import { useT } from '../../i18n/react';
 import { ligaShown } from '../../league/rules';
 import { COACH_GROUPS, COACH_REPLAY, type CoachId } from '../../store/coach';
 import { type Screen, useGame } from '../../store/game-store';
+import { backTarget } from '../back-nav';
+import { HudIcon } from '../components/MatchHud';
 import { MenuHead } from '../components/MenuHead';
 import { blockText, faqEntries, type HelpBlock, helpSections, normalize } from '../help/content';
 import { resetTips } from '../help/Tip';
-import { FEEDBACK_URL } from '../links';
-import '../help/help.css';
-import { backTarget } from '../back-nav';
-import { HudIcon } from '../components/MatchHud';
 import { SheetRow } from '../kit/controls';
+import { FEEDBACK_URL } from '../links';
 
 /** `**negrito**` → <b>. */
 function rich(text: string): ReactNode {

@@ -1,5 +1,4 @@
 import type { Metal } from '../rarity';
-import '../trophy-room.css';
 
 /**
  * Troféus em pixel art desenhados por código (uma linha = uma fileira de pixels): `o` metal, `h` brilho, `s` sombra,

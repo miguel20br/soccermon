@@ -10,7 +10,6 @@ import type { Metal } from '../rarity';
 import type { DioramaData } from '../trophy/Diorama';
 import { RoomDialog } from '../trophy/RoomDialog';
 import { type RoomData, RoomScene, type Spot } from '../trophy/RoomScene';
-import '../trophy-room.css';
 
 const RoomStage = lazy(() => import('../trophy/RoomStage').then((m) => ({ default: m.RoomStage })));
 const Diorama = lazy(() => import('../trophy/Diorama').then((m) => ({ default: m.Diorama })));

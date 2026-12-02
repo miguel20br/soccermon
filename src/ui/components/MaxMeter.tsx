@@ -1,7 +1,6 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import type { MaxCharge } from '../../engine/agency';
 import { TYPE_COLOR } from '../type-colors';
-import './max-meter.css';
 
 const q = () => new URLSearchParams(window.location.search);
 

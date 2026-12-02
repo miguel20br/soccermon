@@ -9,7 +9,6 @@ import { DOOR_TABS, type DoorTab, initialTab } from '../doors';
 import { DexTab } from '../profile/DexTab';
 import { NewDot, newsCount, useNews } from '../profile/news';
 import { SynergyLog } from '../profile/SynergyLog';
-import '../profile/profile.css';
 
 const MoveLab = lazy(() => import('./MoveLab').then((m) => ({ default: m.MoveLab })));
 

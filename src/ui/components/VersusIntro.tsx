@@ -24,7 +24,6 @@ import { lineupAverage } from '../rating';
 import { reduceMotionOn } from '../settings-sync';
 import { natalOn } from '../tema';
 import { cardSprite } from './PokeCard';
-import './versus.css';
 
 const AUTO_START_MS = 4500;
 /** Fim da animação de entrada (times, VS, fala do líder: versus.css); antes disso o Começar não aparece. */

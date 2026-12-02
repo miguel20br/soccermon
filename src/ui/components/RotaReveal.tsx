@@ -17,9 +17,8 @@ import {
     wheelPlan,
 } from '../rota-reveal';
 import { reduceMotionOn } from '../settings-sync';
-import { uiZoom } from '../ui-zoom';
-import '../rota-reveal.css';
 import { trainerSrc } from '../tema';
+import { uiZoom } from '../ui-zoom';
 import { pixelArt } from './EventSet';
 import { FutCard } from './FutCard';
 import { HudIcon } from './MatchHud';

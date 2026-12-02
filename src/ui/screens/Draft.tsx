@@ -30,7 +30,6 @@ import { Sheet } from '../kit/Sheet';
 import { Stage } from '../kit/Stage';
 import { lineupAverage, ratingAt } from '../rating';
 import { flyCard } from '../view-transition';
-import '../draft.css';
 
 /** "Média dos titulares" que rola até o valor novo e mostra o quanto a escolha mudou (+4 / −2) por 1,5 s. */
 function TeamAvg({ avg }: { avg: number }) {

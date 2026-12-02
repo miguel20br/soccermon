@@ -1,7 +1,6 @@
 import { rich, useT } from '../../i18n/react';
 import { type DuelRecord, rivalTally } from '../../store/duels';
 import { TrainerName } from '../profile/TrainerName';
-import './duel-history.css';
 
 /** V/D/E/A de um duelo (histórico e série). */
 export function resultLetter(res: DuelRecord['result'], t: ReturnType<typeof useT>['t']): string {

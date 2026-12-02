@@ -14,8 +14,6 @@ import {
 } from '../../store/missions';
 import { type Avatar, bannerOf, clubColorHex, type Profile, rivalColor, trainerNameOf } from '../../store/profile';
 import { CUSTOM_TITLES, EVENT_TITLES, titleClass } from '../../store/title-codes';
-import './club.css';
-import '../title-fx.css';
 
 export const hexCss = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 

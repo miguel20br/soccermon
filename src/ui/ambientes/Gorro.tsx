@@ -3,7 +3,6 @@ import ANCORAS from '../../data/gorro-ancoras.json';
 import QUADROS from '../../data/gorro-quadros.json';
 import { natalOn } from '../tema';
 import { type Ancora, gorroPos, gorroRects } from './gorro-pixel';
-import './natal.css';
 
 /**
  * Gorro de Natal (docs/planos/natal.md) em pixel art, na cabeça do sprite do menu, só com o tema de Natal e só onde a

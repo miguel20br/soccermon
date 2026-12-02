@@ -35,7 +35,6 @@ import { edgeAgainst } from '../formation-info';
 import { useFirstCup } from '../help/Tip';
 import { SheetRow } from '../kit/controls';
 import { ConfirmSheet, Sheet } from '../kit/Sheet';
-import '../vestiario.css';
 import { Crest } from '../profile/Crest';
 import { useClubColor } from '../profile/club';
 import { lineupAverage } from '../rating';

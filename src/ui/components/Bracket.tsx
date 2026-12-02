@@ -6,7 +6,6 @@ import { clubName, stageName } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { HudIcon } from './MatchHud';
 import { MonIcon } from './MonIcon';
-import '../bracket.css';
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 

@@ -1,11 +1,11 @@
-import { type CSSProperties, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { cloudEnabled, signInWithGoogle, useCloud } from '../../cloud/cloud';
 import { useT } from '../../i18n/react';
 import { lookOfProfile } from '../../store/club-kit';
 import { duelWins } from '../../store/duels';
 import { useGame } from '../../store/game-store';
 import { activeTitle, activeTrainer, trainerFrame } from '../../store/missions';
-import { clubColorHex, seenCount } from '../../store/profile';
+import { seenCount } from '../../store/profile';
 import { titleClass } from '../../store/title-codes';
 import { cupCounts, METALS } from '../../store/trophies';
 import { levelOfDone, type PathStep, trainerPath } from '../ambientes/metas';
@@ -14,14 +14,12 @@ import { FutCard } from '../components/FutCard';
 import { HudIcon, type HudIconKind } from '../components/MatchHud';
 import { useMenuBackOf } from '../components/MenuHead';
 import { PixelTrophy } from '../components/PixelTrophy';
-import { legacyDoor, metasLink, openCardEditor, openDoor, openMetas, openSheet, useDoorSheet } from '../doors';
+import { legacyDoor, metasLink, openCardEditor, openDoor, openMetas, openSheet } from '../doors';
 import { Sheet } from '../kit/Sheet';
 import { Stage } from '../kit/Stage';
 import { useCardShowcase } from '../profile/Album';
-import { CardEditor } from '../profile/CardEditor';
 import { Crest } from '../profile/Crest';
-import { clubVars, hexCss, titleName, trainerLabel, trainerName, useAvatar } from '../profile/club';
-import { FriendsTab } from '../profile/FriendsTab';
+import { titleName, trainerLabel, trainerName, useAvatar } from '../profile/club';
 import { PencilIcon } from '../profile/icons';
 import { frameClass, ShowcaseRow, useShowcase } from '../profile/Medals';
 import { MyStats, StatsStrip } from '../profile/MyStats';
@@ -29,8 +27,7 @@ import { NewDot, useNews } from '../profile/news';
 import { OrnamentRow, ornamentIds } from '../profile/ornaments';
 import { TrainerSprite, useSaveView } from '../profile/TrainerTab';
 import { UltimateLegacy } from '../ultimate/Legacy';
-import '../profile/profile.css';
-import '../profile/armario.css';
+import { useClubVars } from './DoorSheets';
 
 type SheetId = 'numeros' | 'legado';
 const FLAGS = Array.from({ length: 14 }, (_, i) => i);
@@ -39,46 +36,6 @@ const ABA_SHEET: Record<string, () => void> = {
     clube: () => openCardEditor('uniforme'),
     amigos: () => openSheet('amigos'),
 };
-const MetasSheet = lazy(() => import('../ambientes/MetasSheet'));
-
-/** As cores do clube nas folhas (o varal, o escudo, os botões). */
-function useClubVars(): CSSProperties {
-    const profile = useGame((s) => s.profile);
-    const look = lookOfProfile(profile);
-    return { ...clubVars(clubColorHex(profile.clubColor)), '--club2': hexCss(look.color2) } as CSSProperties;
-}
-
-/**
- * Amigos, Metas (`openSheet`, doors.ts) e o Editar cartão (`openCardEditor`): folhas por cima da tela em que a pessoa está, no App. Fechar fica
- * nela; trocar de tela fecha a folha (o "Desafiar" dos Amigos vai pro Duelo).
- */
-export function DoorSheets() {
-    const open = useDoorSheet((s) => s.open);
-    const { d } = useT();
-    const vars = useClubVars();
-    const close = () => openSheet(null);
-    useEffect(() => useGame.subscribe((s, p) => s.screen !== p.screen && openSheet(null)), []);
-    return (
-        <>
-            <Sheet
-                open={open === 'amigos'}
-                onClose={close}
-                title={d.profile.tabs.amigos}
-                className="pf pf-sheet"
-                style={vars}
-            >
-                <FriendsTab />
-            </Sheet>
-            {open === 'metas' && (
-                <Suspense fallback={null}>
-                    <MetasSheet onClose={close} style={vars} />
-                </Suspense>
-            )}
-            <CardEditor style={vars} />
-        </>
-    );
-}
-
 /** O desenho do prêmio de um passo do Caminho: o treinador, a coroa do título, o cinturão ou a sala. */
 function PrizeArt({ s }: { s: PathStep }) {
     if (s.prize.kind === 'belt') return <PixelTrophy kind="cinturao" metal={s.prize.metal} />;

@@ -24,7 +24,6 @@ import { TYPE_COLOR, TYPE_DARK_TEXT } from '../type-colors';
 import { HudIcon, hex } from './MatchHud';
 import { cargaLab, MaxMeter } from './MaxMeter';
 import { TypeIcon } from './TypeIcon';
-import './sideline.css';
 
 /**
  * Beira da quadra (agência do técnico, ligada pra todos desde a 0.9.6): pedido de

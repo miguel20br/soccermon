@@ -1,0 +1,56 @@
+/*
+ * O CSS da primeira pintura, numa folha só e numa ordem fixa (a ordem da cascata em 02/12/2026). Antes cada tela
+ * importava a sua folha e a ordem saía da divisão dos pedaços de JS: tirar uma tela do index-*.js (src/ui/telas.ts)
+ * embaralhava a cascata. Folha nova: importe aqui, no lugar certo da ordem, e não no componente
+ * (scripts/bundle-home.test.ts cobra). Folha de pedaço à parte (Home, menu de modos, laboratórios) continua no componente.
+ */
+@import "./profile/club.css";
+@import "./title-fx.css";
+@import "./components/broadcast.css";
+@import "./components/tip.css";
+@import "./profile/medals.css";
+@import "./motion.css";
+@import "./components/pokecard2.css";
+@import "./components/tm.css";
+@import "./components/logo-hits.css";
+@import "./components/account-link.css";
+@import "./components/evo-chain.css";
+@import "./components/max-special.css";
+@import "./components/move-picker.css";
+@import "./profile/player-card.css";
+@import "./desafio.css";
+@import "./trophy-room.css";
+@import "./profile/friends.css";
+@import "./profile/album.css";
+@import "./profile/profile.css";
+@import "./components/badges.css";
+@import "./animacoes.css";
+@import "./coach/coach.css";
+@import "./kit/stage.css";
+@import "./bracket.css";
+@import "./long-cup.css";
+@import "./components/moments.css";
+@import "./help/help.css";
+@import "./draft.css";
+@import "./tv-cut.css";
+@import "./shop.css";
+@import "./vestiario.css";
+@import "./components/showdown.css";
+@import "./components/max-meter.css";
+@import "./components/sideline.css";
+@import "./components/versus.css";
+@import "./duel/emotes.css";
+@import "./duel/duel-history.css";
+@import "./duel/duel.css";
+@import "./ultimate/ultimate.css";
+@import "./profile/synergy-log.css";
+@import "./rota-reveal.css";
+@import "./liga.css";
+@import "./ultimate/legacy.css";
+@import "./profile/armario.css";
+@import "./settings.css";
+@import "./styles.css";
+@import "./broadcast-kit.css";
+@import "./kit/kit.css";
+@import "./ambientes/natal.css";
+@import "./kit/topbar.css";

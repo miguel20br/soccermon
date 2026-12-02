@@ -12,7 +12,6 @@ import { titleName } from '../profile/club';
 import { RARE_ORNAMENT } from '../profile/ornaments';
 import { PACK_NAME_KEY, packArt } from '../ultimate/pack-art';
 import { HudIcon } from './MatchHud';
-import '../desafio.css';
 
 type T = (key: TKey, vars?: Record<string, string | number>) => string;
 export const fmtInt = (n: number, lang: Lang) => n.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US');

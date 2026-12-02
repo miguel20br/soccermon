@@ -6,8 +6,6 @@ import { CODE_TITLES, EVENT_TITLES, titleClass } from '../../store/title-codes';
 import { MenuHead } from '../components/MenuHead';
 import { titleName } from './club';
 import { TitlePicker } from './TrainerTab';
-import './profile.css';
-import './armario.css';
 
 /** Os três visuais, um título de cada. */
 const LOOKS = ['goat', 'criador', 'natal2026'];

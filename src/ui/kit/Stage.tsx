@@ -1,5 +1,4 @@
 import { type CSSProperties, type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
-import './stage.css';
 
 /**
  * Palco (cara-de-jogo.md, peça 1): a tela de jogo que não rola. Ocupa a altura da tela embaixo da barra de cima, com

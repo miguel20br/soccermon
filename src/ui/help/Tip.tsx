@@ -1,7 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
-import './help.css';
 import { HudIcon } from '../components/MatchHud';
 
 /** Dicas fechadas ficam neste aparelho (é só conveniência; não vai pro save nem pra nuvem). */

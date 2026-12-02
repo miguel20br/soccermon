@@ -13,8 +13,6 @@ import { missionText, titleName, trainerName } from '../profile/club';
 import { MedalsTab } from '../profile/Medals';
 import { MissionHow, MissionSummary, TrainerSprite, useSaveView } from '../profile/TrainerTab';
 import { closestMissions, type PathStep, trainerPath } from './metas';
-import '../profile/profile.css';
-import '../profile/armario.css';
 
 /** O prêmio de uma missão: o treinador (sprite) ou, sem treinador, o título (coroa). */
 function MissionPrize({ m }: { m: Mission }) {

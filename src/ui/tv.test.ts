@@ -80,7 +80,8 @@ describe('corte da Semana Fora da Lei', () => {
     });
 });
 
-it('o estilo da faixa vem com o tv.ts (no tv.css do menu de modos ela ficava invisível até abrir o menu)', () => {
-    expect(readFileSync('src/ui/tv.ts', 'utf8')).toContain("import './tv-cut.css';");
+it('o estilo da faixa vem na 1ª pintura (no tv.css do menu de modos ela ficava invisível até abrir o menu)', () => {
+    // o CSS da 1ª pintura mora no ui/base.css desde 02/12 (antes, um import no tv.ts)
+    expect(readFileSync('src/ui/base.css', 'utf8')).toContain('@import "./tv-cut.css";');
     expect(readFileSync('src/ui/tv-cut.css', 'utf8')).toContain('.tv-cut-band {');
 });

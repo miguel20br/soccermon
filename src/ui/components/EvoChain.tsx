@@ -8,7 +8,6 @@ import type { Dex } from '../../store/profile';
 import { speciesGif } from '../profile/club';
 import { EvoArrow } from '../profile/icons';
 import { METAL, metalOf } from '../rarity';
-import './evo-chain.css';
 
 /** A carta "do pacote" da espécie (1ª habilidade, golpes padrão, sem edição): a ficha que a Linha evolutiva abre. */
 export function speciesCard(id: number): PokemonInstance {

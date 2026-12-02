@@ -1,4 +1,20 @@
 import { cloudEnabled } from '../../cloud/cloud';
+import { isRoomCode } from '../../net/duel-state';
+
+/** Sala guardada na aba (sobrevive ao login pelo Google). */
+export const PENDING = 'soccermon-duel-pending';
+
+/** Código da sala no link (`?duelo=K7M2QX`), ou o que ficou guardado antes do login pelo Google. */
+export function duelCodeFromUrl(): string | null {
+    try {
+        const q = new URLSearchParams(window.location.search).get('duelo');
+        if (isRoomCode(q)) return q;
+        const kept = sessionStorage.getItem(PENDING);
+        return isRoomCode(kept) ? kept : null;
+    } catch {
+        return null;
+    }
+}
 
 /** Sala local (duas abas, sem internet): sem Supabase configurado ou com `&local=1` no link. */
 export const isLocalDuel = () => !cloudEnabled || new URLSearchParams(window.location.search).get('local') === '1';

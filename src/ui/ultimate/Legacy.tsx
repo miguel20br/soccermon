@@ -5,7 +5,6 @@ import { useGame } from '../../store/game-store';
 import type { UtSeasonRecord } from '../../store/ultimate/ultimate';
 import { FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
-import './legacy.css';
 
 /** "1 partida · 2 vitórias · marco 3": cada número com o plural dele. */
 export const legacyStats = (r: { played: number; wins: number; marks: number }, lang: Lang) =>

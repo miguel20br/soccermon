@@ -5,9 +5,8 @@ import { useT } from '../../i18n/react';
 import { EMOTES, type EmoteKind } from '../../net/duel-state';
 import { duel, useDuel } from '../../net/session';
 import { useGame } from '../../store/game-store';
-import { emoteFace, FACE, type RivalEmote } from './emote-faces';
-import './emotes.css';
 import { HudIcon } from '../components/MatchHud';
+import { emoteFace, FACE, type RivalEmote } from './emote-faces';
 
 /** Quanto o emote fica na tela e quanto o "Rival silenciado · Desfazer" espera (tempo real). */
 const SHOW_MS = 2600;

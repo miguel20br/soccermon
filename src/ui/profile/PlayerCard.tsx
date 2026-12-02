@@ -51,8 +51,6 @@ import { Num } from './NumbersTab';
 import { NewDot, useNews } from './news';
 import { LevelStar, OrnamentRow, ornamentIds, parseOrnaments } from './ornaments';
 import { TrainerSprite } from './TrainerTab';
-import './profile.css';
-import './player-card.css';
 
 /** O que o cartão do treinador mostra (seu perfil ou o do rival, já validado). */
 export interface PlayerInfo {

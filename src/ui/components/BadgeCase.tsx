@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useT } from '../../i18n/react';
 import { KANTO_BADGES, missionById, type TrainerId } from '../../store/missions';
-import './badges.css';
 
 /**
  * As 8 insígnias de Kanto, desenhadas por código (formas simples, inspiradas nas dos jogos). Ficam aqui

@@ -21,6 +21,7 @@ import { divisionOf, ELO_START, ligaCountdown, seasonDaysLeft, seasonOf } from '
 import { dailyDay } from '../../store/daily';
 import { isDraftComplete, playerTeam, useGame } from '../../store/game-store';
 import { clubColorHex } from '../../store/profile';
+import { backTarget } from '../back-nav';
 import { Coach } from '../coach/Coach';
 import { AccountBar } from '../components/AccountBar';
 import { MenuHead } from '../components/MenuHead';
@@ -31,8 +32,6 @@ import { Stage } from '../kit/Stage';
 import { TrainerName } from '../profile/TrainerName';
 import { simulateMatch } from '../sim-client';
 import { RankLine } from './Daily';
-import '../liga.css';
-import { backTarget } from '../back-nav';
 
 const hexOf = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 

@@ -7,7 +7,6 @@ import { COACH_GROUPS, type CoachId, coachSeen, whenHydrated } from '../../store
 import { useGame } from '../../store/game-store';
 import { reduceMotionOn } from '../reduce-motion';
 import { uiZoom } from '../ui-zoom';
-import './coach.css';
 import { type Box, needsScroll, placeBalloon } from './place';
 
 const PAD = 6;

@@ -10,7 +10,6 @@ import { markSeen } from '../coach/Coach';
 import { portraitSrc } from '../portrait';
 import { reduceMotionOn } from '../reduce-motion';
 import { FACE, lineAt, SHOWDOWN_MS, type ShowdownLine, showdownScript, typeDelays } from '../showdown-lines';
-import './showdown.css';
 
 /**
  * Duelo da bicuda (motor 21): a caixa das falas, estilo PMD, por cima da quadra escurecida. A cena é da quadra

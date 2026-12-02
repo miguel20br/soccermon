@@ -12,16 +12,15 @@ import { PhaserGame } from '../../PhaserGame';
 import { type RunState, useGame } from '../../store/game-store';
 import { rivalColor } from '../../store/profile';
 import { ClipRecorder, clipExt, clipMime } from '../clip-recorder';
+import { InfoSheet } from '../kit/controls';
+import { Sheet } from '../kit/Sheet';
 import { cupGoal, goalMoment, type Moment, pickMoments } from '../moments';
 import { bannerText, useClubColor } from '../profile/club';
 import { reduceMotionOn } from '../settings-sync';
 import { downloadBlob } from '../share-card';
 import { simulateMatch } from '../sim-client';
-import { cardSprite } from './PokeCard';
-import './moments.css';
-import { InfoSheet } from '../kit/controls';
-import { Sheet } from '../kit/Sheet';
 import { HudIcon } from './MatchHud';
+import { cardSprite } from './PokeCard';
 
 type Mode = 'watch' | 'record' | 'clip';
 

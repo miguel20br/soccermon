@@ -5,7 +5,6 @@ import { useGame } from '../../store/game-store';
 import { combosFoundOf, SECRET_LINKS, SECRET_TOTAL, type SecretLink, TEAM_SECRETS } from '../../store/secret-links';
 import { HudIcon } from '../components/MatchHud';
 import { speciesGif } from './club';
-import './synergy-log.css';
 
 /** Quem aparece no cartão de uma secreta descoberta: o 1º par dela (o espelho mostra o Mewtwo dos dois lados). */
 const faces = (s: SecretLink): number[] => (s.pairs === 'mirror' ? [150, 150] : [s.pairs[0][0][0], s.pairs[0][1][0]]);

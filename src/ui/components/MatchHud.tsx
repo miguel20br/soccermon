@@ -8,7 +8,6 @@ import type { ClubLook } from '../../store/club-kit';
 import type { CommentLine } from '../commentary';
 import { PRESSURE_BINS, pressureUntil } from '../match-view';
 import { Crest, kitBackground } from '../profile/Crest';
-import './broadcast.css';
 
 /**
  * Peças da tela de partida que a copa e o duelo dividem (placar de transmissão, barra de pressão, narração por

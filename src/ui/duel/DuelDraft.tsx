@@ -40,7 +40,6 @@ import { lineupAverage } from '../rating';
 import { DraftTeam } from '../screens/Draft';
 import { LineupEditor } from '../screens/Lineup';
 import { OfferCard } from '../screens/Shop';
-import '../draft.css';
 import { seriesLabel, useCountdown } from './DuelMatch';
 import { ReadyBar } from './ReadyBar';
 

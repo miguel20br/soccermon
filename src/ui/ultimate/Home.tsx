@@ -37,7 +37,6 @@ import { HudIcon, type HudIconKind } from '../components/MatchHud';
 import { Confetti } from '../components/ResultHero';
 import { beatTimes } from '../kit/beats';
 import { Beat, useCascade } from '../kit/Cascade';
-import '../kit/stage.css';
 import { useClubColor } from '../profile/club';
 import { reduceMotionOn } from '../reduce-motion';
 import { hms, useNow } from './clock';

@@ -21,9 +21,8 @@ import { startTabSlide } from './ui/tab-slide';
 import { startTema } from './ui/tema';
 import { startThumbbarSpace } from './ui/thumbbar-space';
 import { startScreenTransitions } from './ui/view-transition';
-import './ui/styles.css';
-import './ui/broadcast-kit.css';
-import './ui/kit/kit.css';
+// o CSS da primeira pintura numa folha só, numa ordem fixa (ui/base.css)
+import './ui/base.css';
 
 // erros fora do React (eventos, timers, promessas): só registra no console com prefixo claro, sem esconder nada
 window.addEventListener('error', (e) => {

@@ -4,12 +4,11 @@ import { dict, t } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import { KANTO_BADGES, missionById, type TrainerId } from '../../store/missions';
-import { KantoBadge } from './BadgeCase';
-import '../animacoes.css';
 import { useWipeBusy } from '../kit/wipe-store';
 import { missionText, titleName, trainerName } from '../profile/club';
 import { MedalIcon } from '../profile/icons';
 import { TrainerSprite } from '../profile/TrainerTab';
+import { KantoBadge } from './BadgeCase';
 
 /** O que o aviso diz: o prêmio ("Título novo: Original e Clone") e a tarefa cumprida. */
 export function noticeLines(id: string): { head: string; task: string } | null {
