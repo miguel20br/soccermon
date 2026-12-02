@@ -2,6 +2,7 @@
 // Conferência do "nada teleporta" (docs/planos/nada-teleporta.md), como o `pnpm teleporte` do Tutti. Headless: abre
 // as telas, toca em cada aba, seletor e botão de abrir, e acusa o que APARECE, SOME ou PULA sem animação.
 //   node scripts/teleporte.mjs <base> [LxA]        (npm run teleporte -- http://localhost:8080)
+//   CHROMIUM=<caminho do chrome-headless-shell> quando o Playwright do projeto pede um navegador que não está instalado
 // Heurística (pode dar falso positivo): conta como animado o que tem animação/transição rodando nele ou num pai, ou
 // uma View Transition ou o corte de TV na tela. Sai com 1 se achou algo; a lista vai pro console. Ainda não roda no CI.
 const NPX_PLAYWRIGHT = '/home/bartolomeu/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs';
@@ -142,7 +143,9 @@ function watch() {
     window.__teleporte = events;
 }
 
-const browser = await pw.chromium.launch({ headless: true });
+// CHROMIUM=<caminho>: o navegador instalado quando o Playwright do projeto pede outra versão (01/12: pedia o 1247 e
+// só o 1248 estava na máquina)
+const browser = await pw.chromium.launch({ headless: true, executablePath: process.env.CHROMIUM || undefined });
 const found = [];
 for (const [url, sels, setup] of PAGES) {
     const page = await browser.newPage({ viewport: { width: W, height: H }, locale: 'pt-BR' });
