@@ -22,6 +22,7 @@ import { UnlockNotice } from './ui/components/UnlockNotice';
 import { runDevDemo } from './ui/dev-demo';
 import { duelCodeFromUrl, readDuelUt } from './ui/duel/link';
 import { readHud } from './ui/hud-lab';
+import { screenSettled } from './ui/images-settled';
 import { DoorLayer } from './ui/kit/DoorWipe';
 import { MomentLayer } from './ui/kit/MomentWipe';
 import { Toast } from './ui/kit/Toast';
@@ -266,12 +267,19 @@ export default function App() {
     // com a primeira tela já carregada (imagens inclusive), baixa a partida (Phaser) em segundo plano sem rodar: o
     // "Jogar" não espera a rede e o pedaço não disputa banda com a Home
     useEffect(() => {
+        const later = (cb: () => void) =>
+            (window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 300)))(cb);
+        // o `load` não espera a Home (ela vem num pedaço à parte) nem as imagens dela: espera as duas (screenSettled)
         const idle = () =>
-            (window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300)))(() => {
-                prefetchGame();
-                // as telas da copa, do Duelo e do Perfil: o toque no JOGAR já as encontra prontas
-                loadTelas().catch(() => {});
-            });
+            later(() =>
+                screenSettled().then(() =>
+                    later(() => {
+                        prefetchGame();
+                        // as telas da copa, do Duelo e do Perfil: o toque no JOGAR já as encontra prontas
+                        loadTelas().catch(() => {});
+                    }),
+                ),
+            );
         if (document.readyState === 'complete') idle();
         else window.addEventListener('load', idle, { once: true });
         return () => window.removeEventListener('load', idle);
