@@ -10,7 +10,10 @@ import { startDesafio } from './cloud/desafio';
 import { importFromOldDomain, moveToNewDomain } from './cloud/domain-move';
 import { startFriendsLive } from './friends/api';
 import { installTexIdFix } from './game/texid-fix';
+import { langReady, loadLang } from './i18n';
+import { detectLang } from './i18n/lang';
 import { startLeagueSync } from './league/sync';
+import { useGame } from './store/game-store';
 import { ErrorBoundary } from './ui/components/ErrorBoundary';
 import { startExitMotion } from './ui/exit-motion';
 import { startTapFeedback } from './ui/feedback';
@@ -72,10 +75,15 @@ if (import.meta.env.PROD) {
 }
 startAnalytics();
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-    <React.StrictMode>
-        <ErrorBoundary>
-            <App />
-        </ErrorBoundary>
-    </React.StrictMode>,
-);
+const render = () =>
+    ReactDOM.createRoot(document.getElementById('root')!).render(
+        <React.StrictMode>
+            <ErrorBoundary>
+                <App />
+            </ErrorBoundary>
+        </React.StrictMode>,
+    );
+// quem joga em inglês: o 1º desenho espera o dicionário (pedaço à parte); sem rede, abre em português
+const lang = useGame.getState().settings.lang ?? detectLang();
+if (langReady(lang)) render();
+else loadLang(lang).then(render, render);

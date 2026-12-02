@@ -25,6 +25,9 @@ import { trophies } from './en/trophies';
 import { ultimate } from './en/ultimate';
 import type { Dict } from './pt';
 
+/** Explicação dos golpes em inglês: vem no mesmo pedaço do dicionário (src/i18n/index.ts, `loadLang`). */
+export { moveExplainEn } from './en/move-explain';
+
 /** English dictionary: same shape as `pt` (a missing key is a compile error). */
 export const en: Dict = {
     common,

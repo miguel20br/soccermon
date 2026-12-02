@@ -1,10 +1,18 @@
-import { createElement, Fragment, type ReactNode, useMemo } from 'react';
+import { createElement, Fragment, type ReactNode, useMemo, useSyncExternalStore } from 'react';
 import { useGame } from '../store/game-store';
-import { type Dict, dict, type Lang, type TKey, t, tn, type Vars } from './index';
+import { type Dict, dict, type Lang, langReady, onLangLoaded, type TKey, t, tn, type Vars } from './index';
 import { detectLang } from './lang';
 
-/** Idioma escolhido nas configurações (saves antigos não têm o campo: segue o navegador). */
-export const useLang = (): Lang => useGame((s) => s.settings.lang) ?? detectLang();
+/**
+ * Idioma escolhido nas configurações (saves antigos não têm o campo: segue o navegador). O dicionário dele é um pedaço à
+ * parte (`loadLang`, pedido pelo settings-sync): até chegar, o português; chegou, redesenha.
+ */
+export function useLang(): Lang {
+    const want = useGame((s) => s.settings.lang) ?? detectLang();
+    const snap = () => langReady(want);
+    const ready = useSyncExternalStore(onLangLoaded, snap, snap);
+    return ready ? want : 'pt';
+}
 
 export interface Translator {
     lang: Lang;

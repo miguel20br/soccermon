@@ -1,7 +1,7 @@
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { cloudEnabled, deleteAccount, signOut, useCloud } from '../../cloud/cloud';
 import { playCrowd, playCry, playSfx } from '../../game/audio';
-import { getLang, type Lang, t as tr } from '../../i18n';
+import { getLang, LANGS, type Lang, loadLang, t as tr } from '../../i18n';
 import { htmlLang } from '../../i18n/lang';
 import { rich, useLang, useT } from '../../i18n/react';
 import {
@@ -177,6 +177,10 @@ export function Settings({ open = false }: { open?: boolean }) {
     const { t, d } = useT();
     const lang = useLang();
     useMenuBackOf(() => go(backTarget('settings') ?? 'home'));
+    // os dicionários das outras línguas (pedaços à parte): a troca de língua aqui é na hora
+    useEffect(() => {
+        for (const l of LANGS) loadLang(l).catch(() => {});
+    }, []);
     return (
         <Stage className="settings-screen">
             {/* a placa do título, como a Coleção (o voltar fica na barra de cima, pelo useMenuBackOf) */}
