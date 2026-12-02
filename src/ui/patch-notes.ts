@@ -73,6 +73,13 @@ export const PATCH_NOTES: PatchNotes[] = [
                 ],
             },
             {
+                title: 'Partida',
+                lines: [
+                    'Bicuda do goleiro: a bola entra no gol sem desacelerar na frente da rede (antes ficava quase parada por 1 s)',
+                    'Bicuda com som novo quando a bola bate na rede, e o chute ficou mais grave',
+                ],
+            },
+            {
                 title: 'Telas e menus',
                 lines: [
                     'O botão voltar do celular fecha o menu de modos aberto pelo Estádio (antes saía do jogo), e o menu ganhou um botão de voltar',
@@ -3403,6 +3410,13 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'In the draft, the next empty slot is already picked, with the 3 cards on screen. To switch slots, tap your team',
                     'Under each draft card, the type synergy it forms with your team (e.g. +Flying ×2 +3%). On small phones it sits above the card',
                     'The first Lightning Cup starts straight at the captain, in the Diamond. You can change the formation in the lineup',
+                ],
+            },
+            {
+                title: 'Match',
+                lines: [
+                    "Goalkeeper's Big Boot: the ball goes into the goal without slowing down in front of the net (it used to almost stop for 1 s)",
+                    'Big Boot with a new sound when the ball hits the net, and a deeper kick sound',
                 ],
             },
             {

@@ -46,6 +46,10 @@
 - Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta
 - A primeira Copa Relâmpago começa direto no capitão, no Losango. A formação pode ser trocada na escalação
 
+### Partida
+- Bicuda do goleiro: a bola entra no gol sem desacelerar na frente da rede (antes ficava quase parada por 1 s)
+- Bicuda com som novo quando a bola bate na rede, e o chute ficou mais grave
+
 ### Telas e menus
 - O botão voltar do celular fecha o menu de modos aberto pelo Estádio (antes saía do jogo), e o menu ganhou um botão de voltar
 - Escolher, Escalar, Contratar, Comprar e Tirar com botões maiores no celular
