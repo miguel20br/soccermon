@@ -124,7 +124,7 @@ export const home: typeof pt = {
         atual: {
             name: 'Classic Mode',
             tag: 'Pick 1 of 3 and build your team for the cup',
-            topics: ['Lightning Cup', 'Indigo Road', 'Duel', 'League'],
+            topics: ['Lightning Cup', 'Daily Cup', 'Indigo Road', 'Duel', 'League'],
         },
         ultimate: {
             name: 'Team Ultimate',

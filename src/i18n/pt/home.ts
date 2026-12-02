@@ -145,7 +145,7 @@ export const home = {
             name: 'Modo Clássico',
             tag: 'Escolha 1 de 3 e monte o time pra copa',
             /** A Liga (a última) só entra quando aparece no jogo (`modeTopics`, ModeMenu.tsx). */
-            topics: ['Copa Relâmpago', 'Rota Índigo', 'Duelo', 'Liga'],
+            topics: ['Copa Relâmpago', 'Copa do Dia', 'Rota Índigo', 'Duelo', 'Liga'],
         },
         ultimate: {
             name: 'Time Ultimate',

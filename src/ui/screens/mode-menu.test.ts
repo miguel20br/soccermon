@@ -7,10 +7,17 @@ vi.stubGlobal('__SMOKE__', false);
 
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { en } from '../../i18n/en';
+import { pt } from '../../i18n/pt';
 import { myMon } from '../ambientes/metas';
 import { cutTo, daysUntil, Head, modeTopics, passers, sliceTopics, soonDate, ULTIMATE_AT } from './ModeMenu';
 
 describe('menu de modos', () => {
+    it('o Modo Clássico lista a Copa do Dia (01/12: só Copa Relâmpago, Rota Índigo e Duelo)', () => {
+        expect(modeTopics('atual', pt.home.modes.atual.topics, false)).toContain('Copa do Dia');
+        expect(modeTopics('atual', en.home.modes.atual.topics, false)).toContain('Daily Cup');
+    });
+
     it('aberto pelo Estádio tem o voltar no topo; na abertura do jogo, não (01/12: a tela não tinha saída)', () => {
         expect(renderToStaticMarkup(createElement(Head, { onBack: () => {} }))).toContain('mm-back');
         expect(renderToStaticMarkup(createElement(Head))).not.toContain('mm-back');

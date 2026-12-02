@@ -367,7 +367,7 @@ export function Play({ sub, off, onClick }: { sub?: string; off?: boolean; onCli
 }
 
 /** Ícone de cada item do Modo Clássico (na ordem de `home.modes.atual.topics`, os mesmos das placas do Estádio). */
-const TOPIC_ICON = ['stopwatch', 'map', 'friends', 'crown'] as const;
+const TOPIC_ICON = ['stopwatch', 'star', 'map', 'friends', 'crown'] as const;
 
 /**
  * Os itens do modo. No Clássico a Liga (o último) só aparece quando ela aparece no jogo (`ligaShown`: a semana antes
