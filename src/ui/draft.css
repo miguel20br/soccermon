@@ -502,7 +502,7 @@
         gap: 6px;
     }
     .draft-pick3 {
-        --k-pick-reserve: 236px;
+        --k-pick-reserve: 250px; /* +14 do botão de 44 px (01/12) */
     }
     /* sem altura pro "Ativa": fica só o selo da sinergia (que já pulsa), pra a carta e o botão não saírem da tela */
     .draft-pick3 .option-links {

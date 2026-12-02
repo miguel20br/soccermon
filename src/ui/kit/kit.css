@@ -300,6 +300,13 @@
     color: var(--muted);
     box-shadow: none;
 }
+/* celular: Escolher, Escalar, Contratar, Comprar e Tirar com 44 px de desenho, não só de toque (01/12: 29 px no botão
+   mais tocado do jogo; o ::before não pegava o toque com a carta vizinha por cima) */
+@media (max-width: 999px) {
+    .btn:is(.fut-action, .shop-buy) {
+        min-height: 44px;
+    }
+}
 /* terciário: sem face e sem base; o toque ainda afunda */
 .btn.ghost {
     background: transparent;

@@ -600,7 +600,7 @@ button.sb-title:hover {
 /* deitado: o título sai (draft.css) e a vez fica só no polegar; as cartas ganham a altura */
 @media (orientation: landscape) and (max-height: 520px) {
     .duel-draft-stage .draft-pick3 {
-        --k-pick-reserve: 236px;
+        --k-pick-reserve: 250px; /* +14 do chip de 44 px (01/12) */
     }
 }
 /* celular baixo (320x640): a regra da linha cinza sai (o "?" das regras já explicou na sala), relógio mais baixo

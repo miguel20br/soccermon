@@ -1943,7 +1943,7 @@ button,
         display: none;
     }
     .reward-pick3 {
-        --k-pick-reserve: 220px;
+        --k-pick-reserve: 240px; /* +20: o chip de 44 px (01/12) passava por cima do "Seu time" */
     }
 }
 .reward-pick3 .option {
@@ -6405,8 +6405,7 @@ button,
     .app:has(.reward-grid) .draft-head h1 {
         font-size: 15px;
     }
-    .app:has(.reward-grid) .draft-head .btn,
-    .reward-grid .fut-action {
+    .app:has(.reward-grid) .draft-head .btn {
         min-height: 30px;
         padding-block: 2px;
     }
