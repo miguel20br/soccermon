@@ -113,6 +113,12 @@ describe('visto no save', () => {
         expect(DEFAULT_PROFILE.newsSeen).toBeUndefined();
         expect(unseenNews(undefined, now, list).map((c) => c.id)).toEqual(['a', 'b']);
     });
+    it('"Nova" só nos 7 primeiros dias: o cartão de 27/11 não é novidade em 07/12 (01/12)', () => {
+        const old = [card('ut', '2026-11-27', '2026-12-31')];
+        expect(unseenNews(undefined, at('2026-12-03T12:00:00Z'), old)).toHaveLength(1);
+        expect(unseenNews(undefined, at('2026-12-07T12:00:00Z'), old)).toHaveLength(0);
+        expect(activeNews(at('2026-12-07T12:00:00Z'), old)).toHaveLength(1);
+    });
     it('visto some da conta; repetir não duplica', () => {
         const seen = withSeen(withSeen(undefined, ['a']), ['a']);
         expect(seen).toEqual(['a']);

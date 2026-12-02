@@ -144,9 +144,12 @@ export const activeNews = (now = utNow(), list = NEWS) => [
     ...list.filter((c) => day(c.date) <= now && now <= day(c.until, true)),
 ];
 
-/** Cartões no ar que este save ainda não viu (`Profile.newsSeen`; sem o campo = nenhum visto). */
+/** Quantos dias um cartão conta como novo ("Nova" e o pontinho): depois disso ele fica no ar, mas não é novidade. */
+export const NEWS_FRESH_DAYS = 7;
+
+/** Cartões no ar que este save ainda não viu (`Profile.newsSeen`; sem o campo = nenhum visto) e de até 7 dias. */
 export const unseenNews = (seen: readonly string[] | undefined, now = utNow(), list = NEWS) =>
-    activeNews(now, list).filter((c) => !seen?.includes(c.id));
+    activeNews(now, list).filter((c) => !seen?.includes(c.id) && now - day(c.date) < NEWS_FRESH_DAYS * 86_400_000);
 
 /** O visto que fica no save: o que já tinha mais os novos (ids curtos, poucos por versão: a lista só cresce). */
 export const withSeen = (seen: readonly string[] | undefined, ids: readonly string[]) => [
