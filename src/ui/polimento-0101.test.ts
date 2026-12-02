@@ -53,4 +53,10 @@ describe('polimento da 0.10.1', () => {
         expect(css).not.toMatch(/\.formation-stage \.draft-head \{\s*display: none;/);
         expect(css).toMatch(/:is\(\.pick-stage, \.formation-stage\) \.draft-head h1 \{\s*font-size: 14px;/);
     });
+
+    it('menu de modos no 320: sem o balão do Blue e sem os sprites por cima dos itens e do AO VIVO', () => {
+        expect(src('./screens/mode-menu.css')).toMatch(
+            /\.mm-say,\s*:is\(\.mm-s-atual, \.mm-s-ultimate\) \.mm-sc \.mm-pt \{\s*display: none;/,
+        );
+    });
 });

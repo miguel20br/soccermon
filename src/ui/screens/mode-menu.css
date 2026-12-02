@@ -1337,6 +1337,12 @@ button.mm-card,
     .mm-slice:not(.on) .mm-soon {
         display: none;
     }
+    /* sem o balão do Blue (cobria o Modo História), sem a roda de passes do Clássico (os itens dele ficavam embaixo
+       dos sprites; fica a quadra com o capitão) e sem o Eevee do Ultimate (tapava o AO VIVO) (01/12) */
+    .mm-say,
+    :is(.mm-s-atual, .mm-s-ultimate) .mm-sc .mm-pt {
+        display: none;
+    }
 }
 
 /* ========================================================================== PC e celular deitado: lado a lado */
