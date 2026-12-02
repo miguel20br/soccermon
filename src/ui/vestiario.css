@@ -496,6 +496,15 @@
     }
 }
 
+/* celular em pé alto (390x844, 412x915): a quadra mede pela altura que sobra, pro banco aparecer inteiro acima do Jogar
+   (ficava pela metade atrás da barra, com a dica dizendo "até com o banco"; 01/12). 430 px = o resto da tela */
+@media (max-width: 480px) and (min-height: 800px) and (orientation: portrait) {
+    .vt:has(.vt-door) .formation-board .court {
+        width: min(100%, calc((100 * var(--svh) - 430px) * 3 / 4.2));
+        margin-inline: auto;
+    }
+}
+
 /* chip "Carta" da escalação: flutua no canto da quadra, não empurra nada */
 .vt-board {
     position: relative;

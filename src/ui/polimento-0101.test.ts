@@ -81,4 +81,10 @@ describe('polimento da 0.10.1', () => {
     it('Mercado: o chip do Patrocínio não muda de largura de Comprar pra Comprado (pulava pro lado)', () => {
         expect(src('./shop.css')).toMatch(/\.k-sponsor > \.shop-buy \{[^}]*min-width: 96px;/);
     });
+
+    it('escalação da copa no celular alto: a quadra mede pela altura, pro banco caber acima do Jogar', () => {
+        expect(src('./vestiario.css')).toMatch(
+            /\.vt:has\(\.vt-door\) \.formation-board \.court \{\s*width: min\(100%, calc\(\(100 \* var\(--svh\) - 430px\)/,
+        );
+    });
 });
