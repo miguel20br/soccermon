@@ -7,21 +7,22 @@
  * caber. A carta compensa essas linhas (`cardArt` em PokeCard.tsx) e o Pokémon fica do mesmo tamanho e no mesmo lugar.
  *
  * src/data/gorro-cartas.json, por espécie: `t` desenho, `x` coluna do meio da aba, `y` linha da base da aba (px do
- * quadro 0 do GIF), `f` 1 se a ponta cai pra esquerda; o script escreve `pad` e `m` (o lado maior do GIF original).
- * Espécie sem âncora ganha uma automática (a 1ª linha larga da silhueta); acerte à mão as que ficarem fora da cabeça,
- * olhando a folha de revisão.
+ * quadro 0 do GIF), `f` 1 se a ponta cai pra esquerda, `e` gorros a mais (mesmo formato, pras cabeças do Doduo e do
+ * Dodrio), `q` quadros acertados à mão ({quadro: [dx, dy]}, deslocamento da cabeça desde o quadro 0, onde o
+ * casamento erra); o script escreve `pad` e `m` (o lado maior do GIF original). Sprite grande leva gorro maior (`enorme`,
+ * `grande`). Confira quadro a quadro com scripts/revisao-gorro-cartas.ts.
  *
- * Uso: npx tsx scripts/build-gorro-cartas.ts   (ONLY=25,6 refaz só essas; REVISAO=<pasta> grava folhas de revisão)
+ * Uso: npx tsx scripts/build-gorro-cartas.ts   (ONLY=25,6 refaz só essas)
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { type Ancora, type GorroTipo, gorroPos, gorroRects } from '../src/ui/ambientes/gorro-pixel';
 
-type Carta = { t: GorroTipo; x: number; y: number; f?: 0 | 1; pad?: number; m?: number };
+type Gorro = { t: GorroTipo; x: number; y: number; f?: 0 | 1; q?: Record<string, number[]> };
+type Carta = Gorro & { e?: Gorro[]; pad?: number; m?: number };
 const FILE = 'src/data/gorro-cartas.json';
 const data = JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, Carta>;
 const only = process.env.ONLY?.split(',');
-const revisao = process.env.REVISAO;
 
 type Gif = { w: number; h: number; n: number; px: Buffer; delay: number[]; loop: number };
 async function readGif(file: string): Promise<Gif> {
@@ -38,37 +39,34 @@ const at = (g: Gif, f: number, x: number, y: number) => {
     return g.px[i + 3] > 0 ? ((g.px[i] << 16) | (g.px[i + 1] << 8) | g.px[i + 2]) + 1 : 0;
 };
 
-/** Âncora automática: a 1ª linha (de cima pra baixo) com um trecho cheio de pelo menos 8 px é o alto da cabeça. */
-function auto(g: Gif): Carta {
-    for (let y = 0; y < g.h; y++) {
-        let best = [0, 0];
-        for (let x = 0; x < g.w; ) {
-            if (!at(g, 0, x, y)) {
-                x++;
-                continue;
+const asAncora = (c: Gorro): Ancora => ({ t: c.t, f: c.f, p: [[c.x, c.y]] });
+
+/** Linha do alto da cabeça nas colunas [x0, x1): a mediana da 1ª linha opaca de cada coluna entre y0 e y1. */
+function topo(g: Gif, f: number, x0: number, x1: number, y0: number, y1: number) {
+    const ys: number[] = [];
+    for (let x = x0; x < x1; x++)
+        for (let y = y0; y <= y1; y++)
+            if (at(g, f, x, y)) {
+                ys.push(y);
+                break;
             }
-            let e = x;
-            while (e < g.w && at(g, 0, e, y)) e++;
-            if (e - x > best[1] - best[0]) best = [x, e];
-            x = e;
-        }
-        const w = best[1] - best[0];
-        if (w >= 8) {
-            const t: GorroTipo = w >= 18 ? 'grande' : w <= 9 ? 'curto' : 'longo';
-            return { t, x: Math.floor((best[0] + best[1]) / 2), y: y + 3 };
-        }
-    }
-    return { t: 'longo', x: Math.floor(g.w / 2), y: 3 };
+    if (ys.length * 2 < x1 - x0) return undefined;
+    return ys.sort((a, b) => a - b)[ys.length >> 1];
 }
 
-const asAncora = (c: Carta): Ancora => ({ t: c.t, f: c.f, p: [[c.x, c.y]] });
-
 /**
- * Onde a cabeça do quadro 0 foi parar em cada quadro: o deslocamento [dx, dy] em que o pedaço em volta da aba casa
- * melhor (forma pesa mais que cor), perto do deslocamento do quadro anterior.
+ * Onde a cabeça do quadro 0 foi parar em cada quadro: o deslocamento [dx, dy] em que o pedaço da cabeça em volta da
+ * aba casa melhor (forma pesa mais que cor), perto do deslocamento do quadro anterior. Depois a aba assenta no alto da
+ * cabeça daquele quadro (a mesma distância do quadro 0), o que segue o estica e encolhe da animação; se no quadro 0
+ * a cabeça não tem alto livre ali (outra parte do corpo por cima, como a flor do Venusaur), fica só o casamento.
  */
-function track(g: Gif, c: Carta, R = 14) {
+function track(g: Gif, c: Gorro) {
+    // raio da busca: sprite grande mexe a cabeça mais longe (o Pidgeotto mergulha uns 20 px)
+    const R = Math.max(14, Math.round(Math.max(g.w, g.h) * 0.22));
     const pos = gorroPos(asAncora(c), 0);
+    const [cx0, cx1] = [pos.x + 2, pos.x + pos.w - 2];
+    const t0 = topo(g, 0, cx0, cx1, c.y - 10, c.y + 6);
+    const d0 = t0 !== undefined && t0 > c.y - 10 ? c.y - t0 : undefined;
     const out: number[][] = [[0, 0]];
     let prev = [0, 0];
     for (let f = 1; f < g.n; f++) {
@@ -77,19 +75,24 @@ function track(g: Gif, c: Carta, R = 14) {
         for (let dy = -R; dy <= R; dy++)
             for (let dx = -R; dx <= R; dx++) {
                 let err = 0;
-                for (let y = c.y - 6; y <= c.y + 12; y++)
+                for (let y = c.y - 6; y <= c.y + 16; y++)
                     for (let x = pos.x - 6; x < pos.x + pos.w + 6; x++) {
                         const u = at(g, 0, x, y);
                         const v = at(g, f, x + dx, y + dy);
                         if (!u !== !v) err += 2;
                         else if (u !== v) err += 1;
                     }
-                const e = err + (Math.abs(dx - prev[0]) + Math.abs(dy - prev[1])) * 1;
+                const e = err + (Math.abs(dx - prev[0]) + Math.abs(dy - prev[1])) * 3;
                 if (e < bestErr) {
                     bestErr = e;
                     best = [dx, dy];
                 }
             }
+        if (d0 !== undefined) {
+            const y0 = c.y + best[1] - d0 - 8;
+            const t = topo(g, f, cx0 + best[0], cx1 + best[0], y0, c.y + best[1] + 8);
+            if (t !== undefined && t > y0) best = [best[0], t + d0 - c.y];
+        }
         // sem flutuar: a aba encosta no corpo (algum pixel até 2 linhas acima ou 1 abaixo da base)
         const touches = ([dx, dy]: number[]) => {
             for (let y = c.y + dy - 2; y <= c.y + dy + 1; y++)
@@ -97,77 +100,65 @@ function track(g: Gif, c: Carta, R = 14) {
             return false;
         };
         for (let k = 0; k < R && !touches(best); k++) best = [best[0], best[1] + 1];
+        // quadro acertado à mão (`q`: quadro -> [dx, dy]) onde a cabeça muda de forma e o casamento erra
+        best = c.q?.[f] ?? best;
         out.push(best);
         prev = best;
     }
     return out;
 }
 
-/** O GIF com o gorro em cada quadro, `pad` linhas a mais em cima. */
-async function write(g: Gif, c: Carta, moves: number[][], pad: number, file: string) {
-    const pos = gorroPos(asAncora(c), 0);
-    const { w: gw, rects } = gorroRects(pos.tipo, pos.flip);
+/** O GIF com os gorros em cada quadro (`moves[i]` segue o gorro `i`), `pad` linhas a mais em cima. */
+async function write(g: Gif, gorros: Gorro[], moves: number[][][], pad: number, file: string) {
     const H = g.h + pad;
     const buf = Buffer.alloc(g.w * H * g.n * 4);
-    for (let f = 0; f < g.n; f++) {
-        g.px.copy(buf, (f * H + pad) * g.w * 4, f * g.h * g.w * 4, (f + 1) * g.h * g.w * 4);
-        const hx = Math.max(0, Math.min(g.w - gw, pos.x + moves[f][0]));
-        const hy = pos.y + moves[f][1] + pad;
-        for (const r of rects) {
-            const rgb = Number.parseInt(r.c.slice(1), 16);
-            for (let x = r.x; x < r.x + r.w; x++) {
-                const i = ((f * H + hy + r.y) * g.w + hx + x) * 4;
-                buf[i] = rgb >> 16;
-                buf[i + 1] = (rgb >> 8) & 255;
-                buf[i + 2] = rgb & 255;
-                buf[i + 3] = 255;
+    for (let f = 0; f < g.n; f++) g.px.copy(buf, (f * H + pad) * g.w * 4, f * g.h * g.w * 4, (f + 1) * g.h * g.w * 4);
+    gorros.forEach((c, k) => {
+        const pos = gorroPos(asAncora(c), 0);
+        const { w: gw, rects } = gorroRects(pos.tipo, pos.flip);
+        for (let f = 0; f < g.n; f++) {
+            const hx = pos.x + moves[k][f][0];
+            if (hx < 0 || hx + gw > g.w) console.warn(`  ${file} quadro ${f}: gorro cortado na borda (x ${hx})`);
+            const hy = pos.y + moves[k][f][1] + pad;
+            for (const r of rects) {
+                const rgb = Number.parseInt(r.c.slice(1), 16);
+                for (let x = Math.max(0, hx + r.x); x < Math.min(g.w, hx + r.x + r.w); x++) {
+                    const i = ((f * H + hy + r.y) * g.w + x) * 4;
+                    buf[i] = rgb >> 16;
+                    buf[i + 1] = (rgb >> 8) & 255;
+                    buf[i + 2] = rgb & 255;
+                    buf[i + 3] = 255;
+                }
             }
         }
-    }
+    });
     await sharp(buf, { raw: { width: g.w, height: H * g.n, channels: 4, pageHeight: H } })
         .gif({ delay: g.delay, loop: g.loop, dither: 0, effort: 10, reuse: false, keepDuplicateFrames: true })
         .toFile(file);
-    return buf;
 }
 
 mkdirSync('public/assets/cards/natal/shiny', { recursive: true });
-const sheet: { id: string; png: Buffer; w: number; h: number }[] = [];
 for (let id = 1; id <= 151; id++) {
     const key = String(id);
     if (only && !only.includes(key)) continue;
     const g = await readGif(`public/assets/cards/${id}.gif`);
-    const c = data[key] ?? auto(g);
-    const moves = track(g, c);
-    const pos = gorroPos(asAncora(c), 0);
-    const pad = Math.max(0, -Math.min(...moves.map(([, dy]) => pos.y + dy)));
-    data[key] = { t: c.t, x: c.x, y: c.y, ...(c.f ? { f: c.f } : {}), pad, m: Math.max(g.w, g.h) };
-    const buf = await write(g, c, moves, pad, `public/assets/cards/natal/${id}.gif`);
+    const { pad: _p, m: _m, e = [], ...c } = data[key];
+    const gorros = [c, ...e];
+    const moves = gorros.map((h) => track(g, h));
+    const pad = Math.max(0, ...gorros.flatMap((h, k) => moves[k].map(([, dy]) => -(gorroPos(asAncora(h), 0).y + dy))));
+    data[key] = { ...c, ...(e.length ? { e } : {}), pad, m: Math.max(g.w, g.h) };
+    await write(g, gorros, moves, pad, `public/assets/cards/natal/${id}.gif`);
     const s = await readGif(`public/assets/cards/shiny/${id}.gif`);
     // o shiny é o mesmo desenho recolorido: mesmo movimento (se o GIF bater)
     const same = s.w === g.w && s.h === g.h && s.n === g.n;
-    await write(s, c, same ? moves : track(s, c), pad, `public/assets/cards/natal/shiny/${id}.gif`);
-    if (revisao) {
-        const H = g.h + pad;
-        // quadro 0 e o quadro em que a cabeça mais se mexeu, lado a lado
-        const far = moves.reduce(
-            (b, m, i) => (Math.abs(m[0]) + Math.abs(m[1]) > Math.abs(moves[b][0]) + Math.abs(moves[b][1]) ? i : b),
-            0,
-        );
-        const frame = (f: number) =>
-            sharp(buf.subarray(f * H * g.w * 4, (f + 1) * H * g.w * 4), { raw: { width: g.w, height: H, channels: 4 } })
-                .resize(g.w * 3, H * 3, { kernel: 'nearest' })
-                .png()
-                .toBuffer();
-        const [a, b] = await Promise.all([frame(0), frame(far)]);
-        const png = await sharp({ create: { width: g.w * 6 + 4, height: H * 3, channels: 4, background: '#3a3a55' } })
-            .composite([
-                { input: a, left: 0, top: 0 },
-                { input: b, left: g.w * 3 + 4, top: 0 },
-            ])
-            .png()
-            .toBuffer();
-        sheet.push({ id: key, png, w: g.w * 6 + 4, h: H * 3 });
-    }
+    if (!same) console.warn(`  shiny ${id} é outro GIF (${s.w}x${s.h}x${s.n} x ${g.w}x${g.h}x${g.n})`);
+    await write(
+        s,
+        gorros,
+        same ? moves : gorros.map((h) => track(s, h)),
+        pad,
+        `public/assets/cards/natal/shiny/${id}.gif`,
+    );
     if (id % 10 === 0) console.log('espécie', id);
 }
 
@@ -178,35 +169,4 @@ writeFileSync(
         .map(([id, v]) => `    "${id}": ${JSON.stringify(v)}`)
         .join(',\n')}\n}\n`,
 );
-if (revisao) {
-    mkdirSync(revisao, { recursive: true });
-    // folhas de 16 espécies, com o número em cima de cada uma
-    for (let p = 0; p * 16 < sheet.length; p++) {
-        const part = sheet.slice(p * 16, p * 16 + 16);
-        const cols = 4;
-        const cw = Math.max(...part.map((s) => s.w)) + 12;
-        const ch = Math.max(...part.map((s) => s.h)) + 30;
-        const comps = part.flatMap((s, i) => [
-            { input: s.png, left: (i % cols) * cw, top: Math.floor(i / cols) * ch + 26 },
-            {
-                input: Buffer.from(
-                    `<svg width="80" height="24"><text x="2" y="20" font-size="20" fill="#fff" font-family="sans-serif">${s.id}</text></svg>`,
-                ),
-                left: (i % cols) * cw,
-                top: Math.floor(i / cols) * ch,
-            },
-        ]);
-        await sharp({
-            create: {
-                width: cw * cols,
-                height: ch * Math.ceil(part.length / cols),
-                channels: 4,
-                background: '#22222e',
-            },
-        })
-            .composite(comps)
-            .png()
-            .toFile(`${revisao}/folha-${String(p + 1).padStart(2, '0')}.png`);
-    }
-}
 console.log('gorro-cartas.json e cards/natal:', Object.keys(data).length, 'espécies');

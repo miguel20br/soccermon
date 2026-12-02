@@ -10,6 +10,7 @@ vi.mock('./Tip', async () => {
 });
 
 import { existsSync } from 'node:fs';
+import GORRO_CARTAS from '../../data/gorro-cartas.json';
 import { createInstance, type PokemonInstance } from '../../engine/instance';
 import { Rng } from '../../engine/rng';
 import { NATAL_EVENT } from '../../engine/specials';
@@ -64,5 +65,11 @@ describe('carta do Evento de Natal', () => {
                 expect(existsSync(`public/${a.src}`), a.src).toBe(true);
                 expect(a.grow).toBeGreaterThanOrEqual(0);
             }
+    });
+
+    it('sprite grande leva gorro grande (o pequeno sumia na carta), menos quem tem várias cabeças pequenas', () => {
+        const varias = new Set(['103']); // Exeggutor: um gorrinho em cada cabeça
+        for (const [id, g] of Object.entries(GORRO_CARTAS as Record<string, { t: string; m: number }>))
+            if (g.m >= 72 && !varias.has(id)) expect(['grande', 'enorme'], id).toContain(g.t);
     });
 });

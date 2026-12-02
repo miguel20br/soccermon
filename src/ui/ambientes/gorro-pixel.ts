@@ -54,6 +54,25 @@ export const GORROS = {
         'KwwwwwwwwwwwwwwK',
         '.KKKKKKKKKKKKKK.',
     ],
+    // o maior, pra arte da carta dos Pokémon de sprite grande (Venusaur, Charizard, Snorlax, Gyarados...)
+    enorme: [
+        '...............KKKK.',
+        '..............KWWWwK',
+        '.............KWWWwwK',
+        '...........KKKWwwwK.',
+        '.........KKHRKKwwK..',
+        '........KHRRRrKKK...',
+        '.......KHRRRRrrK....',
+        '......KHRRRRRRrK....',
+        '.....KHRRRRRRRRrK...',
+        '....KHRRRRRRRRRRrK..',
+        '...KHRRRRRRRRRRRrK..',
+        '..KHRRRRRRRRRRRRRrK.',
+        'KWWWWWWWWWWWWWWWWWWK',
+        'KWWWWWWWWWWWWWWWWWwK',
+        'KwwwwwwwwwwwwwwwwwwK',
+        '.KKKKKKKKKKKKKKKKKK.',
+    ],
 } as const;
 export type GorroTipo = keyof typeof GORROS;
 
@@ -76,7 +95,7 @@ export function gorroRects(tipo: GorroTipo, flip: boolean) {
 }
 
 /** Coluna do meio da aba em cada desenho (ponta pra direita). */
-const AX: Record<GorroTipo, number> = { longo: 6, curto: 4, grande: 7 };
+const AX: Record<GorroTipo, number> = { longo: 6, curto: 4, grande: 7, enorme: 9 };
 
 /**
  * Âncora revisada de uma espécie (src/data/gorro-ancoras.json): `t` o desenho, `f` 1 se de frente a ponta cai pra
