@@ -1,14 +1,15 @@
-- [Navegador sem janela](feedback-browser-sem-janela.md) — testes sempre headless; contas pessoais no Brave/perfil pessoal do Chrome
 - [Não travar com questionário](feedback-nao-travar-com-questionario.md) — com entrega esperando, perguntar em texto e seguir entregando
 - [Social media em lote](feedback-social-media-em-lote.md) — Claude cuida das redes; só vai ao ar o que está na pauta semanal que ele aprovou numa linha
 - [Texto sem cara de IA](feedback-texto-sem-cara-de-ia.md) — falas curtas e naturais; ginásio continua ginásio (não "quadra")
+- [Tempos verbais](feedback-tempos-verbais.md) — novidade no passado ("Chegou"), agenda com "vai" (post) ou futuro formal "teremos/irá" (bancada do News); nunca presente genérico
 - [Economia de tokens](feedback-economia-de-tokens.md) — agente novo por rodada, Sonnet/Haiku quando der, máx. 3 em paralelo, CLAUDE.md enxuto
-- [Retomar (estado 12/11)](retomar-frentes-21-10.md) — LER PRIMEIRO: 0.9.50 no ar; v0951 em integração (economia, barra N A, Duelo 1–7); ep. 14/15 em produção
+- [Backlog de features](project-backlog-features.md) — 23/11: as 19 aprovadas; meta 0.9.54 (30/11) = todas menos História e Gen 2, agentes em paralelo na v0954, revisão dele no domingo
+- [Modo jogável no backlog](project-modo-jogavel.md) — 23/11: viu MUITO potencial; precisa mais dribles, chutes, partida curta; branch feat-modo-jogavel, fora da 0.9.54
 - [Gosto musical](feedback-gosto-musical.md) — Rocket é a régua; sons criativos (moedas); clap clássico 808/909 em vez do sintetizado
 - [Música aprovada entra na hora](feedback-musica-aprovou-entra.md) — aprovou no localhost:8000 → converte e liga numa branch de música sem perguntar de novo
-- [Versão 1.0 ainda não](feedback-sem-1-0-ainda.md) — Miguel não quer lançar a 1.0 ainda; seguir 0.9.x (0.9.10, 0.9.11…)
+- [Versão 1.0 ainda não](feedback-sem-1-0-ainda.md) — 1.0 só quando ele decidir; a de 30/11/2026 virou 0.10.0 com o ok dele, depois 0.10.x
 - [Vídeo sem inspiração](feedback-video-sem-inspiracao.md) — régua = trailer v3; fórmula do Snorlax (1 herói, começo/meio/fim) > mistura de conceitos; rascunho curto antes
-- [Versões menos frequentes](feedback-versoes-menos-frequentes.md) — desde 23/10: juntar frentes, revisão dupla, trailerzinho; após a 0.9.51 e o jogo redondo, 1 atualização por semana (13/11)
+- [Versões menos frequentes](feedback-versoes-menos-frequentes.md) — juntar frentes, revisão dupla, trailerzinho; 1 atualização por semana, **toda segunda** (+ News às 19h), desde 16/11
 - [Postar pelo Chrome](reference-postar-pelo-chrome.md) — conta pessoal + perfil Miguel, /add-dir dos vídeos, aba nova por rede, pegadinhas de IG/TikTok/YT
 - [Modo mochila](feedback-modo-mochila.md) — Claude pode desligar sozinho; on [horas]|off|status
 - [Menus como ambientes](project-menus-ambientes.md) — visão 25/10: cada modo uma tela-ambiente, barra embaixo + arrastar (estilo Clash)
@@ -28,3 +29,11 @@
 - [Modos arcade e Rota](project-modos-arcade-e-rota.md) — 11/11: Rota com ₽ + Mercado; Copa do Dia/Jogo Rápido só recompensa 1 de 3, sem Mercado
 - [Um agente pesado por vez](feedback-um-agente-pesado-por-vez.md) — 3 agentes com navegador/check/render estouram a RAM e o oomd fecha a sessão
 - [Textos diretos](feedback-patch-notes-diretas.md) — Novidades, títulos e descrições no jogo sem metáfora ("Adicionadas novas animações de final de jogo"); flavor só em nomes/falas
+- [Agendado segue a versão nova](feedback-agendado-segue-a-versao-nova.md) — vídeo mudou: editar/cancelar o post do Buffer na hora; conferir a fila no dia do post
+- [Vídeo: respiro e tela limpa](feedback-video-respiro-e-tela-limpa.md) — fala, gag/transição, fala; pouco texto na tela e uma coisa acontecendo por vez
+- [Soccermon Songs](project-soccermon-songs.md) — vol. 1 só no YouTube com visualizers (23/11), + álbum de Natal das trilhas do jogo; sem menção a Pokémon
+- [Conferir se já existe](feedback-conferir-se-ja-existe.md) — antes de dizer que falta uma feature, git grep no código e nas Novidades
+- [Brand guide desatualizado](project-brand-guide-refazer.md) — 26/11: ele quer refazer; jogo atual > guide até lá; base = seção "Brand guide x jogo" do relatório de uniformização
+- [Ideias do Repositor Supremo](project-ideias-repositor.md) — 27/11: aprovou TODAS; bugs em fix-repositor, pequenas em feat-repositor (0.10.1), itens ativos e copa longa em plano
+- [Legenda: Jogue grátis](feedback-legenda-jogue-gratis.md) — "Jogue grátis", nunca "Joga"; legenda não narra o vídeo; mostrar a legenda antes de postar
+- [Lançamento automático](feedback-lancamento-automatico.md) — liga precisa de --yes; PC dormindo atrasa; vigiar o log na hora marcada
