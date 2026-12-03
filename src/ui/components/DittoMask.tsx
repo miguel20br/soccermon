@@ -35,8 +35,8 @@ export function dittoDisguise(inst: PokemonInstance): PokemonInstance {
 /**
  * Os olhos de cada disfarce possível no sprite da carta (`assets/cards/<id>.gif`), em caixas de pixel [x0, y0, x1, y1]
  * medidas à mão (07/12/2026). O Ditto só se disfarça destes. Ficaram só os que trocam o olho limpo (conferido no zoom):
- * olho grande ou que cruza o contorno (Charmander, Pikachu, Clefairy, Jigglypuff, Meowth, Poliwag, Cubone, Slowpoke...) saiu. Um olho só =
- * de perfil.
+ * olho grande ou que cruza o contorno (Charmander, Clefairy, Jigglypuff, Meowth, Poliwag, Cubone, Slowpoke...) saiu. Um olho só =
+ * de perfil. O Pikachu entrou depois (03/12), com o olho esquerdo encostado no contorno: o Miguel quis ele no disfarce.
  */
 // biome-ignore format: uma espécie por linha, como medido
 export const DITTO_FACES: Record<number, [number, number, number, number][]> = {
@@ -46,6 +46,7 @@ export const DITTO_FACES: Record<number, [number, number, number, number][]> = {
     10: [[13, 8, 18, 13]],
     16: [[11, 15, 14, 18]],
     19: [[11, 23, 14, 26]],
+    25: [[8, 14, 10, 17], [17, 13, 20, 16]],
     43: [[12, 37, 13, 38], [17, 38, 18, 39]],
     50: [[11, 9, 12, 12], [15, 9, 16, 12]],
     54: [[9, 12, 14, 16], [21, 13, 26, 16]],
