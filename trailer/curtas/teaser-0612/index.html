@@ -338,9 +338,9 @@
     linha('fuso', TX.fuso, 50, 1235);
     gsap.set('#site', { top: TX.fuso ? 1370 : 1330 });
     tl.fromTo('#logo-c', { scale: 0.8 }, { scale: 1, duration: 0.35, ease: 'back.out(2.5)', immediateRender: false }, T.letreiro);
-    tl.fromTo('#amanha', { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, T.letreiro + 0.08);
+    tl.fromTo('#amanha', { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, T.letreiro + 0.08);
     tl.fromTo('#evento', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.3, ease: 'back.out(1.8)', immediateRender: false }, T.evento);
-    tl.fromTo(['#data', '#fuso'], { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'back.out(2)', immediateRender: false }, T.data);
+    tl.fromTo(['#data', '#fuso'], { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'back.out(2)', immediateRender: false }, T.data);
     treme(tl, '#fim-tx', T.data + 0.28, 0.8, 0.25);
     tl.fromTo('#site', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', immediateRender: false }, T.site);
     // o acorde final: tudo dá um pulo junto
