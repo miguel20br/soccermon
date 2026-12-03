@@ -29,6 +29,10 @@ describe('QA final da 0.10.1', () => {
         const block = css.slice(at, css.indexOf('\n}\n', at));
         expect(block).toContain('calc((100 * var(--vh) - 500px) / 2.82)');
         expect(src('./kit/kit.css')).toMatch(/\.btn:is\(\.fut-action, \.shop-buy\) \{\s*min-height: 44px;/);
+        // e o palco não encolhe por baixo das cartas: o Patrocínio de texto comprido rola em vez de cobrir a dica
+        expect(css).toMatch(
+            /@media \(max-width: 700px\) and \(orientation: portrait\) \{\s*\.reward-stage > \.k-stage-body \{\s*overflow: hidden auto;\s*\}\s*\.reward-stage \.cpack-stage \{\s*flex-shrink: 0;/,
+        );
     });
 
     it('Capitão do Clube (UT): a lista mostra a nota na vaga, a mesma conta da quadra (ratingAt), não a da carta', () => {

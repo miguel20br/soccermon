@@ -2099,6 +2099,17 @@ button,
         width: var(--k-card-w);
     }
 }
+/* celular em pé: o palco das cartas mede pelo conteúdo e, se não couber, a tela rola. Encolhido, o Patrocínio de texto
+   comprido (Lab Cinnabar, Olheiro, Formador) passava por cima da dica da 1ª copa e o Escolher dele ficava atrás dela,
+   de 320 a 412 (QA de 03/12). O mesmo do draft (draft.css, .draft-pick > .cpack-stage). */
+@media (max-width: 700px) and (orientation: portrait) {
+    .reward-stage > .k-stage-body {
+        overflow: hidden auto;
+    }
+    .reward-stage .cpack-stage {
+        flex-shrink: 0;
+    }
+}
 /* o selo "Do Celadon Pokémon Center" quebra em 2 linhas em vez de cortar com reticências */
 @media (orientation: portrait) {
     .reward-pick3 .fut-ribbon {
