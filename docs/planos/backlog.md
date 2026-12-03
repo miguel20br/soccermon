@@ -79,3 +79,7 @@ O que mexe no motor ou em visual de carta ainda passa pelos números ou pela gal
 - **19, modo jogável:** prévia feita (branch `feat-modo-jogavel`, `?lab=jogavel`), fora da 0.9.54. O Miguel viu "MUITO potencial"; pra seguir: mais dribles e chutes, partida mais curta, mais complexidade.
 - **12 e 13 do backlog (troca e ranking):** plano e código atrás de bandeira na branch `feat-troca-ranking` (`docs/planos/troca-e-ranking.md`), migração e Edge Function `ut` NÃO aplicadas. Recomendação: ligar na Temporada 2 (01/06/2027).
 - **Cartas do draft legíveis (decisão 11 de 18/11):** 3 opções na galeria (branch `feat-cartas-legiveis`); em 25/11 o Miguel preferiu manter a carta atual ("o jeito atual tá ótimo já"). Branch não entra.
+
+## Redes (03/12/2026)
+
+- **Segundo Buffer** (o grátis só tem 3 canais; o atual leva Instagram BR, Instagram EN e TikTok BR): TikTok em inglês, YouTube BR e YouTube EN. Fica pra quando os números das contas atuais justificarem (30 dias até 01/12: Instagram 116 visitas, TikTok 2, YouTube 1).
