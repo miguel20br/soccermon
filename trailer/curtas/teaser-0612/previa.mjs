@@ -21,7 +21,7 @@ await page.goto(`file://${HTML}?lingua=${LINGUA}`);
 await page.waitForFunction(() => window.__timelines?.root && document.fonts.status === 'loaded');
 await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
 const T = await page.evaluate(() => window.TEMPOS);
-await page.evaluate((t) => window.__timelines.root.seek(t, false), T.fecho + 0.5);
+await page.evaluate((t) => { window.__timelines.root.seek(t, false); }, T.fecho + 0.5);
 const conf = await page.evaluate(async () => {
   const els = [...document.querySelectorAll('#fim-tx .txt')];
   const txt = els.map((e) => e.textContent).join('');
@@ -29,11 +29,10 @@ const conf = await page.evaluate(async () => {
   const larg = (c, fam) => { cv.font = `700 40px ${fam}`; return cv.measureText(c).width; };
   const faltam = [...new Set(txt)].filter((c) => c.trim() && larg(c, '"Galmuri11", serif') === larg(c, 'serif') && larg(c, '"Galmuri11", monospace') === larg(c, 'monospace'));
   const largas = els.map((e) => {
-    const r = (e.querySelector('span') ?? e).getBoundingClientRect();
     const range = document.createRange();
-    range.selectNodeContents(e);
-    const q = range.getBoundingClientRect();
-    return [e.id, Math.round(Math.min(r.left, q.left)), Math.round(Math.max(r.right, q.right))];
+    range.selectNodeContents(e.querySelector('span') ?? e.firstChild ?? e);
+    const q = e.querySelector('span')?.getBoundingClientRect() ?? range.getBoundingClientRect();
+    return [e.id, Math.round(q.left), Math.round(q.right)];
   }).filter(([, l, r]) => l < 60 || r > 1020);
   return { faltam, largas };
 });
@@ -48,7 +47,7 @@ const W = +(process.env.W ?? 300);
 const H = Math.round((W * 16) / 9);
 const fotos = [];
 for (const [rot, t] of QUADROS) {
-  await page.evaluate((t) => window.__timelines.root.seek(t, false), t);
+  await page.evaluate((t) => { window.__timelines.root.seek(t, false); }, t);
   await page.waitForTimeout(80);
   fotos.push([rot, await sharp(await page.screenshot()).resize(W, H).png().toBuffer()]);
 }
