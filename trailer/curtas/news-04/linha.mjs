@@ -104,7 +104,7 @@ export const letra = (f, trecho) => {
 // ===================== o roteiro (News #4 v1, 03/12: ~/Vídeos/soccermon-postar/news-04/roteiro-v1.md, falas ao pé da letra) =====================
 // Piada que atravessa o episódio: o Machoke da bancada é o Ditto disfarçado (olhinhos de ponto num instante no ditto1;
 // no fecho ele vira o Ditto de gorro e o Machoke de verdade chega atrasado).
-bloco('gancho', ['PIKACHU SUSPEITO SAI DE PACOTE', 'SUSPICIOUS PIKACHU COMES OUT OF A PACK']);
+bloco('gancho', ['PIKACHU SUSPEITO SAI DE PACOTE', 'SUSPICIOUS PIKACHU IN A PACK']);
 t += 2.5;
 bloco('vinheta', null);
 t += 2.5; // a vinheta C (a cartinha girando e virando o logo), com o #4
@@ -135,7 +135,7 @@ const f6 = fala('f6', 'raichu', '26-determined', ['E hoje também começou o Des
 const f7 = fala('f7', 'machoke', '67-happy', ['A previsão pra semana é de chuva de gols,', 'com possibilidade de presentes!'], {
     en: ["This week's forecast: a shower of goals,", 'with a chance of presents!'],
 });
-bloco('caso', ['O CASO DO PIKACHU SUSPEITO', 'THE CASE OF THE SUSPICIOUS PIKACHU']);
+bloco('caso', ['O CASO DO PIKACHU SUSPEITO', 'THE SUSPICIOUS PIKACHU CASE']);
 const f8 = fala('f8', 'raichu', '26', 'Ao vivo da Loja, nosso repórter Meowth.', { manchete: true, en: 'Live from the Store, our reporter Meowth.' });
 beat('bCheia', 0.4, 'a Loja abre em tela cheia: o Meowth e o Pikachu de gorro, parado demais');
 const f9 = fala('f9', 'meowth', '52-happy', ['Boa noite! Estou aqui com um Pikachu', 'que acabou de sair de um pacote.', 'Pikachu, alguma palavra pros fãs?'], {

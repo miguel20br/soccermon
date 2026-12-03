@@ -13,6 +13,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright').catch(
 const BASE = process.env.BASE_URL ?? 'http://localhost:8080';
 const [OUT = 'trailer/curtas/news-04/midia/n4', ...so] = process.argv.slice(2);
 const FPS = 30;
+// a língua do jogo vem do navegador (detectLang): LOCALE=en-US grava as telas em inglês (a versão EN do vídeo)
+const LOCALE = process.env.LOCALE ?? 'pt-BR';
 const DT = 1000 / FPS;
 // sem os balões e anéis de dica por cima, sem o controle do laboratório do menu
 const LIMPA = '.tip-bubble,.tip-spot,.sl-ring,.sl-ring-target,.sl-cue-row,.coach,.coach-bubble,.mm-lab-ctl,[class*="lab-switch"],.help-fab,.mx-cue{display:none!important}';
@@ -26,7 +28,7 @@ const browser = await chromium.launch({ headless: true, ...((await import('node:
 /** Abre `url` com o relógio parado, roda `prep` e grava `seg` segundos do recorte `alvo`; `cada(i, page)` roda antes de cada quadro. */
 async function tomada(nome, { url, dpr = 2.6667, prep, alvo = TELA, seg, cada, vp = { w: 405, h: 720 }, jpg = false }) {
     if (so.length && !so.includes(nome)) return;
-    const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: dpr, locale: 'pt-BR' });
+    const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: dpr, locale: LOCALE });
     await ctx.addInitScript(() => localStorage.setItem('soccermon-packs-opened', '10'));
     const page = await ctx.newPage();
     page.on('pageerror', (e) => console.error(`[${nome}] erro na página:`, e.message));
@@ -281,7 +283,7 @@ await tomada('clube', {
             useGame.getState().go('ultimate');
         });
         await anda(1500);
-        await page.getByRole('button', { name: /^Clube/ }).first().click().catch((e) => console.log('clube:', e.message));
+        await page.getByRole('button', { name: /^Club/ }).first().click().catch((e) => console.log('clube:', e.message));
         await anda(1200);
     },
 });
