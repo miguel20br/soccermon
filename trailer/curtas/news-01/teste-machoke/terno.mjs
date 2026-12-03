@@ -30,7 +30,7 @@ export const TAM = [JSON67.meta.size.w, JSON67.meta.size.h];
 export const LINHA = 22; // a linha do quadro no tampo da mesa (1 abaixo do cinto: a gravata desce até a ponta)
 export const DIRS = [0, 7];
 
-const hex = (h) => [Number.parseInt(h.slice(1, 3), 16), Number.parseInt(h.slice(3, 5), 16), Number.parseInt(h.slice(5, 7), 16), 255];
+export const hex = (h) => [Number.parseInt(h.slice(1, 3), 16), Number.parseInt(h.slice(3, 5), 16), Number.parseInt(h.slice(5, 7), 16), 255];
 // 3º teste (15/11): terno de telejornal ("é repórter"), azul-marinho ou preto, os dois bem mais escuros que a pele lilás
 // (o cinza-azulado sumia nela). Terno: L lapela, S luz, s meio, z sombra, Z sombra funda, R luz de 1 px na borda (só no
 // preto, um tom acima do S e puxado pro azul: o cinza claro do 2º teste deixava a borda felpuda). Gravata dourada nos
@@ -46,7 +46,7 @@ const FIXAS = { '#': '#000000', W: '#f4f4ec', w: '#c3c8d8' };
 const CRISTA = ['#fff700', '#dfb700', '#a76f00'];
 const lum = (h) => 0.3 * Number.parseInt(h.slice(1, 3), 16) + 0.59 * Number.parseInt(h.slice(3, 5), 16) + 0.11 * Number.parseInt(h.slice(5, 7), 16);
 // os tons do Machoke: #d7c7ef (208) → S, #a797c7 e o rosa #ff875f (161, 166) → s, #7f6f97 e o vermelho #d73f00 (120, 102) → z, #5f4777 (84) → Z
-const tom = (c) => { const l = lum(c); return l > 185 ? 'S' : l > 140 ? 's' : l > 95 ? 'z' : 'Z'; };
+export const tom = (c) => { const l = lum(c); return l > 185 ? 'S' : l > 140 ? 's' : l > 95 ? 'z' : 'Z'; };
 
 // Moldes, nas coordenadas do quadro de referência de cada pose: linha → pedaços "<letra><col>" ou "<letra><col>-<col>"
 // (o de depois vale). 'x' vira terno pelo brilho (contorno preto, crista e cinto nunca); as outras letras são pintadas.

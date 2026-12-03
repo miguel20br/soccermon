@@ -1036,6 +1036,10 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       return `<svg viewBox="0 0 ${linhas[0].length} ${linhas.length}" width="100%" height="100%" shape-rendering="crispEdges" style="display:block">${r}</svg>`;
     };
     const base = (id) => String(id).match(/^\d+/)[0];
+    // v2 (Miguel, 03/12: "o gorro do Machoke está flutuando"): no Machoke a âncora do jogo punha a aba em cima da crista.
+    // Aqui a base da aba fica na testa, logo acima das sobrancelhas (a crista inteira dentro do gorro), centrada no crânio:
+    // [coluna do meio da aba, linha da base] no quadro 0 de cada direção (6 = de perfil, a entrada do Machoke de verdade)
+    const ABA = { 67: { 0: [15, 10], 6: [13, 9], 7: [13, 10] } };
     /** O gorro em `a`: oco, veste a cabeça (a aba na testa, no ponto da âncora do jogo). Chamar antes das animações do ator. */
     const chapeu = (a) => {
       const an = window.GORRO_A[base(a.id)];
@@ -1055,7 +1059,7 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
           const o = Q[d] ?? Q[0];
           const flip = d === 0 ? !!an.f : d === 4 ? !an.f : d < 4;
           const ax = flip ? g[0].length - 1 - AX[an.t] : AX[an.t];
-          let [hx, hy] = an.p[d] ?? an.p[0];
+          let [hx, hy] = ABA[id]?.[d] ?? an.p[d] ?? an.p[0];
           let k = (i % (o.length / 2)) * 2;
           if (!temQ) {
             hx += Math.round((A.w - I.w) / 2);
@@ -1414,7 +1418,9 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     gelatina(DM.corpo, M.vira + 0.3, 1);
     estouro(tl, CAM, MX, 860, M.vira, { tam: 260, cor: '#a45cff' });
     // o Machoke de verdade entra correndo pela direita, de gorro torto, e para do lado da bancada
-    const MV = naMesa(CAM, '67t', 1350, 15, 22);
+    // v2: com o terno da bancada também de perfil (o Walk e o Idle 6: terno-perfil.mjs)
+    SPR['67tp'] = { ...SPR[67], folha: 'midia/sp/67-terno-perfil.png' };
+    const MV = naMesa(CAM, '67tp', 1350, 15, 22);
     const gTorto = chapeu(MV);
     gsap.set(gTorto, { transformOrigin: '50% 100%', rotation: -16 });
     tl.set(MV.el, { autoAlpha: 0 }, 0);

@@ -4,6 +4,7 @@
 //   → midia/gorro.js (as âncoras e os quadros do gorro do jogo: src/data/gorro-ancoras.json e gorro-quadros.json),
 //     midia/sp/25-ditto.png e midia/sp/67-terno-ditto.png (o Idle de frente com os olhinhos de ponto do Ditto) e o retrato
 //     midia/25-ditto.png (o Pikachu disfarçado), com a dittoEyes() do jogo (ditto-olhos.mjs).
+// Depois: node trailer/curtas/news-04/terno-perfil.mjs → midia/sp/67-terno-perfil.png (o Machoke de verdade de terno, de perfil).
 import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pintaOlhos } from './ditto-olhos.mjs';
