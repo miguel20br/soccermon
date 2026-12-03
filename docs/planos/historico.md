@@ -468,3 +468,7 @@ No ar: 0.9.12 (viradas e pontes na música, temas de Erika a Giovanni, time no r
 ## 0.9.14 · Golpe máximo em 3 níveis (23/10/2026)
 
 No ar: 0.9.14 (golpe máximo em 3 níveis na batida da música, defesa máxima por nível; `ENGINE_VERSION` 11, Edge Function `liga` com o motor 11), Rota Índigo (`LONG_CUP_LIVE`), Copa Relâmpago e Duelo melhor de 3. Liga fechada até `LIGA_OPENS_AT`; a Copa do Dia segue no ar. Histórico: [docs/planos/historico.md](docs/planos/historico.md). Índice dos docs: `node scripts/indice.mjs`.
+
+## 0.10.0 · Copa de Natal, sinergias secretas e menus novos (30/11/2026)
+
+No ar: 0.10.0 (30/11). UT abriu em 27/11. Motor 35 (e a `liga`). Natal: 30/11 a 06/01 (`tema.ts`, `?natal=1`).

@@ -16,3 +16,7 @@ Desde 27/10/2026 os posts saem pelo Buffer (plano grátis, API GraphQL), não pe
 Ver [[reference-postar-pelo-chrome]] (o jeito antigo) e [[feedback-social-media-em-lote]].
 
 **20/11/2026, contas BR/EN:** a conta atual virou a BR. Instagram @soccermonbr ("Soccermon BR") e YouTube @soccermonbr ("Soccermon BR", bio igual à do IG + link soccermon.com) já trocados; @soccermongame fica reservado 14 dias (até ~04/12). TikTok ainda @soccermongame: no Chrome o TikTok está logado em outra conta (pascaledits.mp4), não mexer nela. Conta EN nova ainda não criada (@soccermon ocupado no IG e no YT). Saí do Buffer principal no Chrome (a API segue funcionando); o 2º Buffer (EN, no e-mail da conta Google "08") só cria com senha, fica com o Miguel. Buffer avisou "Issue Publishing YouTube Posts" em 20/11.
+
+**01/12/2026, conta EN criada pelo Miguel: @playsoccermon.** Kit (nome, bio, foto = public/assets/ui/icon-512.png) em ~/Vídeos/soccermon-postar/conta-en/KIT.md. Falta saber em quais redes e o 2º Buffer (chave `BUFFER_API_KEY_EN` no .env.local). 1º post EN: Vestiário ep. 3 "Secret Santa", sex 04/12.
+
+**02/12/2026, só Instagram:** o Miguel decidiu ficar só com 2 contas no Instagram, @soccermonbr (BR) e @playsoccermon (EN). TikTok e YouTube abandonados (30 dias: IG 116 sessões, TikTok 2, YT 1). Ele desconecta TikTok/YT e conecta @playsoccermon no Buffer; até lá, post EN fica parado. Não agendar mais nada em TikTok/YT.

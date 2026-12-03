@@ -14,7 +14,7 @@
 - [Modo mochila](feedback-modo-mochila.md) — Claude pode desligar sozinho; on [horas]|off|status
 - [Menus como ambientes](project-menus-ambientes.md) — visão 25/10: cada modo uma tela-ambiente, barra embaixo + arrastar (estilo Clash)
 - [QA dos ambientes e conceitos](feedback-qa-ambientes-e-conceitos.md) — antes do pode subir: tocar nos Pokémon dos 5 ambientes, olhar sobreposição 390/1440; mostrar conceitos que já existem na pasta
-- [Postar pelo Buffer](reference-postar-pelo-buffer.md) — API do Buffer nas 3 redes, ids, repo soccermon-midia, canal YT é a conta de marca miguel20br
+- [Postar pelo Buffer](reference-postar-pelo-buffer.md) — API do Buffer; desde 02/12 SÓ Instagram: @soccermonbr (BR) + @playsoccermon (EN), TikTok/YT abandonados
 - [Sem Hacker News](feedback-sem-hacker-news.md) — Show HN cancelado em 28/10; não sugerir HN de novo
 - [Música animada é o padrão](feedback-musica-animada-ditto.md) — livre-ditto (EP 3) aprovada como novo padrão: funk animado, motivo do protagonista, BOING de assinatura
 - [Menu de modos](project-menu-de-modos.md) — 29/10: menu antes do Estádio, UT fim de nov/2026, Natal em dez, Modo História 2027; nome final Time Ultimate (não "Modo Treinador")
@@ -37,3 +37,4 @@
 - [Ideias do Repositor Supremo](project-ideias-repositor.md) — 27/11: aprovou TODAS; bugs em fix-repositor, pequenas em feat-repositor (0.10.1), itens ativos e copa longa em plano
 - [Legenda: Jogue grátis](feedback-legenda-jogue-gratis.md) — "Jogue grátis", nunca "Joga"; legenda não narra o vídeo; mostrar a legenda antes de postar
 - [Lançamento automático](feedback-lancamento-automatico.md) — liga precisa de --yes; PC dormindo atrasa; vigiar o log na hora marcada
+- [Gorro oco](feedback-gorro-oco.md) — acessório veste a cabeça (engole o topo), nunca pousado nem no ponto mais alto do sprite

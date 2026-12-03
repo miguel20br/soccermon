@@ -24,8 +24,8 @@ você é o Claude e `git log` mostrar commits com `miguelcunhabr@`, avise o Migu
   sem explicar. Nada de alerta jurídico alarmista: ele sabe que é fan game.
 - **Navegador:** teste do jogo sempre headless (Playwright `headless: true`); janela visível rouba o foco
   dele. Contas pessoais (TikTok, LinkedIn…) ficam no Brave, que o Claude não controla; para o Claude in Chrome
-  ele criou um perfil pessoal no Chrome (Linux) que só aparece com o Claude Code logado na conta pessoal dele
-  (não na da Bowe). Pergunte qual navegador antes de usar.
+  ele criou um perfil pessoal no Chrome (Linux) que só aparece com o Claude Code logado na conta pessoal dele.
+  Pergunte qual navegador antes de usar.
 - **Social media do TikTok (16/10/2026):** o Miguel quer o Claude cuidando do TikTok @soccermongame (pelo perfil
   pessoal do Chrome): preparar clipe, legenda (textos em `docs/marketing/textos-divulgacao.md` §6), capa e
   hashtags, e postar. Antes de clicar em Post, confirme numa linha com ele. Upload pela extensão só até 10 MB:
@@ -143,9 +143,9 @@ Aprovadas pelo Miguel ("1a a 9a"); **cada tarefa é avaliada por si**, não é a
   rascunhos no scratchpad, nunca no repo. Código ou segredo de título nunca no repo (é público).
 - Bug achado no teste: conserte a causa no lugar por onde todos passam e deixe um teste que falharia sem o conserto.
 
-## Estado atual (30/11/2026, v0.10.0)
+## Estado atual (07/12/2026, v0.10.1)
 
-No ar: 0.10.0 (30/11). UT abriu em 27/11. Motor 35 (e a `liga`). Natal: 30/11 a 06/01 (`tema.ts`, `?natal=1`). Backlog: [backlog.md](docs/planos/backlog.md). Histórico: [historico.md](docs/planos/historico.md); índice: `node scripts/indice.mjs`.
+No ar: 0.10.1 (07/12): Natal 07/12–05/01, Clube do UT novo, Difícil +5. Motor 35 (e a `liga`). Backlog: [backlog.md](docs/planos/backlog.md). Histórico: [historico.md](docs/planos/historico.md); índice: `node scripts/indice.mjs`.
 ## Armadilhas (o porquê de cada uma)
 
 - **Motor sem `Math.random()`/`Date`:** quebra o Duelo, a Liga e os replays (mesma seed tem que dar a mesma partida). Use o `Rng` do estado. Resultado mudou? Suba `ENGINE_VERSION`.
