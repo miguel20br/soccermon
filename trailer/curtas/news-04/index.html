@@ -418,8 +418,8 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="89.5">
-  <div id="cena" class="clip" data-start="0" data-duration="89.5">
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="91.25">
+  <div id="cena" class="clip" data-start="0" data-duration="91.25">
     <!-- a vinheta de abertura (a C do News #2: a cartinha girando e virando o logo), com a faixa EDIÇÃO ESPECIAL -->
     <div id="vin" class="cena vinheta-n"><div class="raios" id="raios-vin"></div>
       <div class="vin-alt" id="vinA"><div class="bolapx" id="bolapx"></div></div>
@@ -475,10 +475,10 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
 
   <!-- os clipes do jogo (v0101, gravados headless); os tempos saem do linha.mjs (CLIPES) -->
   <video id="v-gancho" class="painel" src="midia/n4/gancho.mp4" muted playsinline data-start="0" data-duration="2.5" data-media-start="0" style="left:0;top:0;width:1080px;height:1920px;border-radius:0;z-index:84"></video>
-  <video id="v-snorlax" class="painel" src="midia/n4/snorlax.mp4" muted playsinline data-start="24.63" data-duration="2.85" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
+  <video id="v-snorlax" class="painel" src="midia/n4/snorlax.mp4" muted playsinline data-start="24.88" data-duration="2.85" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
 
-  <audio id="a-musica" class="clip" src="midia/som/news4-14.wav" data-start="0" data-duration="89.5" data-media-start="0" data-fade-out="0.4"></audio>
-  <audio id="a-voz" class="clip" src="midia/som/news4-voz.wav" data-start="0" data-duration="89.5" data-media-start="0"></audio>
+  <audio id="a-musica" class="clip" src="midia/som/news4-14.wav" data-start="0" data-duration="91.25" data-media-start="0" data-fade-out="0.4"></audio>
+  <audio id="a-voz" class="clip" src="midia/som/news4-voz.wav" data-start="0" data-duration="91.25" data-media-start="0"></audio>
 
   <script>
     const { div, ator, anim, quadro, flash, estouro, telaFinal, piscada, quadra, treme, torcida, torcidaPulo, torcidaAnim } = C;
@@ -719,7 +719,8 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       if (!ant || ant.z < troca - 0.01) abre([RET, CAIXA], troca);
       if (!prox || prox.a - 0.1 > f.z + 0.01) fecha([RET, CAIXA], f.z);
       tl.set('#nome', { textContent: NOMES[f.quem] }, troca);
-      for (const [t, r] of f.rostos) mostraRosto(/^67/.test(r) ? `${r}-g` : r, t === f.a ? troca : t); // o Machoke está de gorro desde o #3
+      // o Machoke está de gorro desde o #3; do DUELO em diante, com os olhinhos do Ditto (só a fala dele lá: 67-determined)
+      for (const [t, r] of f.rostos) mostraRosto(/^67/.test(r) ? `${r}-g${t >= M.duelo ? '-ditto' : ''}` : r, t === f.a ? troca : t);
       f.paginas.forEach((p0, n) => {
         // EN: o texto e os instantes de cada letra da página EN, na mesma janela da página PT (linha.mjs)
         const p = EN ? { ...p0, texto: p0.en.texto, chars: p0.en.chars, fim: p0.en.fim } : p0;
@@ -1087,7 +1088,14 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       const vira = (a, t) => tl.fromTo(a.corpo, { scaleX: 0.92 }, { scaleX: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, t);
       for (const a of [RA, MA]) {
         let t = 0;
-        const pose = (dir, de, ate, op) => (a === MA ? quadro(tl, a, 'Idle', dir, 0, de, op) : anim(tl, a, 'Idle', dir, de, ate, op));
+        // v2: do DUELO até virar o Ditto, o Machoke fica com os olhinhos do Ditto (a folha 67td, de frente e em 3/4)
+        const pose = (dir, de, ate, op) => {
+          if (a !== MA) return anim(tl, a, 'Idle', dir, de, ate, op);
+          const olhos = { ...op, id: '67td' };
+          if (de >= M.duelo - 1e-6) return quadro(tl, a, 'Idle', dir, 0, de, olhos);
+          quadro(tl, a, 'Idle', dir, 0, de, op);
+          if (ate > M.duelo) quadro(tl, a, 'Idle', dir, 0, M.duelo, olhos);
+        };
         // viradas iguais quase encostadas viram uma só (não volta de frente por meio segundo)
         const vs = [];
         for (const v of VIRA[a.id].sort((x, y) => x[2] - y[2])) {
@@ -1286,7 +1294,7 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     telao('#t-ver', F.f3.s);
     // ditto1 · a câmera chega no Machoke; ele pisca e, por um instante, os olhos são os pontinhos do Ditto
     plano(M.ditto1 + 0.2, 'CLOSE_M', M.natal - M.ditto1 - 0.2, true); // depois de a caixa fechar
-    quadro(tl, MA, 'Idle', 0, 0, M.d1pisca, { id: '67td' });
+    quadro(tl, MA, 'Idle', 0, 0, M.d1pisca, { id: '67td' }); // 0,5 s
     quadro(tl, MA, 'Idle', 0, 0, M.d1volta);
 
     // ===================== EVENTO DE NATAL: o draft no telão, o VT do Snorlax de gorro =====================
@@ -1302,7 +1310,11 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     estudio(M.desafio, 'TELAO', '#t-desafio', F.f6.s - M.desafio);
     sequencia('#desafio-img', 'desafio', 45, M.desafio + 0.05);
     estudio(F.f6.s, 'RAICHU', '#t-desafio', F.f7.s - F.f6.s);
-    plano(F.f7.s, 'MACHOKE', M.caso - F.f7.s, true);
+    plano(F.f7.s, 'MACHOKE', M.ditto2 - F.f7.s, true);
+    // ditto2 · a caixa fecha, a câmera chega no Machoke e os olhinhos do Ditto ficam 1 s
+    plano(M.ditto2, 'CLOSE_M', M.caso - M.ditto2, true);
+    quadro(tl, MA, 'Idle', 0, 0, M.d2pisca, { id: '67td' });
+    quadro(tl, MA, 'Idle', 0, 0, M.d2volta);
 
     // ===================== O CASO DO PIKACHU SUSPEITO: ao vivo da Loja =====================
     const SACOLA = '<svg viewBox="0 0 40 40"><g stroke="#0e1430" stroke-width="4" stroke-linejoin="round"><path d="M14 14 V10 a6 6 0 0 1 12 0 V14" fill="none"/><path d="M7 14 H33 L31 35 H9 Z" fill="#e8423f"/></g></svg>';

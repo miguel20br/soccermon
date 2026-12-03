@@ -74,7 +74,7 @@ const DK = Float32Array.from({ length: Math.ceil(FIM * 1000) + 3000 }, (_, i) =>
     const tema = janela(t, M.final - 0.1, FIM, 0.1, 0.2);
     const g0 = 1 - 0.21 * fala * (1 - tema);
     // os beats cômicos: a banda murcha (−8 dB no olhar do Meowth, −3 dB nos outros, pro BOING aparecer)
-    const comico = ['ditto1', 'bToca', 'bVira'].reduce((g, n) => Math.max(g, janela(t, BT[n].s, BT[n].z, 0.1, 0.25)), 0);
+    const comico = ['ditto1', 'ditto2', 'bToca', 'bVira'].reduce((g, n) => Math.max(g, janela(t, BT[n].s, BT[n].z, 0.1, 0.25)), 0);
     const murcha = Math.max(0.6 * janela(t, BT.bOlha.s, BT.bOlha.z, 0.15, 0.2), 0.3 * comico);
     return DIGITANDO.reduce((g, [a, z]) => g * (1 - 0.3 * janela(t, a, z, 0.08, 0.25)), g0) * (1 - murcha);
 });
@@ -164,6 +164,9 @@ N(sino, F.f3.s, 94, 2, 0.4);
 // ditto1: os olhinhos (um plim torto e um BOING baixinho)
 N(pl, M.d1pisca, 9, 0, 0.35);
 N(boing, M.d1pisca + 0.02, 5, 0, 0.35);
+// ditto2: os mesmos, um pouco mais fortes (os olhinhos ficam 1 s)
+N(pl, M.d2pisca, 9, 0, 0.45);
+N(boing, M.d2pisca + 0.02, 5, 0, 0.45);
 // bDraft: o pacote rasga no telão e a carta de Natal sai (o arpejo de sino)
 N(rs, M.natalSai + 0.25, 3, 0, 0.6);
 for (const [k, m] of [82, 86, 89, 94].entries()) N(sino, M.natalSai + 0.8 + 0.07 * k, m, 2, 0.35);

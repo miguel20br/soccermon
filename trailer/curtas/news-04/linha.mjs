@@ -102,8 +102,9 @@ export const letra = (f, trecho) => {
 };
 
 // ===================== o roteiro (News #4 v1, 03/12: ~/Vídeos/soccermon-postar/news-04/roteiro-v1.md, falas ao pé da letra) =====================
-// Piada que atravessa o episódio: o Machoke da bancada é o Ditto disfarçado (olhinhos de ponto num instante no ditto1;
-// no fecho ele vira o Ditto de gorro e o Machoke de verdade chega atrasado).
+// Piada que atravessa o episódio: o Machoke da bancada é o Ditto disfarçado, e os olhinhos de ponto aparecem cada vez mais
+// (v2, Miguel 03/12): 0,5 s no ditto1, 1 s no ditto2 e, do DUELO até o fecho, o tempo todo (o Raichu nem percebe); no fecho
+// ele vira o Ditto de gorro e o Machoke de verdade chega atrasado.
 bloco('gancho', ['PIKACHU SUSPEITO SAI DE PACOTE', 'SUSPICIOUS PIKACHU IN A PACK']);
 t += 2.5;
 bloco('vinheta', null);
@@ -114,7 +115,7 @@ const f2 = fala('f2', 'machoke', '67-happy', '…e eu sou o Machoke. Este é o S
 const f3 = fala('f3', 'raichu', '26-joyous', ['Hoje teremos o começo do Evento de Natal,', 'um Pikachu muito suspeito e Mercado no Duelo!'], {
     en: ['Tonight: the Christmas Event begins,', 'a very suspicious Pikachu, and a Market in Duel!'],
 });
-beat('ditto1', 1.0, 'o Machoke pisca e, por um instante, os olhos dele viram os pontinhos do Ditto (ninguém comenta)', true);
+beat('ditto1', 1.2, 'o Machoke pisca e, por meio segundo, os olhos dele viram os pontinhos do Ditto (ninguém comenta)', true);
 bloco('natal', ['EVENTO DE NATAL', 'CHRISTMAS EVENT']);
 beat('bDraft', 1.2, 'o telão com o draft do jogo: o pacote abre e a carta do meio sai de Natal (papel de presente)');
 const f4 = fala('f4', 'raichu', '26-inspired', ['Bom, então vamos ao que interessa:', 'começou o Evento de Natal! Até 5 de janeiro,', 'qualquer Pokémon pode sair como uma carta de Natal.'], {
@@ -135,6 +136,7 @@ const f6 = fala('f6', 'raichu', '26-determined', ['E hoje também começou o Des
 const f7 = fala('f7', 'machoke', '67-happy', ['A previsão pra semana é de chuva de gols,', 'com possibilidade de presentes!'], {
     en: ["This week's forecast: a shower of goals,", 'with a chance of presents!'],
 });
+beat('ditto2', 1.6, 'a caixa fecha, a câmera chega no Machoke e os olhinhos do Ditto ficam 1 s (ninguém comenta)', true);
 bloco('caso', ['O CASO DO PIKACHU SUSPEITO', 'THE SUSPICIOUS PIKACHU CASE']);
 const f8 = fala('f8', 'raichu', '26', 'Ao vivo da Loja, nosso repórter Meowth.', { manchete: true, en: 'Live from the Store, our reporter Meowth.' });
 beat('bCheia', 0.4, 'a Loja abre em tela cheia: o Meowth e o Pikachu de gorro, parado demais');
@@ -168,8 +170,11 @@ fechaBeat();
 export const FIM = r3(t);
 
 // ===================== os instantes de cada animação (a cena e a música usam os mesmos) =====================
-M.d1pisca = r3(M.ditto1 + 0.5); // o Machoke pisca: os olhinhos de ponto ficam 0,25 s
-M.d1volta = r3(M.d1pisca + 0.25);
+M.d1pisca = r3(M.ditto1 + 0.5); // o Machoke pisca: os olhinhos de ponto ficam 0,5 s
+M.d1volta = r3(M.d1pisca + 0.5);
+M.d2pisca = r3(M.ditto2 + 0.35); // de novo, com a caixa fechada e a câmera parada nele: 1 s
+M.d2volta = r3(M.d2pisca + 1.0);
+// do DUELO até virar o Ditto (M.vira), os olhinhos o tempo todo
 M.natalSai = r3(M.bDraft + 0.15); // o pacote do draft abre no telão
 M.cheia = M.bCheia;
 M.olha = M.bOlha;
