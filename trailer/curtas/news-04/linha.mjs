@@ -1,6 +1,6 @@
 // Soccermon News #4 (03/12, a partir do News #3 v4): a linha do tempo inteira sai daqui. O index.html lê o news4-falas.js
 // (window.LINHA) e a trilha (news-04/trilha.mjs) importa este módulo, então a cena, os blips e a música não desencontram.
-//   node trailer/curtas/news-04/linha.mjs <pasta>   → <pasta>/news4-falas.js, news4-voz.wav (PT) e news4-voz-en.wav (EN)
+//   node trailer/curtas/news-04/linha.mjs <pasta>   → <pasta>/news4-falas.js, news4-voz-pt.wav e news4-voz-en.wav (o index.html toca o news4-voz.wav: um link pra uma das duas, trocado antes de cada render)
 // A regra de leitura e de ritmo é a do News #3 (v9 a v11): 25 ms por letra, 0,15 s de respiro na pontuação, no mínimo
 // 2,7 s por fala e 1,4 s inteira depois de digitar, 1,2 s inteira na página que não é a última; "texto, coisinha, texto"
 // (beats sem texto entre os blocos); a caixa só abre com a cena parada (depois da manchete ou de um corte).
@@ -168,8 +168,8 @@ fechaBeat();
 export const FIM = r3(t);
 
 // ===================== os instantes de cada animação (a cena e a música usam os mesmos) =====================
-M.d1pisca = r3(M.ditto1 + 0.35); // o Machoke pisca: os olhinhos de ponto ficam 0,17 s
-M.d1volta = r3(M.d1pisca + 0.17);
+M.d1pisca = r3(M.ditto1 + 0.35); // o Machoke pisca: os olhinhos de ponto ficam 0,25 s
+M.d1volta = r3(M.d1pisca + 0.25);
 M.natalSai = r3(M.bDraft + 0.15); // o pacote do draft abre no telão
 M.cheia = M.bCheia;
 M.olha = M.bOlha;
@@ -210,7 +210,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const { blipMachoke, blipMeowth, blipRaichu } = await import('../../../scripts/musica/curtas.mjs');
     const { SR, Song } = await import('../../../scripts/musica/synth.mjs');
     // um WAV de blips por língua (PT: news4-voz.wav; EN: news4-voz-en.wav), nos instantes de cada letra digitada
-    for (const [lingua, arq] of [['pt', 'news4-voz.wav'], ['en', 'news4-voz-en.wav']]) {
+    for (const [lingua, arq] of [['pt', 'news4-voz-pt.wav'], ['en', 'news4-voz-en.wav']]) {
         const S = new Song({ bpm: 120, bars: Math.ceil(FIM / 2), tail: 1 });
         const BLIP = {
             raichu: S.part('raichu', blipRaichu, { drum: true, gain: 0.32, pan: -0.1 }),

@@ -160,7 +160,7 @@ const draft = (ids, natal = [], ditto = -1) => async ({ page, ate }) => {
         const DM = await import('/src/ui/components/DittoMask.tsx');
         // o Ditto só se disfarça de quem tem os olhos medidos: aqui, só o Pikachu (as caixas medidas na arte da carta)
         for (const k of Object.keys(DM.DITTO_FACES)) delete DM.DITTO_FACES[k];
-        DM.DITTO_FACES[25] = [[8, 13, 10, 16], [17, 13, 20, 16]];
+        DM.DITTO_FACES[25] = [[8, 14, 10, 17], [17, 13, 20, 16]]; // as caixas do teaser 06/12 (teaser-0612/carta.mjs)
         const g = () => useGame.getState();
         g().newRun('Pallet FC', 'news4-draft');
         g().chooseFormation('1-2-1');
@@ -273,8 +273,10 @@ await tomada('clube', {
             const { newUltimate, fillTeam } = await import('/src/store/ultimate/ultimate.ts');
             const rng = new Rng('news4-ut', 'demo');
             const cards = [25, 6, 9, 68, 94, 65, 130, 143, 26, 52].map((id) => createInstance(id, rng));
+            const { seasonN } = await import('/src/store/ultimate/season.ts');
             let u = newUltimate('news4-ut', Date.now());
-            u = { ...u, cards, team: fillTeam(u.team, cards) };
+            // na temporada de agora (senão o rollSeason zera o save novo na entrada)
+            u = { ...u, season: seasonN(Date.now()), cards, team: fillTeam(u.team, cards) };
             useGame.setState({ ultimate: u });
             useGame.getState().go('ultimate');
         });

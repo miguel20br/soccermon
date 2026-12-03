@@ -1,21 +1,22 @@
 <!doctype html>
 <!--
-  Soccermon News #3 (9:16, vai ao ar em 30/11 às 19h, com a 0.10.0): o pacote da edição especial (a vinheta C, a bancada de
-  Natal, PLANTÃO, AO VIVO, VESTIÁRIO, VEM AÍ e o boa noite). A linha do tempo sai de linha.mjs (midia/som/news3-falas.js); os
-  clipes do jogo (midia/n3/) foram gravados headless da v010 (capturar.mjs + clipes.mjs) com o Natal ligado.
-  Render (de trailer/curtas): ../../scripts/pesado.sh npx hyperframes render news-03 -q looks -w 1 --no-browser-gpu -o news-03/render/v3.mp4
-  v3 (01/12, roteiro-v3.md): tela limpa (a caixa só com a cena parada, os VTs sem caixa), o Ditto decorando o estúdio em 4
-  beats (DITTO()), as 6 comemorações uma por vez, o Slowpoke parado e o caso da Jigglypuff com o close desenhado no fim.
+  Soccermon News #4 (9:16, vai ao ar seg 07/12 às 19h, com a 0.10.1): roteiro-v1 do Miguel
+  (~/Vídeos/soccermon-postar/news-04/roteiro-v1.md), na bancada do #3. A linha do tempo sai de linha.mjs
+  (midia/som/news4-falas.js); as telas do jogo (midia/n4/) foram gravadas headless da v0101 (capturar.mjs + clipes.mjs).
+  Piada que atravessa o episódio: o Machoke da bancada é o Ditto disfarçado (os olhinhos de ponto, ditto-olhos.mjs).
+  Língua: variável `lingua` (pt | en) do HyperFrames; na prévia, ?lingua=en. Os blips: midia/som/news4-voz.wav é um link
+  pro news4-voz-pt.wav ou news4-voz-en.wav, trocado antes de cada render.
+  Render (de trailer/curtas): ../../scripts/pesado.sh npx hyperframes render news-04 -q high -w 1 --no-browser-gpu --variables '{"lingua":"pt"}' -o news-04/render/pt.mp4
 -->
-<html lang="pt-BR">
+<html lang="pt-BR" data-composition-variables='[{"id":"lingua","type":"string","label":"Língua (pt ou en)","default":"pt"}]'>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
-<title>Soccermon News #3</title>
+<title>Soccermon News #4</title>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <script src="midia/sprites.js"></script>
-<script src="midia/gorro-quadros.js"></script>
-<script src="midia/som/news3-falas.js"></script>
+<script src="midia/gorro.js"></script>
+<script src="midia/som/news4-falas.js"></script>
 <script src="comum.js"></script>
 <style>
 .cena { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; visibility: hidden; }
@@ -417,25 +418,28 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="108">
-  <div id="cena" class="clip" data-start="0" data-duration="108">
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="89.5">
+  <div id="cena" class="clip" data-start="0" data-duration="89.5">
     <!-- a vinheta de abertura (a C do News #2: a cartinha girando e virando o logo), com a faixa EDIÇÃO ESPECIAL -->
     <div id="vin" class="cena vinheta-n"><div class="raios" id="raios-vin"></div>
       <div class="vin-alt" id="vinA"><div class="bolapx" id="bolapx"></div></div>
       <div class="vin-alt" id="vinB"></div>
       <div class="vin-alt" id="vinC"><div class="carta-c" id="carta-c"><div class="gira"><img src="midia/logo-simbolo.svg" alt="" /><img class="verso" src="midia/logo-simbolo.svg" alt="" /></div></div></div>
-      <div class="logo-v" id="logo-v"><div class="placa" id="placa-v"><img class="l1" id="l1-v" src="midia/logo-horizontal.svg" alt="" /><div class="faixa-r" id="faixa-v"></div><div class="l2" id="l2-v">NEWS</div></div><div class="n1" id="n1">#3</div></div>
+      <div class="logo-v" id="logo-v"><div class="placa" id="placa-v"><img class="l1" id="l1-v" src="midia/logo-horizontal.svg" alt="" /><div class="faixa-r" id="faixa-v"></div><div class="l2" id="l2-v">NEWS</div></div><div class="n1" id="n1">#4</div></div>
     </div>
     <!-- o estúdio: o telão e a bancada (Raichu, Machoke e, no fim, o Meowth) -->
     <div id="banc" class="cena estudio"><div id="cam" class="camada"><div class="piso-n"></div>
       <div class="telao" id="telao"><div class="raios" id="raios-tel"></div>
         <div class="tela marca" id="t-marca"><img src="midia/logo-simbolo.svg" alt="" /></div>
         <div class="tela" id="t-meo"><div class="tv" id="tv-meo"></div></div>
-        <div class="tela ver" id="t-ver"><b class="num-g">0.10.0</b></div>
-        <div class="tela mus" id="t-mus"></div>
-        <div class="tela foto" id="t-menu"><img src="midia/n3/t-menu.png" alt="" /></div>
-        <div class="tela foto" id="t-gorro"><img src="midia/n3/t-gorro.png" alt="" /></div>
-        <div class="tela foto" id="t-slow"><img id="slow-img" src="midia/n3/slowq/0000.png" alt="" /></div>
+        <div class="tela ver" id="t-ver"><b class="num-g">0.10.1</b></div>
+        <div class="tela foto" id="t-natal"><img id="natal-img" src="midia/n4/natal/0000.jpg" alt="" /></div>
+        <div class="tela foto" id="t-snor"><img src="midia/n4/snor.jpg" alt="" /></div>
+        <div class="tela foto" id="t-desafio"><img id="desafio-img" src="midia/n4/desafio/0000.jpg" alt="" /></div>
+        <div class="tela foto" id="t-disfarce"><img src="midia/n4/disfarce.jpg" alt="" /></div>
+        <div class="tela foto" id="t-ditto"><img src="midia/n4/ditto.jpg" alt="" /></div>
+        <div class="tela foto" id="t-duelo"><img src="midia/n4/duelo.jpg" alt="" /></div>
+        <div class="tela foto" id="t-clube"><img src="midia/n4/clube.jpg" alt="" /></div>
         <div class="bezel"></div><div class="chiado" id="chiado"></div>
       </div>
       <div class="cadeira" id="cad-psy" style="transform:translate(-250px,1250px)"><div class="encosto"></div><div class="pe"></div><div class="base"></div><div class="assento"></div></div>
@@ -452,16 +456,6 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     </div>
     <!-- ao vivo da Loja: as prateleiras de pacotes, o balcão e o Meowth de microfone -->
     <div id="rota" class="cena"><div class="zoom"><div id="rota-cam" class="camada"></div></div></div>
-    <!-- ESCALADA: HOJE NO SOCCERMON NEWS e 4 cartelas -->
-    <div id="esc" class="cena esc-bg"><div class="raios" id="raios-esc"></div>
-      <div class="faixa" id="ex1" style="top:40px;background:#3a7bd5;height:80px"></div>
-      <div class="faixa" id="ex2" style="top:1730px;background:#ffcb05;height:70px"></div>
-      <div id="hoje"><small>HOJE NO</small><b>SOCCERMON NEWS</b></div>
-      <div class="cartela" id="c1"><div class="img" id="c1-img"><img src="midia/n3/c1.png" alt="" /></div><div class="txt">O NATAL CHEGOU NO JOGO</div></div>
-      <div class="cartela" id="c2"><div class="img"><img src="midia/n3/c2.png" alt="" /></div><div class="txt">AO VIVO: AS SINERGIAS SECRETAS</div></div>
-      <div class="cartela" id="c3"><div class="img"><img src="midia/n3/c3.png" alt="" /></div><div class="txt">COMEMORAÇÕES NOVAS</div></div>
-      <div class="cartela" id="c4"><div class="img"><img src="midia/n3/c4.png" alt="" /></div><div class="txt"><span><em>E MAIS:</em> A COPA DE NATAL</span></div></div>
-    </div>
     <!-- atrás dos painéis, o estúdio desfocado -->
     <div id="fundo" class="cena estudio"><div class="zoom" id="fundo-set" style="filter:blur(7px) brightness(0.5)"></div></div>
     <div id="fim" class="cena palco"><div class="raios" id="raios-fim"></div><div id="fim-cena" class="camada"><div class="mesa-n" id="mesa-fim" style="left:120px;top:1240px;--w:840px"><div class="tampo"></div><div class="frente"><i></i><img src="midia/logo-simbolo.svg" alt="" /><i></i></div></div></div></div>
@@ -469,45 +463,31 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
   <!-- os painéis gráficos, numa camada própria (a câmera dos painéis empurra) -->
   <div id="pan" class="camada" style="z-index:20">
   <div class="moldura" id="m-vt" style="left:160px;top:300px;width:760px;height:800px"></div>
-  <div class="moldura" id="m-sec" style="left:60px;top:290px;width:880px;height:658px"></div>
-  <div class="painel-n" id="p-cal"><div class="cal"><div class="topo">DEZEMBRO</div><div class="dias" id="dias"></div></div></div>
-  <div class="painel-n" id="p-snor"><div class="monte"></div></div>
   </div>
-  <div id="manchete"><div class="especial">PLANTÃO</div><div class="barra" id="barra"></div></div>
+  <div id="manchete"><div class="especial" id="plantao">PLANTÃO</div><div class="barra" id="barra"></div></div>
   <div id="bug"><img src="midia/logo-simbolo.svg" alt="" /></div>
   <div id="retrato"></div>
   <div id="caixa"><div class="nome" id="nome"></div><div class="seta" id="seta"></div></div>
   <div class="flash" id="flash"></div>
   <div id="divide"></div>
-  <div id="tarja">CASO ENCERRADO</div>
   <div id="varre"></div>
-  <div id="capa"><small>PLANTÃO</small><b>JIGGLYPUFF É<br>ACUSADA DE<br><em>VANDALISMO</em></b></div>
+  <div id="capa"><small>PLANTÃO</small><b>PIKACHU<br>SUSPEITO SAI<br>DE <em>PACOTE</em></b></div>
 
-  <!-- os clipes do jogo (v010, gravados headless); os tempos saem do linha.mjs (CLIPES) -->
-  <video id="v-gancho" class="painel" src="midia/n3/gancho3.mp4" muted playsinline data-start="0" data-duration="2.5" data-media-start="0" style="left:0;top:0;width:1080px;height:1920px;border-radius:0;z-index:84"></video>
-  <video id="v-menu" class="painel" src="midia/n3/menu.mp4" muted playsinline data-start="20" data-duration="1.75" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-secreta" class="painel" src="midia/n3/secreta3.mp4" muted playsinline data-start="40.73" data-duration="5.82" data-media-start="0" style="left:72px;top:352px;width:856px;height:634px;object-fit:cover"></video>
-  <!-- o Meowth na frente da faixa (f9): uma cópia dele por cima do clipe, na mesma câmera da quadra -->
-  <div id="frente" class="cena" style="z-index:30;visibility:visible;pointer-events:none"><div class="zoom"><div id="frente-cam" class="camada"></div></div></div>
-  <video id="v-charizard" class="painel" src="midia/n3/c-charizard.mp4" muted playsinline data-start="53" data-duration="1.75" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-squirtle" class="painel" src="midia/n3/c-squirtle.mp4" muted playsinline data-start="54.5" data-duration="2.05" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-meowth" class="painel" src="midia/n3/c-meowth.mp4" muted playsinline data-start="56.3" data-duration="1.75" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-voltorb" class="painel" src="midia/n3/c-voltorb.mp4" muted playsinline data-start="57.8" data-duration="1.85" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-cubone" class="painel" src="midia/n3/c-cubone.mp4" muted playsinline data-start="59.4" data-duration="1.75" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-kadabra" class="painel" src="midia/n3/c-kadabra.mp4" muted playsinline data-start="60.9" data-duration="1.75" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-slow" class="painel" src="midia/n3/slow3.mp4" muted playsinline data-start="62.4" data-duration="2.85" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <video id="v-jig" class="painel" src="midia/n3/jiggly3.mp4" muted playsinline data-start="71" data-duration="3.35" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
-  <!-- v3: o fim do VT do caso, desenhado: a Jigglypuff olhando pra câmera com a caneta (por cima do clipe, na moldura) -->
-  <div id="z-ganch" style="position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:84;pointer-events:none"></div>
-  <div id="p-jig"></div>
-  <div id="z-jig" style="position:absolute;left:172px;top:362px;width:736px;height:776px;z-index:23;pointer-events:none;overflow:hidden"></div>
+  <!-- os clipes do jogo (v0101, gravados headless); os tempos saem do linha.mjs (CLIPES) -->
+  <video id="v-gancho" class="painel" src="midia/n4/gancho.mp4" muted playsinline data-start="0" data-duration="2.5" data-media-start="0" style="left:0;top:0;width:1080px;height:1920px;border-radius:0;z-index:84"></video>
+  <video id="v-snorlax" class="painel" src="midia/n4/snorlax.mp4" muted playsinline data-start="24.63" data-duration="2.85" data-media-start="0" style="left:172px;top:362px;width:736px;height:776px;object-fit:cover"></video>
 
-  <audio id="a-musica" class="clip" src="midia/som/news3-14.wav" data-start="0" data-duration="108" data-media-start="0" data-fade-out="0.4"></audio>
-  <audio id="a-voz" class="clip" src="midia/som/news3-voz.wav" data-start="0" data-duration="108" data-media-start="0"></audio>
+  <audio id="a-musica" class="clip" src="midia/som/news4-14.wav" data-start="0" data-duration="89.5" data-media-start="0" data-fade-out="0.4"></audio>
+  <audio id="a-voz" class="clip" src="midia/som/news4-voz.wav" data-start="0" data-duration="89.5" data-media-start="0"></audio>
 
   <script>
     const { div, ator, anim, quadro, flash, estouro, telaFinal, piscada, quadra, treme, torcida, torcidaPulo, torcidaAnim } = C;
-    const { M, FALAS, BLOCOS, BEATS, FIM, CARTELAS, VARRIDAS, DT, SAIDA, COMEMORA } = window.LINHA;
+    const { M, FALAS, BLOCOS, BEATS, FIM, VARRIDAS, DT, SAIDA } = window.LINHA;
+    const VAR = window.__hyperframes?.getVariables?.() ?? {};
+    const LINGUA = (VAR.lingua || new URLSearchParams(location.search).get('lingua') || 'pt') === 'en' ? 'en' : 'pt';
+    const EN = LINGUA === 'en';
+    document.documentElement.lang = EN ? 'en' : 'pt-BR';
+    if (EN) document.getElementById('plantao').textContent = 'BREAKING';
     // a vinheta de abertura: o Miguel escolhe entre A, B e C (a A é o padrão só por ser a primeira; ?vinheta=b troca)
     const VINHETA = new URLSearchParams(location.search).get('vinheta') ?? 'c';
     // ?capa=1: o quadro da capa (o gancho com a manchete grande no recorte 3:4 do perfil; a manchete de cima sai)
@@ -515,22 +495,19 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     const F = Object.fromEntries(FALAS.map((f) => [f.id, f]));
     const tl = gsap.timeline({ paused: true });
     const $ = (id) => document.getElementById(id);
-    // v3: o Slowpoke ainda comemorando no telão (midia/n3/slowq/NNNN.png), os quadros carregados antes
-    const NSLOW = 30;
-    window.__slow = Array.from({ length: NSLOW }, (_, k) => Object.assign(new Image(), { src: `midia/n3/slowq/${String(k).padStart(4, '0')}.png` }));
     /** Quando aparece a 1ª letra de `trecho` na fala (o mesmo letra() do linha.mjs). */
     const letra = (f, trecho) => {
       for (const p of f.paginas) if (p.texto.includes(trecho)) return p.chars[Array.from(p.texto.slice(0, p.texto.indexOf(trecho))).length];
       throw new Error(`"${trecho}" não está na fala ${f.id}`);
     };
     const ver = (els, t, on = true) => tl.set(els, { autoAlpha: on ? 1 : 0 }, t);
-    const CENAS = ['#vin', '#banc', '#rota', '#esc', '#fundo', '#fim'];
+    const CENAS = ['#vin', '#banc', '#rota', '#fundo', '#fim'];
     // v9, nada teleporta: as trocas de cena e de painel são juntadas aqui e resolvidas no fim (resolveTrocas), em ordem de
     // tempo. A cena nova entra por cima num fade de 0,25 s (e um leve recuo da câmera); a que sai some depois. Corte
     // `seco` só onde a varrida da cartinha cobre a tela.
     const TROCAS = [];
     const corta = (ids, t, { seco = false } = {}) => TROCAS.push({ t, on: [ids ?? []].flat(), seco });
-    const PAINEIS = ['#m-vt', '#m-sec', '#p-cal', '#p-snor'];
+    const PAINEIS = ['#m-vt'];
     const TROCAS_P = [];
     const paineis = (t, ...on) => TROCAS_P.push({ t, on });
     function resolveTrocas() {
@@ -680,7 +657,7 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       tl.set(sp, { opacity: 1 }, t);
       tl.fromTo('#manchete', { x: 1100 }, { x: 0, duration: 0.32, ease: 'power3.out', immediateRender: false }, t + 0.04);
     };
-    for (const b of BLOCOS) if (b.manchete && b.nome !== 'escalada') mancheteNova(b.manchete, b.s, b.nome === 'gancho');
+    for (const b of BLOCOS) if (b.manchete) mancheteNova(b.manchete[EN ? 1 : 0], b.s, b.nome === 'gancho');
     // v11: no gancho a manchete é maior (a barra mais alta) e volta ao normal na vinheta
     tl.set('#manchete', { height: 118 }, 0);
     tl.set('#manchete', { height: 100 }, M.vinheta);
@@ -695,17 +672,17 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     // v3: a manchete fica no bloco inteiro (os VTs do bloco são o assunto dela) e sai no 1º beat limpo (o Ditto, o VT do
     // caso); não volta no mesmo bloco, pra nunca entrar junto com uma fala
     BLOCOS.forEach((b, k) => {
-      if (!b.manchete || b.nome === 'escalada') return;
+      if (!b.manchete) return;
       const fim = BLOCOS[k + 1]?.s ?? FIM;
       const limpa = BEATS.find((x) => x.limpa && x.s >= b.s && x.s < fim);
       fade('#manchete', b.s, limpa ? limpa.s : fim);
     });
-    for (const [a, z] of [[M.abertura, M.escalada], [M.plantao, M.final]]) fade('#bug', a, z);
+    fade('#bug', M.abertura, M.final);
 
     const CAIXA = $('caixa');
     const RET = $('retrato');
     // v10: sem a tarja GC; o cargo do repórter e do convidado vai na aba de nome da caixa
-    const NOMES = { raichu: 'RAICHU', machoke: 'MACHOKE', meowth: 'MEOWTH · REPÓRTER', todos: 'TODOS' };
+    const NOMES = { raichu: 'RAICHU', machoke: 'MACHOKE', meowth: EN ? 'MEOWTH · REPORTER' : 'MEOWTH · REPÓRTER', pikachu: 'PIKACHU', todos: EN ? 'EVERYONE' : 'TODOS' };
     const ROSTO = {};
     const rosto = (r) => {
       if (ROSTO[r]) return ROSTO[r];
@@ -742,8 +719,10 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       if (!ant || ant.z < troca - 0.01) abre([RET, CAIXA], troca);
       if (!prox || prox.a - 0.1 > f.z + 0.01) fecha([RET, CAIXA], f.z);
       tl.set('#nome', { textContent: NOMES[f.quem] }, troca);
-      for (const [t, r] of f.rostos) mostraRosto(/^67/.test(r) && t >= M.gorroM ? `${r}-g` : r, t === f.a ? troca : t);
-      f.paginas.forEach((p, n) => {
+      for (const [t, r] of f.rostos) mostraRosto(/^67/.test(r) ? `${r}-g` : r, t === f.a ? troca : t); // o Machoke está de gorro desde o #3
+      f.paginas.forEach((p0, n) => {
+        // EN: o texto e os instantes de cada letra da página EN, na mesma janela da página PT (linha.mjs)
+        const p = EN ? { ...p0, texto: p0.en.texto, chars: p0.en.chars, fim: p0.en.fim } : p0;
         const tx = div(CAIXA, 'txt');
         let html = '';
         const ts = [];
@@ -775,7 +754,7 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       tl.to('#varre', { x: -2700, duration: 0.26, ease: 'power2.in' }, t);
     }
     gsap.set('#pan', { transformOrigin: '540px 330px', y: 50 }); // v11: os painéis descem junto com a caixa
-    const VIDEOS = ['#v-gancho', '#v-menu', '#v-secreta', ...COMEMORA.map(([n]) => `#v-${n}`), '#v-slow', '#v-jig'];
+    const VIDEOS = ['#v-gancho', '#v-snorlax'];
     tl.set(VIDEOS, { opacity: 0 }, 0);
     const empurra = (t, d = 3, k = 1.04, alvos = '#pan') => tl.fromTo(alvos, { scale: 1 }, { scale: k, duration: d, ease: 'sine.out', immediateRender: false }, t);
     /** Quem fala: um pulinho só no começo da fala e um balanço leve do corpo (a partir do pé) enquanto a caixa digita. */
@@ -820,14 +799,6 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     paineis(0);
     tl.set('#v-gancho', { opacity: 1 }, 0);
     tl.set('#v-gancho', { opacity: 0 }, M.vinheta);
-    // v3: o rival dorme (os Z subindo do Ekans rabiscado)
-    for (let t = 0.5, k = 0; t < M.vinheta - 0.5; t += 0.45, k++) {
-      const z = div($('z-ganch'), 'zz', 'font-size:84px;-webkit-text-stroke-width:14px');
-      z.textContent = 'Z';
-      tl.fromTo(z, { x: 830 + (k % 2) * 20, y: 780, opacity: 0, scale: 0.5 }, { keyframes: [{ x: 870 + (k % 2) * 30, y: 700, opacity: 1, scale: 1, duration: 0.4, ease: 'sine.out' }, { x: 930, y: 610, opacity: 0, scale: 1.2, duration: 0.4, ease: 'sine.in' }], immediateRender: false }, t);
-    }
-    tl.set('#z-ganch', { autoAlpha: 0 }, M.vinheta);
-
     // ===================== 2–4,5 · VINHETA DE ABERTURA (v10: 3 alternativas, o Miguel escolhe) =====================
     // A: a bola de pixel do jogo (a do ensureBallTexture, 18 x 18) grande, girando quadro a quadro, com linhas de luz em
     //    pixel; o logo monta embaixo dela.
@@ -1049,38 +1020,52 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     // ===================== v2 · o gorro de Natal (o do jogo: src/ui/ambientes/gorro-pixel.ts da v010) =====================
     // matriz de pixels na escala do sprite (1 pixel do gorro = 1 pixel do sprite), paleta Gen 1/2, contorno de 1 px; a
     // ponta cai pra direita, o espelho pra esquerda; a última linha é a base da aba, que encosta na cabeça
-    const GORRO_COR = { K: '#1a1020', H: '#f0505a', R: '#d6283c', r: '#8c162c', W: '#f6f6fa', w: '#b8c2d6' };
-    const GORRO = ['.........KKK.', '........KWWwK', '......KKKwwK.', '....KKHRrKK..', '...KHRRRrK...', '..KHRRRRRrK..', '.KHRRRRRRRrK.', 'KWWWWWWWWWWWK', 'KwwwwwwwwwwwK', '.KKKKKKKKKKK.'];
-    const gorroSvg = (flip) => {
+    // ---------- o gorro do jogo (src/ui/ambientes/gorro-pixel.ts da v0101; o chapeu() do Vestiário ep. 3), que segue a
+    // cabeça quadro a quadro pelas âncoras e deslocamentos do jogo (midia/gorro.js). Folhas variantes ('67t', '67td', '25d')
+    // usam o gorro da espécie (o número do id) ----------
+    const GCOR = { K: '#1a1020', H: '#f0505a', R: '#d6283c', r: '#8c162c', W: '#f6f6fa', w: '#b8c2d6' };
+    const GORROS = {
+      longo: ['.........KKK.', '........KWWwK', '......KKKwwK.', '....KKHRrKK..', '...KHRRRrK...', '..KHRRRRRrK..', '.KHRRRRRRRrK.', 'KWWWWWWWWWWWK', 'KwwwwwwwwwwwK', '.KKKKKKKKKKK.'],
+      curto: ['......KKK.', '.....KWWwK', '....KKwwK.', '..KKHRrK..', '.KHRRRRrK.', 'KWWWWWWWWK', 'KwwwwwwwwK', '.KKKKKKKK.'],
+      grande: ['............KKK.', '...........KWWwK', '.........KKKWwwK', '.......KKHRKwwK.', '......KHRRrrKK..', '.....KHRRRRrK...', '....KHRRRRRRrK..', '...KHRRRRRRRrK..', '..KHRRRRRRRRRrK.', 'KWWWWWWWWWWWWWWK', 'KWWWWWWWWWWWWWwK', 'KwwwwwwwwwwwwwwK', '.KKKKKKKKKKKKKK.'],
+    };
+    const AX = { longo: 6, curto: 4, grande: 7 };
+    const gradeSvg = (linhas, cores) => {
       let r = '';
-      GORRO.forEach((l, y) => [...(flip ? [...l].reverse().join('') : l)].forEach((c, x) => { if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${GORRO_COR[c]}"/>`; }));
-      return `<svg viewBox="0 0 13 10" width="100%" height="100%" shape-rendering="crispEdges" style="display:block">${r}</svg>`;
+      linhas.forEach((l, y) => [...l].forEach((c, x) => { if (cores[c]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${cores[c]}"/>`; }));
+      return `<svg viewBox="0 0 ${linhas[0].length} ${linhas.length}" width="100%" height="100%" shape-rendering="crispEdges" style="display:block">${r}</svg>`;
     };
-    /** v3: a cabeça quadro a quadro (gorro-quadros.mjs → midia/gorro-quadros.js): [coluna do meio da aba, linha da base]
-     *  em px do quadro, por espécie, animação, direção e quadro. O gorro anda no mesmo tl.set que troca o quadro (anim). */
-    const cabeca = (id, nome, dir, i) => {
-      const Q = window.GORRO_Q[String(id).replace('t', '')];
-      const L = Q[nome]?.[dir] ?? Q.Idle[dir] ?? Q.Idle[0];
-      return L[i] ?? L[0];
-    };
-    /** Põe o gorro em `a`: um só, que segue a cabeça em cada quadro de cada anim()/quadro() desse ator (o espelho é o
-     *  scaleX: o desenho espelhado é o mesmo, linha a linha ao contrário). */
+    const base = (id) => String(id).match(/^\d+/)[0];
+    /** O gorro em `a`: oco, veste a cabeça (a aba na testa, no ponto da âncora do jogo). Chamar antes das animações do ator. */
     const chapeu = (a) => {
+      const an = window.GORRO_A[base(a.id)];
+      const g = GORROS[an.t];
       const s = a.escala;
-      const el = div(a.corpo, 'gorro', `position:absolute;left:0;top:0;width:${13 * s}px;height:${10 * s}px;z-index:3`);
-      el.innerHTML = gorroSvg(false);
-      gsap.set(el, { transformOrigin: '50% 50%' });
+      const el = div(a.corpo, 'gorro', `position:absolute;left:0;top:0;width:${g[0].length * s}px;height:${g.length * s}px;z-index:3`);
+      el.innerHTML = `<div class="gorro-in" style="width:100%;height:100%;transform:scaleX(var(--fx, 1))">${gradeSvg(g, GCOR)}</div>`;
       a.segue = {
         el,
-        pos: (id, nome, dir, i, flip) => {
-          const n = SPR[id].anims[nome] && window.GORRO_Q[String(id).replace('t', '')][nome] ? nome : 'Idle';
-          const A = SPR[id].anims[n];
-          const [hx0, hy] = cabeca(id, n, dir, n === nome ? i : 0);
-          const hx = flip ? A.w - 1 - hx0 : hx0;
-          const fl = (dir !== 0 && dir < 4) !== flip;
-          return { x: (-A.w / 2 + hx - 6) * s, y: (-A.pe * A.h + hy - 9) * s, scaleX: fl ? -1 : 1 };
+        pos: (id0, nome, dir, i) => {
+          const id = base(id0);
+          const temQ = window.GORRO_Q[id][nome];
+          const d = nome === 'Pose' && dir !== 4 ? 0 : dir;
+          const I = SPR[id].anims.Idle;
+          const A = SPR[id].anims[nome];
+          const Q = temQ ?? window.GORRO_Q[id].Idle;
+          const o = Q[d] ?? Q[0];
+          const flip = d === 0 ? !!an.f : d === 4 ? !an.f : d < 4;
+          const ax = flip ? g[0].length - 1 - AX[an.t] : AX[an.t];
+          let [hx, hy] = an.p[d] ?? an.p[0];
+          let k = (i % (o.length / 2)) * 2;
+          if (!temQ) {
+            hx += Math.round((A.w - I.w) / 2);
+            hy += Math.round(A.pe * A.h - I.pe * I.h);
+            k = 0;
+          }
+          return { x: (-A.w / 2 + hx - ax + o[k]) * s, y: (-A.pe * A.h + hy - (g.length - 1) + o[k + 1]) * s, '--fx': flip ? -1 : 1 };
         },
       };
+      return el;
     };
     chapeu(MA);
     anim(tl, MS, 'Idle', 0, 0, FIM);
@@ -1119,7 +1104,7 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     tl.fromTo(MA.el, { scaleY: 1 }, { scaleY: 1.014, duration: 0.9, ease: 'sine.inOut', repeat: Math.floor(FIM / 0.9), yoyo: true, immediateRender: false }, 0);
     for (const f of FALAS) if (f.quem === 'raichu') fala(RA, f);
     for (const f of FALAS) if (f.quem === 'machoke') fala(MA, f);
-    const telas = ['#t-marca', '#t-meo', '#t-ver', '#t-mus', '#t-menu', '#t-gorro', '#t-slow'];
+    const telas = ['#t-marca', '#t-meo', '#t-ver', '#t-natal', '#t-snor', '#t-desafio', '#t-disfarce', '#t-ditto', '#t-duelo', '#t-clube'];
     let telaAtual = null;
     /** A tela do telão troca em crossfade (a nova cresce de 0,9 com um respiro). */
     const telao = (id, t) => {
@@ -1143,12 +1128,6 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     tl.set('#ots', { opacity: 0 }, 0);
     /** O estúdio a partir de t: o plano, o telão e o empurrão até o fim do trecho. */
     const NOTA = (c) => `<svg viewBox="0 0 12 14" shape-rendering="crispEdges"><path d="M4 1h7v3H6v7H5v1H4v1H1v-1H0v-3h1V8h3z" fill="#0e1430"/><path d="M5 2h5v1H5zM5 3h1v6H5zM2 9h2v1h1v1H4v1H2v-1H1v-1h1z" fill="${c}"/></svg>`;
-    $('t-mus').innerHTML = ['#ffcb05', '#e8423f', '#8fd3ff'].map((c) => `<i>${NOTA(c)}</i>`).join('');
-    const ESTRELA_SVG = '<svg viewBox="0 0 40 40"><path d="M20 2l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="#ffcb05" stroke="#0e1430" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 9l3 7" stroke="#fff3a0" stroke-width="3" stroke-linecap="round"/></svg>';
-    const FLOCO_SVG = '<svg viewBox="0 0 40 40"><g stroke="#0e1430" stroke-width="8" stroke-linecap="round"><path d="M20 3v34M5 11.5l30 17M5 28.5l30-17"/></g><g stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M20 3v34M5 11.5l30 17M5 28.5l30-17M15 6l5 4 5-4M15 34l5-4 5 4"/></g></svg>';
-    const CANETA = '<svg viewBox="0 0 10 36" width="40" height="144" shape-rendering="crispEdges"><path d="M2 0h6v26H2z" fill="#0e1430"/><path d="M3 1h4v24H3z" fill="#ff6fae"/><path d="M3 1h1v24H3z" fill="#ffc2e2"/><path d="M2 26h6v3H7v3H6v3H4v-3H3v-3H2z" fill="#0e1430"/><path d="M3 27h4v2H3z" fill="#f4f1e6"/></svg>';
-    $('dias').innerHTML = [['07', 'SEGUNDA', ESTRELA_SVG, 'DESAFIO<br>DE NATAL', ''], ['24', 'QUINTA', FLOCO_SVG, 'COPA<br>DE NATAL', ' gelo'], ['25', 'SEXTA', FLOCO_SVG, 'COPA<br>DE NATAL', ' gelo']]
-      .map(([d, w, ic, txt, cls]) => `<div class="dia"><div class="gira"><div class="f"><span>${d}</span><small>${w}</small></div><div class="v${cls}">${ic}<b>${txt}</b></div></div></div>`).join('');
     const estudio = (t, nome, tela, d, segue = false) => {
       corta('#banc', t);
       paineis(t);
@@ -1202,13 +1181,13 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       return f;
     };
     // v3: o festão que o Ditto pendura no telão (torto até o fim; as luzes dele só entram no pisca-pisca no ditto4)
-    const LUZ_D = [[], []];
-    const FD = festao(CAM, 150, 318, 780, 12, LUZ_D);
+    const FD = festao(CAM, 150, 318, 780, 12); // o festão do telão (o Ditto pendurou no #3; agora reto e aceso)
     // na bancada, dos dois lados do logo do programa (o logo fica livre)
     festao(CAM, -560, MESA + 34, 1056);
     festao(CAM, 816, MESA + 34, 624);
     // v3: sem neve na parede do estúdio (dentro do estúdio ela ficava estranha); na vinheta e na tela final, por cima, discreta
     neve($('vin'), 16, M.vinheta, M.abertura + SAIDA, 1080, 1920, 0, 5);
+    void FD;
     neve($('fim'), 16, M.final - 0.1, FIM, 1080, 1920, 0, 5);
     festao($('mesa-fim'), 0, 34, 840, 35);
 
@@ -1260,433 +1239,194 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       neve(i, 7, 0, FIM, 180, 104, 0, 2);
     }
 
-    // ===================== ABERTURA: a dupla (sem gorro: o Machoke só ganha o dele no PLANTÃO) e o selo 0.10.0 no telão =====================
+    // ===================== News #4 · as cenas (roteiro-v1) =====================
+    PLANOS.TRIO = [1.0, 640, 1080, 540, 1180, 1.02]; // o "Temos que chutar!": o Raichu, o Ditto e o Machoke de verdade
+    SPR['67td'] = { ...SPR[67], folha: 'midia/sp/67-terno-ditto.png' }; // o Machoke com os olhinhos do Ditto (Idle 0 de frente)
+    SPR['25d'] = { ...SPR[25], folha: 'midia/sp/25-ditto.png' }; // o Pikachu disfarçado (Idle 0 de frente)
+    /** Troca a imagem de `sel` pelos quadros `pasta/NNNN.jpg` (0..n-1) a 30 qps a partir de t (o último fica). */
+    const sequencia = (sel, pasta, n, t) => {
+      for (let k = 0; k < n; k++) tl.set(sel, { attr: { src: `midia/n4/${pasta}/${String(k).padStart(4, '0')}.jpg` } }, t + k / 30);
+    };
+    /** Um VT do jogo na moldura grande (o estúdio desfocado atrás): `id` = o <video>, de t até z. */
+    const vt = (id, t, z) => {
+      corta('#fundo', t);
+      paineis(t, '#m-vt');
+      entra('#m-vt', t, 0.95);
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: SAIDA, ease: 'power2.out', immediateRender: false }, t);
+      tl.to(id, { opacity: 0, duration: 0.12, ease: 'power2.in' }, z);
+    };
+    /** O gelatina do Ditto (o BOING), no `el` (escala a partir do pé). */
+    const gelatina = (el, t, k = 1) => tl.fromTo(el, { scaleX: 1, scaleY: 1 }, { keyframes: { scaleX: [1, 1 + 0.3 * k, 1 - 0.15 * k, 1 + 0.1 * k, 1 - 0.04 * k, 1], scaleY: [1, 1 - 0.28 * k, 1 + 0.22 * k, 1 - 0.08 * k, 1 + 0.04 * k, 1] }, duration: 0.6, ease: 'power1.out', immediateRender: false }, t);
+    const ROXO = 'brightness(1.8) drop-shadow(0px 0px 14px rgb(164 92 255 / 100%))';
+    const LIMPO = 'brightness(1) drop-shadow(0px 0px 0px rgb(164 92 255 / 0%))';
+
+    // ===================== ABERTURA: a dupla e o selo 0.10.1 no telão =====================
     estudio(M.abertura, 'RAICHU', '#t-marca', F.f2.s - M.abertura);
     faisca(CAM, RX - 80, 900, F.f1.a + 0.1);
     faisca(CAM, RX + 90, 900, F.f1.a + 0.18);
     plano(F.f2.s, 'MACHOKE', F.f3.s - F.f2.s, true);
-    plano(F.f3.s, 'ABERTO', M.escalada - F.f3.s, true);
-    telao('#t-ver', M.ver - 0.05);
-    estouro(tl, CAM, 540, 610, M.ver + 0.05, { tam: 380, dur: 0.35 });
+    plano(F.f3.s, 'ABERTO', M.ditto1 - F.f3.s, true);
+    telao('#t-ver', F.f3.s);
+    // ditto1 · a câmera chega no Machoke; ele pisca e, por um instante, os olhos são os pontinhos do Ditto
+    plano(M.ditto1, 'CLOSE_M', M.natal - M.ditto1, true);
+    quadro(tl, MA, 'Idle', 0, 0, M.d1pisca, { id: '67td' });
+    quadro(tl, MA, 'Idle', 0, 0, M.d1volta);
 
-    // ===================== ESCALADA (HOJE NO SOCCERMON NEWS): 4 cartelas de 1,5 s =====================
-    {
-      const ESC = M.escalada;
-      const ESC_FIM = M.plantao;
-      corta('#esc', ESC, { seco: true });
-      paineis(ESC);
-      tl.fromTo('#raios-esc', { rotation: 0 }, { rotation: 40, duration: ESC_FIM - ESC, ease: 'none', immediateRender: false }, ESC);
-      tl.fromTo('#ex1', { x: -1400 }, { x: 0, duration: 0.3, ease: 'power3.out', immediateRender: false }, ESC);
-      tl.fromTo('#ex2', { x: 1400 }, { x: 0, duration: 0.3, ease: 'power3.out', immediateRender: false }, ESC + 0.06);
-      tl.fromTo('#hoje', { y: -260 }, { y: 0, duration: 0.3, ease: 'back.out(1.8)', immediateRender: false }, ESC);
-      ['#c1', '#c2', '#c3', '#c4'].forEach((c, i) => {
-        const t = CARTELAS[i];
-        tl.set(c, { opacity: 1 }, t);
-        tl.fromTo(c, { x: 1100, rotation: 4 }, { x: 0, rotation: 0, duration: 0.26, ease: 'back.out(1.4)', immediateRender: false }, t);
-        tl.fromTo(`${c} .img > img`, { scale: 1 }, { scale: 1.08, duration: 1.0, ease: 'sine.out', immediateRender: false }, t);
-        if (i < 3) {
-          tl.to(c, { x: -1100, rotation: -4, duration: 0.22, ease: 'power2.in' }, CARTELAS[i + 1] - 0.18);
-          tl.set(c, { opacity: 0 }, CARTELAS[i + 1] + 0.04);
-        }
-      });
-      neve($('c1-img'), 8, CARTELAS[0], CARTELAS[1] + 0.1, 580, 500);
-      tl.to(['#c4', '#hoje'], { opacity: 0, duration: 0.2, ease: 'power2.in' }, ESC_FIM - 0.2);
-    }
+    // ===================== EVENTO DE NATAL: o draft no telão, o VT do Snorlax de gorro =====================
+    // bDraft · a câmera chega no telão: o pacote do draft abre e a carta do meio sai de Natal (o jogo)
+    estudio(M.natal, 'TELAO', '#t-natal', F.f4.s - M.natal);
+    sequencia('#natal-img', 'natal', 42, M.natalSai);
+    estudio(F.f4.s, 'RAICHU', '#t-natal', M.bGorro - F.f4.s);
+    // bGorro · o VT: o Snorlax de gorro chuta, faz o gol e comemora dormindo de gorro
+    vt('#v-snorlax', M.bGorro, F.f5.s);
+    estudio(F.f5.s, 'MACHOKE', '#t-snor', M.desafio - F.f5.s);
 
-    // ===================== PLANTÃO: o Natal no jogo; o Machoke volta de gorro; o título de gelo =====================
-    /** Um VT do jogo na moldura grande (o estúdio desfocado atrás): `id` = o <video>, de t até z. */
-    const vt = (id, t, z, nova = false) => {
-      if (nova) {
-        corta('#fundo', t);
-        paineis(t, '#m-vt');
-        entra('#m-vt', t, 0.95);
+    // ===================== DESAFIO DE NATAL: a barra subindo no telão =====================
+    estudio(M.desafio, 'TELAO', '#t-desafio', F.f6.s - M.desafio);
+    sequencia('#desafio-img', 'desafio', 45, M.desafio + 0.05);
+    estudio(F.f6.s, 'RAICHU', '#t-desafio', F.f7.s - F.f6.s);
+    plano(F.f7.s, 'MACHOKE', M.caso - F.f7.s, true);
+
+    // ===================== O CASO DO PIKACHU SUSPEITO: ao vivo da Loja =====================
+    const SACOLA = '<svg viewBox="0 0 40 40"><g stroke="#0e1430" stroke-width="4" stroke-linejoin="round"><path d="M14 14 V10 a6 6 0 0 1 12 0 V14" fill="none"/><path d="M7 14 H33 L31 35 H9 Z" fill="#e8423f"/></g></svg>';
+    /** A Loja do Time Ultimate (a da edição especial): a parede roxa, duas prateleiras de pacotes, a placa e o balcão. */
+    const loja = (pai) => {
+      div(pai, 'loja-p');
+      div(pai, 'placa-loja').innerHTML = SACOLA;
+      for (const [y, xs] of [[560, [60, 230, 400, 680, 850]], [860, [140, 310, 760, 930]]]) {
+        const p = div(pai, 'prat', `left:20px;top:${y}px;width:1040px`);
+        p.innerHTML = xs.map((x, k) => `<img src="midia/news/cartas/pack.png" alt="" style="left:${x - 20}px;transform:rotate(${[-4, 3, -2, 5, -3][k % 5]}deg)" />`).join('');
       }
-      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: nova ? SAIDA : 0.12, ease: 'power2.out', immediateRender: false }, t);
-      tl.to(id, { opacity: 0, duration: 0.12, ease: 'power2.in' }, z);
+      div(pai, 'balcao');
     };
-    // v3 · bMenu: o VT do menu nevando, sem caixa; f4 com a cena parada (o telão no menu)
-    vt('#v-menu', M.bMenu, F.f4.s, true);
-    estudio(F.f4.s, 'RAICHU', '#t-menu', M.bGorro - F.f4.s);
-    // bGorro · a varrida passa: o telão já está no Estádio com o capitão de gorro; o Machoke ainda sem o dele
-    estudio(M.gorro, 'MACHOKE', '#t-gorro', M.ditto2 - M.gorro);
-    // v4: no "inclusive eu!" o gorro cai do alto na cabeça do Machoke (e fica até o fim)
-    tl.set(MA.segue.el, { autoAlpha: 0 }, 0);
-    tl.set(MA.segue.el, { autoAlpha: 1 }, M.gorroM);
-    tl.fromTo(MA.segue.el.firstChild, { y: -260, rotation: -25 }, { y: 0, rotation: 0, duration: 0.3, ease: 'bounce.out', immediateRender: false }, M.gorroM);
-    tl.to(MA.corpo, { keyframes: { scaleX: [1, 1.08, 1], scaleY: [1, 1.1, 1], y: [0, -14, 0] }, duration: 0.42, ease: 'sine.inOut' }, M.gorroM + 0.28);
-    faisca(CAM, MX - 90, 760, M.gorroM + 0.3, 1.1);
-    faisca(CAM, MX + 100, 730, M.gorroM + 0.4, 0.9);
-    // ditto2 · a câmera sobe pro telão: o festão torto
-    estudio(M.ditto2, 'TELAO', '#t-gorro', M.bRua - M.ditto2, true);
-
-    // ===================== AO VIVO: a quadra, o Meowth e as sinergias secretas =====================
-    // beat bRua: o telão chia e abre na quadra com o Meowth acenando
-    estudio(M.bRua, 'TELAO', '#t-meo', M.aovivo - M.bRua, true);
-    tl.fromTo('#chiado', { opacity: 1, backgroundPositionY: 0 }, { backgroundPositionY: 120, duration: 0.4, ease: 'steps(6)', immediateRender: false }, M.bRua + 0.05);
-    tl.to('#chiado', { opacity: 0, duration: 0.15, ease: 'power2.in' }, M.bRua + 0.42);
-    tl.set('#chiado', { opacity: 0 }, 0);
-    const TVM = $('tv-meo');
-    quadra(TVM, 'madeira', { K: 95, gy: 420 });
-    gsap.set(TVM, { scale: 0.62, x: 368 - 540 * 0.62, y: 340 - 1130 * 0.62 });
-    const MT = ator(TVM, 52, { escala: 17, z: 20, x: 540, y: 1130, sombra: false });
-    anim(tl, MT, 'Idle', 0, 0, M.bRua + 0.5);
-    anim(tl, MT, 'Pose', 0, M.bRua + 0.5, M.bRua + 1.1, { loop: false });
-    anim(tl, MT, 'Idle', 0, M.bRua + 1.1, FIM);
-    microfone(MT);
-    // a quadra em tela cheia: a arquibancada com uma fileira de torcida, os holofotes parados e o Meowth de microfone
     const RC = $('rota-cam');
-    const MRX = 660;
-    const MRY = 1200;
-    quadra(RC, 'madeira', { K: 80, gy: 770 });
-    div(RC, 'arquib');
-    const fila = window.TORCIDA.filter((_, i) => i % 2).map((id, i) => ator(RC, id, { escala: 5, z: 4, sombra: false, x: 30 + (i + 0.5) * 146 + 60, y: 660 }));
-    torcidaAnim(tl, fila, 'Idle', 0, FIM, { dir: 0 });
-    [[-40, 20], [800, -20]].forEach(([x, r]) => gsap.set(div(RC, 'holo-r', `left:${x}px`), { rotation: r }));
-    for (const x of [20, 976]) div(RC, 'lampada', `left:${x}px`);
-    neve(RC, 18, M.bRua, M.comemora + SAIDA, 1080, 1920, 0, 9);
-    const MR = ator(RC, 52, { escala: 19, z: 20, x: MRX, y: MRY });
+    loja(RC);
+    const MRX = 720;
+    const PKX = 360;
+    const CHAO = 1200;
+    const MR = ator(RC, 52, { escala: 19, z: 20, x: MRX, y: CHAO });
     microfone(MR, 1.12);
-    anim(tl, MR, 'Idle', 0, 0, FIM);
-    gsap.set(RC, { transformOrigin: `${MRX}px ${MRY}px` });
-    // f7 · a tela dividida: o Raichu no estúdio à esquerda, o Meowth na quadra à direita (a quadra 110 px pra direita)
-    corta(['#banc', '#rota'], M.aovivo);
-    paineis(M.aovivo);
-    plano(M.aovivo, 'CLOSE_R', F.f8.s - M.aovivo);
-    telao('#t-marca', M.aovivo);
-    tl.set('#rota', { clipPath: 'inset(0px 0px 0px 540px)' }, M.aovivo);
-    tl.fromTo(RC, { x: 110, scale: 1 }, { x: 110, scale: 1, duration: 0.01, immediateRender: false }, M.aovivo);
-    tl.fromTo('#divide', { autoAlpha: 1, scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: 'power3.out', immediateRender: false }, M.aovivo);
-    anim(tl, MR, 'Pose', 0, letra(F.f7, 'Meowth'), letra(F.f7, 'Meowth') + 0.6, { loop: false });
-    anim(tl, MR, 'Idle', 0, letra(F.f7, 'Meowth') + 0.6, F.f8.s);
-    // f8 · a quadra abre em tela cheia
+    // o Pikachu de gorro, parado demais: o quadro 0 do Idle, sem respirar, com os olhinhos de ponto
+    const PK = ator(RC, '25d', { escala: 17, z: 20, x: PKX, y: CHAO });
+    chapeu(PK);
+    quadro(tl, PK, 'Idle', 0, 0, 0);
+    // o Ditto (a mesma pose, o mesmo gorro), que aparece no toque
+    const DI = ator(RC, 132, { escala: 15, z: 21, x: PKX, y: CHAO });
+    chapeu(DI);
+    quadro(tl, DI, 'Idle', 0, 0, 0);
+    tl.set(DI.el, { autoAlpha: 0 }, 0);
+    gsap.set(RC, { transformOrigin: '0px 0px' });
+    /** A câmera da Loja: o ponto (fx, fy) da Loja no ponto (sx, sy) da tela, na escala s. */
+    const lojaCam = (t, s, fx, fy, sx = 540, sy = 1150) => tl.set(RC, { scale: s, x: sx - s * fx, y: sy - s * fy }, t);
+    // o Meowth: de frente pra câmera, vira pro Pikachu na pergunta e na espera; olha pra câmera; vai lá e toca
+    const pergunta = F.f9.paginas[2].ini - 0.1; // "Pikachu, alguma palavra pros fãs?"
+    anim(tl, MR, 'Idle', 0, 0, pergunta);
+    {
+      anim(tl, MR, 'Idle', 6, pergunta, M.olha);
+      anim(tl, MR, 'Idle', 0, M.olha, M.bToca);
+      tl.to(MR.corpo, { keyframes: { y: [0, -14, 0] }, duration: 0.25, ease: 'sine.inOut' }, M.olha + 0.05);
+      const gota = div(MR.corpo, 'gota');
+      tl.fromTo(gota, { x: 130, y: -470, opacity: 0, scale: 1.3 }, { y: -440, opacity: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, M.olha + 0.3);
+      tl.to(gota, { y: -380, opacity: 0, duration: 0.3, ease: 'power2.in' }, M.bToca - 0.05);
+      // bToca: um passo até o Pikachu e o toque (o Attack de lado)
+      anim(tl, MR, 'Walk', 6, M.bToca, M.toca - 0.08);
+      tl.to(MR.el, { x: PKX + 230, duration: M.toca - 0.08 - M.bToca, ease: 'power1.inOut' }, M.bToca);
+      anim(tl, MR, 'Attack', 6, M.toca - 0.08, M.toca + 0.35, { loop: false });
+      anim(tl, MR, 'Idle', 6, M.toca + 0.35, M.boing);
+      // o BOING: o Meowth pula pra trás, assustado, e fica de frente
+      anim(tl, MR, 'Hurt', 6, M.boing, M.boing + 0.35, { loop: false });
+      tl.to(MR.el, { x: MRX, duration: 0.3, ease: 'power2.out' }, M.boing);
+      anim(tl, MR, 'Idle', 0, M.boing + 0.35, FIM);
+    }
+    // o disfarce derrete em roxo (o ditto-melt do jogo: brilho roxo, cinza-roxo, encolhe) e o Ditto sobe (ditto-in)
+    gsap.set([PK.corpo, DI.corpo], { transformOrigin: '0px 0px' });
+    // (o filtro troca de uma vez, sem interpolar o hue-rotate: no meio do caminho o amarelo passava por verde)
+    tl.set(PK.corpo, { filter: ROXO }, M.derrete);
+    tl.set(PK.corpo, { filter: 'grayscale(1) sepia(1) hue-rotate(220deg) saturate(4) drop-shadow(0px 0px 10px rgb(164 92 255 / 100%))' }, M.derrete + 0.12);
+    tl.to(PK.corpo, { scaleY: 0.35, scaleX: 1.25, opacity: 0, duration: 0.35, ease: 'power2.in' }, M.derrete + 0.12);
+    tl.set(DI.el, { autoAlpha: 1 }, M.derrete + 0.2);
+    tl.set(DI.corpo, { filter: 'brightness(1.3) drop-shadow(0px 0px 16px rgb(164 92 255 / 100%))' }, M.derrete + 0.2);
+    tl.set(DI.corpo, { filter: 'none' }, M.derrete + 0.6);
+    tl.fromTo(DI.corpo, { scale: 0.3 }, { scale: 1, duration: 0.45, ease: 'back.out(2.2)', immediateRender: false }, M.derrete + 0.2);
+    gelatina(DI.corpo, M.boing, 1);
+    // f8 · a tela dividida: o Raichu no estúdio à esquerda, a Loja à direita (a Loja 110 px pra direita)
+    corta(['#banc', '#rota'], M.caso);
+    paineis(M.caso);
+    plano(M.caso, 'CLOSE_R', M.cheia - M.caso);
+    telao('#t-marca', M.caso);
+    tl.set('#rota', { clipPath: 'inset(0px 0px 0px 540px)' }, M.caso);
+    lojaCam(M.caso, 1, 540 - 110 - 30, 1150);
+    tl.fromTo('#divide', { autoAlpha: 1, scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: 'power3.out', immediateRender: false }, M.caso);
+    // bCheia · a Loja em tela cheia (os dois no quadro)
     corta('#rota', M.cheia);
     tl.to('#rota', { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.35, ease: 'power3.inOut' }, M.cheia);
-    tl.to(RC, { x: 0, duration: 0.35, ease: 'power3.inOut' }, M.cheia);
     tl.to('#divide', { autoAlpha: 0, duration: 0.2 }, M.cheia);
-    tl.fromTo(RC, { scale: 1 }, { scale: 1.035, duration: F.f10.s - M.cheia - 0.4, ease: 'sine.out', immediateRender: false }, M.cheia + 0.4);
-    for (const f of [F.f8, F.f9, F.f11]) pulinho(MR, f.a - 0.05, 22);
-    anim(tl, MR, 'Pose', 0, F.f8.a, F.f8.a + 0.6, { loop: false });
-    anim(tl, MR, 'Idle', 0, F.f8.a + 0.6, FIM);
-    faisca(RC, MRX - 120, MRY - 380, letra(F.f8, '27') + 0.05, 1.1);
-    faisca(RC, MRX + 110, MRY - 420, letra(F.f8, '27') + 0.15, 0.9);
-    // f9 · a sinergia secreta se revelando em quadra (o clipe do jogo na moldura larga, atrás do Meowth: a cópia dele vai
-    // na camada #frente, por cima do clipe, com a mesma câmera e os mesmos quadros)
-    // v2: a moldura só na 2ª página ("A secreta só mostra o nome..."), sem o "QUE DEFESA!" do começo do clipe
-    paineis(M.secreta, '#m-sec');
-    entra('#m-sec', M.secreta, 0.95);
-    {
-      const FC = $('frente-cam');
-      const MF = ator(FC, 52, { escala: 19, z: 20, x: MRX, y: MRY });
-      microfone(MF, 1.12);
-      anim(tl, MF, 'Idle', 0, F.f8.a + 0.6, FIM);
-      pulinho(MF, F.f9.a - 0.05, 22);
-      gsap.set(FC, { transformOrigin: `${MRX}px ${MRY}px` });
-      tl.fromTo(FC, { scale: 1 }, { scale: 1.035, duration: F.f10.s - M.cheia - 0.4, ease: 'sine.out', immediateRender: false }, M.cheia + 0.4);
-      tl.set('#frente', { autoAlpha: 0 }, 0);
-      tl.fromTo('#frente', { autoAlpha: 1 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, M.secreta);
-      tl.to('#frente', { autoAlpha: 0, duration: 0.15, ease: 'power2.in' }, F.f10.s);
-      // o original some enquanto a cópia está na frente (um Meowth só na tela)
-      tl.set(MR.el, { autoAlpha: 0 }, M.secreta);
-      tl.set(MR.el, { autoAlpha: 1 }, F.f10.s + SAIDA);
-    }
-    tl.fromTo('#v-secreta', { opacity: 0 }, { opacity: 1, duration: SAIDA, ease: 'power2.out', immediateRender: false }, M.secreta);
-    tl.to('#v-secreta', { opacity: 0, duration: SAIDA, ease: 'power2.in' }, F.f10.s);
-    // f10 · "E quais são?": o Raichu de perto
-    estudio(F.f10.s, 'CLOSE_R', '#t-meo', F.f11.s - F.f10.s);
-    VIRA[RA.id].push([1, false, F.f10.a + 0.4, F.f10.z - 0.2]);
-    // f11 · "Aí não seria secreta." e o beat bSegredo: a pose e a faísca
-    corta('#rota', F.f11.s);
-    paineis(F.f11.s);
-    tl.fromTo(RC, { scale: 1.035 }, { scale: 1.07, duration: M.comemora - F.f11.s, ease: 'sine.out', immediateRender: false }, F.f11.s);
-    anim(tl, MR, 'Pose', 0, M.bSegredo, M.bSegredo + 0.6, { loop: false });
-    anim(tl, MR, 'Idle', 0, M.bSegredo + 0.6, FIM);
-    faisca(RC, MRX + 60, MRY - 430, M.bSegredo + 0.2, 1.2);
-    tl.to(MR.corpo, { keyframes: { rotation: [0, -6, 0] }, duration: 0.5, ease: 'sine.inOut' }, M.bSegredo + 0.1);
+    tl.to(RC, { x: 0, y: 0, scale: 1, duration: 0.35, ease: 'power3.inOut' }, M.cheia);
+    pulinho(MR, F.f9.a - 0.05, 22);
+    // f10 · "…Pika.": a câmera no Pikachu (corte seco), parado, com os olhinhos
+    lojaCam(F.f10.s, 1.45, PKX, 820, 540, 880);
+    // bOlha · de novo os dois, o Meowth olha pra câmera
+    lojaCam(M.olha, 1, 540, 1150);
+    // f11 · "Raichu… acho que temos um problema.": o Meowth de perto, o Ditto do lado
+    lojaCam(F.f11.s, 1.2, 500, 980, 540, 1060);
+    pulinho(MR, F.f11.a - 0.05, 22);
+    // f12 · de volta na bancada: o Raichu e o disfarce no telão; na 2ª página, o Ditto depois do toque
+    estudio(F.f12.s, 'RAICHU', '#t-disfarce', M.duelo - F.f12.s);
+    telao('#t-ditto', F.f12.paginas[1].ini - 0.1);
 
-    // ===================== COMEMORAÇÕES NOVAS (v3): só mostradas, um VT por vez, sem caixa =====================
-    COMEMORA.forEach(([n], k) => {
-      const b = BEATS.find((x) => x.nome === `c-${n}`);
-      vt(`#v-${n}`, b.s, b.z, k === 0);
-      if (k) tl.fromTo('#m-vt', { scale: 0.97 }, { scale: 1, duration: 0.2, ease: 'back.out(2)', immediateRender: false }, b.s);
-    });
-    // o Slowpoke: o gol e os "..." parados 2 s
-    vt('#v-slow', M.bSlowGol, M.bSlowTelao);
-    tl.fromTo('#m-vt', { scale: 0.97 }, { scale: 1, duration: 0.2, ease: 'back.out(2)', immediateRender: false }, M.bSlowGol);
-    // bSlowTelao · a câmera volta pra bancada e ele ainda está comemorando no telão (os quadros do pulo, em loop)
-    estudio(M.bSlowTelao, 'ABERTO', '#t-slow', M.caso - M.bSlowTelao);
-    for (let k = 0; M.bSlowTelao + k / 15 < M.caso + SAIDA; k++) tl.set('#slow-img', { attr: { src: `midia/n3/slowq/${String(k % NSLOW).padStart(4, '0')}.png` } }, M.bSlowTelao + k / 15);
+    // ===================== DUELO E TIME ULTIMATE: o telão parado em cada fala =====================
+    estudio(M.duelo, 'MACHOKE', '#t-duelo', F.f14.s - M.duelo);
+    estudio(F.f14.s, 'RAICHU', '#t-clube', M.fecha - F.f14.s);
 
-    // ===================== O CASO DA JIGGLYPUFF (v3): a pergunta, o VT limpo, as 2 falas e a tarja só na última =====================
-    estudio(M.caso, 'CLOSE_R', '#t-marca', M.bJig - M.caso, true);
-    vt('#v-jig', M.bJig, M.olhar, true);
-    {
-      // o fim do VT, desenhado: ela de frente, inocente, com a caneta (1 s inteira, nada na frente)
-      const P = $('p-jig');
-      div(P, 'linha-q');
-      const J = ator(P, 39, { escala: 21, z: 5, x: 368, y: 600 });
-      quadro(tl, J, 'Idle', 0, 0, 0);
-      const cn = div(J.corpo, 'caneta', 'z-index:6');
-      cn.innerHTML = CANETA;
-      gsap.set(cn, { x: 150, y: -330, rotation: 24, scale: 1.4, transformOrigin: '20px 140px' });
-      tl.set(P, { opacity: 0 }, 0);
-      tl.set(P, { opacity: 1 }, M.olhar);
-      tl.to(J.corpo, { keyframes: { rotation: [0, -5, -5, 0], y: [0, -10, -10, 0] }, duration: 0.9, ease: 'sine.inOut' }, M.olhar + 0.15);
-      tl.to(cn, { keyframes: { rotation: [24, 8, 24] }, duration: 0.6, ease: 'sine.inOut' }, M.olhar + 0.3);
-      tl.to(P, { opacity: 0, duration: 0.15, ease: 'power2.in' }, F.fEra.s);
-    }
-    tl.set('#p-jig', { opacity: 0 }, 0);
-    // o rival dorme (a canção de ninar): os Z subindo da cabeça do Ekans, do fim da canção até o close
-    {
-      const ZJ = $('z-jig');
-      const de = window.LINHA.VT.dorme ?? M.bJig + 0.8;
-      for (let t = de, k = 0; t < M.olhar - 0.2; t += 0.4, k++) {
-        const z = div(ZJ, 'zz', 'font-size:54px;-webkit-text-stroke-width:10px');
-        z.textContent = 'Z';
-        tl.fromTo(z, { x: 440 + (k % 2) * 16, y: 150, opacity: 0, scale: 0.5 }, { keyframes: [{ x: 470 + (k % 2) * 30, y: 90, opacity: 1, scale: 1, duration: 0.35, ease: 'sine.out' }, { x: 520, y: 30, opacity: 0, scale: 1.2, duration: 0.35, ease: 'sine.in' }], immediateRender: false }, t);
-      }
-    }
-    estudio(F.fEra.s, 'CLOSE_M', '#t-marca', F.fEnc.s - F.fEra.s);
-    estudio(F.fEnc.s, 'ABERTO', '#t-marca', M.vemai - F.fEnc.s, true);
-    tl.set('#z-jig', { autoAlpha: 0 }, M.olhar); // o close fica limpo
-    tl.set('#tarja', { autoAlpha: 0 }, 0);
-    tl.set('#tarja', { autoAlpha: 1 }, M.encerrado);
-    tl.fromTo('#tarja', { scale: 2.2, rotation: -14 }, { scale: 1, rotation: -2, duration: 0.2, ease: 'back.out(2.5)', immediateRender: false }, M.encerrado);
-    treme(tl, '#tarja', M.encerrado + 0.05, 0.4, 0.2);
-    tl.set('#tarja', { autoAlpha: 0 }, M.vemai);
-
-    // ===================== VEM AÍ: o calendário de dezembro e o Snorlax de capitão =====================
-    corta('#fundo', M.vemai, { seco: true });
-    paineis(M.vemai, '#p-cal');
-    empurra(M.vemai, M.bSnor - M.vemai, 1.03);
-    {
-      const dias = [...document.querySelectorAll('#dias .dia')];
-      tl.fromTo('#p-cal .topo', { y: -300 }, { y: 0, duration: 0.3, ease: 'back.out(1.5)', immediateRender: false }, M.vemai);
-      dias.forEach((d, i) => tl.fromTo(d, { y: 600, rotation: 6 }, { y: 0, rotation: 0, duration: 0.3, ease: 'back.out(1.5)', immediateRender: false }, M.vemai + 0.1 + i * 0.08));
-      const vira3 = (d, t) => {
-        tl.fromTo(d.querySelector('.gira'), { rotationY: 0 }, { rotationY: 180, duration: 0.45, ease: 'back.out(1.4)', immediateRender: false }, t);
-        tl.fromTo(d, { scale: 1 }, { keyframes: { scale: [1, 1.12, 1] }, duration: 0.45, ease: 'sine.inOut', immediateRender: false }, t);
-        faisca(d, 130, 60, t + 0.3, 1.1);
-      };
-      vira3(dias[0], M.dia7);
-      tl.to(dias.slice(1), { opacity: 0.45, duration: 0.25 }, M.dia7 + 0.1);
-      tl.to(dias.slice(1), { opacity: 1, duration: 0.15 }, M.bDia24);
-      tl.to(dias[0], { opacity: 0.45, duration: 0.25 }, M.dia24);
-      vira3(dias[1], M.dia24);
-      vira3(dias[2], M.dia24 + 0.15);
-      neve($('p-cal'), 14, M.vemai, M.bSnor + SAIDA, 1080, 1920, 0, 3);
-    }
-    // f19 · o Snorlax de gorro dormindo, com a faixa de capitão; bRonco: ele ronca
-    paineis(M.bSnor, '#p-snor');
-    {
-      const P = $('p-snor');
-      div(P, 'trave'); // v3: dormindo no gol
-      const SN = ator(P, 143, { escala: 17, z: 20, x: 540, y: 1100 });
-      chapeu(SN);
-      // o quadro 0 do Idle (olhos fechados; os outros abrem a boca) e a respiração lenta no corpo
-      quadro(tl, SN, 'Idle', 0, 0, 0);
-      tl.fromTo(SN.corpo, { scaleY: 1 }, { scaleY: 1.03, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: Math.ceil((M.fecha - M.bSnor) / 0.8), immediateRender: false }, M.bSnor);
-      const c = div(SN.corpo, 'faixa-c', 'z-index:5');
-      c.textContent = 'C';
-      gsap.set(c, { x: 150, y: -330, scale: 1.6 });
-      neve(P, 18, M.bSnor, M.fecha + SAIDA, 1080, 1920, 0, 25);
-      // os Z subindo (3 de cada vez), maiores no ronco
-      for (let t = M.bSnor + 0.3, k = 0; t < M.fecha; t += 0.45, k++) {
-        const z = div(P, 'zz', 'z-index:24');
-        z.textContent = 'Z';
-        const g = t >= M.bRonco ? 1.6 : 1;
-        tl.fromTo(z, { x: 690 + (k % 3) * 22, y: 640, opacity: 0, scale: 0.5 * g }, { keyframes: [{ x: 720 + (k % 2) * 60, y: 520, opacity: 1, scale: 1 * g, duration: 0.5, ease: 'sine.out' }, { x: 780, y: 420, opacity: 0, scale: 1.2 * g, duration: 0.5, ease: 'sine.in' }], immediateRender: false }, t);
-      }
-      tl.to(SN.corpo, { keyframes: { scaleX: [1, 1.1, 1], scaleY: [1, 1.08, 1] }, duration: 1.0, ease: 'sine.inOut' }, M.bRonco);
-    }
-
-    // ===================== o boa noite, o Ditto vira a árvore e o "Temos que chutar!" (v3: sem o Meowth e sem a Jigglypuff) =====================
-    estudio(F.f21.s, 'RAICHU', '#t-marca', M.ditto4 - F.f21.s);
+    // ===================== FECHO: o boa noite, o Machoke vira o Ditto e o de verdade chega atrasado =====================
+    estudio(F.f15.s, 'RAICHU', '#t-marca', M.bVira - F.f15.s);
     faisca(CAM, RX - 80, 900, M.boaNoite + 0.2);
     faisca(CAM, RX + 90, 900, M.boaNoite + 0.28);
-    estudio(M.ditto4, 'ABERTO', '#t-marca', F.f22.s - M.ditto4, true);
-    estudio(F.f22.s, 'TODOS', '#t-marca', M.final - F.f22.s);
-    for (const [k, a] of [RA, MA].entries())
-      for (let j = 0; j < 2; j++) tl.to(a.corpo, { keyframes: { y: [0, -26, 0], rotation: [0, k % 2 ? 5 : -5, 0] }, duration: 0.4, ease: 'sine.inOut' }, M.chutar + 0.3 + 0.6 * j + 0.12 * k);
-    DITTO();
-
-
-    // ===================== v3 · o Ditto decorando o estúdio (4 beats sem texto) =====================
-    function DITTO() {
-      const r = (k, i) => (((i + 1) * 7919 * k) % 997) / 997;
-      // a escada, atrás da dupla, no meio (na frente do telão); fica do começo do estúdio até ele virar a árvore
-      const ESC = div(CAM, 'escada');
-      let esc = '<svg viewBox="0 0 30 200" width="120" height="800" shape-rendering="crispEdges" preserveAspectRatio="none">';
-      esc += '<rect x="1" y="0" width="7" height="200" fill="#0e1430"/><rect x="22" y="0" width="7" height="200" fill="#0e1430"/>';
-      for (let y = 12; y < 200; y += 22) esc += `<rect x="3" y="${y - 1}" width="24" height="6" fill="#0e1430"/><rect x="4" y="${y}" width="22" height="4" fill="#c98a4f"/>`;
-      esc += '<rect x="3" y="1" width="3" height="199" fill="#e0a868"/><rect x="24" y="1" width="3" height="199" fill="#e0a868"/></svg>';
-      ESC.innerHTML = esc;
-      // só nos beats do Ditto (entra e sai em 0,2 s): nas falas o telão fica limpo
-      tl.set(ESC, { autoAlpha: 0, rotation: 0 }, 0);
-      for (const [a, z] of [[M.ditto1, M.ditto1 + 1.5], [M.ditto2, M.bRua], [M.ditto4, M.d4arvore]]) {
-        tl.fromTo(ESC, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power2.out', immediateRender: false }, a);
-        if (z !== M.d4arvore) tl.to(ESC, { autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, z - 0.2);
-        else tl.set(ESC, { autoAlpha: 0 }, z);
-      }
-      // o Ditto: filho da escada (balança junto); y = o pé, em px da escada (0 = o topo)
-      const D = ator(ESC, 132, { escala: 8, z: 5, x: 60, y: 720, sombra: false });
-      tl.set(D.el, { autoAlpha: 0 }, 0);
-      const sobe = (t, de, ate, d, passos = 3) => {
-        const ys = Array.from({ length: passos + 1 }, (_, k) => de + ((ate - de) * k) / passos);
-        ys.slice(1).forEach((y, k) => tl.fromTo(D.el, { y: ys[k] }, { y, duration: d / passos, ease: 'back.out(1.6)', immediateRender: false }, t + (k * d) / passos));
-      };
-
-      // ditto1 · sobe com o festão nos braços, a escada balança e ele cai pra fora do quadro (só o BOING)
-      {
-        const t0 = M.ditto1;
-        tl.set(D.el, { autoAlpha: 1, x: 60, y: 720, rotation: 0 }, t0);
-        const fp = div(D.corpo, '', `position:absolute;left:-110px;top:-118px;width:220px;height:48px;z-index:4;background:${FESTAO_URL} 0 0 / 96px 48px repeat-x;image-rendering:pixelated`);
-        for (const [x, c] of [[40, '#e8423f'], [136, '#ffcb05']]) div(fp, '', `position:absolute;left:${x}px;top:40px;width:16px;height:20px;background:${c};border:4px solid #0e1430;border-radius:3px;opacity:0.5`);
-        tl.set(fp, { autoAlpha: 0 }, 0);
-        tl.set(fp, { autoAlpha: 1 }, t0);
-        anim(tl, D, 'Walk', 4, t0, t0 + 0.6);
-        sobe(t0, 720, 260, 0.6);
-        anim(tl, D, 'Idle', 4, t0 + 0.6, t0 + 0.9);
-        tl.to(ESC, { keyframes: { rotation: [0, -4, 5, -7, 11] }, duration: 0.4, ease: 'none' }, t0 + 0.55);
-        anim(tl, D, 'Hurt', 0, t0 + 0.9, t0 + 1.3);
-        tl.to(D.el, { x: 330, y: 980, rotation: 200, duration: 0.38, ease: 'power2.in' }, t0 + 0.9);
-        tl.to(ESC, { rotation: 0, duration: 0.55, ease: 'elastic.out(1, 0.4)' }, t0 + 0.95);
-        tl.set(D.el, { autoAlpha: 0, rotation: 0 }, t0 + 1.3);
-        tl.set(fp, { autoAlpha: 0 }, t0 + 1.3);
-      }
-
-      // ditto2 · o festão já pendurado, torto (desde a varrida do gorro); acende e pisca fora de ritmo, uma lâmpada
-      // estoura e o Ditto, lá no alto da escada, dá um joinha
-      const LD = [...LUZ_D[0], ...LUZ_D[1]].sort((a, b) => a.offsetLeft - b.offsetLeft);
-      const QUEIMA = 3;
-      {
-        const t0 = M.ditto2;
-        gsap.set(FD, { transformOrigin: '0px 0px' });
-        tl.set(FD, { autoAlpha: 0, rotation: 0, y: 0 }, 0);
-        tl.set(FD, { autoAlpha: 1, rotation: 8, y: -40 }, M.gorro); // todo torto: a ponta direita bem mais baixa
-        tl.set(LD, { opacity: 0.25 }, 0);
-        // fora de ritmo: cada lâmpada acende e apaga nos seus instantes (posições fixas, sem sorteio)
-        LD.forEach((l, i) => {
-          for (let k = 0, t = t0 + 0.08 + r(3, i) * 0.12; t < t0 + 1.35; k++, t += 0.07 + r(5, i * 7 + k) * 0.22) tl.set(l, { opacity: k % 2 ? 0.25 : 1 }, t);
-        });
-        tl.set(D.el, { autoAlpha: 1, x: 60, y: 250, rotation: 0 }, t0);
-        quadro(tl, D, 'Idle', 0, 0, t0);
-        // a lâmpada estoura
-        const lq = LD[QUEIMA];
-        tl.set(lq, { opacity: 1, background: '#2b3045', boxShadow: 'none' }, M.d2pop);
-        estouro(tl, FD, lq.offsetLeft + 12, 50, M.d2pop, { tam: 90, dur: 0.25, cor: '#fff6c8' });
-        treme(tl, FD, M.d2pop, 0.4, 0.25);
-        // o joinha (desenhado em pixel, do lado dele)
-        const JOINHA = ['...KK.....', '..KWWK....', '..KWWK....', '.KKWWKKKK.', 'KWWWWWWWWK', 'KWWWWWWWK.', 'KWWWWWWWWK', 'KWWWWWWWK.', '.KKKKKKKK.'];
-        const jn = div(D.corpo, 'joinha');
-        jn.innerHTML = pix(JOINHA, { K: '#0e1430', W: '#d8a6f0' }, 9);
-        gsap.set(jn, { x: 70, y: -200, transformOrigin: '45px 80px' });
-        tl.set(jn, { autoAlpha: 0 }, 0);
-        tl.set(jn, { autoAlpha: 1 }, t0 + 0.95);
-        tl.fromTo(jn, { scale: 0.2, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.25, ease: 'back.out(2.5)', immediateRender: false }, t0 + 0.95);
-        tl.to(D.corpo, { keyframes: { y: [0, -18, 0] }, duration: 0.3, ease: 'sine.inOut' }, t0 + 0.95);
-        tl.set([jn, D.el], { autoAlpha: 0 }, M.bRua);
-        // depois: as luzes paradas (metade acesa, a queimada apagada), pra não mexer atrás das falas
-        LD.forEach((l, i) => i !== QUEIMA && tl.set(l, { opacity: i % 2 ? 0.25 : 1 }, t0 + 1.4));
-      }
-
-      // ditto3 · passa na frente da câmera com uma estrela enorme, procurando onde pôr (e não acha)
-      {
-        const t0 = M.ditto3;
-        const D3 = ator(CAM, 132, { escala: 22, z: 60, x: -320, y: 1440, sombra: false });
-        const est = div(D3.corpo, '', 'position:absolute;left:-230px;top:-900px;width:460px;height:460px;z-index:4');
-        est.innerHTML = ESTRELA_SVG.replace('<svg ', '<svg width="100%" height="100%" ');
-        tl.set(D3.el, { autoAlpha: 0 }, 0);
-        tl.set(D3.el, { autoAlpha: 1 }, t0);
-        tl.set(D3.el, { autoAlpha: 0 }, t0 + 1.5);
-        anim(tl, D3, 'Walk', 2, t0, t0 + 0.5);
-        tl.fromTo(D3.el, { x: -320 }, { x: 430, duration: 0.5, ease: 'power1.out', immediateRender: false }, t0);
-        anim(tl, D3, 'Idle', 2, t0 + 0.5, t0 + 0.7);
-        anim(tl, D3, 'Idle', 6, t0 + 0.7, t0 + 0.9);
-        anim(tl, D3, 'Idle', 2, t0 + 0.9, t0 + 1.0);
-        anim(tl, D3, 'Walk', 2, t0 + 1.0, t0 + 1.5);
-        tl.to(D3.el, { x: 1500, duration: 0.5, ease: 'power1.in' }, t0 + 1.0);
-        tl.fromTo(est, { rotation: -6 }, { keyframes: { rotation: [6, -8, 8, -5, 4] }, duration: 1.5, ease: 'none', immediateRender: false }, t0);
-      }
-
-      // ditto4 · sobe mais uma vez, desiste, desce... e vira a árvore de Natal com a cara dele; as luzes acendem certinho
-      {
-        const t0 = M.ditto4;
-        tl.set(D.el, { autoAlpha: 1, x: 60, y: 720, rotation: 0 }, t0);
-        anim(tl, D, 'Walk', 4, t0, t0 + 0.5);
-        sobe(t0, 720, 420, 0.5, 2);
-        anim(tl, D, 'Idle', 4, t0 + 0.5, t0 + 0.65);
-        anim(tl, D, 'Idle', 0, t0 + 0.65, t0 + 0.9);
-        tl.to(D.corpo, { keyframes: { scaleX: [1, 1.12, 1], scaleY: [1, 0.82, 1] }, duration: 0.3, ease: 'sine.inOut' }, t0 + 0.6); // o suspiro
-        anim(tl, D, 'Walk', 0, t0 + 0.9, t0 + 1.3);
-        sobe(t0 + 0.9, 420, 640, 0.4, 2);
-        anim(tl, D, 'Idle', 0, t0 + 1.3, M.d4arvore);
-        tl.to(D.corpo, { scaleX: 1.25, scaleY: 0.75, duration: 0.2, ease: 'sine.inOut' }, t0 + 1.32);
-        tl.fromTo(D.spr, { filter: 'brightness(1)' }, { filter: 'brightness(4)', duration: 0.3, ease: 'power1.in', immediateRender: false }, t0 + 1.38);
-        tl.to(D.corpo, { scaleX: 0.7, scaleY: 1.9, duration: 0.14, ease: 'power2.in' }, M.d4arvore - 0.14);
-        tl.set(D.el, { autoAlpha: 0 }, M.d4arvore);
-        // a árvore (a do teaser de Natal): copa em dente de serra, a estrela, as bolinhas e a cara do Ditto
-        const ARV = (() => {
-          const W = 25;
-          const g = Array.from({ length: 32 }, () => Array(W).fill('.'));
-          const set = (x, y, c) => { if (y >= 0 && y < g.length && x >= 0 && x < W) g[y][x] = c; };
-          [[12, 1], [11, 2], [12, 2], [13, 2], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [14, 3], [15, 3], [10, 4], [11, 4], [12, 4], [13, 4], [14, 4], [10, 5], [11, 5], [13, 5], [14, 5]].forEach(([x, y]) => set(x, y, 'Y'));
-          const HW = [1, 2, 3, 4, 3, 4, 5, 6, 7, 6, 7, 8, 9, 9, 8, 9, 10, 11, 11, 11];
-          HW.forEach((hw, k) => {
-            const y = 6 + k;
-            for (let x = 12 - hw; x <= 12 + hw; x++) set(x, y, (x - (12 - hw) < 2 || y % 4 === 1) && x < 12 ? 'L' : x > 12 + hw - 2 ? 'g' : 'G');
-          });
-          for (let y = 26; y <= 27; y++) for (let x = 11; x <= 13; x++) set(x, y, 'T');
-          for (let y = 28; y <= 30; y++) for (let x = 8 + (y - 28); x <= 16 - (y - 28); x++) set(x, y, y === 28 ? 'p' : 'P');
-          for (const [x, y] of [[9, 13], [10, 13], [9, 14], [10, 14], [14, 13], [15, 13], [14, 14], [15, 14]]) set(x, y, 'E');
-          for (const [x, y] of [[7, 16], [17, 16], [8, 17], [9, 17], [10, 17], [11, 17], [12, 17], [13, 17], [14, 17], [15, 17], [16, 17]]) set(x, y, 'E');
-          const b1 = [[12, 8, 'R'], [16, 12, 'B'], [5, 21, 'R'], [16, 22, 'B'], [8, 24, 'R'], [19, 25, 'R'], [8, 12, 'R']];
-          const b2 = [[11, 10, 'O'], [6, 19, 'O'], [18, 20, 'O'], [12, 22, 'O'], [3, 24, 'O'], [21, 23, 'O'], [14, 19, 'O']];
-          const o = g.map((l) => [...l]);
-          for (let y = 0; y < g.length; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy]?.[x + dx] && g[y + dy][x + dx] !== '.')) o[y][x] = 'K';
-          return { linhas: o.map((l) => l.join('')), b1, b2, W, H: g.length };
-        })();
-        const grade = (linhas, cores) => {
-          let q = '';
-          linhas.forEach((l, y) => [...l].forEach((c, x) => { if (cores[c]) q += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${cores[c]}"/>`; }));
-          return q;
-        };
-        const ACOR = { K: '#10301c', G: '#3fa34d', g: '#2a7a3a', L: '#6fd06a', T: '#7a4a2a', P: '#e8423f', p: '#ff9a8a', Y: '#ffcb05', E: '#1a1020' };
-        const AS = 13;
-        const arv = div(CAM, '', 'position:absolute;left:0;top:0;width:0;height:0;z-index:15');
-        gsap.set(arv, { x: 540, y: 1066 });
-        const arvC = div(arv, '', `position:absolute;left:${(-ARV.W * AS) / 2}px;top:${-ARV.H * AS}px;width:${ARV.W * AS}px;height:${ARV.H * AS}px;transform-origin:50% 100%;opacity:0`);
-        const bolas = (lista, cores) => lista.map(([x, y, c]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="${cores[c]}"/>`).join('');
-        arvC.innerHTML = `<svg viewBox="0 0 ${ARV.W} ${ARV.H}" width="100%" height="100%" shape-rendering="crispEdges" style="position:absolute;inset:0">${grade(ARV.linhas, ACOR)}
-<g class="b1a">${bolas(ARV.b1, { R: '#e8423f', B: '#3a7bd5' })}</g><g class="b1b" opacity="0">${bolas(ARV.b1, { R: '#ff9a8a', B: '#9ad0ff' })}</g>
-<g class="b2a">${bolas(ARV.b2, { O: '#ffcb05' })}</g><g class="b2b" opacity="0">${bolas(ARV.b2, { O: '#fff6c0' })}</g>
-<g class="est" opacity="0">${grade(ARV.linhas.map((l) => l.replace(/[^Y]/g, '.')), { Y: '#fff6c0' })}</g></svg>`;
-        tl.set(arvC, { opacity: 0 }, 0);
-        tl.set(arvC, { opacity: 1 }, M.d4arvore);
-        tl.fromTo(arvC, { scaleX: 0.5, scaleY: 1.6 }, { scaleX: 1, scaleY: 1, duration: 0.5, ease: 'elastic.out(1, 0.35)', immediateRender: false }, M.d4arvore);
-        estouro(tl, arv, 0, -220, M.d4arvore, { tam: 300, cor: '#ffcb05' });
-        flash(tl, M.d4arvore, 0.6, 0.3);
-        // as luzes tortas acendem certinho: o festão endireita e acende inteiro (a queimada volta)
-        tl.to(FD, { rotation: 0, y: 0, duration: 0.25, ease: 'back.out(2)' }, M.d4luzes);
-        tl.set(LD[QUEIMA], { background: LUZ_COR[QUEIMA % 4], boxShadow: `0 0 14px 4px ${LUZ_COR[QUEIMA % 4]}` }, M.d4luzes);
-        LD.forEach((l, i) => tl.set(l, { opacity: 1 }, M.d4luzes + 0.03 * i));
-        for (let t = M.d4luzes, k = 0; t < FIM; t += 0.5, k++) {
-          tl.set(arvC.querySelector('.b1b'), { attr: { opacity: k % 2 ? 0 : 1 } }, t);
-          tl.set(arvC.querySelector('.b2b'), { attr: { opacity: k % 2 ? 1 : 0 } }, t);
-          tl.set(arvC.querySelector('.est'), { attr: { opacity: k % 2 ? 0 : 1 } }, t);
-        }
-        // BOING: balança como gelatina
-        tl.fromTo(arvC, { scaleX: 1, scaleY: 1 }, { keyframes: { scaleX: [1.3, 0.85, 1.1, 0.96, 1], scaleY: [0.72, 1.22, 0.92, 1.04, 1] }, duration: 0.6, ease: 'power1.out', immediateRender: false }, M.d4boing);
-        // no "Temos que chutar!" a árvore pula junto
-        for (let j = 0; j < 2; j++) tl.to(arvC, { keyframes: { scaleX: [1, 1.12, 0.95, 1], scaleY: [1, 0.88, 1.08, 1] }, duration: 0.4, ease: 'sine.inOut' }, M.chutar + 0.36 + 0.6 * j);
-      }
+    estudio(M.bVira, 'TRIO', '#t-marca', F.f16.s - M.bVira, true);
+    // o aceno (o Machoke não tem a Pose: balança o corpo e dá um pulinho)
+    tl.to(MA.corpo, { keyframes: { rotation: [0, -7, 7, -7, 7, 0], y: [0, -10, 0, -10, 0, 0] }, duration: 0.6, ease: 'sine.inOut' }, M.aceno);
+    // vira o Ditto: um clarão roxo, achata e, no lugar, o Ditto de gorro (BOING)
+    tl.fromTo(MA.spr, { filter: LIMPO }, { filter: ROXO, duration: 0.15, ease: 'power2.in', immediateRender: false }, M.vira - 0.15);
+    tl.to(MA.corpo, { scaleX: 1.25, scaleY: 0.6, duration: 0.15, ease: 'power2.in' }, M.vira - 0.15);
+    tl.set(MA.el, { autoAlpha: 0 }, M.vira);
+    const DM = naMesa(CAM, 132, MX, 15, 20);
+    chapeu(DM);
+    quadro(tl, DM, 'Idle', 0, 0, 0);
+    tl.set(DM.el, { autoAlpha: 0 }, 0);
+    tl.set(DM.el, { autoAlpha: 1 }, M.vira);
+    gsap.set(DM.corpo, { transformOrigin: '0px 0px' });
+    tl.set(DM.corpo, { filter: 'brightness(1.3) drop-shadow(0px 0px 16px rgb(164 92 255 / 100%))' }, M.vira);
+    tl.set(DM.corpo, { filter: 'none' }, M.vira + 0.35);
+    tl.fromTo(DM.corpo, { scale: 0.5 }, { scale: 1, duration: 0.35, ease: 'back.out(2.5)', immediateRender: false }, M.vira);
+    gelatina(DM.corpo, M.vira + 0.3, 1);
+    estouro(tl, CAM, MX, 860, M.vira, { tam: 260, cor: '#a45cff' });
+    // o Machoke de verdade entra correndo pela direita, de gorro torto, e para do lado da bancada
+    const MV = naMesa(CAM, '67t', 1290, 15, 22);
+    const gTorto = chapeu(MV);
+    gsap.set(gTorto, { transformOrigin: '50% 100%', rotation: -16 });
+    tl.set(MV.el, { autoAlpha: 0 }, 0);
+    tl.set(MV.el, { autoAlpha: 1 }, M.corre);
+    anim(tl, MV, 'Walk', 6, M.corre, M.chega, { vel: 1.8 });
+    tl.fromTo(MV.el, { x: 1290 }, { x: 930, duration: M.chega - M.corre, ease: 'power1.out', immediateRender: false }, M.corre);
+    quadro(tl, MV, 'Idle', 6, 0, M.chega);
+    quadro(tl, MV, 'Idle', 0, 0, M.chega + 0.3);
+    tl.to(MV.corpo, { keyframes: { scaleY: [1, 0.92, 1, 0.94, 1], scaleX: [1, 1.05, 1, 1.04, 1] }, duration: 0.6, ease: 'sine.inOut' }, M.chega); // ofegante
+    {
+      const g = div(MV.corpo, 'gota');
+      tl.fromTo(g, { x: 150, y: -560, opacity: 0, scale: 1.2 }, { y: -530, opacity: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, M.chega + 0.15);
+      tl.to(g, { y: -470, opacity: 0, duration: 0.3, ease: 'power2.in' }, F.f16.s - 0.1);
     }
+    // f16 · "Temos que chutar!": os três pulam juntos
+    plano(F.f16.s, 'TRIO', M.final - F.f16.s, true);
+    for (const [k, a] of [RA, DM, MV].entries())
+      for (let j = 0; j < 2; j++) tl.to(a.corpo, { keyframes: { y: [0, -26, 0], rotation: [0, k % 2 ? 5 : -5, 0] }, duration: 0.4, ease: 'sine.inOut' }, M.chutar + 0.3 + 0.6 * j + 0.12 * k);
 
-    // ===================== TELA FINAL: o logo, 0.10.0 · JÁ NO AR, soccermon.com e a turma acenando =====================
+    // ===================== TELA FINAL: o logo, 0.10.1 · JÁ NO AR, soccermon.com e a turma acenando =====================
     {
       const t0 = M.final;
       const FC = $('fim-cena');
       telaFinal($('fim'));
-      $('tag').textContent = '0.10.0 · JÁ NO AR';
+      $('tag').textContent = EN ? '0.10.1 · OUT NOW' : '0.10.1 · JÁ NO AR';
       gsap.set('#tag', { fontSize: 58 });
       corta('#fim', t0);
       tl.fromTo('#raios-fim', { rotation: 0 }, { rotation: 20, duration: FIM - t0, ease: 'none', immediateRender: false }, t0);
@@ -1699,21 +1439,23 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
       tl.fromTo('#mesa-fim', { y: 200, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power3.out', immediateRender: false }, t0 + 0.05);
       const MESA_F = 1240;
       const turma = [
-        ator(FC, 52, { escala: 9, z: 20, x: 260, y: 1225, sombra: false }),
-        naMesa(FC, '26t', 470, 9, 28, MESA_F),
-        naMesa(FC, '67t', 720, 10, 22, MESA_F),
+        ator(FC, 52, { escala: 9, z: 20, x: 230, y: 1225, sombra: false }),
+        naMesa(FC, '26t', 420, 9, 28, MESA_F),
+        naMesa(FC, 132, 610, 10, 20, MESA_F),
+        naMesa(FC, '67t', 800, 10, 22, MESA_F),
       ];
       chapeu(turma[2]);
+      chapeu(turma[3]);
       turma.forEach((x, k) => {
-        if (k === 2) quadro(tl, x, 'Idle', 0, 0, 0);
+        if (k >= 2) quadro(tl, x, 'Idle', 0, 0, 0);
         else anim(tl, x, 'Idle', 0, 0, FIM);
         tl.fromTo(x.el, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: 'power2.out', immediateRender: false }, t0 + 0.12 + k * 0.06);
         tl.fromTo(x.corpo, { y: 90 }, { y: 0, duration: 0.3, ease: 'back.out(1.8)', immediateRender: false }, t0 + 0.12 + k * 0.06);
         for (let t = t0 + 0.7 + k * 0.08; t < FIM - 0.1; t += 0.5)
           tl.to(x.corpo, { keyframes: [{ y: -34, rotation: k % 2 ? 6 : -6, duration: 0.18, ease: 'power2.out' }, { y: 0, rotation: 0, duration: 0.18, ease: 'power2.in' }] }, t);
       });
-      faisca(FC, 470, 1050, t0 + 1.5, 1.1);
-      faisca(FC, 720, 1030, t0 + 1.9, 0.9);
+      faisca(FC, 420, 1050, t0 + 1.5, 1.1);
+      faisca(FC, 800, 1030, t0 + 1.9, 0.9);
     }
 
     // o VIRA (quem escuta olha pro parceiro) só se resolve aqui: os beats acima empurraram viradas novas
@@ -1723,15 +1465,14 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     // câmeras das cenas e dos painéis (o clipe do jogo vai junto com o #pan, pra não sair da moldura). Vai na propriedade
     // CSS `translate`, separada do transform que os planos e os empurrões já animam; a caixa, a manchete e o retrato ficam firmes
     const BALANCO = [[-8, -6], [8, -2], [5, 6], [-7, 3]];
-    for (const [alvos, k] of [[['#cam', '#rota-cam', '#frente-cam', '#esc .cartela', '#hoje', '#fim-cena'], 1], [['#pan', ...VIDEOS.slice(1), '#p-jig', '#z-jig'], 1.2]]) {
+    for (const [alvos, k] of [[['#cam', '#rota-cam', '#fim-cena'], 1], [['#pan', ...VIDEOS.slice(1)], 1.2]]) {
       const kf = [...BALANCO.slice(1), BALANCO[0]].map(([x, y]) => ({ translate: `${x * k}px ${y * k}px`, duration: 0.6, ease: 'none' }));
       tl.fromTo(alvos, { translate: `${BALANCO[0][0] * k}px ${BALANCO[0][1] * k}px` }, { keyframes: kf, ease: 'none', repeat: Math.ceil(FIM / 2.4), immediateRender: false }, 0);
     }
-    // as luzinhas piscam em 2 grupos, alternando a cada 0,5 s (as do festão do Ditto só depois que ele vira a árvore)
+    // as luzinhas piscam em 2 grupos, alternando a cada 0,5 s
     for (let t = 0, k = 0; t < FIM; t += 0.5, k++) {
-      const dd = t >= M.d4luzes + 0.25;
-      tl.set(dd ? [...LUZES[k % 2], ...LUZ_D[k % 2]] : LUZES[k % 2], { opacity: 1 }, t);
-      tl.set(dd ? [...LUZES[(k + 1) % 2], ...LUZ_D[(k + 1) % 2]] : LUZES[(k + 1) % 2], { opacity: 0.3 }, t);
+      tl.set(LUZES[k % 2], { opacity: 1 }, t);
+      tl.set(LUZES[(k + 1) % 2], { opacity: 0.3 }, t);
     }
     resolveTrocas();
     resolveRostos();
