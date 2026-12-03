@@ -1,0 +1,390 @@
+<!doctype html>
+<!--
+  Teaser "Amanhã começa o Evento de Natal" (9:16, 12 s, sem fala; post de dom 06/12 19h, Instagram BR/EN e TikTok BR).
+  Roteiro v1 aprovado (~/Vídeos/soccermon-postar/teaser-0612/roteiro-v1.md), quatro tempos, uma coisa por vez:
+    1. o vestiário de Natal (o do Vestiário ep. 3: armários, festão com luzinhas, guirlandas, meias, a arvorezinha), neve
+       caindo; embaixo da árvore, um presente vermelho com laço que treme na batida;
+    2. o papel rasga e sobe a carta de Natal do Pikachu de gorro (a carta do jogo: PokeCard2 da galeria ?cards=1#natal
+       da 0.10.1, tirada pelo carta.mjs) e a faixa de luz passa nela;
+    3. a câmera chega na carta e os olhos do Pikachu viram os pontinhos do Ditto (o dittoEyes do DittoMask.tsx, o Ditto
+       disfarçado no pacote da 0.10.1): BOING;
+    4. o letreiro AMANHÃ / EVENTO DE NATAL / 07/12 às 18h e o soccermon.com, com o logo de gorro (o do logo-hits.css).
+  Língua: variável `lingua` (pt | en) do HyperFrames; na prévia, ?lingua=en.
+  Tempos em tempos.js (o mesmo arquivo do trilha.mjs).
+  midia/ (fora do git): Galmuri11-Bold.woff2, logo-horizontal.svg (public/assets/ui/logo.svg) e gorro.png
+  (public/assets/ui/gorro.png) da v0101; carta.png, carta-ditto.png e carta.js (carta.mjs); som/menu-natal-treno.mp3
+  (public/music) e som/teaser-14.wav (trilha.mjs).
+  Gerar (de trailer/curtas):
+    URL=http://localhost:<porta do dev da v0101> ../../scripts/pesado.sh node teaser-0612/carta.mjs
+    ../../scripts/pesado.sh node teaser-0612/trilha.mjs
+    ../../scripts/pesado.sh node teaser-0612/previa.mjs <folha.png> [pt|en]
+    ../../scripts/pesado.sh npx hyperframes render teaser-0612 -q high -w 1 --no-browser-gpu --variables '{"lingua":"en"}' -o <saida>.mp4
+    ../../scripts/pesado.sh ./finalizar.sh <render.mp4> <saida-sem-extensao>
+-->
+<html lang="pt-BR" data-composition-variables='[{"id":"lingua","type":"string","label":"Língua (pt ou en)","default":"pt"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>Soccermon · Amanhã é Natal</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="tempos.js"></script>
+<script src="midia/carta.js"></script>
+<script>window.MUSICA = { inicios: [0, 2], swing: 0 }; window.SPR = {};</script>
+<script src="comum.js"></script>
+<style>
+/* o vestiário de Natal (o do Vestiário ep. 3) */
+#vest { background: #24304e; }
+.parede { position: absolute; left: 0; top: 0; width: 1080px; height: 1000px;
+  background-image: linear-gradient(90deg, rgb(0 0 0 / 18%) 2px, transparent 2px), linear-gradient(rgb(0 0 0 / 18%) 2px, transparent 2px), linear-gradient(#1c2640, #34446c);
+  background-size: 90px 90px, 90px 90px, 100% 100%; }
+.armario { position: absolute; top: 390px; width: 150px; height: 630px; box-sizing: border-box; background: #4a6fa5; border: 8px solid #0e1430; border-radius: 6px;
+  background-image: repeating-linear-gradient(#0e1430 0 6px, transparent 6px 22px); background-size: 76px 130px; background-position: 29px 50px; background-repeat: no-repeat; }
+.armario::after { content: ""; position: absolute; right: 18px; top: 290px; width: 14px; height: 64px; background: #c8d0f0; border: 5px solid #0e1430; border-radius: 4px; }
+.piso { position: absolute; left: 0; top: 1000px; width: 1080px; height: 920px;
+  background: repeating-conic-gradient(#3a4560 0 25%, #333d56 0 50%) 0 0 / 120px 120px; box-shadow: inset 0 18px 0 rgb(0 0 0 / 30%); }
+.tapete { position: absolute; left: 70px; top: 1090px; width: 940px; height: 440px; border-radius: 50%; box-sizing: border-box; z-index: 1;
+  background: radial-gradient(ellipse at 50% 50%, #a8323f 0 55%, #8c2a3a 56% 70%, #f6f6fa 71% 74%, #8c2a3a 75%); border: 8px solid #0e1430; }
+.pix { position: absolute; left: 0; top: 0; z-index: 3; }
+.pix svg { display: block; overflow: visible; }
+.fx-solto { position: absolute; left: 0; top: 0; }
+.floco { position: absolute; left: 0; top: 0; }
+#escuro { position: absolute; inset: 0; background: #05081a; opacity: 0; z-index: 2; }
+#raios-c { position: absolute; inset: 0; z-index: 3; opacity: 0; overflow: hidden; }
+#raios-c .raios { top: 47%; }
+#luz { position: absolute; left: 540px; top: 900px; width: 1200px; height: 1200px; margin: -600px 0 0 -600px; border-radius: 50%; z-index: 3; opacity: 0;
+  background: radial-gradient(circle, rgb(255 214 90 / 55%), rgb(255 203 5 / 0%) 62%); }
+/* a carta: (0, 0) do #carta é o meio da carta; a casca balança, o miolo faz o BOING pelo pé */
+#carta { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 25; opacity: 0; }
+#carta .casca, #carta .miolo { position: absolute; }
+#carta img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#carta .sombra-c { position: absolute; inset: 0; border-radius: 6%; box-shadow: 0 30px 60px rgb(0 0 0 / 55%); }
+#carta .faixa { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 85%) 48%, rgb(255 255 255 / 85%) 52%, transparent 62%) no-repeat;
+  background-size: 300% 100%; -webkit-mask: url("midia/carta-pt.png") 0 0 / 100% 100%; mask: url("midia/carta-pt.png") 0 0 / 100% 100%; }
+.brilho { position: absolute; left: 0; top: 0; width: 70px; height: 70px; margin: -35px 0 0 -35px; background: #fff; z-index: 26; opacity: 0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+/* o letreiro e a tela final */
+#fim-bg { position: absolute; inset: 0; z-index: 4; visibility: hidden; background: radial-gradient(circle at 50% 45%, #2a3a7a, #070a18 75%); overflow: hidden; }
+#fim-bg .raios { top: 45%; }
+#fim-tx { position: absolute; inset: 0; z-index: 30; visibility: hidden; }
+#fim-tx .txt { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; opacity: 0; }
+#logo-c { position: absolute; left: 230px; top: 250px; width: 620px; height: 129px; }
+#logo-c > img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+/* o gorro do logo do jogo (logo-hits.css): aba na quina de cima da carta do "O", meio torto */
+#logo-c > #logo-gorro { left: 10.2%; top: -27%; width: 13%; image-rendering: pixelated; transform-origin: 50% 100%; rotate: -8deg; }
+#amanha { line-height: 1; color: #fff; -webkit-text-stroke: 20px #0e1430; paint-order: stroke fill; text-shadow: 0 14px 0 #0e1430; letter-spacing: 6px; }
+#evento span { display: inline-block; padding: 22px 40px 14px; background: #e8423f; color: #fff; border-radius: 18px; letter-spacing: 3px;
+  box-shadow: 0 0 0 7px #0e1430, 0 12px 0 7px rgb(0 0 0 / 35%); transform: rotate(-2deg); }
+#data { line-height: 1; color: #ffcb05; -webkit-text-stroke: 20px #0e1430; paint-order: stroke fill; text-shadow: 0 14px 0 #0e1430; letter-spacing: 4px; }
+#fuso { font-size: 50px; color: #d4ebff; letter-spacing: 2px; }
+#site { font-size: 64px; color: #fff; letter-spacing: 3px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="12">
+  <div id="cena" class="clip" data-start="0" data-duration="12">
+    <div id="vest" class="camada"><div id="cam" class="camada"><div class="parede"></div><div class="piso"></div><div class="tapete"></div></div></div>
+    <div id="escuro"></div>
+    <div id="raios-c"><div class="raios" id="raios-carta"></div></div>
+    <div id="luz"></div>
+    <div id="fim-bg"><div class="raios" id="raios-fim"></div></div>
+    <div id="neve" class="camada" style="z-index:20;overflow:hidden"></div>
+    <div id="carta"><div class="casca"><div class="miolo"><div class="sombra-c"></div><img id="c-pk" alt="" /><img id="c-dt" alt="" style="opacity:0" /><div class="faixa"></div></div></div></div>
+    <div id="fim-tx">
+      <div id="logo-c"><img src="midia/logo-horizontal.svg" alt="" /><img id="logo-gorro" src="midia/gorro.png" alt="" /></div>
+      <div class="txt" id="amanha"></div>
+      <div class="txt" id="evento"><span></span></div>
+      <div class="txt" id="data"></div>
+      <div class="txt" id="fuso"></div>
+      <div class="txt" id="site">soccermon.com</div>
+    </div>
+  </div>
+  <div class="flash" id="flash"></div>
+  <audio id="a-trilha" class="clip" src="midia/som/teaser-14.wav" data-start="0" data-duration="12" data-media-start="0"></audio>
+
+  <script>
+    const { div, estouro, flash, treme } = C;
+    const T = window.TEMPOS;
+    const { B } = T;
+    const FIM = T.fim;
+    const VAR = window.__hyperframes?.getVariables?.() ?? {};
+    const LINGUA = (VAR.lingua || new URLSearchParams(location.search).get('lingua') || 'pt') === 'en' ? 'en' : 'pt';
+    document.documentElement.lang = LINGUA === 'en' ? 'en' : 'pt-BR';
+    // os textos (o tamanho de cada linha é o que cabe em ~960 px na Galmuri; a previa.mjs avisa se passar)
+    const TX = {
+      pt: { amanha: ['AMANHÃ', 190], evento: ['EVENTO DE NATAL', 66], data: ['07/12 às 18h', 130], fuso: '' },
+      en: { amanha: ['TOMORROW', 150], evento: ['CHRISTMAS EVENT', 66], data: ['12/7 at 6 PM', 130], fuso: '(Brasília)' },
+    }[LINGUA];
+    const $ = (id) => document.getElementById(id);
+    // a carta do jogo na língua do vídeo (carta.mjs)
+    $('c-pk').src = `midia/carta-${LINGUA}.png`;
+    $('c-dt').src = `midia/carta-${LINGUA}-ditto.png`;
+    const tl = gsap.timeline({ paused: true });
+    const K = '#0e1430';
+
+    // ===================== pixel art (as funções do Vestiário ep. 3) =====================
+    function desenho(pai, rects, E, z = 3) {
+      const x0 = Math.min(...rects.map((r) => r[0]));
+      const y0 = Math.min(...rects.map((r) => r[1]));
+      const x1 = Math.max(...rects.map((r) => r[0] + r[2]));
+      const y1 = Math.max(...rects.map((r) => r[1] + r[3]));
+      const d = div(pai, 'pix', `z-index:${z}`);
+      d.innerHTML = `<svg style="position:absolute;left:${x0 * E}px;top:${y0 * E}px" width="${(x1 - x0) * E}" height="${(y1 - y0) * E}" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" shape-rendering="crispEdges">`
+        + `${rects.map((r) => `<rect x="${r[0]}" y="${r[1]}" width="${r[2] + 0.02}" height="${r[3] + 0.02}" fill="${r[4]}"/>`).join('')}</svg>`;
+      return d;
+    }
+    const arte = (linhas, cores) => linhas.flatMap((l, y) => [...l].map((c, x) => (cores[c] ? [x, y, 1, 1, cores[c]] : null)).filter(Boolean));
+    const peca = (pai, linhas, pal, e, x, y, z) => {
+      const el = desenho(pai, arte(linhas, pal), e, z);
+      gsap.set(el, { x, y });
+      return el;
+    };
+    const borda = (g) => g.map((l, y) => [...l].map((c, x) => (c === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => (g[y + dy]?.[x + dx] ?? '.') !== '.') ? 'K' : c)).join(''));
+    const svgUrl = (linhas, pal, e) => {
+      let r = '';
+      linhas.forEach((l, j) => [...l].forEach((c, i) => { if (c !== '.') r += `<rect x="${i}" y="${j}" width="1" height="1" fill="${pal[c]}"/>`; }));
+      return `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${linhas[0].length * e}" height="${linhas.length * e}" viewBox="0 0 ${linhas[0].length} ${linhas.length}" shape-rendering="crispEdges">${r}</svg>`)}")`;
+    };
+
+    // ---------- o Natal do vestiário (festão com luzinhas, guirlanda, meias, presentes, a arvorezinha) ----------
+    const FESTAO = ['K..........K', 'GK........KG', 'LGK......KGL', 'KLGGK..KGGLK', '.KGLGGGGLGK.', '...KKGGKK...'];
+    const FESTAO_URL = svgUrl(FESTAO, { K, G: '#2e8b3a', L: '#58c26b' }, 8);
+    const LUZ_COR = ['#e8423f', '#ffcb05', '#3a7bd5', '#58c26b'];
+    const LUZES = [[], []];
+    const festao = (pai, x, y, w, z = 8, e = 8) => {
+      const f = div(pai, '', `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${6 * e}px;z-index:${z};background:${FESTAO_URL} 0 0 / ${12 * e}px ${6 * e}px repeat-x;image-rendering:pixelated`);
+      for (let k = 0; k * 12 * e + 6 * e < w; k++) {
+        const c = LUZ_COR[k % 4];
+        const l = div(f, '', `position:absolute;left:${k * 12 * e + 5 * e}px;top:${5 * e}px;width:${2 * e}px;height:${2.5 * e}px;background:${c};border:${e / 2}px solid ${K};border-radius:3px;box-shadow:0 0 ${e * 2}px ${e / 2}px ${c}`);
+        LUZES[k % 2].push(l);
+      }
+      return f;
+    };
+    const GUIRLANDA = borda(Array.from({ length: 17 }, (_, y) => Array.from({ length: 17 }, (_, x) => {
+      const d = Math.hypot(x - 8, y - 8);
+      if (y >= 13 && x >= 5 && x <= 11 && (y === 13 || x === 7 || x === 8 || x === 9 || (y === 14 && (x === 6 || x === 10)))) return x === 8 && y === 13 ? 'r' : 'R';
+      if (d < 4.2 || d > 7.6) return '.';
+      if ((x * 7 + y * 3) % 11 === 0) return 'B';
+      return (x + y) % 3 === 0 ? 'L' : d > 6.2 ? 'g' : 'G';
+    }).join('')));
+    const GUIR_PAL = { K, G: '#2e8b3a', g: '#1f6a2c', L: '#58c26b', B: '#e8423f', R: '#e8423f', r: '#ffcb05' };
+    const MEIA = ['KWWWWWK.', 'KWWWWWK.', 'KKKKKKK.', '.KCCCCK.', '.KCcCCK.', '.KCCCCK.', '.KCCCCKK', 'KCCCCCCK', 'KCCCCCCK', 'KCCCCcK.', '.KKKKK..'];
+    const PRESENTE = (w, h) => {
+      const g = [];
+      const mx = Math.floor(w / 2);
+      g.push(`${'.'.repeat(mx - 2)}KF.FK${'.'.repeat(w - mx - 3)}`);
+      g.push(`${'.'.repeat(mx - 2)}.KFK.${'.'.repeat(w - mx - 3)}`);
+      for (let y = 0; y < h; y++) g.push('K' + Array.from({ length: w - 2 }, (_, x) => (x + 1 === mx ? 'F' : y === 2 ? 'F' : y === 0 ? 'P' : 'C')).join('') + 'K');
+      g.push('K'.repeat(w));
+      return g;
+    };
+    const CORES_PRESENTE = [['#e8423f', '#ff9a8a', '#ffcb05'], ['#3a7bd5', '#a8cbff', '#f6f6fa'], ['#2e8b3a', '#58c26b', '#e8423f'], ['#ffcb05', '#fff3a0', '#e8423f']];
+    /** Um presente (ou um pedaço da grade dele) num div cujo (0, 0) é o meio da base. */
+    const presente = (pai, g, cor, e, z, w = g[0].length) => {
+      const [C2, P, F] = CORES_PRESENTE[cor];
+      const el = div(pai, 'fx-solto', `z-index:${z}`);
+      peca(el, g, { K, C: C2, P, F }, e, (-w * e) / 2, -g.length * e, 1);
+      return el;
+    };
+    const ARV = (() => {
+      const W = 25;
+      const g = Array.from({ length: 32 }, () => Array(W).fill('.'));
+      const set = (x, y, c) => { if (y >= 0 && y < g.length && x >= 0 && x < W) g[y][x] = c; };
+      [[12, 1], [11, 2], [12, 2], [13, 2], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [14, 3], [15, 3], [10, 4], [11, 4], [12, 4], [13, 4], [14, 4], [10, 5], [11, 5], [13, 5], [14, 5]].forEach(([x, y]) => set(x, y, 'Y'));
+      const HW = [1, 2, 3, 4, 3, 4, 5, 6, 7, 6, 7, 8, 9, 9, 8, 9, 10, 11, 11, 11];
+      HW.forEach((hw, k) => {
+        const y = 6 + k;
+        for (let x = 12 - hw; x <= 12 + hw; x++) set(x, y, (x - (12 - hw) < 2 || y % 4 === 1) && x < 12 ? 'L' : x > 12 + hw - 2 ? 'g' : 'G');
+      });
+      for (let y = 26; y <= 27; y++) for (let x = 11; x <= 13; x++) set(x, y, 'T');
+      for (let y = 28; y <= 30; y++) for (let x = 8 + (y - 28); x <= 16 - (y - 28); x++) set(x, y, y === 28 ? 'p' : 'P');
+      const o = g.map((l) => [...l]);
+      for (let y = 0; y < g.length; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy]?.[x + dx] && g[y + dy][x + dx] !== '.')) o[y][x] = 'K';
+      return { linhas: o.map((l) => l.join('')), W, H: g.length };
+    })();
+    const B1 = [[12, 8, '#e8423f'], [16, 12, '#3a7bd5'], [5, 21, '#e8423f'], [16, 22, '#3a7bd5'], [8, 24, '#e8423f'], [19, 25, '#e8423f'], [8, 12, '#e8423f']];
+    const B2 = [[11, 10, '#ffcb05'], [6, 19, '#ffcb05'], [18, 20, '#ffcb05'], [12, 22, '#ffcb05'], [3, 24, '#ffcb05'], [21, 23, '#ffcb05'], [14, 19, '#ffcb05']];
+    const BOLAS_ARV = [];
+    const arvore = (pai, x, y, e, z) => {
+      const el = div(pai, 'fx-solto', `z-index:${z}`);
+      gsap.set(el, { x, y });
+      const a = peca(el, ARV.linhas, { K: '#10301c', G: '#3fa34d', g: '#2a7a3a', L: '#6fd06a', T: '#7a4a2a', P: '#e8423f', p: '#ff9a8a', Y: '#ffcb05' }, e, (-ARV.W * e) / 2, -ARV.H * e, 1);
+      BOLAS_ARV.push([desenho(a, B1.map(([bx, by, c]) => [bx, by, 1, 1, c]), e, 2), desenho(a, B2.map(([bx, by, c]) => [bx, by, 1, 1, c]), e, 2)]);
+      return el;
+    };
+
+    // ===================== 1 · o vestiário de Natal e o presente que treme =====================
+    const cam = $('cam');
+    gsap.set(cam, { transformOrigin: '0px 0px' });
+    [10, 170, 760, 920].forEach((x) => div(cam, 'armario', `left:${x}px`));
+    festao(cam, -20, 380, 360, 8);
+    festao(cam, 740, 380, 360, 8);
+    festao(cam, 300, 300, 480, 8, 7);
+    peca(cam, GUIRLANDA, GUIR_PAL, 7, 37, 520, 9);
+    peca(cam, GUIRLANDA, GUIR_PAL, 7, 947, 520, 9);
+    [[205, '#e8423f', '#ff9a8a'], [275, '#2e8b3a', '#58c26b'], [785, '#ffcb05', '#fff3a0'], [855, '#e8423f', '#ff9a8a']].forEach(([x, C2, c], k) => {
+      const m = peca(cam, MEIA, { K, W: '#f6f6fa', C: C2, c }, 8, x, 412, 9);
+      gsap.set(m, { rotation: k % 2 ? 5 : -5, transformOrigin: '50% 0' });
+    });
+    const XA = 540;
+    const YA = 1180;
+    arvore(cam, XA, YA, 14, 11);
+    // os presentes pequenos dos lados e o grande (vermelho, laço dourado) na frente, no meio
+    for (const [x, w, h, c] of [[370, 9, 5, 1], [715, 8, 6, 2], [808, 7, 4, 3]]) gsap.set(presente(cam, PRESENTE(w, h), c, 10, 12), { x, y: YA + 40 });
+    const GW = 13;
+    const GH = 9;
+    const GE = 16;
+    const XG = 540;
+    const YG = 1400;
+    const GRADE = PRESENTE(GW, GH);
+    const MX = Math.floor(GW / 2);
+    const gift = presente(cam, GRADE, 0, GE, 14);
+    gsap.set(gift, { x: XG, y: YG });
+    // os pedaços do rasgo: a tampa (o laço e a 1ª linha) e as duas metades da caixa
+    const tampa = presente(cam, GRADE.slice(0, 3), 0, GE, 15);
+    const meiaE = presente(cam, GRADE.slice(3).map((l) => l.slice(0, MX)), 0, GE, 15, GW);
+    const meiaD = presente(cam, GRADE.slice(3).map((l) => '.'.repeat(MX) + l.slice(MX)), 0, GE, 15, GW);
+    gsap.set([tampa, meiaE, meiaD], { x: XG, opacity: 0 });
+    gsap.set(tampa, { y: YG - (GRADE.length - 3) * GE });
+    gsap.set([meiaE, meiaD], { y: YG });
+    // a câmera vai chegando no presente
+    const zoom = (s, px, py) => ({ scale: s, x: px * (1 - s), y: py * (1 - s) });
+    tl.fromTo(cam, zoom(1, XG, 1250), { ...zoom(1.14, XG, 1250), duration: T.R, ease: 'sine.inOut', immediateRender: false }, 0);
+    // treme na batida, cada vez mais (e no fim, sem parar)
+    gsap.set(gift, { transformOrigin: '0px 0px' });
+    T.treme.forEach((t, k) => {
+      const a = 4 + 3 * k;
+      tl.to(gift, { keyframes: { rotation: [a, -a, a * 0.6, -a * 0.4, 0], scaleY: [0.92, 1.06, 1, 1, 1], y: [YG, YG - 10 - 8 * k, YG, YG, YG] }, duration: 0.32, ease: 'none' }, t);
+    });
+    tl.to(gift, { keyframes: { rotation: [-5, 5, -6, 6, -7, 7, 0], scaleX: [1.04, 0.97, 1.06, 0.96, 1.08, 0.95, 1.1], scaleY: [0.96, 1.03, 0.94, 1.04, 0.92, 1.06, 0.9] }, duration: T.R - (T.treme[3] + 0.32), ease: 'none' }, T.treme[3] + 0.32);
+
+    // ===================== 2 · o papel rasga e sobe a carta =====================
+    tl.set(gift, { opacity: 0 }, T.rasga);
+    tl.set([tampa, meiaE, meiaD], { opacity: 1 }, T.rasga);
+    tl.to(tampa, { keyframes: { y: [YG - 6 * GE, YG - 700, YG + 900] }, x: XG - 420, rotation: -260, duration: 1.1, ease: 'power1.in' }, T.rasga);
+    tl.to(meiaE, { x: XG - 300, y: YG + 520, rotation: -70, duration: 0.8, ease: 'power2.in' }, T.rasga);
+    tl.to(meiaD, { x: XG + 300, y: YG + 520, rotation: 70, duration: 0.8, ease: 'power2.in' }, T.rasga);
+    // os papeizinhos (vermelho, rosa e dourado) que voam do rasgo
+    for (let k = 0; k < 18; k++) {
+      const cor = ['#e8423f', '#ff9a8a', '#ffcb05', '#e8423f'][k % 4];
+      const tam = 14 + (k % 3) * 8;
+      const p = div(cam, 'fx-solto', `width:${tam}px;height:${tam}px;background:${cor};box-shadow:0 0 0 4px ${K};z-index:16;opacity:0`);
+      const a = -Math.PI / 2 + ((k / 17) - 0.5) * 2.6;
+      const v = 380 + ((k * 37) % 5) * 70;
+      tl.set(p, { opacity: 1, x: XG, y: YG - 90 }, T.rasga);
+      tl.to(p, { x: XG + Math.cos(a) * v, duration: 1.1, ease: 'power1.out' }, T.rasga);
+      tl.to(p, { keyframes: { y: [YG - 90 + Math.sin(a) * v, YG + 700] }, rotation: (k % 2 ? 1 : -1) * 400, duration: 1.1, ease: 'power1.in' }, T.rasga);
+    }
+    flash(tl, T.rasga, 0.7, 0.3);
+    estouro(tl, cam, XG, YG - 100, T.rasga, { tam: 260, dur: 0.35 }).style.zIndex = 17;
+    treme(tl, '#cena', T.rasga, 0.6, 0.25);
+    // o vestiário escurece, os raios e a luz dourada atrás da carta
+    tl.to('#escuro', { opacity: 0.62, duration: 0.35, ease: 'power2.out' }, T.rasga + 0.05);
+    tl.to(['#raios-c', '#luz'], { opacity: 1, duration: 0.35, ease: 'power2.out' }, T.rasga + 0.1);
+    tl.fromTo('#raios-carta', { rotation: 0 }, { rotation: 35, duration: T.letreiro - T.rasga, ease: 'none', immediateRender: false }, T.rasga);
+    // a carta (CARTA: a medida da carta na galeria, em px de CSS; aqui com CW px de largura)
+    const CA = window.CARTA;
+    const CW = 600;
+    const CH = (CW * CA.h) / CA.w;
+    const CX = 540;
+    const CY = 900;
+    const casca = document.querySelector('#carta .casca');
+    const miolo = document.querySelector('#carta .miolo');
+    gsap.set(casca, { left: -CW / 2, top: -CH / 2, width: CW, height: CH });
+    gsap.set(miolo, { left: 0, top: 0, width: CW, height: CH, transformOrigin: '50% 100%' });
+    tl.set('#carta', { opacity: 1 }, T.rasga);
+    tl.fromTo('#carta', { x: XG, y: 1150, scale: 0.12, rotation: -25 }, { x: CX, y: CY, scale: 1, rotation: 0, duration: 0.55, ease: 'back.out(1.6)', immediateRender: false }, T.rasga);
+    // flutua de leve enquanto está na tela
+    tl.fromTo(casca, { y: 0 }, { y: -14, duration: 2 * B, ease: 'sine.inOut', yoyo: true, repeat: 3, immediateRender: false }, T.rasga + 0.55);
+    // o brilho: a faixa de luz atravessa a carta e três estrelinhas piscam nos cantos
+    const faixa = document.querySelector('#carta .faixa');
+    tl.set(faixa, { opacity: 1 }, T.brilho);
+    tl.fromTo(faixa, { backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0', duration: 0.6, ease: 'power1.inOut', immediateRender: false }, T.brilho);
+    tl.set(faixa, { opacity: 0 }, T.brilho + 0.6);
+    [[-0.46, -0.44, 0], [0.47, -0.1, 0.12], [-0.4, 0.45, 0.24]].forEach(([fx, fy, dt]) => {
+      const s = div($('cena'), 'brilho');
+      gsap.set(s, { x: CX + fx * CW, y: CY + fy * CH });
+      tl.fromTo(s, { opacity: 1, scale: 0, rotation: 0 }, { keyframes: { scale: [1.3, 0] }, rotation: 90, duration: 0.45, ease: 'power1.inOut', immediateRender: false }, T.brilho + 0.1 + dt);
+    });
+
+    // ===================== 3 · a câmera chega na cara e os olhos viram os do Ditto: BOING =====================
+    // a escala que deixa a carta inteira na tela (sem cortar) e a cara do Pikachu (os olhos na linha ~15 do quadro de
+    // 50 x 46, que a carta mostra em object-fit: contain) o mais perto possível do meio da tela
+    const ZS = 1.72;
+    const px = Math.min(CA.art.w / CA.nat.w, CA.art.h / CA.nat.h);
+    const caraY = ((CA.art.y + (CA.art.h - CA.nat.h * px) / 2 + 15.5 * px) / CA.h - 0.5) * CH; // a cara, do meio da carta
+    const ZY = Math.min(Math.max(960 - caraY * ZS, (CH * ZS) / 2 + 20), 1920 - (CH * ZS) / 2 - 20);
+    tl.to('#carta', { x: CX, y: ZY, scale: ZS, duration: 0.55, ease: 'power2.inOut' }, T.zoom);
+    tl.to('#raios-c', { scale: 1.3, duration: 0.55, ease: 'power2.inOut' }, T.zoom);
+    tl.set('#c-dt', { opacity: 1 }, T.olhos);
+    tl.set('#c-pk', { opacity: 0 }, T.olhos);
+    tl.fromTo(miolo, { scaleX: 1, scaleY: 1 }, { keyframes: { scaleX: [1.18, 0.88, 1.08, 0.97, 1], scaleY: [0.84, 1.12, 0.94, 1.03, 1] }, duration: 0.7, ease: 'power1.out', immediateRender: false }, T.olhos);
+
+    // ===================== 4 · o letreiro e a tela final =====================
+    flash(tl, T.letreiro, 0.85, 0.3);
+    tl.set(['#vest', '#escuro', '#raios-c', '#luz', '#carta'], { autoAlpha: 0 }, T.letreiro);
+    tl.set(['#fim-bg', '#fim-tx'], { autoAlpha: 1 }, T.letreiro);
+    tl.fromTo('#raios-fim', { rotation: 0 }, { rotation: 25, duration: FIM - T.letreiro, ease: 'none', immediateRender: false }, T.letreiro);
+    festao($('fim-bg'), -40, 40, 1160, 8, 8);
+    const linha = (id, txt, tam, top) => {
+      const el = $(id);
+      (el.querySelector('span') ?? el).textContent = txt;
+      gsap.set(el, { top, fontSize: tam });
+      return el;
+    };
+    linha('amanha', TX.amanha[0], TX.amanha[1], 560);
+    linha('evento', TX.evento[0], TX.evento[1], 790);
+    linha('data', TX.data[0], TX.data[1], 980);
+    linha('fuso', TX.fuso, 50, 1150);
+    gsap.set('#site', { top: TX.fuso ? 1290 : 1250 });
+    tl.fromTo('#logo-c', { scale: 0.8 }, { scale: 1, duration: 0.35, ease: 'back.out(2.5)', immediateRender: false }, T.letreiro);
+    tl.fromTo('#amanha', { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, T.letreiro + 0.08);
+    tl.fromTo('#evento', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.3, ease: 'back.out(1.8)', immediateRender: false }, T.evento);
+    tl.fromTo(['#data', '#fuso'], { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'back.out(2)', immediateRender: false }, T.data);
+    treme(tl, '#fim-tx', T.data + 0.28, 0.8, 0.25);
+    tl.fromTo('#site', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', immediateRender: false }, T.site);
+    // o acorde final: tudo dá um pulo junto
+    tl.fromTo(['#amanha', '#evento', '#data', '#logo-c'], { scale: 1 }, { keyframes: { scale: [1.1, 0.97, 1] }, duration: 0.4, ease: 'power1.out', immediateRender: false }, T.fecho);
+    flash(tl, T.fecho, 0.35, 0.3);
+    gsap.set(['#fim-bg', '#fim-tx'], { autoAlpha: 0 });
+
+    // ===================== a neve (a do teaser de Natal, já caindo desde o começo) e o pisca-pisca =====================
+    const NV = $('neve');
+    const rr = (k, i) => (((i + 1) * 7919 * k) % 997) / 997;
+    for (let k = 0; k < 64; k++) {
+      const frente = k % 3 === 0;
+      const p = frente ? 8 : 6;
+      const f = div(NV, 'floco', `width:${p * 3}px;height:${p * 3}px;opacity:${frente ? 0.95 : 0.7};background:${k % 4 === 0
+        ? `linear-gradient(#fff,#fff) center / ${p}px 100% no-repeat, linear-gradient(#fff,#fff) center / 100% ${p}px no-repeat`
+        : `linear-gradient(${frente ? '#fff' : '#d4ebff'},${frente ? '#fff' : '#d4ebff'}) center / ${p * 1.6}px ${p * 1.6}px no-repeat`}`);
+      const x = (((k * 61.8 + 7) % 100) / 100) * 1060;
+      const vel = frente ? 300 + rr(3, k) * 110 : 200 + rr(3, k) * 70;
+      let y = -30 + rr(5, k) * 1990;
+      let t = 0;
+      gsap.set(f, { x, y });
+      while (t < FIM) {
+        const d = (1960 - y) / vel;
+        tl.fromTo(f, { y }, { y: 1960, duration: d, ease: 'none', immediateRender: t === 0 }, t);
+        t += d;
+        y = -30;
+      }
+      const per = 2.4 + rr(7, k) * 1.4;
+      tl.fromTo(f, { x }, { x: x + (frente ? 26 : 16) * (rr(11, k) > 0.5 ? 1 : -1), duration: per, ease: 'sine.inOut', yoyo: true, repeat: Math.ceil(FIM / per), immediateRender: false }, 0);
+    }
+    for (let t = 0, k = 0; t < FIM; t += B, k++) {
+      tl.set(LUZES[k % 2], { opacity: 1 }, t);
+      tl.set(LUZES[(k + 1) % 2], { opacity: 0.3 }, t);
+      for (const [g1, g2] of BOLAS_ARV) {
+        tl.set(g1, { opacity: k % 2 ? 1 : 0.45 }, t);
+        tl.set(g2, { opacity: k % 2 ? 0.45 : 1 }, t);
+      }
+    }
+
+    tl.set({}, {}, FIM);
+    tl.render(0, false, true);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.root = tl;
+  </script>
+</div>
+</body>
+</html>
