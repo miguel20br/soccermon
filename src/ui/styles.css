@@ -2079,14 +2079,16 @@ button,
 }
 /* celular em pé e alto (390x844): duas em cima e a terceira embaixo, no centro; as cartas ocupam o vazio em vez de
    três de 113 px no meio da tela. A altura dá a conta: 2 x (carta 1,41 + botão 50) + 14 de vão cabem no que sobra do
-   palco depois da barra de cima, do título, da dica, do "Seu time" e da barra de baixo (460 px). Abaixo de 790 de
-   altura as três lado a lado ficam maiores. Antes a conta reservava 380 e as cartas subiam por cima do título. */
+   palco depois da barra de cima, do título, da dica, do "Seu time" e da barra de baixo (500 px). Abaixo de 790 de
+   altura as três lado a lado ficam maiores. Antes a conta reservava 380 e as cartas subiam por cima do título. Com o
+   botão de 44 px (01/12) eram 460 e o Escolher da 3ª carta (o Patrocínio, mais alto que a carta) ia pra trás da dica
+   a 390, 412 e 430 (QA de 03/12). */
 @media (max-width: 700px) and (orientation: portrait) and (min-height: 790px) {
     .reward-pick3 {
         --k-card-w: min(
             190px,
             calc((100 * var(--vw) - 32px - var(--k-gap)) / 2),
-            calc((100 * var(--vh) - 460px) / 2.82)
+            calc((100 * var(--vh) - 500px) / 2.82)
         );
         grid-template-columns: repeat(2, var(--k-card-w));
         row-gap: 14px;

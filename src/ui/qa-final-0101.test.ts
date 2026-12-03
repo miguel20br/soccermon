@@ -18,6 +18,19 @@ describe('QA final da 0.10.1', () => {
         expect(block).toMatch(/:is\(\.sp-plate b, \.sp-name, \.sp-desc\) \{[^}]*overflow-wrap: anywhere;/);
     });
 
+    it('recompensa 2 + 1 no celular alto: o Escolher da 3ª carta não vai pra trás da dica (botão de 44 px)', () => {
+        // com 460 o Patrocínio na 3ª vaga ficava com o Escolher atrás da dica a 390, 412 e 430 (a main, com o botão de
+        // 29 px, não); 500 = +15 de botão por linha e a carta do Patrocínio, mais alta que a proporção da carta
+        const css = src('./styles.css');
+        const at = css.indexOf(
+            '@media (max-width: 700px) and (orientation: portrait) and (min-height: 790px) {\n    .reward-pick3 {',
+        );
+        expect(at).toBeGreaterThan(0);
+        const block = css.slice(at, css.indexOf('\n}\n', at));
+        expect(block).toContain('calc((100 * var(--vh) - 500px) / 2.82)');
+        expect(src('./kit/kit.css')).toMatch(/\.btn:is\(\.fut-action, \.shop-buy\) \{\s*min-height: 44px;/);
+    });
+
     it('Capitão do Clube (UT): a lista mostra a nota na vaga, a mesma conta da quadra (ratingAt), não a da carta', () => {
         const squad = src('./ultimate/Squad.tsx');
         const pick = squad.slice(squad.indexOf('ut-cap-pick'), squad.indexOf('</SheetRow>'));
