@@ -1,0 +1,51 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Os 4 detalhes do QA final da 0.10.1 (03/12/2026). Como nos outros consertos de tela, o teste lê o código e cobra a
+ * regra do conserto (sem ele, falha). Prints em `v0101/qa-final/consertos`.
+ */
+const src = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
+
+describe('QA final da 0.10.1', () => {
+    it('Patrocínio na recompensa a 320–375: letra menor só ali e palavra comprida quebra (não corta na direita)', () => {
+        const css = src('./styles.css');
+        const at = css.indexOf('@media (max-width: 389px) {\n    .reward-pick3 .reward-sp .sp-plate b');
+        expect(at).toBeGreaterThan(0);
+        const block = css.slice(at, css.indexOf('\n}\n', at));
+        expect(block).toMatch(/\.sp-plate b \{\s*--gs: 12px;\s*font-size: var\(--gfs, 12px\);/);
+        expect(block).toMatch(/\.sp-name \{\s*font-size: 12px;[^}]*hyphens: auto;/);
+        expect(block).toMatch(/:is\(\.sp-plate b, \.sp-name, \.sp-desc\) \{[^}]*overflow-wrap: anywhere;/);
+    });
+
+    it('Capitão do Clube (UT): a lista mostra a nota na vaga, a mesma conta da quadra (ratingAt), não a da carta', () => {
+        const squad = src('./ultimate/Squad.tsx');
+        const pick = squad.slice(squad.indexOf('ut-cap-pick'), squad.indexOf('</SheetRow>'));
+        expect(squad).toMatch(/const r = ratingAt\(c, role\);/);
+        expect(pick).toContain('<b className="cb-num">{r.display}</b>');
+        expect(pick).toMatch(/\{r\.fit === 'off' && ` · \$\{t\('ultimate\.club\.off'\)\}`\}/);
+        expect(pick).not.toContain('viewInstance(c).overall');
+        // a quadra usa a mesma função
+        expect(src('./components/FormationBoard.tsx')).toContain('ratingAt(shown, role)');
+    });
+
+    it('Duelo no celular alto: a gaveta dos emotes fica no vão embaixo das abas, pros dois lados', () => {
+        const dm = src('./duel/DuelMatch.tsx');
+        expect(dm).toContain("export const EMOTES_DOCKED = '(max-width: 700px) and (min-height: 780px)';");
+        expect(dm).toMatch(/const docked = useMedia\(EMOTES_DOCKED\) && !wide;/);
+        expect(dm).toMatch(
+            /\{docked && \(\s*<div className="bc-emotes docked">\s*<EmoteBar captain=\{captains\[side\]\} \/>/,
+        );
+        // nada de "role" na regra: anfitrião e convidado veem a mesma tela
+        expect(dm).not.toMatch(/docked[^\n]*role/);
+        expect(src('./components/broadcast.css')).toMatch(/\.bc-emotes\.docked \{\s*position: static;/);
+    });
+
+    it('teleporte: não toca no que está atrás de um momento aberto (o Playwright rolava a prateleira do Mercado)', () => {
+        const tp = src('../../scripts/teleporte.mjs');
+        expect(tp).toMatch(/e\.closest\('\[inert\]'\)/);
+        expect(tp).toMatch(/querySelectorAll\('\[aria-modal="true"\]'\)\]\.some\(\(m\) => !m\.contains\(e\)\)/);
+        expect(tp).toMatch(/if \(await el\.evaluate\(behind\)\.catch\(\(\) => true\)\) continue;/);
+        expect(tp).toMatch(/'\.shop-sponsor-rail \.shop-buy',\s*'\.shop-rack \.shop-buy',/);
+    });
+});

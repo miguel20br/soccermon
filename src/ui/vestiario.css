@@ -599,7 +599,9 @@
     background: var(--pick-fill);
     color: #fff;
 }
-.ut-slot-row.ut-cap-pick.on .ut-slot-pos {
+/* a nota fora da vaga é vermelha; no azul do escolhido ela fica branca (vermelho no azul não se lê) */
+.ut-slot-row.ut-cap-pick.on .ut-slot-pos,
+.ut-slot-row.ut-cap-pick.on > b {
     color: #fff;
 }
 .ut-slot-row.ut-cap-pick > .hud-icon {

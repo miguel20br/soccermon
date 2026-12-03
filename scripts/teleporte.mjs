@@ -23,8 +23,18 @@ const PAGES = [
     // Copa do Dia e Liga no palco: o "?" e as linhas que abrem Sheet (ranking, seu time)
     ['/?demo=dia&motion=1', ['.k-info', '.k-sheetrow']],
     ['/?demo=liga&motion=1', ['.k-info', '.k-sheetrow']],
-    // Mercado em palco: comprar, as setas das prateleiras, as vagas de Patrocínio e o "?" do que a vitória rendeu
-    ['/?demo=mercado&motion=1', ['.shop-buy', '.shop-rail-arrow.on', '.shop-sponsor-row', '.shop-head .k-info']],
+    // Mercado em palco: comprar, as setas das prateleiras, as vagas de Patrocínio e o "?" do que a vitória rendeu. Os
+    // Patrocínios antes da vitrine: o pacote da vitrine abre o momento por cima e o resto da tela fica inerte
+    [
+        '/?demo=mercado&motion=1',
+        [
+            '.shop-sponsor-rail .shop-buy',
+            '.shop-rack .shop-buy',
+            '.shop-rail-arrow.on',
+            '.shop-sponsor-row',
+            '.shop-head .k-info',
+        ],
+    ],
     // Escalação: o cartaz do rival (abre a chave); tática e formação ficam abertas na tela
     ['/?demo=vestiario&motion=1', ['.vt-obj']],
     // Rota em cena: o Treino (Pokémon e colchonete), o Evento (opções do diálogo) e o Grupo (o "?")
@@ -162,6 +172,12 @@ for (const [url, sels, setup] of PAGES) {
         for (let i = 0; i < n; i++) {
             const el = page.locator(sel).nth(i);
             if (!(await el.isVisible().catch(() => false))) continue;
+            // com um momento aberto por cima (o pacote do Mercado) ninguém toca no que está atrás; o Playwright,
+            // tentando, rolava a prateleira de um lado pro outro e isso aparecia como "pula" (QA da 0.10.1)
+            const behind = (e) =>
+                !!e.closest('[inert]') ||
+                [...document.querySelectorAll('[aria-modal="true"]')].some((m) => !m.contains(e));
+            if (await el.evaluate(behind).catch(() => true)) continue;
             const label = `${url} ${sel}[${i}]`;
             await page.evaluate(() => {
                 window.__teleporte.length = 0;

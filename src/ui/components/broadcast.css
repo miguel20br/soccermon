@@ -1592,3 +1592,11 @@ body:has(.bc-hud) {
 .sl-actions.one {
     grid-template-columns: minmax(0, 1fr);
 }
+
+/* Duelo no celular alto (EMOTES_DOCKED, DuelMatch.tsx): a gaveta dos emotes no vão embaixo das abas, no fluxo da
+   página (abrir uma aba empurra a gaveta pra baixo, não tampa o painel) */
+.bc-emotes.docked {
+    position: static;
+    margin-inline: -12px;
+    animation: none;
+}

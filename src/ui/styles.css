@@ -2033,6 +2033,37 @@ button,
         display: none;
     }
 }
+/* celular estreito (320 a 375: carta de 92 a 110 px): "CHARANGA", "Vermilion" e "Departamentos" cortavam na direita.
+   Letra um pouco menor só aqui; palavra que ainda não couber quebra em 2 linhas em vez de sumir. 390 em diante não muda */
+@media (max-width: 389px) {
+    .reward-pick3 .reward-sp .sp-plate b {
+        --gs: 12px;
+        font-size: var(--gfs, 12px);
+        letter-spacing: 0.02em;
+    }
+    .reward-pick3 .reward-sp .sp-contract {
+        padding-inline: 4px;
+    }
+    .reward-pick3 .reward-sp .sp-fam {
+        padding-inline: 5px;
+        font-size: 9px;
+        letter-spacing: 0.5px;
+    }
+    /* "Departa-mentos" com hífen (onde o navegador sabe a língua); só no nome, que tem as palavras compridas */
+    .reward-pick3 .reward-sp .sp-name {
+        font-size: 12px;
+        -webkit-hyphens: auto;
+        hyphens: auto;
+        hyphenate-limit-chars: 10 4 4;
+    }
+    .reward-pick3 .reward-sp .sp-desc {
+        font-size: 11px;
+    }
+    .reward-pick3 .reward-sp :is(.sp-plate b, .sp-name, .sp-desc) {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+}
 .reward-sp-sign {
     display: grid;
     gap: 10px;

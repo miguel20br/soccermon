@@ -24,6 +24,7 @@ import { MonIcon } from '../components/MonIcon';
 import { useMedia, WIDE } from '../components/Prancheta';
 import { SheetRow } from '../kit/controls';
 import { Sheet } from '../kit/Sheet';
+import { ratingAt } from '../rating';
 import { LineupEditor } from '../screens/Lineup';
 import { Chemistry, ChemWhyPanel, chemOf, Diamonds } from './Chemistry';
 import { clubPos, Diff, fitOf, ratingAtSlot, useCardActions } from './Club';
@@ -231,11 +232,14 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                                 {order.slice(0, STARTERS).map((uid, i) => {
                                     const c = byUid.get(uid)!;
                                     const on = uid === capUid;
+                                    // a nota na vaga em que ele joga, a mesma da quadra ("32 · fora"), não a da carta
+                                    const role = FORMATIONS[u.team.formation].slots[i];
+                                    const r = ratingAt(c, role);
                                     return (
                                         <li key={uid}>
                                             <button
                                                 type="button"
-                                                className={`ut-slot-row ut-cap-pick${on ? ' on' : ''}`}
+                                                className={`ut-slot-row ut-cap-pick fit-${r.fit}${on ? ' on' : ''}`}
                                                 aria-pressed={on}
                                                 disabled={!!u.live}
                                                 onClick={() => {
@@ -246,9 +250,10 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                                                 <MonIcon id={c.speciesId} shiny={c.shiny} />
                                                 <span>{name(uid)}</span>
                                                 <small className="ut-slot-pos">
-                                                    {d.common.posShort[FORMATIONS[u.team.formation].slots[i]]}
+                                                    {d.common.posShort[role]}
+                                                    {r.fit === 'off' && ` · ${t('ultimate.club.off')}`}
                                                 </small>
-                                                <b className="cb-num">{viewInstance(c).overall}</b>
+                                                <b className="cb-num">{r.display}</b>
                                                 {on ? <HudIcon kind="armband" /> : <i aria-hidden />}
                                             </button>
                                         </li>

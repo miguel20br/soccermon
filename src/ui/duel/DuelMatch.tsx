@@ -103,6 +103,12 @@ import { slowmoExit } from '../tv';
 import { EmoteBar, EmoteBubbles } from './Emotes';
 import { ReadyBar } from './ReadyBar';
 
+/**
+ * Celular alto em pé (390x844, 360x800): com o painel fechado sobrava um vão embaixo das abas, e os emotes só abriam
+ * pelo botão. Aqui a gaveta cabe no vão e fica sempre aberta; num celular baixo (375x667, 320x568) segue o botão.
+ */
+export const EMOTES_DOCKED = '(max-width: 700px) and (min-height: 780px)';
+
 /** Melhor de 3: "Jogo 2 · 1 x 0" (o seu lado primeiro); null na sala de 1 jogo. */
 export function seriesLabel(s: Shared, role: Role, t: ReturnType<typeof useT>['t']): string | null {
     const v = seriesOf(s);
@@ -169,6 +175,8 @@ export function DuelMatch({ onSeeResult }: { onSeeResult: () => void }) {
     const { open, showTab, pickTab } = useCoachFold(wide, tab, setTab);
     /** Celular: os emotes abrem por cima da barra de baixo. */
     const [emotesOpen, setEmotesOpen] = useState(false);
+    /** Celular alto: sobra um vão embaixo das abas; a gaveta dos emotes fica ali, sempre aberta (sem o botão). */
+    const docked = useMedia(EMOTES_DOCKED) && !wide;
     const [fulltime, setFulltime] = useState(false);
     const [shootout, setShootout] = useState<[number, number] | null>(null);
     /** Beira da quadra: painel da ordem dos pênaltis aberto. */
@@ -816,8 +824,14 @@ export function DuelMatch({ onSeeResult }: { onSeeResult: () => void }) {
                     )}
                 </div>
 
+                {docked && (
+                    <div className="bc-emotes docked">
+                        <EmoteBar captain={captains[side]} />
+                    </div>
+                )}
+
                 <div className="bc-thumb">
-                    {!wide && emotesOpen && (
+                    {!wide && !docked && emotesOpen && (
                         <div className="bc-emotes">
                             <EmoteBar captain={captains[side]} onSent={() => setEmotesOpen(false)} />
                         </div>
@@ -865,7 +879,7 @@ export function DuelMatch({ onSeeResult }: { onSeeResult: () => void }) {
                     )}
                     {wide ? (
                         <EmoteBar captain={captains[side]} />
-                    ) : (
+                    ) : docked ? null : (
                         <button
                             type="button"
                             className={`bc-skip${emotesOpen ? ' on' : ''}`}
