@@ -35,6 +35,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                 lines: [
                     'Melhor de 3 de draft com Mercado entre os jogos: as mesmas ofertas pros dois, ₽10 pra cada um (₽13 pra quem perdeu o jogo anterior) e o que sobrar não passa pro próximo',
                     'O intervalo entre os jogos do melhor de 3 passou de 30 para 45 segundos',
+                    'No celular, os emotes ficam abertos embaixo das abas durante a partida (em tela baixa, continuam no botão)',
                 ],
             },
             {
@@ -61,6 +62,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'Capitão, tática, formação e bola parada logo embaixo da quadra do Clube',
                     'A lista de Trocar mostra como fica a química do time com cada carta',
                     'Botão Capitão na ficha de um titular',
+                    'A lista do Capitão mostra a nota de cada um na vaga em que ele joga, igual à quadra (com "fora" quando está fora de posição)',
                 ],
             },
             {
@@ -89,6 +91,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'Draft com o celular deitado mostra o que você está escolhendo',
                     'Draft no celular pequeno: o botão Escalar não fica mais atrás da barra de baixo',
                     'Celular pequeno: o Escolher da MT na recompensa aparece inteiro e os Comprar do Mercado não encostam mais um no outro',
+                    'Celular pequeno: o nome e o efeito do Patrocínio na recompensa aparecem inteiros',
                     'Menu de modos no celular pequeno sem sprites por cima dos textos',
                     'O Modo Clássico mostra a Copa do Dia no menu de modos',
                     'Laboratório com o mesmo nome em todo tamanho de tela',
@@ -3376,6 +3379,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 lines: [
                     'Draft best of 3 with a Market between games: the same offers for both, ₽10 each (₽13 for whoever lost the last game) and leftover ₽ does not carry over',
                     'The break between best of 3 games went from 30 to 45 seconds',
+                    'On phones, emotes stay open under the tabs during the match (on short screens, they stay behind the button)',
                 ],
             },
             {
@@ -3402,6 +3406,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'Captain, tactic, formation and set pieces right under the Club court',
                     'The Swap list shows what the team chemistry becomes with each card',
                     "Captain button on a starter's card sheet",
+                    'The Captain list shows each player\'s rating in the spot they play, as on the court (with "off" when out of position)',
                 ],
             },
             {
@@ -3430,6 +3435,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'The draft on a phone in landscape shows what you are picking',
                     'Draft on small phones: the Sign button no longer hides behind the bottom bar',
                     "Small phones: the TM's Pick button in the reward shows in full and the Market's Buy buttons no longer touch",
+                    "Small phones: the Sponsor's name and effect in the reward show in full",
                     'Mode menu on small phones without sprites over the text',
                     'Classic Mode lists the Daily Cup in the mode menu',
                     'The Lab has the same name on every screen size',

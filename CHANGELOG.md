@@ -16,6 +16,7 @@
 ### Duelo
 - Melhor de 3 de draft com Mercado entre os jogos: as mesmas ofertas pros dois, ₽10 pra cada um (₽13 pra quem perdeu o jogo anterior) e o que sobrar não passa pro próximo
 - O intervalo entre os jogos do melhor de 3 passou de 30 para 45 segundos
+- No celular, os emotes ficam abertos embaixo das abas durante a partida (em tela baixa, continuam no botão)
 
 ### Time Ultimate
 - Batalhas de Treinador e Draft: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa. No Normal, vitórias 31% ⇒ 43% e derrotas 52% ⇒ 40% nas simulações
@@ -39,6 +40,7 @@
 - Capitão, tática, formação e bola parada logo embaixo da quadra do Clube
 - A lista de Trocar mostra como fica a química do time com cada carta
 - Botão Capitão na ficha de um titular
+- A lista do Capitão mostra a nota de cada um na vaga em que ele joga, igual à quadra (com "fora" quando está fora de posição)
 
 ### Copa
 - Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)
@@ -58,6 +60,7 @@
 - Draft com o celular deitado mostra o que você está escolhendo
 - Draft no celular pequeno: o botão Escalar não fica mais atrás da barra de baixo
 - Celular pequeno: o Escolher da MT na recompensa aparece inteiro e os Comprar do Mercado não encostam mais um no outro
+- Celular pequeno: o nome e o efeito do Patrocínio na recompensa aparecem inteiros
 - Menu de modos no celular pequeno sem sprites por cima dos textos
 - O Modo Clássico mostra a Copa do Dia no menu de modos
 - Laboratório com o mesmo nome em todo tamanho de tela
