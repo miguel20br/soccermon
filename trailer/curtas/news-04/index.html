@@ -1244,8 +1244,21 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     SPR['67td'] = { ...SPR[67], folha: 'midia/sp/67-terno-ditto.png' }; // o Machoke com os olhinhos do Ditto (Idle 0 de frente)
     SPR['25d'] = { ...SPR[25], folha: 'midia/sp/25-ditto.png' }; // o Pikachu disfarçado (Idle 0 de frente)
     /** Troca a imagem de `sel` pelos quadros `pasta/NNNN.jpg` (0..n-1) a 30 qps a partir de t (o último fica). */
+    // (um <img> por quadro, já carregado, e só a visibilidade troca: trocar o src no render atrasava ~1 s a decodificação)
     const sequencia = (sel, pasta, n, t) => {
-      for (let k = 0; k < n; k++) tl.set(sel, { attr: { src: `midia/n4/${pasta}/${String(k).padStart(4, '0')}.jpg` } }, t + k / 30);
+      const orig = document.querySelector(sel);
+      const qs = Array.from({ length: n }, (_, k) => {
+        const im = document.createElement('img');
+        im.src = `midia/n4/${pasta}/${String(k).padStart(4, '0')}.jpg`;
+        im.style.cssText = 'position:absolute;inset:0;visibility:hidden';
+        orig.parentNode.insertBefore(im, orig.nextSibling);
+        return im;
+      });
+      qs.forEach((im, k) => {
+        tl.set(im, { visibility: 'visible' }, t + k / 30);
+        if (k < n - 1) tl.set(im, { visibility: 'hidden' }, t + (k + 1) / 30);
+      });
+      tl.set(orig, { visibility: 'hidden' }, t);
     };
     /** Um VT do jogo na moldura grande (o estúdio desfocado atrás): `id` = o <video>, de t até z. */
     const vt = (id, t, z) => {
