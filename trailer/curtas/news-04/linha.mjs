@@ -168,7 +168,7 @@ fechaBeat();
 export const FIM = r3(t);
 
 // ===================== os instantes de cada animação (a cena e a música usam os mesmos) =====================
-M.d1pisca = r3(M.ditto1 + 0.35); // o Machoke pisca: os olhinhos de ponto ficam 0,25 s
+M.d1pisca = r3(M.ditto1 + 0.5); // o Machoke pisca: os olhinhos de ponto ficam 0,25 s
 M.d1volta = r3(M.d1pisca + 0.25);
 M.natalSai = r3(M.bDraft + 0.15); // o pacote do draft abre no telão
 M.cheia = M.bCheia;

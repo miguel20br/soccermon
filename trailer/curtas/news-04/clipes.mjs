@@ -54,7 +54,7 @@ const seq = (pasta, de, ate, vf, ext = 'jpg') => {
     ff('-start_number', String(de), '-framerate', '30', '-i', `${CAP}/${pasta}/%04d.${ext}`, '-frames:v', String(ate - de + 1), '-vf', vf, '-q:v', '3', '-start_number', '0', `${D}${pasta}/%04d.jpg`);
 };
 seq('natal', 9, 50, CARTAS);
-seq('desafio', 0, 44, `crop=1080:789:0:227,${TELAO}`, 'png');
+seq('desafio', 0, 44, `crop=974:710:53:533,${TELAO}`, 'png'); // a contagem, a barra e os degraus 1 e 2
 const still = (src, vf, out) => ff('-i', src, '-frames:v', '1', '-vf', vf, '-q:v', '2', `${D}${out}`);
 still(`${CAP}/duelo/0000.png`, `crop=1080:789:0:1000,${TELAO}`, 'duelo.jpg');
 still(`${CAP}/clube/0000.png`, `crop=1080:789:0:347,${TELAO}`, 'clube.jpg');

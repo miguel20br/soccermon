@@ -1240,7 +1240,7 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     }
 
     // ===================== News #4 · as cenas (roteiro-v1) =====================
-    PLANOS.TRIO = [1.0, 640, 1080, 540, 1180, 1.02]; // o "Temos que chutar!": o Raichu, o Ditto e o Machoke de verdade
+    PLANOS.TRIO = [0.9, 660, 1080, 540, 1180, 1.02]; // o "Temos que chutar!": o Raichu, o Ditto e o Machoke de verdade
     SPR['67td'] = { ...SPR[67], folha: 'midia/sp/67-terno-ditto.png' }; // o Machoke com os olhinhos do Ditto (Idle 0 de frente)
     SPR['25d'] = { ...SPR[25], folha: 'midia/sp/25-ditto.png' }; // o Pikachu disfarçado (Idle 0 de frente)
     /** Troca a imagem de `sel` pelos quadros `pasta/NNNN.jpg` (0..n-1) a 30 qps a partir de t (o último fica). */
@@ -1268,7 +1268,7 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     plano(F.f3.s, 'ABERTO', M.ditto1 - F.f3.s, true);
     telao('#t-ver', F.f3.s);
     // ditto1 · a câmera chega no Machoke; ele pisca e, por um instante, os olhos são os pontinhos do Ditto
-    plano(M.ditto1, 'CLOSE_M', M.natal - M.ditto1, true);
+    plano(M.ditto1 + 0.2, 'CLOSE_M', M.natal - M.ditto1 - 0.2, true); // depois de a caixa fechar
     quadro(tl, MA, 'Idle', 0, 0, M.d1pisca, { id: '67td' });
     quadro(tl, MA, 'Idle', 0, 0, M.d1volta);
 
@@ -1355,7 +1355,7 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     plano(M.caso, 'CLOSE_R', M.cheia - M.caso);
     telao('#t-marca', M.caso);
     tl.set('#rota', { clipPath: 'inset(0px 0px 0px 540px)' }, M.caso);
-    lojaCam(M.caso, 1, 540 - 110 - 30, 1150);
+    lojaCam(M.caso, 0.75, 560, 1150, 790, 1150); // os dois na metade da direita
     tl.fromTo('#divide', { autoAlpha: 1, scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: 'power3.out', immediateRender: false }, M.caso);
     // bCheia · a Loja em tela cheia (os dois no quadro)
     corta('#rota', M.cheia);
@@ -1401,13 +1401,13 @@ video.painel { position: absolute; z-index: 21; border-radius: 10px; }
     gelatina(DM.corpo, M.vira + 0.3, 1);
     estouro(tl, CAM, MX, 860, M.vira, { tam: 260, cor: '#a45cff' });
     // o Machoke de verdade entra correndo pela direita, de gorro torto, e para do lado da bancada
-    const MV = naMesa(CAM, '67t', 1290, 15, 22);
+    const MV = naMesa(CAM, '67t', 1350, 15, 22);
     const gTorto = chapeu(MV);
     gsap.set(gTorto, { transformOrigin: '50% 100%', rotation: -16 });
     tl.set(MV.el, { autoAlpha: 0 }, 0);
     tl.set(MV.el, { autoAlpha: 1 }, M.corre);
     anim(tl, MV, 'Walk', 6, M.corre, M.chega, { vel: 1.8 });
-    tl.fromTo(MV.el, { x: 1290 }, { x: 930, duration: M.chega - M.corre, ease: 'power1.out', immediateRender: false }, M.corre);
+    tl.fromTo(MV.el, { x: 1350 }, { x: 1010, duration: M.chega - M.corre, ease: 'power1.out', immediateRender: false }, M.corre);
     quadro(tl, MV, 'Idle', 6, 0, M.chega);
     quadro(tl, MV, 'Idle', 0, 0, M.chega + 0.3);
     tl.to(MV.corpo, { keyframes: { scaleY: [1, 0.92, 1, 0.94, 1], scaleX: [1, 1.05, 1, 1.04, 1] }, duration: 0.6, ease: 'sine.inOut' }, M.chega); // ofegante
