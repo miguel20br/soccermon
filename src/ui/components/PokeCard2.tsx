@@ -526,7 +526,7 @@ function editionTip(tr: Translator, inst: PokemonInstance, edition: Edition | nu
 }
 
 /** Selo MVP: 1 bronze simples, 2 prata com brilho correndo, 3 ouro com raios girando. */
-function MvpStamp({ level }: { level: number }) {
+export function MvpStamp({ level }: { level: number }) {
     const n = Math.min(3, level);
     return (
         <span className={`pr-stamp lv-${n}`} aria-hidden>

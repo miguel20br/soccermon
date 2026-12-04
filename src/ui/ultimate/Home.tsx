@@ -219,7 +219,7 @@ export function Home({
  * na cor do clube com a faixa, o letreiro e o piso em perspectiva. `team` anda nela como os Pokémon ambiente;
  * `children` fica no meio da quadra (o craque do prêmio).
  */
-function UtCourt({
+export function UtCourt({
     team = [],
     led,
     scale,
