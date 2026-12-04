@@ -64,6 +64,9 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'A lista de Trocar mostra como fica a química do time com cada carta',
                     'Botão Capitão na ficha de um titular',
                     'A lista do Capitão mostra a nota de cada um na vaga em que ele joga, igual à quadra (com "fora" quando está fora de posição)',
+                    'Evolução: cada posição tem a sua meta e ninguém precisa mais ser o craque. Cada passo pede 5 partidas e 20 defesas (goleiro), 5 desarmes ou interceptações (Fixo), 8 gols ou assistências (Ala) ou 8 gols (Pivô). Eram 3 partidas, 2 gols e 1 vez craque pra todo mundo, e Fixo e goleiro quase nunca evoluíam',
+                    'Cada passo da Evolução e do Treino custa Fichas: 100 (bronze), 200 (prata) ou 300 (ouro)',
+                    'Loja: bronze e prata custam mais quanto maior a nota, como o ouro. Bronze de 400 a 625 e prata de 800 a 1.340 (eram 240 e 640)',
                 ],
             },
             {
@@ -3430,6 +3433,9 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'The Swap list shows what the team chemistry becomes with each card',
                     "Captain button on a starter's card sheet",
                     'The Captain list shows each player\'s rating in the spot they play, as on the court (with "off" when out of position)',
+                    'Evolution: each position has its own goal and nobody needs to be the star anymore. Each step asks for 5 matches and 20 saves (goalkeeper), 5 tackles or interceptions (Fixo), 8 goals or assists (Ala) or 8 goals (Pivô). It used to be 3 matches, 2 goals and being the star once for everyone, and Fixo and goalkeepers almost never evolved',
+                    'Each Evolution and Training step costs Coins: 100 (bronze), 200 (silver) or 300 (gold)',
+                    'Shop: bronze and silver cost more the higher the rating, like gold. Bronze from 400 to 625 and silver from 800 to 1,340 (they were 240 and 640)',
                 ],
             },
             {

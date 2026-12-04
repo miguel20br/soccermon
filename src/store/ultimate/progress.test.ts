@@ -4,13 +4,16 @@ import { FORMATIONS } from '../../engine/formations';
 import { createInstance, type PokemonInstance, slotRating, viewInstance } from '../../engine/instance';
 import { Rng } from '../../engine/rng';
 import type { PlayerSummary } from '../../engine/runners/batch-runner';
+import type { PlayerStats } from '../../engine/state';
 import { metalOf } from '../../ui/rarity';
 import { chemistry } from './chemistry';
-import { evoPaths, evoPreview, evoReady } from './evolutions';
+import { countEvos, evoPaths, evoPreview, evoReady } from './evolutions';
 import { countObjectives, newObjectives, nextReset, type ObjectiveMatch, objectivesAt } from './objectives';
 import {
     CUP_BRIDGE_DAY_MAX,
-    EVO_STEP,
+    EVO_FICHAS,
+    EVO_GOAL,
+    EVO_PLAYED,
     FICHAS_PACK_PRICE,
     OBJECTIVES,
     PICK_PRICE,
@@ -260,13 +263,15 @@ const line = (uid: string, s: Partial<PlayerSummary['stats']> = {}): PlayerSumma
 
 /** Joga partidas até o passo da Evolução de `uid` ficar pronto e evolui; repete até acabar. */
 function runEvo(u: UltimateSave, uid: string): UltimateSave {
-    for (let guard = 0; guard < 20 && u.evos.some((e) => e.uid === uid); guard++) {
+    for (let guard = 0; guard < 60 && u.evos.some((e) => e.uid === uid); guard++) {
         const e = u.evos.find((x) => x.uid === uid)!;
         if (evoReady(e)) {
-            u = evolveCard(u, uid)!.u;
+            // o passo custa Fichas: aqui o teste paga sempre (o custo tem teste próprio)
+            u = evolveCard({ ...u, fichas: u.fichas + EVO_FICHAS.ouro }, uid)!.u;
             continue;
         }
-        const stats = e.role === 'GK' ? { saves: EVO_STEP.saves } : { goals: EVO_STEP.goals };
+        const need = EVO_GOAL[e.role];
+        const stats = e.role === 'GK' ? { saves: need } : e.role === 'FIXO' ? { tacklesWon: need } : { goals: need };
         u = finishMatch(live(u), { score: [1, 0], shootout: null, finalRoster: [line(uid, stats)] }, MON);
     }
     return u;
@@ -291,6 +296,45 @@ describe('prêmio da partida', () => {
         );
         expect(out.last?.star).toEqual({ speciesId: 6, shiny: true, name: 'Charizard' });
         expect(out.last?.rivalColor).toBe(lv.live?.rival.color);
+    });
+});
+
+describe('Evolução: meta por posição e custo em Fichas (04/12)', () => {
+    const one = (role: 'GK' | 'FIXO' | 'ALA' | 'PIVO', st: Partial<PlayerStats>) =>
+        countEvos(
+            [{ uid: 'x', path: [2], role, step: 0, prog: { played: 0, goals: 0, mvp: 0 } }],
+            [line('x', st)],
+            null,
+        )[0];
+
+    it('cada posição soma a sua meta, sem precisar ser o craque', () => {
+        expect(one('GK', { saves: 4, goals: 1 }).prog.goals).toBe(4);
+        expect(one('FIXO', { tacklesWon: 2, interceptions: 1, goals: 1 }).prog.goals).toBe(3);
+        expect(one('ALA', { goals: 1, assists: 2 }).prog.goals).toBe(3);
+        expect(one('PIVO', { goals: 2, assists: 3 }).prog.goals).toBe(2);
+        // meta cumprida e EVO_PLAYED partidas: pronto, sem craque
+        let e = one('FIXO', { tacklesWon: EVO_GOAL.FIXO });
+        expect(evoReady(e)).toBe(false);
+        for (let i = 1; i < EVO_PLAYED; i++) e = countEvos([e], [line('x')], null)[0];
+        expect(e.prog.mvp).toBe(0);
+        expect(evoReady(e)).toBe(true);
+    });
+
+    it('o passo custa Fichas pelo metal da carta, e sem elas não evolui', () => {
+        const c = card(4, 'char');
+        const save = (fichas: number): UltimateSave => ({
+            ...ready(),
+            cards: [...ready().cards, c],
+            fichas,
+            evos: [
+                { uid: 'char', path: [5, 6], role: 'ALA', step: 0, prog: { played: EVO_PLAYED, goals: 99, mvp: 0 } },
+            ],
+        });
+        const cost = EVO_FICHAS[metalOf(viewInstance(c).overall)];
+        expect(evolveCard(save(cost - 1), 'char')).toBeNull();
+        const r = evolveCard(save(cost + 5), 'char');
+        expect(r?.u.fichas).toBe(5);
+        expect(r?.card.speciesId).toBe(5);
     });
 });
 

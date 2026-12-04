@@ -11,12 +11,18 @@ describe('economia do Time Ultimate (27/11/2026)', () => {
         expect(pickable(newUltimate('s'), 'bronze').concat(pickable(newUltimate('s'), 'prata'))).not.toContain(132);
     });
 
-    it('a carta ouro custa mais quanto maior a nota; bronze e prata pelo metal', () => {
+    it('a carta custa mais quanto maior a nota, em todo metal', () => {
         const gold = metalPools().ouro.map((id) => cardPrice(id));
         expect(Math.min(...gold)).toBe(PICK_PRICE.ouro);
         expect(Math.max(...gold)).toBeGreaterThan(PICK_PRICE.ouro);
-        expect(new Set(metalPools().bronze.map(cardPrice))).toEqual(new Set([PICK_PRICE.bronze]));
-        expect(new Set(metalPools().prata.map(cardPrice))).toEqual(new Set([PICK_PRICE.prata]));
+        // bronze e prata também sobem com a nota (04/12): 400 até a 55 (+25 por ponto), 800 na 65 (+60 por ponto)
+        for (const m of ['bronze', 'prata'] as const) {
+            const prices = metalPools()[m].map(cardPrice);
+            expect(Math.min(...prices)).toBe(PICK_PRICE[m]);
+            expect(Math.max(...prices)).toBeGreaterThan(PICK_PRICE[m]);
+        }
+        expect(Math.max(...metalPools().bronze.map(cardPrice))).toBeLessThan(PICK_PRICE.prata);
+        expect(Math.max(...metalPools().prata.map(cardPrice))).toBeLessThan(PICK_PRICE.ouro);
     });
 
     it('Fichas de partida param no teto do dia; depois, FICHAS_OVER_CAP por partida', () => {

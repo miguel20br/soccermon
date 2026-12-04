@@ -513,7 +513,7 @@ export const ultimate = {
         played: 'Partidas',
         goals: 'Gols',
         saves: 'Defesas',
-        mvp: 'Craque do time',
+        stat: { GK: 'Defesas', FIXO: 'Desarmes e interceptações', ALA: 'Gols e assistências', PIVO: 'Gols' },
         evolve: 'Evoluir',
         train: 'Treinar',
         ready: 'Pronto',

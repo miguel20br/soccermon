@@ -42,6 +42,9 @@
 - A lista de Trocar mostra como fica a química do time com cada carta
 - Botão Capitão na ficha de um titular
 - A lista do Capitão mostra a nota de cada um na vaga em que ele joga, igual à quadra (com "fora" quando está fora de posição)
+- Evolução: cada posição tem a sua meta e ninguém precisa mais ser o craque. Cada passo pede 5 partidas e 20 defesas (goleiro), 5 desarmes ou interceptações (Fixo), 8 gols ou assistências (Ala) ou 8 gols (Pivô). Eram 3 partidas, 2 gols e 1 vez craque pra todo mundo, e Fixo e goleiro quase nunca evoluíam
+- Cada passo da Evolução e do Treino custa Fichas: 100 (bronze), 200 (prata) ou 300 (ouro)
+- Loja: bronze e prata custam mais quanto maior a nota, como o ouro. Bronze de 400 a 625 e prata de 800 a 1.340 (eram 240 e 640)
 
 ### Copa
 - Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)

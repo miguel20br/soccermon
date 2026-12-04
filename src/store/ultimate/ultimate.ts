@@ -17,7 +17,7 @@ import type { RunState } from '../game-store';
 import { newSbc, sbcOf, sbcPlaced, type UtSbc } from './challenges';
 import { chemistry } from './chemistry';
 import { draftFinish, draftOf, newDraft, type UtDraft } from './draft';
-import { countEvos, evoPaths, evoReady, evoStep, evoSteps, evosOf, newEvo, type UtEvo } from './evolutions';
+import { countEvos, evoCost, evoPaths, evoReady, evoStep, evoSteps, evosOf, newEvo, type UtEvo } from './evolutions';
 import {
     countObjectives,
     eventAt,
@@ -41,7 +41,6 @@ import {
     FIRST_STEPS,
     type FirstStepId,
     FLOOR_METAL,
-    GOLD_PRICE_STEP,
     GYM_FICHAS_MULT,
     GYM_LEVEL,
     GYMS,
@@ -68,6 +67,7 @@ import {
     PICK_PRICE,
     type PickSpec,
     POINTS_TO_FICHAS,
+    PRICE_STEP,
     passReward,
     REPEAT_FICHAS,
     RESET_PACKS,
@@ -991,11 +991,12 @@ export const pickable = (u: Pick<UltimateSave, 'cards'>, metal: Metal) => {
     return metalPools()[metal].filter((id) => !NOT_BUYABLE.includes(id) && !owned.has(rootOf(id)));
 };
 
-/** Preço pra escolher a espécie: o do metal; a ouro sobe GOLD_PRICE_STEP por ponto acima de 75. */
+/** Preço pra escolher a espécie: o do metal, mais PRICE_STEP por ponto de nota acima do começo dele. */
 export function cardPrice(speciesId: number): number {
     const overall = speciesOverall(speciesId);
     const metal = metalOf(overall);
-    return PICK_PRICE[metal] + (metal === 'ouro' ? GOLD_PRICE_STEP * Math.max(0, overall - 75) : 0);
+    const { from, step } = PRICE_STEP[metal];
+    return PICK_PRICE[metal] + step * Math.max(0, overall - from);
 }
 
 /**
@@ -1644,12 +1645,16 @@ export function evolveCard(
     if (!e || !from || u.live || !evoReady(e)) return null;
     // uma de cada no Clube: a espécie do passo chegou por outro caminho (pacote) no meio da Evolução
     if (evoClash(u, e)) return null;
+    // o passo custa Fichas (pelo metal de antes): entrar e jogar sem parar não evolui o Clube todo de graça
+    const cost = evoCost(from);
+    if (u.fichas < cost) return null;
     const card = evoStep(from, e);
     const next: UtEvo = { ...e, step: e.step + 1, prog: { played: 0, goals: 0, mvp: 0 } };
     const end = next.step >= evoSteps(next);
     return {
         u: {
             ...u,
+            fichas: u.fichas - cost,
             cards: u.cards.map((c) => (c.uid === uid ? card : c)),
             evos: end ? u.evos.filter((x) => x.uid !== uid) : u.evos.map((x) => (x.uid === uid ? next : x)),
             evoDone: end ? [...u.evoDone, uid] : u.evoDone,

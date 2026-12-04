@@ -1,3 +1,4 @@
+import type { Position } from '../../engine/attributes';
 import type { Metal } from '../../ui/rarity';
 
 /**
@@ -72,9 +73,16 @@ export const OPEN_FICHAS = 25;
  * Preço em Fichas pra escolher uma carta Normal (sem Shiny). Ícone e Evento ficam fora. Fator 16 sobre os pontos antigos
  * (15 · 40 · 100), como o Pick: álbum como meta da temporada (Miguel, 10/11).
  */
-export const PICK_PRICE: Record<Metal, number> = { bronze: 240, prata: 640, ouro: 1600 };
-/** Carta ouro: o preço sobe com a nota (PICK_PRICE.ouro na 75, mais isto por ponto acima; Miguel, 27/11/2026). */
-export const GOLD_PRICE_STEP = 200;
+export const PICK_PRICE: Record<Metal, number> = { bronze: 400, prata: 800, ouro: 1600 };
+/**
+ * O preço sobe com a nota em todo metal: PICK_PRICE a partir de `from`, mais `step` por ponto acima. Ouro desde
+ * 27/11/2026; bronze e prata desde 04/12/2026 (eram 240 e 640 fixos, baratos demais perto do ouro; Miguel).
+ */
+export const PRICE_STEP: Record<Metal, { from: number; step: number }> = {
+    bronze: { from: 55, step: 25 },
+    prata: { from: 65, step: 60 },
+    ouro: { from: 75, step: 200 },
+};
 
 /**
  * Economia do 1º dia (27/11/2026): com o Pular, a partida pagava Fichas sem teto e o Mewtwo saía por 1.600 em 20
@@ -99,10 +107,16 @@ export const CUP_BRIDGE_DAY_MAX = 2;
 /** Evoluções (ou Treinos) em andamento ao mesmo tempo. */
 export const EVO_ACTIVE_MAX = 2;
 /**
- * Objetivo de cada passo da Evolução e do Treino, com a carta: partidas jogadas, gols (o goleiro conta defesas) e
- * vezes que foi o craque do seu time na partida.
+ * Objetivo de cada passo da Evolução e do Treino, com a carta: EVO_PLAYED partidas e a meta da posição em que ela
+ * começou (`evoStat`): defesas no goleiro, desarmes e interceptações no Fixo, gols e assistências no Ala, gols no Pivô.
+ * Era 3 partidas, 2 gols (6 defesas) e 1 vez craque pra todo mundo: o Pivô fechava em 3 jogos, o goleiro em ~40 e o
+ * Fixo quase nunca (craque em 1% das partidas). Assim cada posição fecha em ~5 jogos, 9 no pior caso de 10 (400
+ * partidas do Normal simuladas; Miguel, 04/12/2026).
  */
-export const EVO_STEP = { played: 3, goals: 2, saves: 6, mvp: 1 } as const;
+export const EVO_PLAYED = 5;
+export const EVO_GOAL: Record<Position, number> = { GK: 20, FIXO: 5, ALA: 8, PIVO: 8 };
+/** Fichas por passo da Evolução ou do Treino, pelo metal da carta antes do passo: o farm de Evolução (Miguel, 04/12). */
+export const EVO_FICHAS: Record<Metal, number> = { bronze: 100, prata: 200, ouro: 300 };
 /** Treino (quem não evolui mais): até 3 subidas de +1 em tudo (`trained`; era +2, Miguel 27/11/2026). */
 export const TRAIN_STEPS = 3;
 /**

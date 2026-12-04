@@ -67,7 +67,7 @@ export function goalCueAt(
 
 /**
  * As metas de gol do Time Ultimate no começo da partida: objetivos de gols ainda abertos e Evoluções de cartas de linha
- * (o goleiro conta defesas, que não avisam: seriam um aviso a cada defesa).
+ * do Pivô (as outras posições contam defesa, desarme ou assistência, que não avisam).
  */
 export function utGoalTracks(u: Pick<UltimateSave, 'objectives' | 'evos' | 'cards'>, now: number): GoalTrack[] {
     const g = objectivesAt(u.objectives, now);
@@ -76,7 +76,8 @@ export function utGoalTracks(u: Pick<UltimateSave, 'objectives' | 'evos' | 'card
         .map((o) => ({ kind: 'objective', period: o.period, have: g.prog[o.id] ?? 0, of: o.goal }));
     for (const e of u.evos) {
         const card = u.cards.find((c) => c.uid === e.uid);
-        if (!card || e.role === 'GK' || evoReady(e)) continue;
+        // só o Pivô conta gol puro (Ala soma assistência; Fixo, desarme; goleiro, defesa: não avisam no gol)
+        if (!card || e.role !== 'PIVO' || evoReady(e)) continue;
         out.push({
             kind: 'evo',
             uid: e.uid,

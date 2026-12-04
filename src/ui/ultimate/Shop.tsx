@@ -152,7 +152,7 @@ export function Shop() {
                                 {metalLabel(m)}{' '}
                                 <small>
                                     {t('ultimate.shop.price', {
-                                        n: m === 'ouro' ? `${PICK_PRICE[m]}+` : PICK_PRICE[m],
+                                        n: `${PICK_PRICE[m]}+`,
                                     })}
                                 </small>
                             </button>

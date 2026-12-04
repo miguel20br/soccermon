@@ -509,7 +509,7 @@ export const ultimate: typeof pt = {
         played: 'Matches',
         goals: 'Goals',
         saves: 'Saves',
-        mvp: 'Team MVP',
+        stat: { GK: 'Saves', FIXO: 'Tackles and interceptions', ALA: 'Goals and assists', PIVO: 'Goals' },
         evolve: 'Evolve',
         train: 'Train',
         ready: 'Ready',

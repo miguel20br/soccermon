@@ -3,7 +3,9 @@ import { SPECIES, species } from '../../engine/data';
 import { evolveInstance } from '../../engine/evolution';
 import { type PokemonInstance, viewInstance } from '../../engine/instance';
 import type { PlayerSummary } from '../../engine/runners/batch-runner';
-import { EVO_STEP, PAID_EVO_MAX, TRAIN_STEPS } from './rules';
+import type { PlayerStats } from '../../engine/state';
+import { type Metal, metalOf } from '../../ui/rarity';
+import { EVO_FICHAS, EVO_GOAL, EVO_PLAYED, PAID_EVO_MAX, TRAIN_STEPS } from './rules';
 
 /**
  * Evoluções do Time Ultimate (as Evolutions do FUT com evolução de verdade): você escolhe a carta, vê a forma final
@@ -52,14 +54,22 @@ export function evoPaths(
 
 export const evoSteps = (e: Pick<UtEvo, 'path'>) => e.path.length || TRAIN_STEPS;
 
-/** Meta de gols do passo (o goleiro conta defesas). */
-export const evoGoalsNeed = (e: Pick<UtEvo, 'role'>) => (e.role === 'GK' ? EVO_STEP.saves : EVO_STEP.goals);
+/** Meta do passo, pela posição em que a Evolução começou (o campo `prog.goals` guarda a conta dela). */
+export const evoGoalsNeed = (e: Pick<UtEvo, 'role'>) => EVO_GOAL[e.role];
+
+/** O que a partida soma na meta: defesas (goleiro), desarmes e interceptações (Fixo), gols e assistências (Ala), gols (Pivô). */
+export function evoStat(role: Position, s: PlayerStats): number {
+    if (role === 'GK') return s.saves;
+    if (role === 'FIXO') return s.tacklesWon + s.interceptions;
+    if (role === 'ALA') return s.goals + s.assists;
+    return s.goals;
+}
 
 export const evoReady = (e: UtEvo) =>
-    e.step < evoSteps(e) &&
-    e.prog.played >= EVO_STEP.played &&
-    e.prog.goals >= evoGoalsNeed(e) &&
-    e.prog.mvp >= EVO_STEP.mvp;
+    e.step < evoSteps(e) && e.prog.played >= EVO_PLAYED && e.prog.goals >= evoGoalsNeed(e);
+
+/** Fichas do próximo passo: pelo metal da carta antes dele. */
+export const evoCost = (card: PokemonInstance): number => EVO_FICHAS[metalOf(viewInstance(card).overall) as Metal];
 
 /** Um passo: evolui pra próxima espécie do caminho, ou (Treino) +1 subida de Treino sem mudar a espécie. */
 export function evoStep(inst: PokemonInstance, e: Pick<UtEvo, 'path' | 'role' | 'step'>): PokemonInstance {
@@ -89,13 +99,13 @@ export function countEvos(evos: UtEvo[], players: readonly PlayerSummary[], mvpU
     return evos.map((e) => {
         const p = players.find((x) => x.team === 0 && x.uid === e.uid);
         if (!p || evoReady(e)) return e;
-        const goals = e.role === 'GK' ? p.stats.saves : p.stats.goals;
         return {
             ...e,
             prog: {
-                played: Math.min(EVO_STEP.played, e.prog.played + 1),
-                goals: Math.min(evoGoalsNeed(e), e.prog.goals + goals),
-                mvp: Math.min(EVO_STEP.mvp, e.prog.mvp + (mvpUid === e.uid ? 1 : 0)),
+                played: Math.min(EVO_PLAYED, e.prog.played + 1),
+                goals: Math.min(evoGoalsNeed(e), e.prog.goals + evoStat(e.role, p.stats)),
+                // craque não conta mais pro passo (04/12); fica a conta, que o save já tem
+                mvp: Math.min(1, e.prog.mvp + (mvpUid === e.uid ? 1 : 0)),
             },
         };
     });

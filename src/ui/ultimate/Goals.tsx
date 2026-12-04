@@ -6,6 +6,7 @@ import type { MatchEvolution } from '../../game/scenes/MatchScene';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import {
+    evoCost,
     evoGoalsNeed,
     evoPaths,
     evoReady,
@@ -17,7 +18,7 @@ import {
 import { eventAt, nextReset, objectivesAt } from '../../store/ultimate/objectives';
 import {
     EVO_ACTIVE_MAX,
-    EVO_STEP,
+    EVO_PLAYED,
     FIRST_STEPS,
     OBJECTIVES,
     type Objective,
@@ -256,6 +257,8 @@ export function EvoRow({ e, card, onGo }: { e: UtEvo; card: PokemonInstance; onG
     const drop = useGame((s) => s.ultimateDropEvo);
     const [note, setNote] = useState<string | null>(null);
     const clash = useGame((s) => evoClash(s.ultimate, e));
+    const fichas = useGame((s) => s.ultimate.fichas);
+    const cost = evoCost(card);
     const ready = evoReady(e);
     const into = e.path[e.step];
     const go = () => {
@@ -295,13 +298,8 @@ export function EvoRow({ e, card, onGo }: { e: UtEvo; card: PokemonInstance; onG
                     {into ? species(into).name : t('ultimate.evo.treino')} ·{' '}
                     {t('ultimate.evo.step', { a: e.step + 1, b: evoSteps(e) })}
                 </b>
-                <Bar n={e.prog.played} of={EVO_STEP.played} label={t('ultimate.evo.played')} />
-                <Bar
-                    n={e.prog.goals}
-                    of={evoGoalsNeed(e)}
-                    label={e.role === 'GK' ? t('ultimate.evo.saves') : t('ultimate.evo.goals')}
-                />
-                <Bar n={e.prog.mvp} of={EVO_STEP.mvp} label={t('ultimate.evo.mvp')} />
+                <Bar n={e.prog.played} of={EVO_PLAYED} label={t('ultimate.evo.played')} />
+                <Bar n={e.prog.goals} of={evoGoalsNeed(e)} label={t(`ultimate.evo.stat.${e.role}`)} />
                 {note && <small className="ut-note">{note}</small>}
                 {ready && clash && (
                     <small className="ut-note ut-evo-clash" role="alert">
@@ -310,8 +308,14 @@ export function EvoRow({ e, card, onGo }: { e: UtEvo; card: PokemonInstance; onG
                 )}
                 <span className="row ut-evo-actions">
                     {!(ready && clash) && (
-                        <button type="button" className="btn confirm" disabled={!ready || live} onClick={go}>
-                            {into ? t('ultimate.evo.evolve') : t('ultimate.evo.train')}
+                        <button
+                            type="button"
+                            className="btn confirm"
+                            disabled={!ready || live || fichas < cost}
+                            onClick={go}
+                        >
+                            {into ? t('ultimate.evo.evolve') : t('ultimate.evo.train')} <HudIcon kind="coin" />
+                            {cost}
                         </button>
                     )}
                     <button type="button" className="btn ghost small" disabled={live} onClick={() => drop(e.uid)}>
