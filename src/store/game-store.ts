@@ -1248,7 +1248,10 @@ export function withUnlocks(saved: PersistedSave): PersistedSave {
 export function migrateSave(old: Partial<PersistedSave>, version: number): PersistedSave {
     const settings = withCryDefault({ ...DEFAULT_SETTINGS, ...old.settings });
     const records = old.records ?? { cups: 0, titles: 0, perfect: 0 };
-    const run = version < 3 || !old.run ? null : { ...old.run, lockedTeam: old.run.lockedTeam ?? null };
+    // a copa em andamento passa pela mesma conferência das guardadas (achado U-14): estragada (nuvem ou backup editado)
+    // travava o jogo ao abrir; sai, e o resto do save fica
+    const run =
+        version < 3 || !old.run || !runShapeOk(old.run) ? null : { ...old.run, lockedTeam: old.run.lockedTeam ?? null };
     const profile: Profile = {
         ...DEFAULT_PROFILE,
         ...(version < 5 && run ? { clubName: run.teamName, clubTag: tagFromName(run.teamName) } : {}),
