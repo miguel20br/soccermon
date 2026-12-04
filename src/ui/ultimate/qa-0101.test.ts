@@ -128,4 +128,11 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(pick).not.toMatch(/<FutCard[^/]*\baction=\{/);
         expect(pick).toMatch(/modalActions=\{\[\s+\{[\s\S]{0,400}primary: true,\s+onClick: \(\) => keep\(i\),/);
     });
+
+    it('Evoluções mostram a próxima forma, não a final (Gastly não parece virar Gengar direto)', () => {
+        const goals = src('./Goals.tsx');
+        expect(goals).toContain('<FutCard inst={evoStep(card, e)}');
+        expect(goals).toContain('evoStep(card, newEvo(card, chosen))');
+        expect(goals).not.toContain('evoPreview');
+    });
 });

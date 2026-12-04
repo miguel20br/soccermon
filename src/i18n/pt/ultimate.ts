@@ -499,13 +499,13 @@ export const ultimate = {
     },
     evo: {
         title: 'Evoluções',
-        hint: 'Escolha uma carta, veja a forma final e cumpra os objetivos jogando com ela. A carta continua a mesma, com a edição e a vaga dela.',
+        hint: 'Escolha uma carta, veja a próxima forma e cumpra os objetivos jogando com ela. A carta continua a mesma, com a edição e a vaga dela.',
         hintCard:
-            'Veja a forma final e cumpra os objetivos jogando com esta carta. Ela continua a mesma, com a edição e a vaga dela.',
+            'Veja a próxima forma e cumpra os objetivos jogando com esta carta. Ela continua a mesma, com a edição e a vaga dela.',
         new: 'Começar Evolução',
         pickCard: 'Escolha a carta',
         path: 'Caminho',
-        preview: 'No fim',
+        preview: 'Próxima',
         start: 'Começar',
         treino: 'Treino',
         treinoHint: '{name} não evolui mais: Treino com {n} subidas, cada uma +1 em tudo',

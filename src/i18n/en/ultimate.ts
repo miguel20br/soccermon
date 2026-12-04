@@ -495,13 +495,13 @@ export const ultimate: typeof pt = {
     },
     evo: {
         title: 'Evolutions',
-        hint: 'Pick a card, see its final form and complete the objectives playing with it. It stays the same card, with its edition and its spot.',
+        hint: 'Pick a card, see its next form and complete the objectives playing with it. It stays the same card, with its edition and its spot.',
         hintCard:
-            'See the final form and complete the objectives playing with this card. It stays the same card, with its edition and its spot.',
+            'See the next form and complete the objectives playing with this card. It stays the same card, with its edition and its spot.',
         new: 'Start an Evolution',
         pickCard: 'Pick the card',
         path: 'Path',
-        preview: 'At the end',
+        preview: 'Next',
         start: 'Start',
         treino: 'Training',
         treinoHint: '{name} does not evolve anymore: Training with {n} steps, +1 to everything each',

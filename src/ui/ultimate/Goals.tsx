@@ -8,8 +8,8 @@ import { useGame } from '../../store/game-store';
 import {
     evoGoalsNeed,
     evoPaths,
-    evoPreview,
     evoReady,
+    evoStep,
     evoSteps,
     newEvo,
     type UtEvo,
@@ -288,7 +288,7 @@ export function EvoRow({ e, card, onGo }: { e: UtEvo; card: PokemonInstance; onG
             <div className="ut-evo-cards">
                 <FutCard inst={card} size="sm" />
                 <HudIcon kind="next" />
-                <FutCard inst={evoPreview(card, e)} size="sm" ribbon={t('ultimate.evo.preview')} />
+                <FutCard inst={evoStep(card, e)} size="sm" ribbon={t('ultimate.evo.preview')} />
             </div>
             <div className="ut-evo-info">
                 <b>
@@ -345,7 +345,7 @@ export function EvoStart({
     const card = cards.find((c) => c.uid === uid);
     const paths = card ? evoPaths(card, club) : [];
     const chosen = paths[path] ?? paths[0];
-    const preview = card && chosen ? evoPreview(card, newEvo(card, chosen)) : null;
+    const preview = card && chosen ? evoStep(card, newEvo(card, chosen)) : null;
     return (
         <div className="ut-evo-start">
             {!pick && (
