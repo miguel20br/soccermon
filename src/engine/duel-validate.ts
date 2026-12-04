@@ -1,5 +1,5 @@
 import { POSITIONS, type Position } from './attributes';
-import { MOVES, SPECIES_BY_ID } from './data';
+import { MOVES, SPECIES, SPECIES_BY_ID } from './data';
 import { abilityAfterEvolution, EVO_THRESHOLD } from './evolution';
 import { FORMATIONS, type FormationId } from './formations';
 import { DEFAULT_LEVEL, type PokemonInstance } from './instance';
@@ -74,7 +74,8 @@ export const monRecipe = (p: PokemonInstance): DuelMonRecipe => ({
     shiny: !!p.shiny,
     item: p.item ?? null,
     special: p.special ?? null,
-    taught: p.taught ? [...p.taught] : undefined,
+    // só os que a carta ainda tem (save de antes do filtro do tm.ts não fica recusado no Duelo e na Liga)
+    taught: p.taught?.some((m) => p.moves.includes(m)) ? p.taught.filter((m) => p.moves.includes(m)) : undefined,
     evo: p.evo === undefined ? undefined : Math.min(p.evo, MAX_EVO),
     inherited: p.inherited ? [...p.inherited] : undefined,
     evolved: p.evolved || undefined,
@@ -100,6 +101,36 @@ export function teamRecipe(t: TeamSetup): DuelTeamRecipe {
 }
 
 const isStr = (v: unknown, max = 40): v is string => typeof v === 'string' && v.length <= max;
+
+/** Primeira forma da linha evolutiva (Dragonite → Dratini). */
+const rootOf = (id: number) => {
+    let r = id;
+    for (let p = SPECIES_BY_ID.get(r)?.prevo; p; p = SPECIES_BY_ID.get(r)?.prevo) r = p;
+    return r;
+};
+let familySizes: Map<number, number> | null = null;
+/** Quantas espécies da Gen 1 a linha tem (Dratini: 3, Eevee: 4): o draft não repete espécie, então é o teto de cópias. */
+const familySize = (id: number) => {
+    if (!familySizes) {
+        familySizes = new Map();
+        for (const sp of SPECIES)
+            if (sp.id <= 151) familySizes.set(rootOf(sp.id), (familySizes.get(rootOf(sp.id)) ?? 0) + 1);
+    }
+    return familySizes.get(rootOf(id)) ?? 1;
+};
+/** Ainda evolui (barra de evolução que vale alguma coisa). */
+const canEvolve = (m: DuelMonRecipe) =>
+    m.ability !== 'imposter' && !!SPECIES_BY_ID.get(m.speciesId)?.evolvesTo.some((e) => e.id <= 151);
+/**
+ * Item repetido (achado M-02): a copa não dá item que o time já tem (filtro `owned` em rewards.ts/shop.ts); só o saque
+ * da Equipe Rocket na Rota pode repetir um. Mais que isso é save editado (7 Eviolite).
+ */
+export const MAX_SAME_ITEM = 2;
+/**
+ * Soma das barras de evolução de quem ainda evolui (achado M-02: 13,9 em todas = 7 evoluções no 1º lance). A copa
+ * dá ~1,2 evolução por copa (evolution.ts) e a barra de quem evolui zera: três barras cheias já é muito.
+ */
+export const MAX_EVO_SUM = 3 * EVO_THRESHOLD;
 
 /**
  * Problemas de uma carta (receita) que veio de fora: vazio = é uma carta que uma copa poderia dar. `extraEvolved`:
@@ -133,7 +164,15 @@ export function monProblems(m: DuelMonRecipe, where: string, extraEvolved = 0): 
     if (!(m.speciesId === 132 ? m.ability === 'imposter' : sp.abilities.includes(m.ability) || fromAbility))
         bad(`habilidade ${m.ability}`);
     const taught = m.taught ?? [];
-    if (!Array.isArray(taught) || !taught.every((x) => isStr(x) && MOVES[x] && sp.learnset.includes(x))) bad('MT');
+    // o golpe ensinado fica entre os golpes da carta (o esquecido sai de `taught`, tm.ts) e a assinatura nunca sai:
+    // no máximo 3 (achado M-02: `taught` sem limite dava +1 uso e x1,3 em tudo)
+    if (
+        !Array.isArray(taught) ||
+        taught.length > 3 ||
+        new Set(taught).size !== taught.length ||
+        !taught.every((x) => isStr(x) && MOVES[x] && sp.learnset.includes(x) && m.moves?.includes?.(x))
+    )
+        bad('MT');
     // qualquer golpe do learnset (o `taught` já aceitava todos): carta salva com o moveset padrão de uma versão
     // anterior (Gengar com Confuse Ray de antes da regra do tipo) continua valendo
     const allowed = new Set([...sp.learnset, ...defaultMoveset(sp), ...taught]);
@@ -205,6 +244,17 @@ export function validarTimeDuelo(r: unknown, specialLimit: SpecialLimit = null, 
     // a cópia a mais tem que ter evoluído
     const fresh = all.filter((m) => !m?.evolved).map((m) => m?.speciesId);
     if (new Set(fresh).size !== fresh.length) out.push('espécie repetida');
+    // e cada cópia veio de uma espécie diferente do draft: no máximo tantas cartas quantas espécies a linha tem (7
+    // Dragonite não; uma carta de rival ou do Mercado pode repetir a forma de antes, então não dá pra exigir mais)
+    const valid = all.filter((m) => m && typeof m === 'object' && SPECIES_BY_ID.has(m.speciesId));
+    const families = new Map<number, number>();
+    for (const m of valid) families.set(rootOf(m.speciesId), (families.get(rootOf(m.speciesId)) ?? 0) + 1);
+    if ([...families].some(([root, n]) => n > familySize(root))) out.push('cópias da mesma linha');
+    const items = new Map<string, number>();
+    for (const m of valid) if (m.item) items.set(m.item, (items.get(m.item) ?? 0) + 1);
+    if ([...items.values()].some((n) => n > MAX_SAME_ITEM)) out.push('item repetido');
+    const evoSum = valid.filter(canEvolve).reduce((n, m) => n + (typeof m.evo === 'number' ? m.evo : 0), 0);
+    if (evoSum > MAX_EVO_SUM) out.push('barras de evolução');
     // o capitão pode estar no banco (a copa deixa: ele entra depois)
     if (!Number.isInteger(t.captain) || t.captain < -1 || t.captain >= all.length) out.push('capitão');
     if (t.corner !== undefined && !CORNER_PLANS.includes(t.corner)) out.push('escanteio');
