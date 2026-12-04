@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { safeStorage, useSaveHealth, watchSave } from './save-health';
+import { keepSave, safeStorage, useSaveHealth, watchSave } from './save-health';
 
 const quota = () => Object.assign(new Error('full'), { name: 'QuotaExceededError' });
 
@@ -49,5 +49,31 @@ describe('safeStorage (navegador que bloqueia o IndexedDB)', () => {
         await s.setItem('save', 'x');
         expect(db.get('save')).toBe('x');
         expect(useSaveHealth.getState().blocked).toBe(false);
+    });
+});
+
+describe('armazenamento persistente (achado U-12: o Safari apaga o save de quem some por dias)', () => {
+    it('pede uma vez quando ainda não é persistente; já persistente ou sem a API, não pede', async () => {
+        const calls: string[] = [];
+        const fake = (already: boolean, grant = true) => ({
+            persisted: async () => {
+                calls.push('persisted');
+                return already;
+            },
+            persist: async () => {
+                calls.push('persist');
+                return grant;
+            },
+        });
+        expect(await keepSave(fake(false))).toBe(true);
+        expect(calls).toEqual(['persisted', 'persist']);
+        calls.length = 0;
+        expect(await keepSave(fake(true))).toBe(true);
+        expect(calls).toEqual(['persisted']);
+        expect(await keepSave(fake(false, false))).toBe(false);
+        expect(await keepSave({})).toBe(false);
+        expect(
+            await keepSave({ persisted: async () => Promise.reject(new Error('x')), persist: async () => true }),
+        ).toBe(false);
     });
 });

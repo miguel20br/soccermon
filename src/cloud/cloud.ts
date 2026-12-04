@@ -1,6 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { create } from 'zustand';
 import { migrateSave, type PersistedSave, SAVE_KEYS, SAVE_VERSION, savePart, useGame } from '../store/game-store';
+import { keepSave } from '../store/save-health';
 import {
     hasProgress,
     mergeSaves,
@@ -201,20 +202,83 @@ function snapshot(): PersistedSave {
     return savePart(useGame.getState());
 }
 
-/** Sobe o save; devolve false se a nuvem recusou (pausada, fora do ar, sem espaço). */
+/**
+ * `updated_at` da linha da nuvem que esta aba conhece (achado U-01): a gravação só vale se a nuvem ainda estiver nele.
+ * Aba velha (o PC aberto há dias, outra aba do mesmo navegador) não sobrescreve o que o celular subiu: a gravação dela
+ * não acha a linha, e ela junta com a nuvem antes (`resync`). null = conta sem save; undefined = ainda não leu.
+ */
+let cloudAt: number | null | undefined;
+const iso = (ts: number) => new Date(ts).toISOString();
+
+/** Sobe o save; devolve false se a nuvem recusou (pausada, fora do ar, sem espaço) ou mudou em outro lugar. */
 async function upload(): Promise<boolean> {
     if (!supabase || !userId) return true;
+    if (cloudAt === undefined) return resync();
     useCloud.setState({ status: 'syncing' });
-    const ts = readLocalTs() || Date.now();
-    const { error } = await supabase.from('saves').upsert({
-        user_id: userId,
-        data: snapshot(),
-        version: SAVE_VERSION,
-        updated_at: new Date(ts).toISOString(),
-    });
-    if (!error) writeSynced(ts);
+    // a hora do save sempre sobe (o relógio deste aparelho pode estar atrás do que subiu a versão de agora)
+    const ts = Math.max(readLocalTs() || Date.now(), (cloudAt ?? 0) + 1);
+    const row = { data: snapshot(), version: SAVE_VERSION, updated_at: iso(ts) };
+    const { data, error } =
+        cloudAt === null
+            ? await supabase
+                  .from('saves')
+                  .insert({ user_id: userId, ...row })
+                  .select('user_id')
+            : await supabase
+                  .from('saves')
+                  .update(row)
+                  .eq('user_id', userId)
+                  .eq('updated_at', iso(cloudAt))
+                  .select('user_id');
+    // a linha mudou (ou nasceu) em outro lugar: junta com ela primeiro
+    if ((error as { code?: string } | null)?.code === '23505' || (!error && !data?.length)) return resync();
+    if (!error) {
+        cloudAt = ts;
+        writeLocalTs(ts);
+        writeSynced(ts);
+    }
     useCloud.setState({ status: error ? 'error' : 'saved' });
     return !error;
+}
+
+/** A nuvem mudou em outro lugar: lê de novo e junta (os dois lados mudaram desde o que esta aba conhecia). */
+let resyncing = false;
+async function resync(): Promise<boolean> {
+    const uid = userId;
+    if (!uid || reconciling || resyncing) {
+        useCloud.setState({ status: 'error' });
+        return false;
+    }
+    resyncing = true;
+    reconciling = true;
+    let asking = false;
+    try {
+        asking = await reconcile(uid, cloudAt ?? 0);
+    } finally {
+        resyncing = false;
+        if (!asking) reconciling = false;
+    }
+    return !asking && useCloud.getState().status === 'saved';
+}
+
+/** Voltou pra aba depois de um tempo: se a nuvem mudou (outro aparelho), junta já, antes de jogar em cima do velho. */
+const RECHECK_AFTER_MS = 5 * 60_000;
+let hiddenAt = 0;
+async function recheck() {
+    const uid = userId;
+    if (!supabase || !uid || reconciling) return;
+    const { data, error } = await supabase.from('saves').select('updated_at').eq('user_id', uid).maybeSingle();
+    if (error || userId !== uid) return;
+    const at = data ? Date.parse(data.updated_at) || 0 : null;
+    if (at !== cloudAt) await resync();
+}
+function onVisibility() {
+    if (document.hidden) {
+        hiddenAt = Date.now();
+        return;
+    }
+    if (hiddenAt && Math.abs(Date.now() - hiddenAt) >= RECHECK_AFTER_MS) void recheck();
+    hiddenAt = 0;
 }
 
 function scheduleUpload() {
@@ -236,6 +300,7 @@ function hydrated(): Promise<void> {
 async function onSignedIn(session: Session) {
     if (!supabase) return;
     userId = session.user.id;
+    cloudAt = undefined;
     const meta = session.user.user_metadata as { full_name?: string; name?: string; avatar_url?: string };
     const name = meta.full_name ?? meta.name ?? session.user.email ?? 'Treinador';
     useCloud.setState({ status: 'syncing', user: { name, avatar: meta.avatar_url ?? null }, notice: null });
@@ -302,8 +367,11 @@ async function applyMerge(
 /** Login terminado (com ou sem pergunta): avisa as estatísticas. */
 const finishLink = (merged: boolean, choice: Side | null) => useCloud.setState({ lastLink: { merged, choice } });
 
-/** Compara o save do aparelho com o da conta. Devolve true se abriu a pergunta (falta a resposta do jogador). */
-async function reconcile(uid: string): Promise<boolean> {
+/**
+ * Compara o save do aparelho com o da conta. Devolve true se abriu a pergunta (falta a resposta do jogador). `base`:
+ * a versão da nuvem que esta aba conhecia (`resync`); sem ela, a da última sincronização deste navegador.
+ */
+async function reconcile(uid: string, base?: number): Promise<boolean> {
     if (!supabase) return false;
     const { data, error } = await supabase
         .from('saves')
@@ -320,8 +388,9 @@ async function reconcile(uid: string): Promise<boolean> {
     const cloud = data?.data
         ? (migrateSave(data.data as Partial<PersistedSave>, Number(data.version) || 4) as Partial<PersistedSave>)
         : undefined;
+    cloudAt = data ? cloudTs : null;
     const localTs = readLocalTs();
-    const syncedTs = readNum(LOCAL_SYNCED);
+    const syncedTs = base ?? readNum(LOCAL_SYNCED);
     const plan = planReconcile({ local, cloud, owner: readOwner(), uid, localTs, cloudTs, syncedTs });
 
     switch (plan.kind) {
@@ -416,15 +485,25 @@ export const dismissNotice = () => useCloud.setState({ notice: null });
 
 /** Liga a sincronização (uma vez, no início do app). */
 export function startCloudSync() {
+    // save com algo a perder: pede ao navegador pra não apagar (uma vez por abertura; U-12)
+    let kept = false;
+    const keep = () => {
+        if (kept || !hasProgress(snapshot())) return;
+        kept = true;
+        void keepSave();
+    };
+    void hydrated().then(keep);
     // toda mudança no save local marca a hora (vale também para visitante: ao entrar, compara com a nuvem)
     useGame.subscribe((s, prev) => {
         if (SAVE_KEYS.every((k) => s[k] === prev[k])) return;
+        keep();
         // o carregamento do save do IndexedDB não é "mudança": senão o local parece sempre mais novo que a nuvem
         if (applying || !useGame.persist.hasHydrated()) return;
         writeLocalTs(Date.now());
         if (userId && !reconciling) scheduleUpload();
     });
     if (cloudEnabled && hasAuthTrace()) void loadCloud();
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
 }
 
 function onAuthChange(event: string, session: Session | null) {
@@ -442,6 +521,7 @@ function onAuthChange(event: string, session: Session | null) {
     }
     if (event === 'SIGNED_OUT') {
         userId = null;
+        cloudAt = undefined;
         pending = null;
         reconciling = false;
         clearTimeout(uploadTimer);
