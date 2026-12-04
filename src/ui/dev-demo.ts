@@ -17,6 +17,7 @@ import { LiveRunner } from '../engine/runners/live-runner';
 import { shopOffers, winEarnings } from '../engine/shop';
 import { EVENT_TYPES, ICONS, NATAL_EVENT, type Special } from '../engine/specials';
 import type { MatchOrder } from '../engine/state';
+import { duoPlan } from '../game/duo-fx';
 import { EventBus } from '../game/EventBus';
 import { comemoracaoOf } from '../game/walkout-plan';
 import { newShared } from '../net/duel-state';
@@ -88,6 +89,9 @@ import { isTrailerScene, trailerPicks } from './trailer-scenes';
  * `?demo=comemoracao&sp=54|143|129|94|25` abre na escalação a 3 s de um gol dessa espécie (a comemoração própria);
  * as da 0.9.54: `sp=39` (Jigglypuff), `79` (Slowpoke), `52` (Meowth), `6` (Charizard), `7` (Squirtle), `104` (Cubone),
  * `100` (Voltorb), `64` (Kadabra).
+ * `?demo=dupla&anim=tocaaqui|skylab|cabo|tauros` abre na escalação a 3 s de uma animação de dupla (src/game/duo-fx.ts):
+ * o gol de dupla secreta (Toca aqui), o combo dos Hitmon ou dos Nido (Skylab), o gol do par de exclusivos de versão
+ * (Cabo Link) ou o gol do Tauros que sorteou o estouro. `&k=N`: começa a busca na semente N (outro lance).
  * `?demo=virada` abre na escalação uma partida que, ao começar, está a 4 s do gol que põe o seu time na frente no
  * 2º tempo. `&clube=<id>` (brock, misty, rocket…): contra o clube desse treinador (a música dele); `&pressao=1`: a
  * virada vem depois de o seu time entrar na Pressão final, e a partida abre 2 s antes dela (a música entra no trecho
@@ -147,6 +151,7 @@ export function runDevDemo() {
         demo !== 'bicuda' &&
         demo !== 'virada' &&
         demo !== 'comemoracao' &&
+        demo !== 'dupla' &&
         demo !== 'charanga' &&
         demo !== 'combo' &&
         demo !== 'secreta' &&
@@ -1346,6 +1351,56 @@ export function runDevDemo() {
             const live = { stage: 0, orders: [], tick: Math.max(1, goal.tick - 60), engine: ENGINE_VERSION };
             useGame.setState({ run: { ...run, lockedTeam: team, live }, screen: 'lineup' });
             console.info(`[demo] comemoração ${sp}: gol no tick ${goal.tick} (${run.seed})`);
+            return;
+        }
+        return;
+    }
+    if (demo === 'dupla') {
+        const q = new URLSearchParams(window.location.search);
+        const anim = q.get('anim') ?? 'tocaaqui';
+        // times com o par em quadra: Charmander, Charmeleon e Charizard (Mestre e Aprendiz, Família Completa); os Hitmon e
+        // os Nido; Scyther + Pinsir e Growlithe + Vulpix (Cabo Link); três Tauros
+        const TEAMS: Record<string, number[]> = {
+            tocaaqui: [95, 4, 5, 6, 25],
+            skylab: [95, 106, 107, 34, 31],
+            cabo: [95, 123, 127, 58, 37],
+            tauros: [95, 68, 128, 128, 128],
+        };
+        const ids = TEAMS[anim] ?? TEAMS.tocaaqui;
+        const k0 = Number(q.get('k') ?? 0);
+        for (let k = k0; k < k0 + 400; k++) {
+            store.newRun('Demo FC', `dup${anim}-${k}`);
+            const base = useGame.getState().run!;
+            const rng = new Rng(`dup${anim}-${k}`, 'demo');
+            const lineup = ids.map((id) => createInstance(id, rng));
+            const run = {
+                ...base,
+                formation: '1-2-1' as const,
+                picks: lineup,
+                lineup: lineup.map((p) => p.uid),
+                bench: [],
+                captainUid: lineup[4].uid,
+                draftRound: 7,
+                status: 'lineup' as const,
+            };
+            const team = { ...playerTeam(run), manualSubs: true };
+            const r = runMatch(FUTSAL_5, team, cupRival(run.opponents[0], true), `${run.seed}-stage-0`, {
+                snapshots: false,
+            });
+            const plan = duoPlan(r);
+            const mine = (idx: number) => r.roster[idx]?.team === 0;
+            const hit =
+                anim === 'skylab'
+                    ? plan.sky.find((h) => mine(h.by))
+                    : anim === 'cabo'
+                      ? plan.cabo.find((h) => mine(h.b))
+                      : anim === 'tauros'
+                        ? plan.tauros.find((h) => mine(h.by))
+                        : plan.hi5.find((h) => mine(h.b));
+            if (!hit) continue;
+            const live = { stage: 0, orders: [], tick: Math.max(1, hit.tick - 60), engine: ENGINE_VERSION };
+            useGame.setState({ run: { ...run, lockedTeam: team, live }, screen: 'lineup' });
+            console.info(`[demo] dupla ${anim}: tick ${hit.tick} (${run.seed})`);
             return;
         }
         return;

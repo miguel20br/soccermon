@@ -70,6 +70,10 @@ export const battle = {
     nothing: 'Mas nada aconteceu!',
     /** A risada do Gengar quando volta do chão na comemoração do gol. */
     gengarLaugh: 'Hehehe!',
+    /** Gol de dupla secreta: quem passou e quem marcou batem a mão. */
+    hi5: 'TOCA AQUI!',
+    /** Cabo Link: o cabo do Game Boy entre os dois. */
+    trade: 'TROCA!',
     /** `{x}` = quem usou (o inglês oficial cita o nome). */
     missed: 'Mas errou!',
     superEffective: 'É super efetivo!',

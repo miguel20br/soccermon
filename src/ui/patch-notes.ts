@@ -9,6 +9,22 @@ export interface PatchNotes {
 
 export const PATCH_NOTES: PatchNotes[] = [
     {
+        version: '0.10.2',
+        date: '2026-12-14',
+        title: 'Animações de dupla',
+        sections: [
+            {
+                title: 'Partida',
+                lines: [
+                    'Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!")',
+                    'Skylab: no combo dos Irmãos Hitmon e do Casal Nido, quem chuta sobe nas costas do parceiro e chuta do alto',
+                    'Uma das sinergias secretas ganhou animação própria no gol de dupla',
+                    'Estouro dos Tauros: às vezes, num gol do Tauros, uma manada de Tauros atravessa a quadra',
+                ],
+            },
+        ],
+    },
+    {
         version: '0.10.1',
         date: '2026-12-07',
         title: 'Evento de Natal, Ditto disfarçado e loja no Duelo',
@@ -3352,6 +3368,22 @@ export const PATCH_NOTES: PatchNotes[] = [
 
 /** Notes in English (same versions; a version missing here falls back to Portuguese). */
 export const PATCH_NOTES_EN: PatchNotes[] = [
+    {
+        version: '0.10.2',
+        date: '2026-12-14',
+        title: 'Duo animations',
+        sections: [
+            {
+                title: 'Match',
+                lines: [
+                    'Duo celebration: after a secret synergy goal, the passer and the scorer run to each other for a high five ("HIGH FIVE!")',
+                    "Skylab: on the Hitmon Brothers and Nido Couple combos, the shooter jumps off the partner's back and shoots from above",
+                    'One of the secret synergies got its own animation on duo goals',
+                    'Tauros Stampede: sometimes, when Tauros scores, a herd of Tauros runs across the court',
+                ],
+            },
+        ],
+    },
     {
         version: '0.10.1',
         date: '2026-12-07',

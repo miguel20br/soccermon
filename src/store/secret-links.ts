@@ -113,8 +113,10 @@ export interface SecretHit {
     team?: true;
 }
 
+type Species = { speciesId: number; team: 0 | 1 };
+
 /** A secreta do mesmo time que liga `a` e `b` (índices) com os titulares de agora do time; senão null. */
-function teamSecret(sp: Map<number, { speciesId: number; team: 0 | 1 }>, a: number, b: number): string | null {
+export function teamSecret(sp: ReadonlyMap<number, Species>, a: number, b: number): string | null {
     const pa = sp.get(a);
     if (!pa || a === b || sp.get(b)?.team !== pa.team) return null;
     const lineup = [...sp]
@@ -127,32 +129,40 @@ function teamSecret(sp: Map<number, { speciesId: number; team: 0 | 1 }>, a: numb
 }
 
 /**
- * Cada secreta que aconteceu na partida, na 1ª vez: um lance entre um de cada time (rivalidade) ou, nas do mesmo time,
- * o combo ou o gol de dupla (passe de um, gol do outro). A espécie de cada índice segue as substituições e as evoluções;
- * o Ditto transformado continua Ditto.
+ * Cada lance com a espécie de cada índice naquela hora: segue as substituições e as evoluções; o Ditto transformado
+ * continua Ditto. O mapa é o mesmo objeto em todo passo (leia na hora, não guarde).
  */
-export function matchSecrets(m: Pick<MatchResult, 'roster' | 'events'>): SecretHit[] {
-    const sp = new Map<number, { speciesId: number; team: 0 | 1 }>(
-        m.roster.map((p) => [p.idx, { speciesId: p.speciesId, team: p.team }]),
-    );
-    const hits: SecretHit[] = [];
+export function* withSpecies(
+    m: Pick<MatchResult, 'roster' | 'events'>,
+): Generator<[MatchEvent, ReadonlyMap<number, Species>]> {
+    const sp = new Map<number, Species>(m.roster.map((p) => [p.idx, { speciesId: p.speciesId, team: p.team }]));
     for (const e of m.events) {
         if (e.type === 'sub') {
             const p = sp.get(e.outIdx);
             if (p) sp.set(e.outIdx, { ...p, speciesId: e.inSpeciesId });
-            continue;
-        }
-        if (e.type === 'evolve') {
+        } else if (e.type === 'evolve') {
             const p = sp.get(e.by);
             if (p) sp.set(e.by, { ...p, speciesId: e.into });
-            continue;
         }
-        const duo =
-            e.type === 'combo'
-                ? [e.partner, e.by]
-                : e.type === 'goal' && !e.ownGoal && e.assist !== null
-                  ? [e.assist, e.by]
-                  : null;
+        yield [e, sp];
+    }
+}
+
+/** A dupla do lance: no combo, quem passou e quem chutou; no gol (sem ser contra), quem deu o passe e quem marcou. */
+export function duoOf(e: MatchEvent): [number, number] | null {
+    if (e.type === 'combo') return [e.partner, e.by];
+    if (e.type === 'goal' && !e.ownGoal && e.assist !== null) return [e.assist, e.by];
+    return null;
+}
+
+/**
+ * Cada secreta que aconteceu na partida, na 1ª vez: um lance entre um de cada time (rivalidade) ou, nas do mesmo time,
+ * o combo ou o gol de dupla (passe de um, gol do outro).
+ */
+export function matchSecrets(m: Pick<MatchResult, 'roster' | 'events'>): SecretHit[] {
+    const hits: SecretHit[] = [];
+    for (const [e, sp] of withSpecies(m)) {
+        const duo = duoOf(e);
         const tid = duo && teamSecret(sp, duo[0], duo[1]);
         if (duo && tid) {
             if (!hits.some((h) => h.id === tid))
