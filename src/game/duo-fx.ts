@@ -100,6 +100,18 @@ export function hi5Pose(ms: number, clap: number): Hi5Pose {
 /** O estalo da batida (0..1, null fora): o "Toca aqui" fica até `textEnd`. */
 export const hi5Burst = (ms: number, clap: number) => (ms < clap || ms > clap + 300 ? null : (ms - clap) / 300);
 
+/** O zoom da batida (pedido de 04/12): entra antes das mãos baterem, segura e volta pro quadro de antes até `textEnd`. */
+export const HI5_ZOOM = { zoom: 1.5, in: 240, hold: 650, out: 380 } as const;
+
+/** Quanto a câmera está na dupla (0..1) no Toca aqui; 0 fora da janela. A volta sempre acaba até o texto sumir. */
+export function hi5Zoom(ms: number, clap: number): number {
+    const t = ms - clap;
+    const hold = Math.max(0, Math.min(HI5_ZOOM.hold, HI5.textEnd - HI5_ZOOM.out - clap));
+    if (t <= -HI5_ZOOM.in || t >= hold + HI5_ZOOM.out) return 0;
+    if (t < 0) return easeInOut((t + HI5_ZOOM.in) / HI5_ZOOM.in);
+    return t <= hold ? 1 : 1 - easeInOut((t - hold) / HI5_ZOOM.out);
+}
+
 // ------------------------------------------------------------------ Skylab
 
 /** Tempos do Skylab (ms em volta do chute do combo, que é o 0). */

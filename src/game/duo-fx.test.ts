@@ -10,6 +10,7 @@ import {
     HI5,
     hi5Clap,
     hi5Pose,
+    hi5Zoom,
     SKY,
     STAMPEDE,
     skylab,
@@ -115,6 +116,22 @@ describe('animações de dupla: cabem no tempo do motor', () => {
             expect(seen[0]!.x).toBeLessThan(0);
             expect(seen.at(-1)!.x).toBeGreaterThan(1);
             expect(bullAt(GOAL_CELEB_MS, n)).toBeNull();
+        }
+    });
+});
+
+describe('Toca aqui: zoom na batida', () => {
+    it('chega perto na batida, segura e volta antes do texto sumir, pra qualquer distância da dupla', () => {
+        for (const d of [0, 3, 8, 20]) {
+            const clap = hi5Clap(d);
+            expect(hi5Zoom(0, clap)).toBe(0);
+            expect(hi5Zoom(clap, clap)).toBe(1);
+            expect(hi5Zoom(clap - 120, clap)).toBeGreaterThan(0);
+            expect(hi5Zoom(clap - 120, clap)).toBeLessThan(1);
+            expect(hi5Zoom(HI5.textEnd, clap)).toBe(0);
+            // sobe e desce sem pulo (passo de 10 ms anda menos de 10%)
+            for (let ms = 0; ms < HI5.textEnd; ms += 10)
+                expect(Math.abs(hi5Zoom(ms + 10, clap) - hi5Zoom(ms, clap))).toBeLessThan(0.1);
         }
     });
 });

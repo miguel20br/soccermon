@@ -184,9 +184,11 @@ import {
     type DuoPlan,
     duoPlan,
     HI5,
+    HI5_ZOOM,
     hi5Burst,
     hi5Clap,
     hi5Pose,
+    hi5Zoom,
     SKY,
     STAMPEDE,
     skylab,
@@ -966,6 +968,8 @@ export class MatchScene extends Phaser.Scene {
     private herd: Phaser.GameObjects.Sprite[] = [];
     /** O tick do estouro que já mugiu (o grito sai uma vez só). */
     private herdCried = -1;
+    /** O quadro da câmera quando o zoom do Toca aqui começou (a ida sai dele; a volta vai pro meio). */
+    private hi5Cam: { tick: number; zoom: number; x: number; y: number; on: boolean } | null = null;
     /** O Toca aqui deste quadro: quando as mãos batem e quanto já passou do gol (ms). */
     private hi5Live: { clap: number; ms: number } | null = null;
     /** Onde está a dupla do Toca aqui ou do Cabo Link neste quadro: a janela do celular vai até ela (`camSubject`). */
@@ -3138,6 +3142,38 @@ export class MatchScene extends Phaser.Scene {
         return this.md.reduceMotion ? { lift: 0, sx: 1, sy: 1 } : sky.pose;
     }
 
+    /**
+     * Zoom do Toca aqui: a câmera chega na dupla pouco antes das mãos baterem, segura e volta pro meio, pelo tempo do
+     * lance (`hi5Zoom`). Enquanto anda, manda sozinha (o drama do gol, que voltaria pro meio no meio da batida, para).
+     * Sem efeitos cinematográficos, com Reduzir movimento, com o golpe máximo no ar ou na cerimônia: nada.
+     */
+    private hi5Camera(tick: number, ms: number, clap: number, at: { x: number; y: number }) {
+        const env = hi5Zoom(ms, clap);
+        if (env <= 0 || !this.md.cinematic || this.md.reduceMotion || this.frameLocked() || this.cer) {
+            this.hi5CamOff();
+            return;
+        }
+        const cam = this.cameras.main;
+        if (this.hi5Cam?.tick !== tick)
+            this.hi5Cam = { tick, zoom: cam.zoom, x: cam.midPoint.x, y: cam.midPoint.y, on: true };
+        const from = ms < clap ? this.hi5Cam : { zoom: 1, x: GAME_W / 2, y: GAME_H / 2 };
+        // na quadra grande do celular os zooms valem 40%; aqui 70% (1,35x), senão o zoomzinho não se nota
+        const zoom = 1 + (HI5_ZOOM.zoom - 1) * Math.max(this.zoomDamp, 0.7);
+        cam.panEffect.reset();
+        cam.zoomEffect.reset();
+        cam.setZoom(from.zoom + (zoom - from.zoom) * env);
+        cam.centerOn(from.x + (at.x - from.x) * env, from.y + (at.y - from.y) * env);
+        // a quadra grande do celular vai pra onde a câmera do lance aponta (`focusOnScreen`): a dupla no meio da janela
+        cam.panEffect.destination.set(at.x, at.y);
+    }
+
+    /** O quadro pulou o fim do zoom (8x, salto): a câmera volta pro meio num tween, sem ficar perto da dupla. */
+    private hi5CamOff() {
+        if (!this.hi5Cam?.on) return;
+        this.hi5Cam.on = false;
+        if (!this.frameLocked() && !this.cer) this.cameraHome();
+    }
+
     private skyBall() {
         return this.md.reduceMotion ? 0 : this.skyNow()?.pose.ball;
     }
@@ -3159,6 +3195,7 @@ export class MatchScene extends Phaser.Scene {
         const g = this.reactG;
         const ground = (v: PlayerView) => ({ x: v.sprite.x, y: v.shadow.y - 1 });
         const height = (v: PlayerView) => bodyHeight(v.skin) * this.baseScale(v);
+        if (!hi) this.hi5CamOff();
         this.duoAt = null;
         // Toca aqui: o estalo das mãos e o texto em cima delas
         const hi = this.hi5Live && phase === 'goal' ? this.recentOf(this.duo.hi5, 0, HI5.textEnd) : null;
@@ -3166,6 +3203,7 @@ export class MatchScene extends Phaser.Scene {
         if (hi && ha && hb && this.hi5Live) {
             const { clap, ms } = this.hi5Live;
             const at = {
+            this.hi5Camera(hi.it.tick, ms, clap, { x: at.x, y: (at.y + this.duoAt.y) / 2 });
                 x: (ground(ha).x + ground(hb).x) / 2,
                 y: (ground(ha).y + ground(hb).y) / 2 - Math.min(height(ha), height(hb)) * 0.6,
             };
