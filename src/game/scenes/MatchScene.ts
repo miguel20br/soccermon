@@ -175,6 +175,22 @@ import {
     toPx,
 } from '../court';
 import { COURTS, WOOD } from '../court-themes';
+import {
+    bullAt,
+    CABO,
+    cablePts,
+    caboBlink,
+    caboPing,
+    type DuoPlan,
+    duoPlan,
+    HI5,
+    hi5Burst,
+    hi5Clap,
+    hi5Pose,
+    SKY,
+    STAMPEDE,
+    skylab,
+} from '../duo-fx';
 import { EventBus } from '../EventBus';
 import { blinkSchedule, evolutionView, RIVAL_EVO_MS } from '../evolution-view';
 import { FlatEllipse } from '../flat-ellipse';
@@ -943,6 +959,17 @@ export class MatchScene extends Phaser.Scene {
     private celebImgs: Phaser.GameObjects.Image[] = [];
     /** Quem está com a tinta da comemoração (Voltorb): volta a tinta normal quando ela acaba. */
     private celebTinted = new Set<PlayerView>();
+    /** As animações de dupla (duo-fx.ts): Toca aqui, Skylab, Cabo Link e o Estouro dos Tauros. */
+    private duo: DuoPlan = { hi5: [], cabo: [], sky: [], tauros: [] };
+    /** O trampolim do Skylab e os 5 Tauros do estouro, reaproveitados. */
+    private skyGhost: Phaser.GameObjects.Sprite | null = null;
+    private herd: Phaser.GameObjects.Sprite[] = [];
+    /** O tick do estouro que já mugiu (o grito sai uma vez só). */
+    private herdCried = -1;
+    /** O Toca aqui deste quadro: quando as mãos batem e quanto já passou do gol (ms). */
+    private hi5Live: { clap: number; ms: number } | null = null;
+    /** Onde está a dupla do Toca aqui ou do Cabo Link neste quadro: a janela do celular vai até ela (`camSubject`). */
+    private duoAt: { x: number; y: number } | null = null;
     private trickTick = 0;
     /** Os squash & stretch já contados no `?squashdebug=1`. */
     private sqSeen = new Set<string>();
@@ -1317,6 +1344,7 @@ export class MatchScene extends Phaser.Scene {
         this.goalsBy = this.matchEvents.flatMap((e) =>
             e.type === 'goal' && !e.ownGoal ? [{ by: e.by, tick: e.tick }] : [],
         );
+        this.duo = duoPlan(result);
         const n = result.roster.length;
         this.runs = Array.from({ length: n }, () => []);
         for (const b of runBursts(this.snaps, n)) this.runs[b.by].push(b);
@@ -2433,8 +2461,10 @@ export class MatchScene extends Phaser.Scene {
         const next = this.snaps[Math.min(index + 2, this.snaps.length - 1)];
         const smooth = lerpOk && prev.phase === a.phase && next.phase === b.phase;
         this.reactG.clear();
-        for (const m of this.celebMarks) m.setVisible(false);
-        for (const m of this.celebImgs) m.setVisible(false);
+        // os índices altos (Toca aqui, Cabo Link) deixam buracos no array
+        for (const m of this.celebMarks) m?.setVisible(false);
+        for (const m of this.celebImgs) m?.setVisible(false);
+        this.hi5Live = null;
         const trick = this.trickNow();
         for (let i = 0; i < this.players.length; i++) {
             const view = this.players[i];
@@ -2467,6 +2497,12 @@ export class MatchScene extends Phaser.Scene {
             const px = toPx(x, y);
             px.x += view.shift.x;
             px.y += view.shift.y;
+            // Toca aqui: quem deu o passe e quem marcou correm um pro outro (o corpo todo, com sombra e nome)
+            const hi5 = this.hi5At(i, a, b, k, near.phase);
+            if (hi5) {
+                px.x += hi5.off.x;
+                px.y += hi5.off.y;
+            }
             pxOf[i] = px;
             // em destaque (holofote): acima do escurecimento
             const focused = this.cine.focused.has(i);
@@ -2523,9 +2559,13 @@ export class MatchScene extends Phaser.Scene {
             const posing = view.pose > 0 && entering === null;
             // gol: quem marcou comemora no jeito da espécie (pulo, giro ou pose), no mesmo tempo do Celebrate
             const celeb =
-                action === Action.Celebrate && !act && !dive && react === null && !posing
-                    ? this.goalCeleb(i, facing)
-                    : null;
+                hi5 && !act && !dive && react === null
+                    ? hi5.pose
+                    : action === Action.Celebrate && !act && !dive && react === null && !posing
+                      ? this.goalCeleb(i, facing)
+                      : null;
+            // Skylab: quem chuta o combo sobe nas costas do parceiro e chuta do alto
+            const sky = celeb || act || dive || react !== null ? null : this.skyAt(i);
             if (celeb) facing = celeb.facing;
             // chute, passe e carrinho: a antecipação antes e o impacto no quadro em que a bola sai (`strikesNear`)
             // a defesa: o impacto do mergulho no tick em que a bola bate nele
@@ -2602,13 +2642,19 @@ export class MatchScene extends Phaser.Scene {
             this.leanBody(
                 view,
                 entering === null
-                    ? (dive?.lean ?? bite ?? this.droop(react) ?? celebLean ?? this.moveLean(i, px, factor))
+                    ? (dive?.lean ??
+                          bite ??
+                          this.droop(react) ??
+                          celebLean ??
+                          (sky ? { tilt: 0, sx: sky.sx, sy: sky.sy } : null) ??
+                          this.moveLean(i, px, factor))
                     : null,
             );
+            if (sky && entering === null && !view.evolving) view.sprite.y -= sky.lift;
             if (dive && entering === null && !view.evolving) this.holdBody(view);
             // e o pulo dela sai do chão (a sombra fica)
             if (celebLean && entering === null && !view.evolving) view.sprite.y -= celeb?.lift ?? 0;
-            if (celeb && entering === null && !view.evolving) {
+            if (celeb && !hi5 && entering === null && !view.evolving) {
                 // a da espécie: o corpo gira no pé (Snorlax deita, Psyduck balança) e o Hurt do Psyduck repete
                 if (celeb.rot !== undefined && !this.md.reduceMotion) view.tilt = celeb.rot;
                 if (celeb.kind === 'psyduck' && !view.sprite.anims.isPlaying) view.sprite.anims.restart();
@@ -2642,6 +2688,7 @@ export class MatchScene extends Phaser.Scene {
                 for (const o of [v.label, v.badge, v.ring, v.arrow]) o?.setVisible(false);
             }
         this.drawHuh(trick);
+        this.drawDuo(near.phase);
         this.declutterLabels(a.owner, this.game.loop.delta);
         if (focusPos.size) this.cine.followSpots(focusPos);
         this.drawAgency(pxOf);
@@ -2695,7 +2742,7 @@ export class MatchScene extends Phaser.Scene {
         }
         d.owner = carrier;
         d.tick = this.playTick;
-        this.camCarrier = carrier >= 0 ? (pxOf[carrier] ?? null) : null;
+        this.camCarrier = carrier >= 0 ? (pxOf[carrier] ?? null) : this.duoAt;
         // o time 0 ataca pra direita o jogo todo (attackSign do motor)
         if (near.owner >= 0) this.camAttack = this.players[near.owner]?.team === 1 ? -1 : 1;
         // bola na mão do goleiro que acabou de mergulhar acompanha o mergulho
@@ -2716,7 +2763,8 @@ export class MatchScene extends Phaser.Scene {
         // bola cruzada: sobe (afasta da sombra) e cresce, como se viesse na direção da câmera
         const bz0 = Math.max(0, (a.bz ?? 0) + ((b.bz ?? 0) - (a.bz ?? 0)) * k);
         const bz = bz0 + ((trick?.pose.lift ?? 0) * own) / (PPM * 0.9);
-        const lift = bz * PPM * 0.9;
+        // Skylab: a bola sai do alto, do pé de quem pulou, e desce no voo
+        const lift = bz * PPM * 0.9 + (this.skyBall() ?? 0);
         // quique: a bola que vinha no alto e toca o chão amassa um instante e solta poeira
         // (e achata em pé: o chapéu e a lambreta caindo, o cruzamento)
         if (this.lastBz > 0.25 && bz < 0.03) {
@@ -3017,6 +3065,282 @@ export class MatchScene extends Phaser.Scene {
         return null;
     }
 
+    /** O lance mais recente da lista entre `from` ms antes e `upTo` ms depois dele, com o ms desde ele; senão null. */
+    private recentOf<T extends { tick: number }>(list: readonly T[], from: number, upTo: number) {
+        for (let g = list.length - 1; g >= 0; g--) {
+            const ms = ((this.playTick - list[g].tick) / TICK_RATE) * 1000;
+            if (ms < from) continue;
+            return ms <= upTo ? { it: list[g], ms } : null;
+        }
+        return null;
+    }
+
+    /** Onde o jogador j está no motor agora (px, sem enfeite). */
+    private rawPx(j: number, a: MatchSnapshot, b: MatchSnapshot, k: number) {
+        const o = j * SNAP_STRIDE;
+        return toPx(a.p[o] + (b.p[o] - a.p[o]) * k, a.p[o + 1] + (b.p[o + 1] - a.p[o + 1]) * k);
+    }
+
+    /** Escala do sprite sem enfeite (a mesma do `leanBody`). */
+    private baseScale(view: PlayerView) {
+        return this.ssNow * (view.flags > 0 && view.flags & FLAG_MINI ? 0.6 : 1);
+    }
+
+    /**
+     * Toca aqui (gol de dupla secreta) em andamento pro jogador i: o quanto ele já correu até o outro e a pose (corre,
+     * pulinho na batida, vira pra câmera). Fica até a saída de bola (a fase do gol); Reduzir movimento: ninguém corre.
+     */
+    private hi5At(i: number, a: MatchSnapshot, b: MatchSnapshot, k: number, phase: string) {
+        if (phase !== 'goal') return null;
+        const hit = this.recentOf(this.duo.hi5, 0, GOAL_CELEB_MS + 600);
+        if (!hit || (hit.it.a !== i && hit.it.b !== i)) return null;
+        const other = hit.it.a === i ? hit.it.b : hit.it.a;
+        const me = this.rawPx(i, a, b, k);
+        const them = this.rawPx(other, a, b, k);
+        const d = Math.hypot(them.x - me.x, them.y - me.y);
+        const clap = hi5Clap(d / PPM);
+        this.hi5Live = { clap, ms: hit.ms };
+        const reduce = !!this.md.reduceMotion;
+        const pose = hi5Pose(hit.ms, clap);
+        // os dois lado a lado no meio do caminho (de perfil, um de frente pro outro), a meio corpo de distância
+        const side = me.x !== them.x ? Math.sign(me.x - them.x) : i === hit.it.a ? -1 : 1;
+        const wide = (this.players[i].sprite.displayWidth + (this.players[other]?.sprite.displayWidth ?? 0)) / 4;
+        const gap = Math.max(0.6 * PPM, 0.9 * wide);
+        const to = { x: (me.x + them.x) / 2 + side * gap - me.x, y: (me.y + them.y) / 2 - me.y };
+        const u = reduce ? 0 : pose.u;
+        const run = hit.ms < clap && Math.hypot(to.x, to.y) > 4;
+        // a pose entra no lugar da comemoração da espécie (o mesmo formato; 'pulo' não desenha enfeite)
+        const body: ReturnType<typeof goalCelebPose> & { kind: Comemoracao; ms: number } = {
+            anim: reduce ? (hit.ms < clap ? 'Idle' : 'Pose') : pose.anim,
+            facing: !pose.toPartner ? 0 : run ? dir8(to, 0) : dir8({ x: -side, y: 0 }, 0),
+            ...(reduce ? { sx: 1, sy: 1, lift: 0 } : { sx: pose.sx, sy: pose.sy, lift: pose.lift }),
+            kind: 'pulo',
+            ms: hit.ms,
+        };
+        return { off: { x: to.x * u, y: to.y * u }, pose: body };
+    }
+
+    /** O Skylab de quem chuta o combo agora (o pulo e a bola), ou null. Sem efeitos cinematográficos, não tem. */
+    private skyNow() {
+        if (!this.md.cinematic) return null;
+        const hit = this.recentOf(this.duo.sky, SKY.from, SKY.fall + SKY.settle);
+        const partner = hit && this.players[hit.it.partner];
+        if (!hit || !partner) return null;
+        const back = bodyHeight(partner.skin) * this.baseScale(partner) * 0.55;
+        const pose = skylab(hit.ms, back);
+        return pose && { ...hit.it, ms: hit.ms, pose };
+    }
+
+    private skyAt(i: number) {
+        const sky = this.skyNow();
+        if (sky?.by !== i) return null;
+        // Reduzir movimento: o parceiro aparece e some, ninguém pula
+        return this.md.reduceMotion ? { lift: 0, sx: 1, sy: 1 } : sky.pose;
+    }
+
+    private skyBall() {
+        return this.md.reduceMotion ? 0 : this.skyNow()?.pose.ball;
+    }
+
+    /** Imagem da comemoração reaproveitada (n = qual) com a textura `key`. */
+    private celebImg(n: number, key: string) {
+        this.celebImgs[n] ??= this.add.image(0, 0, key);
+        return this.celebImgs[n].setTexture(key).setVisible(true).setAlpha(1).setRotation(0).clearTint();
+    }
+
+    /**
+     * O que as animações de dupla desenham por cima dos dois (duo-fx.ts), tudo pelo tempo do lance: o estalo e o "TOCA
+     * AQUI!" da batida, o cabo do Cabo Link com o "TROCA!" piscando, o parceiro-trampolim do Skylab e o Estouro dos
+     * Tauros. Partículas com teto (6 risquinhos, 3 nuvens por Tauros); Reduzir movimento: aparece e some, parado.
+     */
+    private drawDuo(phase: string) {
+        const reduce = !!this.md.reduceMotion;
+        const s = Math.min(this.uiScale, 2);
+        const g = this.reactG;
+        const ground = (v: PlayerView) => ({ x: v.sprite.x, y: v.shadow.y - 1 });
+        const height = (v: PlayerView) => bodyHeight(v.skin) * this.baseScale(v);
+        this.duoAt = null;
+        // Toca aqui: o estalo das mãos e o texto em cima delas
+        const hi = this.hi5Live && phase === 'goal' ? this.recentOf(this.duo.hi5, 0, HI5.textEnd) : null;
+        const [ha, hb] = hi ? [this.players[hi.it.a], this.players[hi.it.b]] : [];
+        if (hi && ha && hb && this.hi5Live) {
+            const { clap, ms } = this.hi5Live;
+            const at = {
+                x: (ground(ha).x + ground(hb).x) / 2,
+                y: (ground(ha).y + ground(hb).y) / 2 - Math.min(height(ha), height(hb)) * 0.6,
+            };
+            this.duoAt = { x: at.x, y: (ground(ha).y + ground(hb).y) / 2 };
+            const k = reduce ? null : hi5Burst(ms, clap);
+            if (k !== null) {
+                this.celebImg(5, 'fx-impact')
+                    .setPosition(at.x, at.y)
+                    .setScale((0.2 + 0.4 * Phaser.Math.Easing.Cubic.Out(k)) * s)
+                    .setAlpha(1 - k * k)
+                    .setTint(0xfff3a0)
+                    .setDepth(REACT_DEPTH + 1);
+                g.lineStyle(2 * s, 0xffffff, 1 - k);
+                for (let n = 0; n < 6; n++) {
+                    const ang = (n / 6) * Math.PI * 2 + 0.3;
+                    const [r0, r1] = [(7 + 12 * k) * s, (12 + 18 * k) * s];
+                    g.lineBetween(
+                        at.x + Math.cos(ang) * r0,
+                        at.y + Math.sin(ang) * r0,
+                        at.x + Math.cos(ang) * r1,
+                        at.y + Math.sin(ang) * r1,
+                    );
+                }
+            }
+            if (ms >= clap) {
+                const t = ms - clap;
+                this.celebMark(5, tr('battle.hi5'), 22, '#ffe14d')
+                    .setPosition(at.x, at.y - (12 + (reduce ? 0 : 8 * Phaser.Math.Easing.Cubic.Out(t / 300))) * s)
+                    .setScale(reduce ? 1 : Phaser.Math.Easing.Back.Out(Math.min(1, t / 220)))
+                    .setAlpha(Math.min(1, (HI5.textEnd - ms) / 200));
+            }
+        }
+        // Cabo Link: o cabo sai da mão de quem passou e encaixa em quem marcou; o sinal vai e volta e "TROCA!" pisca
+        const cb = phase === 'goal' ? this.recentOf(this.duo.cabo, CABO.from, CABO.end + 200) : null;
+        const [ca, cz] = cb ? [this.players[cb.it.a], this.players[cb.it.b]] : [];
+        if (cb && ca && cz) {
+            const ms = cb.ms;
+            const fade = Math.min(1, (CABO.end + 200 - ms) / 200);
+            const hand = (v: PlayerView) => ({ x: ground(v).x, y: ground(v).y - height(v) * 0.45 });
+            const [A, B] = [hand(ca), hand(cz)];
+            this.duoAt = { x: (ground(ca).x + ground(cz).x) / 2, y: (ground(ca).y + ground(cz).y) / 2 };
+            const px = Math.max(2, Math.round(2 * s));
+            const pts = cablePts(A, B, reduce ? 1 : (ms - CABO.from) / (CABO.plug - CABO.from), px);
+            for (const [w, col, dy] of [
+                [px * 2.5, 0x14141a, 0],
+                [px * 1.5, 0x5d5d72, 0],
+                [px * 0.5, 0xb4b4c8, -px * 0.4],
+            ] as const) {
+                g.lineStyle(w, col, fade).beginPath();
+                g.moveTo(pts[0].x, pts[0].y + dy);
+                for (const q of pts.slice(1)) g.lineTo(q.x, q.y + dy);
+                g.strokePath();
+            }
+            // os plugues do Game Link (o de quem marcou encaixa quando o cabo chega)
+            const plug = (q: { x: number; y: number }) => {
+                g.fillStyle(0x14141a, fade).fillRect(q.x - 3 * px, q.y - 4 * px, 6 * px, 7 * px);
+                g.fillStyle(0x8e8ea3, fade).fillRect(q.x - 2 * px, q.y - 3 * px, 4 * px, 5 * px);
+                g.fillStyle(0xd8d8e6, fade).fillRect(q.x - 2 * px, q.y - 3 * px, 4 * px, px);
+            };
+            plug(A);
+            if (pts.length > 1 && pts.at(-1)!.x === Math.round(B.x / px) * px) plug(B);
+            if (!reduce && ms >= CABO.plug) {
+                const q = pts[Math.round(caboPing(ms) * (pts.length - 1))];
+                g.fillStyle(0xfff3a0, 0.5 * fade).fillRect(q.x - 2 * px, q.y - 2 * px, 4 * px, 4 * px);
+                g.fillStyle(0xffffff, fade).fillRect(q.x - px, q.y - px, 2 * px, 2 * px);
+            }
+            if (reduce ? ms >= CABO.blinkOn : caboBlink(ms))
+                this.celebMark(6, tr('battle.trade'), 20, '#9be7ff')
+                    .setPosition((A.x + B.x) / 2, Math.min(A.y, B.y) - 10 * s)
+                    .setAlpha(fade);
+        }
+        this.drawSkylabGhost();
+        this.drawHerd(phase);
+    }
+
+    /** O parceiro-trampolim do Skylab: entra num risco de luz de onde ele estava, amassa, solta e some no voo. */
+    private drawSkylabGhost() {
+        const sky = this.skyNow();
+        const shooter = sky && this.players[sky.by];
+        const partner = sky && this.players[sky.partner];
+        const ghost = sky?.pose.ghost;
+        if (!sky || !shooter || !partner || !ghost) {
+            this.skyGhost?.setVisible(false);
+            return;
+        }
+        const reduce = !!this.md.reduceMotion;
+        const sign = shooter.team === 0 ? 1 : -1;
+        const idle = resolveAnim(partner.skin, 'Idle');
+        const key = `${partner.skin}/${idle}/${dir8({ x: sign, y: 0 }, 2)}`;
+        this.skyGhost ??= this.add.sprite(0, 0, partner.sprite.texture.key);
+        const gs = this.skyGhost;
+        if (gs.anims.currentAnim?.key !== key && this.anims.exists(key)) gs.play(key);
+        const base = this.baseScale(partner);
+        const at = { x: shooter.sprite.x - sign * 3, y: shooter.shadow.y - 1 };
+        gs.setOrigin(0.5, footOrigin(partner.skin, idle))
+            .setPosition(at.x, at.y)
+            .setScale(base * (reduce ? 1 : ghost.sx), base * (reduce ? 1 : ghost.sy))
+            .setAlpha(ghost.alpha)
+            .setDepth(shooter.sprite.depth - 1)
+            .setVisible(true);
+        // o de verdade fica apagado enquanto ele está no trampolim
+        partner.sprite.setAlpha(1 - 0.6 * ghost.alpha);
+        // o risco de luz de onde o parceiro está até o trampolim, na entrada
+        if (!reduce && sky.ms < SKY.from + 220) {
+            const from = { x: partner.sprite.x, y: partner.sprite.y - height(partner) * 0.5 };
+            const to = { x: at.x, y: at.y - height(partner) * 0.5 };
+            const k = (sky.ms - SKY.from) / 220;
+            const color = hexToNumber(TYPE_COLOR[species(partner.speciesId).types[0]] ?? '#ffd447');
+            const pts = Array.from({ length: 6 }, (_, n) => {
+                const u = k * 0.6 + (n / 5) * (1 - k * 0.6);
+                return { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u };
+            });
+            lightTrail(this.reactG, pts, color, 8);
+        }
+        function height(v: PlayerView) {
+            return bodyHeight(v.skin) * v.sprite.scaleY;
+        }
+    }
+
+    /**
+     * O Estouro dos Tauros (easter egg raro no gol do Tauros): 5 Tauros atravessam a quadra correndo, levantando poeira,
+     * no sentido do ataque de quem marcou. Sem efeitos cinematográficos, não tem; Reduzir movimento: os 5 aparecem
+     * parados numa fila e somem.
+     */
+    private drawHerd(phase: string) {
+        const hit = phase === 'goal' && this.md.cinematic ? this.recentOf(this.duo.tauros, 0, GOAL_CELEB_MS) : null;
+        const scorer = hit && this.players[hit.it.by];
+        if (!hit || !scorer) {
+            for (const h of this.herd) h.setVisible(false);
+            return;
+        }
+        const reduce = !!this.md.reduceMotion;
+        const view = this.cameras.main.worldView;
+        const sign = scorer.team === 0 ? 1 : -1;
+        const skin = scorer.skin;
+        const walk = resolveAnim(skin, reduce ? 'Idle' : 'Walk');
+        const key = `${skin}/${walk}/${dir8({ x: sign, y: 0 }, 2)}`;
+        const base = this.baseScale(scorer);
+        if (hit.ms >= STAMPEDE.from && this.herdCried !== hit.it.tick) {
+            this.herdCried = hit.it.tick;
+            playCry(scorer.speciesId, this.md.cries, 0.9);
+        }
+        for (let n = 0; n < STAMPEDE.n; n++) {
+            this.herd[n] ??= this.add.sprite(0, 0, scorer.sprite.texture.key);
+            const h = this.herd[n];
+            const bull = reduce ? null : bullAt(hit.ms, n);
+            // Reduzir movimento: parados em fila no rodapé, aparecem e somem
+            const still = reduce && hit.ms >= STAMPEDE.from && hit.ms < GOAL_CELEB_MS - 200;
+            if (!bull && !still) {
+                h.setVisible(false);
+                continue;
+            }
+            const fx = bull ? (sign > 0 ? bull.x : 1 - bull.x) : 0.18 + 0.16 * n;
+            const fy = bull ? bull.y : 0.86;
+            const x = view.x + view.width * fx;
+            const y = view.y + view.height * fy;
+            if (h.anims.currentAnim?.key !== key && this.anims.exists(key)) h.play(key);
+            h.setOrigin(0.5, footOrigin(skin, walk))
+                .setPosition(x, y - (bull?.lift ?? 0))
+                .setScale(base)
+                .setDepth(y)
+                .setAlpha(1)
+                .setVisible(true);
+            h.anims.timeScale = 2.2;
+            // a poeira que fica pra trás (3 nuvens, sumindo)
+            if (bull)
+                for (let d = 1; d <= 3; d++) {
+                    const r = (3 + 2 * d) * Math.min(this.uiScale, 2);
+                    this.reactG
+                        .fillStyle(0xd8c9a8, 0.45 - 0.12 * d)
+                        .fillCircle(x - sign * (10 + 9 * d) * base, y - 2 - (d % 2) * 3, r);
+                }
+        }
+    }
+
     /** Texto da comemoração reaproveitado (n = qual), na fonte do jogo. */
     private celebMark(n: number, text: string, size: number, color = '#ffffff') {
         const s = Math.min(this.uiScale, 2);
@@ -3105,10 +3429,7 @@ export class MatchScene extends Phaser.Scene {
                 top: this.cameras.main.worldView.y,
                 g: this.reactG,
                 mark: (n, text, size, color) => this.celebMark(n, text, size, color),
-                img: (n, key) => {
-                    this.celebImgs[n] ??= this.add.image(0, 0, key);
-                    return this.celebImgs[n].setTexture(key).setVisible(true).setAlpha(1).setRotation(0);
-                },
+                img: (n, key) => this.celebImg(n, key),
                 rivals: () => this.headsNear(view, 2),
             });
         }

@@ -60,6 +60,10 @@ export const battle: typeof pt = {
     used: '{x} used {m}!',
     nothing: 'But nothing happened!',
     gengarLaugh: 'Heh heh heh!',
+    /** Gol de dupla secreta: quem passou e quem marcou batem a mão. */
+    hi5: 'HIGH FIVE!',
+    /** Cabo Link: o cabo do Game Boy entre os dois. */
+    trade: 'TRADE!',
     missed: "{x}'s attack missed!",
     superEffective: "It's super effective!",
     superPop: 'SUPER EFFECTIVE!',
