@@ -356,11 +356,32 @@ describe('Monta pra mim (draft automático, escolha do jogador)', () => {
         expect(run.captainUid).toBeTruthy();
         expect(run.autoFrom).toBe(0);
         expect(run.rerolls).toBe(rerolls);
-        expect(squad()).toEqual(hand);
+        // as mesmas cartas do draft na mão; no fim, os melhores em quadra
+        const sorted = (l: (number | undefined)[]) => [...l].sort((x, y) => (x ?? 0) - (y ?? 0));
+        expect(sorted(squad())).toEqual(sorted(hand));
+        const auto = squad();
         // mesma seed, mesmo time
         g().newRun('Pallet FC', 'teste-monta');
         g().autoDraft();
-        expect(squad()).toEqual(hand);
+        expect(squad()).toEqual(auto);
+    });
+
+    it('no fim, ninguém do banco joga melhor numa vaga do que o titular dela (Zapdos 89 ficava no banco)', () => {
+        for (const seed of ['teste-monta', 'monta-a', 'monta-b', 'monta-c', 'monta-d', 'monta-e']) {
+            g().newRun('Pallet FC', seed);
+            g().autoDraft();
+            const run = g().run!;
+            const of = (u: string) => run.picks.find((p) => p.uid === u)!;
+            const slots = formationOf(run.formation).slots;
+            const total = (l: string[]) => l.reduce((t, u, i) => t + slotRating(of(u), slots[i]), 0);
+            expect(run.lineup).toContain(run.captainUid);
+            for (const b of run.bench)
+                for (let i = 0; i < slots.length; i++) {
+                    if (run.lineup[i] === run.captainUid) continue;
+                    const swapped = run.lineup.map((u, k) => (k === i ? b : u));
+                    expect(total(swapped)).toBeLessThanOrEqual(total(run.lineup));
+                }
+        }
     });
 
     it('no meio do draft: guarda o que já foi escolhido e respeita o capitão marcado', () => {

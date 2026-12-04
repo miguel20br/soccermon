@@ -45,6 +45,7 @@
 
 ### Copa
 - Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)
+- Monta pra mim: no fim do draft, os melhores ficam em quadra (o Zapdos 89 podia sobrar no banco com um 74 de titular)
 - Botão Capitão na ficha de um titular da escalação
 - No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time
 - Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta

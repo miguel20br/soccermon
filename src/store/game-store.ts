@@ -20,6 +20,7 @@ import {
     BENCH_SIZE,
     babyOptions,
     bestFit,
+    bestLineup,
     captainOptions,
     DRAFT_PICKS,
     draftOptions,
@@ -1768,8 +1769,19 @@ export const useGame = create<GameStore>()(
                             getState().pick(
                                 now.options[bestFit(now.options, [slotRole(now, now.draftSlot)]).option].uid,
                             );
-                        } else return;
+                        } else break;
                     }
+                    // time todo no automático (no máximo o capitão na mão): no fim, os melhores em quadra
+                    const done = getState().run;
+                    if (!done || !isDraftComplete(done) || (run.autoFrom ?? run.draftRound) > 1) return;
+                    const uids = [...done.lineup, ...done.bench];
+                    const byUid = new Map(done.picks.map((p) => [p.uid, p]));
+                    const order = bestLineup(
+                        uids.map((u) => byUid.get(u)!),
+                        formationOf(done.formation).slots,
+                        uids.indexOf(done.captainUid ?? ''),
+                    );
+                    updateRun({ lineup: order.map((i) => uids[i]), bench: uids.filter((_, i) => !order.includes(i)) });
                 },
 
                 swapSlots: (a, b) => {

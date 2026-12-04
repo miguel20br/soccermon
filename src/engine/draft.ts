@@ -210,6 +210,39 @@ export function bestFit(
     return best;
 }
 
+/**
+ * Fim do "Monta pra mim": quem joga em cada vaga, com a maior soma de nota na vaga entre todos do time (as rodadas do
+ * banco trazem cartas melhores que os titulares: Zapdos 89 ficava no banco com Mr. Mime 74 de Ala). `keep` (o capitão)
+ * fica em quadra. Devolve, por vaga, o índice em `players`; empate: a ordem atual (os 5 primeiros são os titulares).
+ */
+export function bestLineup(players: readonly PokemonInstance[], roles: readonly Position[], keep = -1): number[] {
+    // ponytail: força bruta (7 jogadores em 5 vagas = 2.520 arranjos), sobra pra elenco de até ~9
+    const rate = players.map((p) => roles.map((r) => slotRating(p, r)));
+    let best: number[] = roles.map((_, i) => i);
+    let top = -1;
+    const cur: number[] = [];
+    const used = new Set<number>();
+    const walk = (j: number, sum: number) => {
+        if (j === roles.length) {
+            if (sum > top && (keep < 0 || used.has(keep))) {
+                top = sum;
+                best = [...cur];
+            }
+            return;
+        }
+        for (let i = 0; i < players.length; i++) {
+            if (used.has(i)) continue;
+            used.add(i);
+            cur.push(i);
+            walk(j + 1, sum + rate[i][j]);
+            cur.pop();
+            used.delete(i);
+        }
+    };
+    walk(0, 0);
+    return best;
+}
+
 /** IA do draft: escolhe a opção com melhor nota na posição pedida (com um toque de aleatoriedade). */
 export function aiPick(rng: Rng, options: PokemonInstance[], need: Position | 'ANY'): PokemonInstance {
     const score = (inst: PokemonInstance) => {

@@ -70,6 +70,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                 title: 'Copa',
                 lines: [
                     'Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)',
+                    'Monta pra mim: no fim do draft, os melhores ficam em quadra (o Zapdos 89 podia sobrar no banco com um 74 de titular)',
                     'Botão Capitão na ficha de um titular da escalação',
                     'No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time',
                     'Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta',
@@ -3435,6 +3436,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 title: 'Cup',
                 lines: [
                     "Corner taker picked from a list, with each player's passing (it used to be arrows)",
+                    'Build for me: at the end of the draft, the best players start on court (Zapdos 89 could be left on the bench with a 74 starting)',
                     "Captain button on a starter's card sheet in the lineup",
                     'In the draft, the next empty slot is already picked, with the 3 cards on screen. To switch slots, tap your team',
                     'Under each draft card, the type synergy it forms with your team (e.g. +Flying ×2 +3%). On small phones it sits above the card',
