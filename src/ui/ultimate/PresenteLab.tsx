@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FieldSprite } from '../ambientes/FieldSprite';
 import { MenuHead } from '../components/MenuHead';
+import { DittoGift } from './DittoGift';
 import { PackImg } from './pack-art';
 import './ultimate.css';
 import './presente-lab.css';
@@ -11,7 +12,12 @@ import './presente-lab.css';
  * chegada; tocar no presente abre.
  */
 type Stage = 'soon' | 'day' | 'open';
-const NAMES = { a: 'A. O presente que treme', b: 'B. Ditto disfarçado', c: 'C. Pikachu entrega' } as const;
+const NAMES = {
+    d: 'B. Ditto disfarçado (caprichado)',
+    a: 'A. O presente que treme',
+    b: 'B. Ditto disfarçado',
+    c: 'C. Pikachu entrega',
+} as const;
 type V = keyof typeof NAMES;
 
 export function PresenteLab({ onExit }: { onExit: () => void }) {
@@ -20,14 +26,12 @@ export function PresenteLab({ onExit }: { onExit: () => void }) {
     return (
         <div className="menu-screen pz-lab">
             <MenuHead title="Presente · conceitos" onBack={onExit} />
-            {vs.map((v) => (
-                <Concept key={v} v={v} />
-            ))}
+            {vs.map((v) => (v === 'd' ? <DittoGift key={v} /> : <Concept key={v} v={v as Exclude<V, 'd'>} />))}
         </div>
     );
 }
 
-function Concept({ v }: { v: V }) {
+function Concept({ v }: { v: Exclude<V, 'd'> }) {
     const [stage, setStage] = useState<Stage>('soon');
     const [run, setRun] = useState(0);
     return (
