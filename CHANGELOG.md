@@ -37,6 +37,7 @@
 - No painel de química, tocar numa carta da coleção abre a ficha dela
 - No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta abre a ficha, e o Escolher da ficha já fica com a carta
 - Na primeira vez, o botão Abrir pacotes abre os pacotes na hora e emenda no Seu primeiro craque; no fim, o time está pronto pra jogar
+- Na primeira vez, o Início mostra só a quadra com o pacote no meio e o botão Abrir (tocar no pacote também abre). Depois da abertura, o time cai nas vagas e o botão vira o Jogar
 - Quadra do Clube com o mesmo toque da escalação da Copa: toque em dois pra trocar de vaga, até com o banco. Tocar duas vezes no mesmo mostra a química dele
 - Capitão, tática, formação e bola parada logo embaixo da quadra do Clube
 - A lista de Trocar mostra como fica a química do time com cada carta

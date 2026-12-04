@@ -200,6 +200,7 @@ export function Ultimate() {
                         onPending={toPending}
                         onSquad={() => toClub('squad')}
                         onOpenPacks={openFirst}
+                        busy={!!pack || !!pick}
                     />
                 ) : tab === 'play' ? (
                     <Play onPacks={() => setTab('shop')} />
