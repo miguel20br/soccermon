@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createInstance } from '../../engine/instance';
 import { Rng } from '../../engine/rng';
-import { setUtNow, utFloor, utNow, utSeen } from './clock';
+import { setUtNow, UT_AHEAD_MAX_MS, utCap, utFloor, utNow, utSeen } from './clock';
 import { UT_EPOCH } from './rules';
 import { mergeUltimate, metalPools, newUltimate, pickOptions, refill, type UtPick, ultimateOf } from './ultimate';
 
@@ -33,6 +33,20 @@ describe('relógio do Time Ultimate nunca volta', () => {
         utSeen(T + 2 * DAY);
         expect(utNow()).toBe(T + 2 * DAY);
         expect(utFloor()).toBe(T + 2 * DAY);
+    });
+
+    it('relógio adiantado de verdade não congela a conta: com a hora do servidor o piso desce até ela + 48 h (U-09)', () => {
+        const clock = vi.spyOn(Date, 'now').mockReturnValue(T + 30 * DAY);
+        expect(utNow()).toBe(T + 30 * DAY);
+        clock.mockReturnValue(T);
+        // relógio acertado: antes ficava 30 dias parado
+        expect(utNow()).toBe(T + 30 * DAY);
+        utCap(T);
+        expect(utNow()).toBe(T + UT_AHEAD_MAX_MS);
+        // servidor na frente do piso: nada muda (o piso só desce)
+        utCap(T + 90 * DAY);
+        expect(utNow()).toBe(T + UT_AHEAD_MAX_MS);
+        utSeen(0);
     });
 
     it('a prévia (?utnow=) não prende o relógio no save', () => {

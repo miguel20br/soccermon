@@ -2,6 +2,7 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { create } from 'zustand';
 import { migrateSave, type PersistedSave, SAVE_KEYS, SAVE_VERSION, savePart, useGame } from '../store/game-store';
 import { keepSave } from '../store/save-health';
+import { UT_AHEAD_MAX_MS, utCap } from '../store/ultimate/clock';
 import {
     hasProgress,
     mergeSaves,
@@ -210,6 +211,27 @@ function snapshot(): PersistedSave {
 let cloudAt: number | null | undefined;
 const iso = (ts: number) => new Date(ts).toISOString();
 
+/** Hora do servidor em que o token da sessão saiu (`iat` do JWT), em ms; null se não der pra ler. */
+export function tokenIssuedAt(token: string | undefined): number | null {
+    try {
+        const part = token?.split('.')[1];
+        if (!part) return null;
+        const json = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))) as { iat?: unknown };
+        return typeof json.iat === 'number' && Number.isFinite(json.iat) ? json.iat * 1000 : null;
+    } catch {
+        return null;
+    }
+}
+/** Hora do servidor no último login (U-09): o relógio do Time Ultimate não fica preso num relógio adiantado. */
+let serverNow: number | null = null;
+function capUtClock() {
+    if (serverNow === null) return;
+    utCap(serverNow);
+    const u = useGame.getState().ultimate;
+    const max = serverNow + UT_AHEAD_MAX_MS;
+    if (u.seen > max) useGame.setState({ ultimate: { ...u, seen: max } });
+}
+
 /** Sobe o save; devolve false se a nuvem recusou (pausada, fora do ar, sem espaço) ou mudou em outro lugar. */
 async function upload(): Promise<boolean> {
     if (!supabase || !userId) return true;
@@ -303,6 +325,7 @@ async function onSignedIn(session: Session) {
     if (!supabase) return;
     userId = session.user.id;
     cloudAt = undefined;
+    serverNow = tokenIssuedAt(session.access_token);
     const meta = session.user.user_metadata as { full_name?: string; name?: string; avatar_url?: string };
     const name = meta.full_name ?? meta.name ?? session.user.email ?? 'Treinador';
     useCloud.setState({ status: 'syncing', user: { name, avatar: meta.avatar_url ?? null }, notice: null });
@@ -317,12 +340,15 @@ async function onSignedIn(session: Session) {
     await hydrated();
     reconciling = true;
     let asking = false;
+    capUtClock();
     try {
         asking = await reconcile(userId);
     } finally {
         // pergunta aberta: continua sem subir nada até a resposta
         if (!asking) reconciling = false;
     }
+    // o save da nuvem pode ter trazido o relógio adiantado de outro aparelho
+    capUtClock();
 }
 
 /** Partes do save que importam para saber se a junção mudou algo em relação à nuvem (configuração sozinha não conta). */

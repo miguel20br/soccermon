@@ -87,7 +87,7 @@ vi.stubGlobal('window', {
     clearTimeout: (id: number) => clearTimeout(id),
 });
 
-const { loadCloud, startCloudSync, cloudUserId } = await import('./cloud');
+const { loadCloud, startCloudSync, cloudUserId, tokenIssuedAt } = await import('./cloud');
 const { useGame, savePart, SAVE_VERSION } = await import('../store/game-store');
 const { newUltimate } = await import('../store/ultimate/ultimate');
 const { claim, useDesafio } = await import('./desafio');
@@ -190,5 +190,14 @@ describe('sincronização com a nuvem', () => {
         expect(row.ultimate.played).toBe(7);
         expect(useGame.getState().records.cups).toBe(9);
         expect(Date.parse(sb.rows.get('conta-d')!.updated_at)).toBeGreaterThan(Date.parse(phoneAt));
+    });
+    it('hora do servidor sai do token da sessão (relógio do Time Ultimate, U-09)', () => {
+        const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+        expect(tokenIssuedAt(`${b64({ alg: 'HS256' })}.${b64({ iat: 1_765_000_000, sub: 'x' })}.sig`)).toBe(
+            1_765_000_000_000,
+        );
+        expect(tokenIssuedAt(undefined)).toBeNull();
+        expect(tokenIssuedAt('lixo')).toBeNull();
+        expect(tokenIssuedAt(`a.${b64({ iat: 'x' })}.c`)).toBeNull();
     });
 });

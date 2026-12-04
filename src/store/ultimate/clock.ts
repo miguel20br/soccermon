@@ -23,3 +23,14 @@ export const utSeen = (t: number) => {
 };
 /** O que vai pro save: o piso, só com o relógio de verdade (o da prévia não fica preso no save). */
 export const utFloor = () => (skew === 0 ? floor : 0);
+
+/** Folga do relógio do aparelho sobre a hora do servidor antes de ela contar como relógio adiantado. */
+export const UT_AHEAD_MAX_MS = 48 * 3600_000;
+/**
+ * Relógio adiantado (achado U-09): o piso nunca voltava, e o `seen` do save (que sobe pra nuvem pelo maior) congelava
+ * o Time Ultimate da conta em todo aparelho até o tempo de verdade alcançar. Com a hora do servidor (o login), o piso
+ * desce até ela + 48 h.
+ */
+export const utCap = (serverNow: number) => {
+    if (Number.isFinite(serverNow) && floor > serverNow + UT_AHEAD_MAX_MS) floor = serverNow + UT_AHEAD_MAX_MS;
+};
