@@ -1179,27 +1179,30 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                             </fieldset>
                             {/* celular: o golpe máximo sempre à vista na barra fixa (na aba Tática ficava abaixo da quadra) */}
                             {!wide && <MaxThumb view={sideline} canAct={canAgency} onMax={sendMax} />}
-                            <button
-                                type="button"
-                                className="bc-skip"
-                                disabled={pending || !sceneReady}
-                                aria-label={t('match.skip')}
-                                title={t('match.skip')}
-                                onClick={() => {
-                                    // quem pula a partida e em qual (1ª copa?): base pra decidir o ritmo da 1ª partida
-                                    track('match_skip', {
-                                        stage: run.stage,
-                                        mode: run.mode ?? null,
-                                        liga,
-                                        speed: String(settings.speed),
-                                        first_cup: useGame.getState().records.cups === 0,
-                                    });
-                                    EventBus.emit('match:skip');
-                                }}
-                            >
-                                <HudIcon kind="skip" />
-                                <span>{t('match.skip')}</span>
-                            </button>
+                            {/* Time Ultimate sem Pular: entrar e pular em série farmava Evolução (Miguel, 04/12/2026) */}
+                            {!ultimate && (
+                                <button
+                                    type="button"
+                                    className="bc-skip"
+                                    disabled={pending || !sceneReady}
+                                    aria-label={t('match.skip')}
+                                    title={t('match.skip')}
+                                    onClick={() => {
+                                        // quem pula a partida e em qual (1ª copa?): base pra decidir o ritmo da 1ª partida
+                                        track('match_skip', {
+                                            stage: run.stage,
+                                            mode: run.mode ?? null,
+                                            liga,
+                                            speed: String(settings.speed),
+                                            first_cup: useGame.getState().records.cups === 0,
+                                        });
+                                        EventBus.emit('match:skip');
+                                    }}
+                                >
+                                    <HudIcon kind="skip" />
+                                    <span>{t('match.skip')}</span>
+                                </button>
+                            )}
                         </>
                     ) : ceremony ? (
                         <button

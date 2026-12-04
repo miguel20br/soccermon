@@ -24,6 +24,7 @@
 - Os desafios de líder de ginásio continuam com o líder reagindo na beira da quadra
 - Aviso no canto da partida quando um gol seu avança o objetivo de gols ou a Evolução de quem marcou
 - Evoluir, Treinar ou Ver Evolução direto na ficha da carta do Clube
+- Evoluções: a carta ao lado mostra a próxima forma (Gastly ⇒ Haunter), não a última
 - A carta de um titular aberta pela quadra do Clube tem Trocar, Evoluir, Comparar e Trancar, com botões maiores
 - Capitão no banco não aparece mais como capitão: o "C" só vale em quadra e o Clube pede pra você escolher outro
 - Banco e Ver carta não deixam mais uma folha aberta por baixo depois da troca
@@ -71,6 +72,14 @@
 - Menu de modos com selos: Copa do Dia nova, Pacote pronto ou quando chega o pacote grátis, e quantos gols faltam pro próximo prêmio do Desafio de Natal
 - Quem ainda não terminou uma copa não vê a faixa do Desafio de Natal no Estádio
 - Dicas da primeira vez: o resto da tela fica escuro e só o botão da dica fica aceso
+
+## 0.10.0.1 · Time Ultimate sem Pular e prêmio do Desafio de Natal (2026-12-04)
+
+### Time Ultimate
+- A partida do Time Ultimate não tem mais o Pular pro fim: dá pra acelerar, mas a partida passa na tela (entrar e pular em série dava Evolução sem jogar)
+
+### Consertos
+- Desafio de Natal: o prêmio não some mais ao juntar o save com a nuvem nem na primeira vez que você abre o Time Ultimate
 
 ## 0.10.0 · Copa de Natal, sinergias secretas e menus novos (2026-11-30)
 

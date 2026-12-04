@@ -547,6 +547,6 @@ export const ultimate = {
     match: {
         stage: 'Time Ultimate',
         stageShort: 'ULTIMATE',
-        locked: 'Partida retomada: dá pra assistir ou pular, sem trocar tática nem time.',
+        locked: 'Partida retomada: dá pra assistir, sem trocar tática nem time.',
     },
 };

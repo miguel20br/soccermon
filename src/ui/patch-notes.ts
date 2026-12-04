@@ -108,6 +108,25 @@ export const PATCH_NOTES: PatchNotes[] = [
         ],
     },
     {
+        version: '0.10.0.1',
+        date: '2026-12-04',
+        title: 'Time Ultimate sem Pular e prêmio do Desafio de Natal',
+        sections: [
+            {
+                title: 'Time Ultimate',
+                lines: [
+                    'A partida do Time Ultimate não tem mais o Pular pro fim: dá pra acelerar, mas a partida passa na tela (entrar e pular em série dava Evolução sem jogar)',
+                ],
+            },
+            {
+                title: 'Consertos',
+                lines: [
+                    'Desafio de Natal: o prêmio não some mais ao juntar o save com a nuvem nem na primeira vez que você abre o Time Ultimate',
+                ],
+            },
+        ],
+    },
+    {
         version: '0.10.0',
         date: '2026-11-30',
         title: 'Copa de Natal, sinergias secretas e menus novos',
@@ -3448,6 +3467,25 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'Mode menu with tags: new Daily Cup, Pack ready or when the free pack arrives, and how many goals until the next Christmas Challenge prize',
                     "Players who haven't finished a cup yet don't see the Christmas Challenge strip in the Stadium",
                     'First-time tips: the rest of the screen goes dark and only the button the tip points at stays lit',
+                ],
+            },
+        ],
+    },
+    {
+        version: '0.10.0.1',
+        date: '2026-12-04',
+        title: 'Team Ultimate without Skip and Christmas Challenge prize',
+        sections: [
+            {
+                title: 'Team Ultimate',
+                lines: [
+                    'Team Ultimate matches no longer have Skip to the end: you can speed them up, but the match plays on screen (entering and skipping over and over gave Evolution progress without playing)',
+                ],
+            },
+            {
+                title: 'Fixes',
+                lines: [
+                    'Christmas Challenge: the prize no longer disappears when your save merges with the cloud or the first time you open Team Ultimate',
                 ],
             },
         ],

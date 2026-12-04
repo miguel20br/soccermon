@@ -68,4 +68,10 @@ describe('QA da 0.10.0, rodada 2', () => {
         );
         expect(src('../components/VersusIntro.tsx')).toMatch(/natalCup && host\s+\? t\('match\.vs\.natal'\)/);
     });
+
+    it('partida do Time Ultimate sem Pular pro fim (entrar e pular em série farmava Evolução; Miguel, 04/12)', () => {
+        const match = src('../screens/Match.tsx');
+        expect(match).toMatch(/\{!ultimate && \(\s+<button\s+type="button"\s+className="bc-skip"/);
+        expect(src('../../i18n/pt/ultimate.ts')).not.toContain('assistir ou pular');
+    });
 });

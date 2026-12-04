@@ -15,7 +15,7 @@ import {
     proximoDegrau,
 } from './desafio-natal';
 import { DEFAULT_PROFILE } from './profile';
-import { mergeUltimate, newUltimate, openPack, ultimateOf } from './ultimate/ultimate';
+import { mergeUltimate, newUltimate, openPack, rollSeason, ultimateOf } from './ultimate/ultimate';
 
 const at = (iso: string) => Date.parse(iso);
 const saves = () => ({ ultimate: newUltimate('dn', DESAFIO_FROM), profile: { ...DEFAULT_PROFILE } });
@@ -111,11 +111,32 @@ describe('Desafio de Natal: quem ganha e o prêmio uma vez só', () => {
         const loaded = { ...paid, ultimate: ultimateOf(JSON.parse(JSON.stringify(paid.ultimate))) };
         expect(loaded.ultimate.gifts).toEqual(paid.ultimate.gifts);
         expect(payDesafio(loaded, 10000, 3, now)).toBeNull();
-        // a nuvem com mais progresso, mas sem os presentes, vence a junção: os presentes continuam
-        const cloud = { ...saves().ultimate, opened: 99 };
+        // a nuvem com mais progresso vence e leva o próprio save: o prêmio abre de novo nela, uma vez
+        const cloud = { ...saves().ultimate, season: paid.ultimate.season, opened: 99 };
         const merged = { ...paid, ultimate: mergeUltimate(paid.ultimate, cloud) };
         expect(merged.ultimate.opened).toBe(99);
-        expect(payDesafio(merged, 10000, 3, now)).toBeNull();
+        const again = payDesafio(merged, 10000, 3, now);
+        expect(again?.ultimate.fichas).toBe(300);
+        expect(again && payDesafio(again, 10000, 3, now)).toBeNull();
+    });
+
+    it('juntar com a nuvem não apaga o prêmio: o lado que fica tem as Fichas ou abre o degrau de novo', () => {
+        const phone = payDesafio(saves(), 3000, 1, now);
+        if (!phone) throw new Error('devia pagar');
+        expect(phone.ultimate.fichas).toBe(300);
+        const pc = { ...saves().ultimate, season: phone.ultimate.season, opened: 99 };
+        for (const merged of [mergeUltimate(phone.ultimate, pc), mergeUltimate(pc, phone.ultimate)]) {
+            expect(merged.opened).toBe(99);
+            expect(payDesafio({ ...phone, ultimate: merged }, 3000, 1, now)?.ultimate.fichas).toBe(300);
+        }
+    });
+
+    it('quem nunca abriu o Time Ultimate não perde o prêmio na 1ª abertura (a temporada vira antes de pagar)', () => {
+        const s = { ...saves(), ultimate: { ...newUltimate('dn', DESAFIO_FROM), season: 0 } };
+        const r = payDesafio(s, 3000, 1, now);
+        expect(r?.ultimate.fichas).toBe(300);
+        if (!r) throw new Error('devia pagar');
+        expect(rollSeason(r.ultimate, now).u).toBe(r.ultimate);
     });
 
     it('título que já era seu (Copa de Natal) não aparece de novo', () => {

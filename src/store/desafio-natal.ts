@@ -1,6 +1,6 @@
 import type { Profile } from './profile';
 import { type PickSpec, SEASONS } from './ultimate/rules';
-import type { PackKind, UltimateSave } from './ultimate/ultimate';
+import { type PackKind, rollSeason, type UltimateSave } from './ultimate/ultimate';
 
 /**
  * Desafio de Natal comunitário (docs/planos/natal.md, §2.2): de 07/12/2026 00:00 a 05/01/2027 23:59 (Brasília), os gols
@@ -115,7 +115,10 @@ function give(s: Saves, item: DesafioItem, uid: string): Saves | null {
  */
 export function payDesafio(s: Saves, total: number, meus: number, now: number): (Saves & { got: DesafioGot[] }) | null {
     if (meus < 1 || now < DESAFIO_FROM || !desafioListens(now)) return null;
-    let cur = s;
+    // a temporada vira antes de pagar, como na ponte da Copa: quem nunca abriu o Time Ultimate tem a fatia da temporada
+    // 0, e a virada ao abrir apagava o prêmio
+    const rolled = rollSeason(s.ultimate, now).u;
+    let cur = rolled === s.ultimate ? s : { ...s, ultimate: rolled };
     const got: DesafioGot[] = [];
     for (let i = 0; i < degrausBatidos(total); i++) {
         const gift = degrauGift(i);
@@ -128,5 +131,5 @@ export function payDesafio(s: Saves, total: number, meus: number, now: number): 
             got.push({ item, degrau: i + 1 });
         }
     }
-    return cur === s ? null : { ...cur, got };
+    return got.length || cur.ultimate.gifts.length > rolled.gifts.length ? { ...cur, got } : null;
 }
