@@ -54,7 +54,7 @@ export function Moments({
     banners?: [string | null, string | null];
     /** Quadra do ginásio do rival, a mesma da partida (sem ela o replay caía na quadra padrão). */
     court?: LeaderId;
-    /** Replay do gol no meio da partida (GoalReplay): etiqueta "Replay" e, no fim do lance, volta sozinho pra partida. */
+    /** Replay do gol no meio da partida (GoalReplay): etiqueta "Replay", sem exportar e, no fim, volta sozinho pra partida. */
     live?: boolean;
     onClose: () => void;
 }) {
@@ -255,7 +255,8 @@ export function Moments({
                                     </button>
                                 )
                             )}
-                            {mime && (
+                            {/* no meio da partida, só assistir: a quadra ao vivo também fala no EventBus e misturaria o placar do clipe */}
+                            {mime && !live && (
                                 <button type="button" className="btn outline" onClick={record}>
                                     {t('moments.export')}
                                 </button>
