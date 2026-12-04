@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { chooseMoves } from '../engine/choose-moves';
 import { FUTSAL_5 } from '../engine/config';
 import { SPECIES_BY_ID } from '../engine/data';
 import { aiDraftTeam, DRAFT_PICKS } from '../engine/draft';
@@ -9,7 +10,7 @@ import {
     teamRecipe,
     validarTimeDuelo,
 } from '../engine/duel-validate';
-import { EVO_THRESHOLD, evolutionTarget } from '../engine/evolution';
+import { EVO_THRESHOLD, evolutionTarget, evolveInstance } from '../engine/evolution';
 import { createInstance, viewInstance } from '../engine/instance';
 import { defaultMoveset } from '../engine/moves';
 import { Rng } from '../engine/rng';
@@ -297,6 +298,41 @@ describe('validarTimeDuelo (time pronto)', () => {
         const r = teamRecipe({ ...t, lineup: t.lineup.map((p, i) => (i ? p : { ...p, evo: EVO_THRESHOLD + 2 })) });
         expect(r.lineup[0].evo).toBeLessThan(EVO_THRESHOLD);
         expect(validarTimeDuelo(r)).toEqual([]);
+    });
+
+    it('Eevee vira a mesma Eeveelution que a carta mostra, em qualquer vaga e lado (achado M-04)', () => {
+        const t = team('eevee');
+        const eevee = { ...createInstance(133, new Rng('eevee', 'x')), uid: '133-carta' };
+        const shown = evolutionTarget(133, eevee.uid);
+        const into = new Set<number | null>();
+        for (let slot = 0; slot < 5; slot++) {
+            const lineup = t.lineup.map((p, i) => (i === slot ? eevee : p));
+            for (const side of ['~h', '~g']) {
+                const back = teamFromRecipe(teamRecipe({ ...t, lineup }), side).lineup[slot];
+                into.add(evolutionTarget(back.speciesId, back.uid));
+            }
+        }
+        expect([...into]).toEqual([shown]);
+        // uid repetido ou estranho na receita: cai na vaga (cada carta com uid próprio)
+        const r = teamRecipe({ ...t, lineup: [eevee, { ...t.lineup[1], uid: '133-carta' }, ...t.lineup.slice(2)] });
+        const uids = teamFromRecipe({ ...r, bench: [{ ...r.bench[0], uid: 'x y' }] }, '~h').lineup.map((p) => p.uid);
+        expect(new Set(uids).size).toBe(5);
+    });
+
+    it('golpe escolhido não some quando a carta evolui no Duelo e na Liga (achado M-03)', () => {
+        const t = team('picked');
+        const charm = createInstance(4, new Rng('picked', 'x'));
+        const sp = SPECIES_BY_ID.get(4)!;
+        const extra = sp.learnset.find((m) => !charm.moves.includes(m) && SPECIES_BY_ID.get(5)!.learnset.includes(m))!;
+        const chosen = chooseMoves(charm, [...charm.moves.slice(0, -1), extra])!;
+        expect(chosen.picked).toEqual([extra]);
+        const r = teamRecipe({ ...t, lineup: [chosen, ...t.lineup.slice(1)] });
+        expect(validarTimeDuelo(r)).toEqual([]);
+        const back = teamFromRecipe(r, '~h').lineup[0];
+        // na copa a evolução mantém o escolhido; pela receita também
+        expect(evolveInstance(chosen, 5).moves).toContain(extra);
+        expect(evolveInstance(back, 5).moves).toContain(extra);
+        expect(edit((x) => (x.lineup[0] = { ...r.lineup[0], picked: ['tackle-x'] }))).toContain('#1: golpe escolhido');
     });
 
     describe('time impossível (achado M-02: o Duelo e a Liga aceitaram 7 Eviolite e 7 Dragonite)', () => {

@@ -20,8 +20,8 @@ export const MAX_LIGA_ORDERS = 80;
 /** Seu time (substituição só sua) contra o fantasma (a IA troca por ele). */
 export function ligaTeams(mine: DuelTeamRecipe, ghost: DuelTeamRecipe): [TeamSetup, TeamSetup] {
     return [
-        { ...teamFromRecipe(mine, 'a'), manualSubs: true },
-        { ...teamFromRecipe(ghost, 'b'), manualSubs: false },
+        { ...teamFromRecipe(mine, '~h'), manualSubs: true },
+        { ...teamFromRecipe(ghost, '~g'), manualSubs: false },
     ];
 }
 

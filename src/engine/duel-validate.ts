@@ -22,6 +22,8 @@ export interface DuelMonRecipe {
     item?: string | null;
     special?: Special | null;
     taught?: string[];
+    /** Golpes escolhidos fora do padrão (`PokemonInstance.picked`): sem isso o golpe sumia quando a carta evoluía. */
+    picked?: string[];
     evo?: number;
     inherited?: Position[];
     /** Quantas vezes a carta evoluiu (+2 em tudo por evolução): sem isso o Charizard da copa jogava com 4 a menos. */
@@ -31,6 +33,11 @@ export interface DuelMonRecipe {
     /** Subidas de Treino do Time Ultimate (+1 em tudo cada). */
     trained?: number;
     nickname?: string | null;
+    /**
+     * Uid da carta (achado M-04): a forma do Eevee sai do hash do uid (`evolutionTarget`). Sem ele o time montado pela
+     * receita usava a vaga, e o Eevee virava outra Eeveelution no Duelo e na Liga. Uid estranho = ignorado (vaga).
+     */
+    uid?: string;
 }
 
 export interface DuelTeamRecipe {
@@ -76,12 +83,14 @@ export const monRecipe = (p: PokemonInstance): DuelMonRecipe => ({
     special: p.special ?? null,
     // só os que a carta ainda tem (save de antes do filtro do tm.ts não fica recusado no Duelo e na Liga)
     taught: p.taught?.some((m) => p.moves.includes(m)) ? p.taught.filter((m) => p.moves.includes(m)) : undefined,
+    picked: p.picked?.some((m) => p.moves.includes(m)) ? p.picked.filter((m) => p.moves.includes(m)) : undefined,
     evo: p.evo === undefined ? undefined : Math.min(p.evo, MAX_EVO),
     inherited: p.inherited ? [...p.inherited] : undefined,
     evolved: p.evolved || undefined,
     evolvedFrom: p.evolvedFrom?.length ? [...p.evolvedFrom] : undefined,
     trained: p.trained || undefined,
     nickname: p.nickname ?? null,
+    uid: p.uid.replace(/~[hg]$/, ''),
 });
 
 /** Receita de um time do save (o que vai pela rede). */
@@ -173,6 +182,13 @@ export function monProblems(m: DuelMonRecipe, where: string, extraEvolved = 0): 
         !taught.every((x) => isStr(x) && MOVES[x] && sp.learnset.includes(x) && m.moves?.includes?.(x))
     )
         bad('MT');
+    const picked = m.picked ?? [];
+    if (
+        !Array.isArray(picked) ||
+        new Set(picked).size !== picked.length ||
+        !picked.every((x) => isStr(x) && m.moves?.includes?.(x) && !taught.includes(x))
+    )
+        bad('golpe escolhido');
     // qualquer golpe do learnset (o `taught` já aceitava todos): carta salva com o moveset padrão de uma versão
     // anterior (Gengar com Confuse Ray de antes da regra do tipo) continua valendo
     const allowed = new Set([...sp.learnset, ...defaultMoveset(sp), ...taught]);
@@ -286,6 +302,7 @@ export function monFromRecipe(m: DuelMonRecipe, uid: string): PokemonInstance {
         special: m.special ?? null,
     };
     if (m.taught?.length) p.taught = [...m.taught];
+    if (m.picked?.length) p.picked = [...m.picked];
     if (m.evo !== undefined) p.evo = m.evo;
     if (m.inherited?.length) p.inherited = [...m.inherited];
     if (m.evolved) p.evolved = m.evolved;
@@ -294,9 +311,21 @@ export function monFromRecipe(m: DuelMonRecipe, uid: string): PokemonInstance {
     return p;
 }
 
-/** Time de verdade a partir da receita (uids novos, com o lado no fim; nível e condição padrão). */
+/** Uid que a receita pode levar (o das cartas do jogo: letras, números, `-`, `_`, `.` e `:`). */
+const RECIPE_UID = /^[\w.:-]{1,80}$/;
+
+/**
+ * Time de verdade a partir da receita (o uid da carta, ou a vaga se não tiver, com o lado no fim; nível e condição
+ * padrão). Use `~h`/`~g` como lado: a evolução ignora esse fim (`evolutionTarget`), então o Eevee vira o mesmo que a
+ * carta mostra.
+ */
 export function teamFromRecipe(r: DuelTeamRecipe, suffix: string): TeamSetup {
-    const all = [...r.lineup, ...r.bench].map((m, i) => monFromRecipe(m, `${m.speciesId}-${i}${suffix}`));
+    const seen = new Set<string>();
+    const all = [...r.lineup, ...r.bench].map((m, i) => {
+        const own = typeof m.uid === 'string' && RECIPE_UID.test(m.uid) && !seen.has(m.uid) ? m.uid : null;
+        if (own) seen.add(own);
+        return monFromRecipe(m, `${own ?? `${m.speciesId}-${i}`}${suffix}`);
+    });
     return {
         name: r.name,
         lineup: all.slice(0, 5),
