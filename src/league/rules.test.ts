@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FUTSAL_5 } from '../engine/config';
 import { buildCupOpponents } from '../engine/cup';
@@ -22,6 +23,7 @@ import {
     eloExpected,
     LIGA_OPENS_AT,
     ligaCountdown,
+    ligaIsOpen,
     ligaShown,
     ligaTeaser,
     pickGhost,
@@ -32,6 +34,16 @@ import {
 } from './rules';
 
 describe('Liga fechada até a data', () => {
+    it('o servidor confere a abertura com o relógio dele (U-05: adiantar o relógio do aparelho abria a Liga)', () => {
+        expect(ligaIsOpen(LIGA_OPENS_AT - 1)).toBe(false);
+        expect(ligaIsOpen(LIGA_OPENS_AT)).toBe(true);
+        const fn = readFileSync('supabase/functions/liga/index.ts', 'utf8');
+        for (const action of ['proxima', 'jogar']) {
+            const body = fn.slice(fn.indexOf(`async function ${action}(`));
+            expect(body.slice(0, body.indexOf('\n}\n'))).toContain("if (!L.ligaIsOpen()) throw new Recusa('fechada')");
+        }
+    });
+
     it('some até uma semana antes de abrir (05/01/2027 00:00 de Brasília); aí aparece com a contagem', () => {
         const show = Date.parse('2027-01-05T00:00:00-03:00');
         expect(ligaShown(show - 1)).toBe(false);

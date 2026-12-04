@@ -20,6 +20,7 @@ export {
     ELO_START,
     eloAfter,
     GHOST_POOL,
+    ligaIsOpen,
     pickGhost,
     prevSeason,
     RECENT_GHOSTS,

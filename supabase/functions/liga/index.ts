@@ -141,6 +141,8 @@ const openOut = async (m: Json) => ({
 });
 
 async function proxima(db: SupabaseClient, uid: string) {
+    // fechada até LIGA_OPENS_AT pelo relógio daqui (o do aparelho dá pra adiantar)
+    if (!L.ligaIsOpen()) throw new Recusa('fechada');
     const season = L.seasonOf(L.dailyDay());
     const { data: open } = await db.from('league_matches').select('*').eq('user_id', uid).eq('status', 'open');
     const cur = open?.[0];
@@ -216,6 +218,7 @@ async function proxima(db: SupabaseClient, uid: string) {
 
 /** "Jogar": a partida começa valendo (largar = derrota) e a seed sai. Joga com o time inscrito agora. */
 async function jogar(db: SupabaseClient, uid: string, body: Json) {
+    if (!L.ligaIsOpen()) throw new Recusa('fechada');
     if (body.engine !== L.ENGINE_VERSION) throw new Recusa('versao');
     const { data: m } = await db
         .from('league_matches')

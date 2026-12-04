@@ -115,6 +115,7 @@ export const liga: typeof pt = {
             sem_partida: 'That match is already over.',
             ordens: "The server didn't accept the match orders.",
             precisa_conta: 'Sign in with Google.',
+            fechada: "The League isn't open yet.",
             falhou: "The server didn't answer. Try again.",
         },
     },
