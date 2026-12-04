@@ -51,6 +51,19 @@ describe('relógio do Time Ultimate nunca volta', () => {
         const old = { ...a, epoch: UT_EPOCH - 1, gifts: ['natal-2026', 'desafio-natal-1'] };
         expect(ultimateOf(old)).toMatchObject({ played: 0, seen: T + DAY, gifts: ['natal-2026', 'desafio-natal-1'] });
     });
+
+    it('juntar nuvem x aparelho conta Desafio entregue, e no empate fica o de relógio mais novo (achado A3 do UT)', () => {
+        const nuvem = { ...newUltimate('a', T), seen: T + DAY, played: 4, fichas: 320 };
+        // o aparelho entregou a faxina (Mini + Fichas): antes o empate dava a nuvem e o prêmio sumia
+        const faxina = { ...nuvem, sbc: { ...nuvem.sbc, n: 1, done: ['faxina'] }, fichas: 365, evMini: 1 };
+        expect(mergeUltimate(nuvem, faxina)).toMatchObject({ fichas: 365, evMini: 1 });
+        // só vendeu as repetidas (não conta no progresso): vale o que mexeu por último
+        const vendeu = { ...nuvem, fichas: 365, seen: T + 2 * DAY };
+        expect(mergeUltimate(nuvem, vendeu).fichas).toBe(365);
+        expect(mergeUltimate(vendeu, nuvem).fichas).toBe(365);
+        // empate de verdade: vale o `keep`
+        expect(mergeUltimate(nuvem, { ...nuvem, fichas: 1 }).fichas).toBe(320);
+    });
 });
 
 describe('Pick: vender e desfazer não sorteia de novo', () => {
