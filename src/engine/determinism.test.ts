@@ -37,6 +37,8 @@ const EXPECTED_HASHES = [
     'a4c2ba79',
     '6fadd490',
     '95384375',
+    // seed por trecho (Duelo e Liga) com item em todo mundo (achado M-12)
+    'bb98ad4a',
 ];
 
 describe('determinismo entre navegadores', () => {

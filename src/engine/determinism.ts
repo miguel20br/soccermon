@@ -114,6 +114,23 @@ export function determinismHashes(): string[] {
             ),
         ),
     );
+    // seed por trecho (Duelo e Liga) e os itens que o draft da IA não dá (achado M-12): cada trecho com a sua seed,
+    // os dois times com item em todo mundo
+    const items = ['scopelens', 'kingsrock', 'focussash', 'quickclaw', 'eviolite', 'choiceband', 'leftovers'];
+    const held = (t: TeamSetup, k: number): TeamSetup => ({
+        ...t,
+        lineup: t.lineup.map((p, i) => ({ ...p, item: items[(i + k) % items.length] })),
+        bench: t.bench.map((p, i) => ({ ...p, item: items[(i + 5 + k) % items.length] })),
+    });
+    const segHome = held(team('det-seg-a', 'A', 1, { manualSubs: true }), 0);
+    hashes.push(
+        matchHash(
+            runMatch(FUTSAL_5, segHome, held(team('det-seg-b', 'B', 2), 3), 'det-seg', {
+                orders: [{ tick: 2000, team: 0, tactic: 'offensive' }],
+                segmentSeeds: Array.from({ length: 21 }, (_, k) => `det-trecho-${k}`),
+            }),
+        ),
+    );
     return hashes;
 }
 
