@@ -36,7 +36,8 @@ export default function startGame(parent: HTMLElement, data: MatchSceneData): Ph
                         natural: q.natural,
                         ...q.stats.summary(),
                     });
-                if (q)
+                // o replay (Melhores momentos, replay do gol no meio da partida) não troca a medição da partida
+                if (q && !data.replay)
                     setMatchQualitySource(() => {
                         const s = q.stats.summary();
                         return (

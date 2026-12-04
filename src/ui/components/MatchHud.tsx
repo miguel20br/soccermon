@@ -316,6 +316,8 @@ export const ICONS = {
     // o resto do site (docs/marca/brand-guide.md: todo ícone de interface sai daqui, 24 / traço 2.4 / ponta redonda)
     close: 'M6 6l12 12M18 6L6 18',
     play: 'M8 5l11 7-11 7z',
+    // replay do gol (GoalReplay): a seta que volta, com o play dentro
+    replay: 'M4.5 13a7.5 7.5 0 1 0 2.2-6.8M4 3.5V8h4.5M10.5 9.5l4.5 3-4.5 3z',
     search: 'M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5L20 20',
     expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
     reroll: 'M19.5 13A7.5 7.5 0 1 1 17 6.4M18.5 3v4h-4',
