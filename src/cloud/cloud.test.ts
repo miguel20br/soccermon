@@ -35,14 +35,17 @@ const sb = vi.hoisted(() => {
             }),
             update: (patch: Record<string, unknown>) => ({
                 eq: (_c: string, uid: string) => ({
-                    eq: (_c2: string, at: string) => ({
-                        select: async () => {
-                            const cur = rows.get(uid);
-                            if (!cur || cur.updated_at !== at) return { data: [], error: null };
-                            rows.set(uid, { ...cur, ...patch } as never);
-                            upserts.push({ table, row: patch });
-                            return { data: [{ user_id: uid }], error: null };
-                        },
+                    gte: (_c2: string, from: string) => ({
+                        lt: (_c3: string, to: string) => ({
+                            select: async () => {
+                                const cur = rows.get(uid);
+                                const at = cur ? Date.parse(cur.updated_at) : Number.NaN;
+                                if (!(at >= Date.parse(from) && at < Date.parse(to))) return { data: [], error: null };
+                                rows.set(uid, { ...cur, ...patch } as never);
+                                upserts.push({ table, row: patch });
+                                return { data: [{ user_id: uid }], error: null };
+                            },
+                        }),
                     }),
                 }),
             }),

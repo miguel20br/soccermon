@@ -228,7 +228,9 @@ async function upload(): Promise<boolean> {
                   .from('saves')
                   .update(row)
                   .eq('user_id', userId)
-                  .eq('updated_at', iso(cloudAt))
+                  // o milissegundo que esta aba leu (a coluna guarda microssegundos; o `Date` daqui, não)
+                  .gte('updated_at', iso(cloudAt))
+                  .lt('updated_at', iso(cloudAt + 1))
                   .select('user_id');
     // a linha mudou (ou nasceu) em outro lugar: junta com ela primeiro
     if ((error as { code?: string } | null)?.code === '23505' || (!error && !data?.length)) return resync();
