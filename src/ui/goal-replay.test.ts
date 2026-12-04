@@ -27,7 +27,7 @@ function play(m: MatchResult, offers: GoalReplayOffer, onOffer: (tick: number, c
     let cursor = 0;
     let now = 0;
     for (const snap of m.snapshots) {
-        while (cursor < m.events.length && m.events[cursor].tick <= snap.tick) offers.goal(m.events[cursor++]);
+        while (cursor < m.events.length && m.events[cursor].tick <= snap.tick) offers.goal(m.events[cursor++], now);
         now += 100;
         const was = offers.shown(now);
         offers.tick(m, snap, now);
@@ -47,11 +47,12 @@ describe('replay do gol na partida', () => {
         expect(at.length).toBe(goals.length);
         at.forEach((tick, i) => {
             expect(tick).toBeGreaterThan(goals[i].tick);
-            // na hora em que a fase saiu de 'goal', não antes
+            // com a bola rolando de novo (comemoração e saída de bola acabaram), não antes
             const snap = m.snapshots.find((s) => s.tick === tick);
-            expect(snap?.phase).not.toBe('goal');
+            expect(['goal', 'kickoff']).not.toContain(snap?.phase);
             const before = m.snapshots.filter((s) => s.tick > goals[i].tick && s.tick < tick);
-            expect(before.every((s) => s.phase === 'goal')).toBe(true);
+            expect(before.length).toBeGreaterThan(0);
+            expect(before.every((s) => s.phase === 'goal' || s.phase === 'kickoff')).toBe(true);
         });
         expect(new Set(goals.map((g) => g.team))).toEqual(new Set([0, 1]));
     });
@@ -66,19 +67,29 @@ describe('replay do gol na partida', () => {
     it('some em 3 s', () => {
         const offers = new GoalReplayOffer();
         const g = goals[0];
-        offers.goal(g);
-        offers.tick(m, { tick: g.tick + 70, phase: 'kickoff' }, 1000);
-        expect(offers.shown(1000)?.tick).toBe(g.tick);
-        expect(offers.shown(1000 + REPLAY_OFFER_MS - 1)).not.toBeNull();
-        expect(offers.shown(1000 + REPLAY_OFFER_MS)).toBeNull();
-        expect(offers.open(1000 + REPLAY_OFFER_MS)).toBeNull();
+        offers.goal(g, 0);
+        offers.tick(m, { tick: g.tick + 90, phase: 'play' }, 3000);
+        expect(offers.shown(3000)?.tick).toBe(g.tick);
+        expect(offers.shown(3000 + REPLAY_OFFER_MS - 1)).not.toBeNull();
+        expect(offers.shown(3000 + REPLAY_OFFER_MS)).toBeNull();
+        expect(offers.open(3000 + REPLAY_OFFER_MS)).toBeNull();
+    });
+
+    it('em 4x/8x a bola volta a rolar antes: o botão espera a comemoração da tela (GOOOOL!, faixa do gol)', () => {
+        const offers = new GoalReplayOffer();
+        const g = goals[0];
+        offers.goal(g, 0);
+        offers.tick(m, { tick: g.tick + 90, phase: 'play' }, 500);
+        expect(offers.shown(500)).toBeNull();
+        offers.tick(m, { tick: g.tick + 150, phase: 'play' }, 2900);
+        expect(offers.shown(2900)?.tick).toBe(g.tick);
     });
 
     it('gol velho (Pular pro fim, retomada longe) não ganha botão', () => {
         const offers = new GoalReplayOffer();
-        offers.goal(goals[0]);
-        offers.tick(m, { tick: goals[0].tick + 400, phase: 'play' }, 0);
-        expect(offers.shown(0)).toBeNull();
+        offers.goal(goals[0], 0);
+        offers.tick(m, { tick: goals[0].tick + 400, phase: 'play' }, 5000);
+        expect(offers.shown(5000)).toBeNull();
     });
 
     it('a partida continua igual depois do replay: para, ignora a cena do replay e solta no mesmo tick', () => {
@@ -89,15 +100,15 @@ describe('replay do gol na partida', () => {
         try {
             const offers = new GoalReplayOffer();
             const g = goals[0];
-            offers.goal(g);
-            offers.tick(m, { tick: g.tick + 70, phase: 'kickoff' }, 0);
-            const clip = offers.open(500);
+            offers.goal(g, 0);
+            offers.tick(m, { tick: g.tick + 90, phase: 'play' }, 3000);
+            const clip = offers.open(3500);
             expect(clip?.tick).toBe(g.tick);
             expect(offers.watching).toBe(true);
             // a cena do replay repassa o mesmo gol: não vira botão novo
-            offers.goal(g);
-            offers.tick(m, { tick: g.tick + 70, phase: 'kickoff' }, 600);
-            expect(offers.shown(600)).toBeNull();
+            offers.goal(g, 3600);
+            offers.tick(m, { tick: g.tick + 90, phase: 'play' }, 9000);
+            expect(offers.shown(9000)).toBeNull();
             offers.close();
             expect(offers.watching).toBe(false);
             expect(rates).toEqual([0, 1]);

@@ -141,6 +141,12 @@
     cursor: pointer;
     animation: goal-replay-in var(--dur-ui) var(--ease-out) both;
 }
+/* desktop: sem a faixa da narração embaixo da quadra, o botão desce pro canto (fora da boca do gol) */
+@media (min-width: 1051px) {
+    .goal-replay {
+        bottom: 12px;
+    }
+}
 .goal-replay.is-leaving {
     animation: leave-fade var(--dur-ui) var(--ease-out) both;
 }

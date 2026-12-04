@@ -36,7 +36,7 @@ export function GoalReplay({
     latest.current = match;
 
     useEffect(() => {
-        const onEvent = (e: MatchEvent) => offers.goal(e);
+        const onEvent = (e: MatchEvent) => offers.goal(e, performance.now());
         const onTick = (c: { tick: number; phase: Phase }) => {
             const now = performance.now();
             const was = offers.shown(now);
