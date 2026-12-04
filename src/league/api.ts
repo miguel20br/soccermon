@@ -80,8 +80,10 @@ export interface GhostInfo {
 /** Partida aberta contra um fantasma (o servidor sorteou; recarregar devolve a mesma). */
 export interface LigaOpen {
     id: string;
-    /** Só depois do "Jogar" (antes, ninguém simula a partida em casa pra fugir dela). */
+    /** Nome da partida no motor: só depois do "Jogar" (antes, ninguém simula a partida em casa pra fugir dela). */
     seed: string | null;
+    /** Seeds dos trechos já abertos pelo servidor (o trecho k abre no minuto 2k − 1: `trecho`). */
+    seeds: string[];
     started: boolean;
     season: string;
     myTeam: DuelTeamRecipe;
@@ -120,7 +122,7 @@ export interface LeagueServer {
     ligaStatus(day: string): Promise<LigaStatus | null>;
     ligaRanking(season: string): Promise<LigaRow[] | null>;
     liga<T>(
-        action: 'inscrever' | 'proxima' | 'jogar' | 'resultado',
+        action: 'inscrever' | 'proxima' | 'jogar' | 'trecho' | 'resultado',
         body: Record<string, unknown>,
     ): Promise<T | { error: string }>;
 }

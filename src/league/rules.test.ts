@@ -2,7 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { FUTSAL_5 } from '../engine/config';
 import { buildCupOpponents } from '../engine/cup';
 import { teamRecipe } from '../engine/duel-validate';
-import { ligaMatchSeed, ligaOrders, ligaTeams, simulateLiga } from '../engine/league';
+import {
+    LIGA_SEGMENTS,
+    LIGA_SKIP_TICK,
+    type LigaTrecho,
+    ligaMatchSeed,
+    ligaOrders,
+    ligaSamePast,
+    ligaSegmentDue,
+    ligaTeams,
+    ligaTrechosOk,
+    simulateLiga,
+} from '../engine/league';
 import { runMatch } from '../engine/runners/batch-runner';
 import {
     divisionOf,
@@ -101,16 +112,86 @@ describe('partida da Liga (mesma no navegador e no servidor)', () => {
     const mine = teamRecipe(x);
     const ghost = teamRecipe(y);
 
+    const seeds = Array.from({ length: LIGA_SEGMENTS }, (_, k) => `trecho-${k}`);
+
     it('o servidor refaz e chega no mesmo placar que a tela (com snapshots, pelo worker)', () => {
         const orders = [{ tick: 600, team: 0 as const, tactic: 'offensive' as const }];
         const [home, away] = ligaTeams(mine, ghost);
-        const screen = runMatch(FUTSAL_5, home, away, ligaMatchSeed('s1'), { orders });
-        const server = simulateLiga(mine, ghost, 's1', orders);
+        const screen = runMatch(FUTSAL_5, home, away, ligaMatchSeed('s1'), { orders, segmentSeeds: seeds });
+        const server = simulateLiga(mine, ghost, 's1', seeds, orders);
         expect(server.score).toEqual(screen.score);
         expect(server.shootout).toEqual(screen.shootout);
         expect(server.winner).toBe(screen.winner);
         expect(home.manualSubs).toBe(true);
         expect(away.manualSubs).toBe(false);
+    });
+
+    it('seed por trecho (M-01): quem só tem as seeds até o trecho k não sabe o resto da partida', () => {
+        // com a seed inteira, um pedido de tempo re-sorteava a partida toda e o cliente escolhia a que ganhava;
+        // agora, com as seeds 0–4, o que vem depois do trecho 4 depende das seeds que o servidor ainda não abriu
+        const [home, away] = ligaTeams(mine, ghost);
+        const known = seeds.slice(0, 5);
+        const a = runMatch(FUTSAL_5, home, away, ligaMatchSeed('s1'), { segmentSeeds: [...known, ...seeds.slice(5)] });
+        const b = runMatch(FUTSAL_5, home, away, ligaMatchSeed('s1'), {
+            segmentSeeds: [...known, ...seeds.slice(5).map((x) => `${x}-outra`)],
+        });
+        const until = (m: typeof a, minute: number) => m.events.filter((e) => e.minute < minute).map((e) => e.type);
+        expect(until(a, 10)).toEqual(until(b, 10));
+        expect(a.events.map((e) => `${e.type}${e.tick}`)).not.toEqual(b.events.map((e) => `${e.type}${e.tick}`));
+    });
+
+    it('servidor: ordem nova não mexe em nada antes do último pedido de seed, e o pedido tem que ser no minuto certo', () => {
+        const before = [{ tick: 300, team: 0 as const, tactic: 'offensive' as const }];
+        // depois de abrir a seed no tick 700, uma troca de tática no tick 650 (antes dele) é recusada
+        expect(ligaSamePast(before, [...before, { tick: 650, team: 0, tactic: 'defensive' }], 700)).toBe(false);
+        expect(ligaSamePast(before, [...before, { tick: 760, team: 0, tactic: 'defensive' }], 700)).toBe(true);
+        // tirar uma ordem do passado também
+        expect(ligaSamePast(before, [], 700)).toBe(false);
+        // trecho 3 abre no minuto 5; pedir no minuto 4 é cliente mexido
+        expect(ligaSegmentDue(5)).toBe(3);
+        expect(ligaTrechosOk([{ k: 3, tick: 1000 }], [5.2])).toBe(true);
+        expect(ligaTrechosOk([{ k: 3, tick: 1000 }], [4.9])).toBe(false);
+        // fora de ordem
+        expect(
+            ligaTrechosOk(
+                [
+                    { k: 3, tick: 1000 },
+                    { k: 2, tick: 1100 },
+                ],
+                [5.2, 6],
+            ),
+        ).toBe(false);
+        // "Pular": tick que a partida nunca alcança vale 40' (abre tudo, mas congela todas as ordens)
+        const r = simulateLiga(mine, ghost, 's1', seeds, [], [0, LIGA_SKIP_TICK]);
+        expect(r.minutes).toEqual([0, 40]);
+    });
+
+    it('cliente honesto: pede cada trecho no minuto dele e a partida da tela é a do servidor', () => {
+        const [home, away] = ligaTeams(mine, ghost);
+        const orders = [{ tick: 500, team: 0 as const, tactic: 'offensive' as const }];
+        const trechos: LigaTrecho[] = [];
+        let shown = runMatch(FUTSAL_5, home, away, ligaMatchSeed('s2'), { orders, segmentSeeds: seeds.slice(0, 1) });
+        // como a tela (Match.tsx): o pedido do trecho k sai no 1º snapshot com o relógio no minuto dele
+        for (let k = 1; k < LIGA_SEGMENTS; k++) {
+            const at = shown.snapshots.find((x) => ligaSegmentDue(x.minute) >= k)!.tick;
+            trechos.push({ k, tick: at });
+            shown = runMatch(FUTSAL_5, home, away, ligaMatchSeed('s2'), {
+                orders,
+                segmentSeeds: seeds.slice(0, k + 1),
+                snapshots: true,
+            });
+        }
+        const server = simulateLiga(
+            mine,
+            ghost,
+            's2',
+            seeds,
+            orders,
+            trechos.map((x) => x.tick),
+        );
+        expect(ligaTrechosOk(trechos, server.minutes)).toBe(true);
+        expect(server.score).toEqual(shown.score);
+        expect(server.winner).toBe(shown.winner);
     });
 
     it('ordens: só do seu time, válidas e poucas', () => {

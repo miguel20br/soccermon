@@ -7,7 +7,14 @@ export { ENGINE_VERSION } from '../engine/config';
 export { buildCupOpponents } from '../engine/cup';
 export { teamFromRecipe, teamRecipe, validarTimeDuelo } from '../engine/duel-validate';
 export { viewInstance } from '../engine/instance';
-export { ligaOrders, simulateLiga } from '../engine/league';
+export {
+    LIGA_SEGMENTS,
+    LIGA_SKIP_TICK,
+    ligaOrders,
+    ligaSamePast,
+    ligaTrechosOk,
+    simulateLiga,
+} from '../engine/league';
 export { dailyDay } from '../store/daily';
 export {
     ELO_START,

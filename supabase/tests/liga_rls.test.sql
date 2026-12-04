@@ -30,6 +30,7 @@ insert into auth.users values
     ('00000000-0000-0000-0000-000000000003');
 
 \ir ../migrations/20261019180000_copa_do_dia_e_liga.sql
+\ir ../migrations/20261204120000_liga_trechos.sql
 
 -- ------------------------------------------------------------------------- ajudantes
 create function pg_temp.como(sub text, anonimo boolean default false) returns void language plpgsql as $$
@@ -151,6 +152,11 @@ select pg_temp.falha($$insert into public.league_matches (user_id, season, seed,
     ghost_elo, elo_before, engine_version) values ('00000000-0000-0000-0000-000000000001', '2026-10', 'seed-abcdefgh',
     '{}', '{}', '{}', 1000, 1000, 12)$$,
     'duplicate key value violates unique constraint "league_matches_one_open"');
+-- seed por trecho (20261204120000): começa vazia, guarda até 21 pedidos
+update public.league_matches set trechos = '[{"k": 1, "tick": 120}]';
+select pg_temp.falha($$update public.league_matches set trechos = (select jsonb_agg(jsonb_build_object('k', i))
+    from generate_series(1, 22) i)$$, 'new row for relation "league_matches" violates check constraint "league_matches_trechos_check"');
+select pg_temp.falha($$update public.league_matches set trechos = '{}'$$, 'new row for relation "league_matches" violates check constraint "league_matches_trechos_check"');
 reset role;
 
 select pg_temp.como('00000000-0000-0000-0000-000000000002');
