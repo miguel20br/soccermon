@@ -688,6 +688,15 @@ export function dribbleSlowAt(list: readonly NamedDribble[], tick: number, speed
 }
 
 /**
+ * Velocidade nos lances de gol e no drible com nome: cai até `chanceSpeed` (Configurações), mas nunca abaixo de 1/4 da
+ * escolhida. Em 8x o lance passa a 2x: caindo pra 1x em todo gol, defesa e drible, o "8x" andava a ~1,7x (207 s por
+ * partida; revisão geral de 04/12/2026). "Não cair" (0) fica na escolhida.
+ */
+export function chanceFloor(speed: number, chanceSpeed: number): number {
+    return chanceSpeed ? Math.min(speed, Math.max(chanceSpeed, speed / 4)) : speed;
+}
+
+/**
  * Quanto da velocidade escolhida vale no tick (1 = toda, 0 = cai a 1x): zera na janela do drible, com rampa de
  * `inTicks` ticks antes (em 8x o drible chega rápido: precisa começar antes) e `outTicks` depois, sem tranco.
  */

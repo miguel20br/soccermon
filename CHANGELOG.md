@@ -52,6 +52,7 @@
 
 ### Partida
 - Bicuda do goleiro: a bola entra no gol sem desacelerar na frente da rede (antes ficava quase parada por 1 s)
+- Em 8x, os lances de gol e os dribles caem pra 2x em vez de 1x: a partida em 8x leva bem menos tempo (em 4x e 2x continuam caindo pra 1x)
 - Bicuda com som novo quando a bola bate na rede, e o chute ficou mais grave
 
 ### Telas e menus

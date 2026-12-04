@@ -38,6 +38,7 @@ import {
     type BodyLean,
     ballSquashAt,
     bumpPose,
+    chanceFloor,
     DRIBBLE_LOSE,
     DRIBBLE_PUFFS,
     type DribblePose,
@@ -2381,7 +2382,9 @@ export class MatchScene extends Phaser.Scene {
         const slow = this.md.chanceSpeed ?? 1;
         if (!slow) return base;
         const goal = this.goalTicks.find((t) => t >= this.playTick);
-        if (goal !== undefined && goal - this.playTick <= GOAL_LEAD) base = Math.min(base, slow);
+        const chosen = typeof this.speed === 'number' ? this.speed : 1;
+        const floor = chanceFloor(chosen, slow);
+        if (goal !== undefined && goal - this.playTick <= GOAL_LEAD) base = Math.min(base, floor);
         if (!this.md.cinematic) return base;
         // câmera lenta chegando no gol/trave/defesa
         const next = this.dramaTicks.find((t) => t >= this.playTick);
@@ -2391,11 +2394,12 @@ export class MatchScene extends Phaser.Scene {
         }
         // drible com nome: câmera lenta curta (no duelo as duas telas seguem juntas; Reduzir movimento, nada).
         // Vale a mais lenta das câmeras lentas, sem multiplicar com a do gol
-        // Em 2x ou mais a partida cai pra 1x em volta do drible (rampa suave, começa antes) e volta à escolhida; "não cair"
+        // Em 2x ou mais a partida cai (até 1/4 da escolhida, `chanceFloor`) em volta do drible (rampa suave, começa antes) e volta à escolhida; "não cair"
         // (chanceSpeed 0) e a 1x sem cinematic já saem lá em cima, então também desligam isto
         const still = this.md.duel || this.md.reduceMotion;
         const trick = still ? 1 : dribbleSlowAt(this.named, this.playTick, this.speed);
-        if (!still && base > 1) base = 1 + (base - 1) * dribbleEase(this.named, this.playTick);
+        const low = chanceFloor(chosen, 1);
+        if (!still && base > low) base = low + (base - low) * dribbleEase(this.named, this.playTick);
         return base * Math.min(drama, this.cine.speedFactor(now), trick);
     }
 

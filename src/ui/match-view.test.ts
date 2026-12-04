@@ -10,6 +10,7 @@ import { Action, type MatchEvent, type MatchSnapshot, SNAP_STRIDE, type TeamSetu
 import { maxCueAt } from './components/Sideline';
 import {
     captainAt,
+    chanceFloor,
     DRIBBLE_KINDS,
     diveDust,
     dribbleEase,
@@ -663,5 +664,19 @@ describe('sincronia do toque na bola (só tela)', () => {
             expect(Math.abs(cue.contact - e.tick)).toBeLessThanOrEqual(1);
         }
         expect(n).toBeGreaterThan(0);
+    });
+});
+
+describe('velocidade nos lances (chanceFloor)', () => {
+    it('em 8x o lance cai pra 2x, não pra 1x (o 8x andava a ~1,7x); 4x e 2x ainda caem a 1x', () => {
+        expect(chanceFloor(8, 1)).toBe(2);
+        expect(chanceFloor(4, 1)).toBe(1);
+        expect(chanceFloor(2, 1)).toBe(1);
+        expect(chanceFloor(1, 1)).toBe(1);
+        // escolhida nas Configurações acima do piso: vale ela; nunca acima da velocidade da partida
+        expect(chanceFloor(8, 4)).toBe(4);
+        expect(chanceFloor(2, 4)).toBe(2);
+        // "não cair"
+        expect(chanceFloor(8, 0)).toBe(8);
     });
 });

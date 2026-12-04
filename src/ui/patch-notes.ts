@@ -80,6 +80,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                 title: 'Partida',
                 lines: [
                     'Bicuda do goleiro: a bola entra no gol sem desacelerar na frente da rede (antes ficava quase parada por 1 s)',
+                    'Em 8x, os lances de gol e os dribles caem pra 2x em vez de 1x: a partida em 8x leva bem menos tempo (em 4x e 2x continuam caindo pra 1x)',
                     'Bicuda com som novo quando a bola bate na rede, e o chute ficou mais grave',
                 ],
             },
@@ -3444,6 +3445,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 title: 'Match',
                 lines: [
                     "Goalkeeper's Big Boot: the ball goes into the goal without slowing down in front of the net (it used to almost stop for 1 s)",
+                    'At 8x, goal chances and dribbles slow down to 2x instead of 1x: an 8x match takes much less time (at 4x and 2x they still slow down to 1x)',
                     'Big Boot with a new sound when the ball hits the net, and a deeper kick sound',
                 ],
             },
