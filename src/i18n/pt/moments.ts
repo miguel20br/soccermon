@@ -19,6 +19,8 @@ export const moments = {
     /** Botão redondo depois do gol, na partida (some em 3 s). */
     replay: 'Replay',
     replayHint: 'Ver o gol de novo',
+    /** O replay toma a quadra: tocar em qualquer lugar pula (leitor de tela). */
+    replaySkip: 'Pular o replay',
     /** Rótulo do lance (tela e clipe; sem emoji). */
     kind: { goal: 'GOL', save: 'DEFESAÇA', post: 'NA TRAVE', move: 'GOLPE', evolve: 'EVOLUÇÃO' },
     tag: 'MELHORES MOMENTOS',

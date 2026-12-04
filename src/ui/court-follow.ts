@@ -22,21 +22,26 @@ type ReadyScene = FollowScene & {
 };
 
 /**
- * A última cena pronta. O `current-scene-ready` sai uma vez só (no create), e girar o celular desliga e religa a quadra
- * grande no meio da partida: sem guardar aqui, o efeito novo ficava esperando um evento que não vem mais. Solta a cena
- * quando ela acaba: guardada aqui, a partida inteira (Game e cena, ~12 MB) não saía da memória.
+ * As cenas prontas, na ordem. O `current-scene-ready` sai uma vez só (no create), e girar o celular desliga e religa a
+ * quadra grande no meio da partida: sem guardar aqui, o efeito novo ficava esperando um evento que não vem mais. Solta a
+ * cena quando ela acaba: guardada aqui, a partida inteira (Game e cena, ~12 MB) não saía da memória.
  */
-let ready: ReadyScene | null = null;
+const ready: ReadyScene[] = [];
 EventBus.on('current-scene-ready', (sc: ReadyScene) => {
-    ready = sc;
+    ready.push(sc);
     const drop = () => {
-        if (ready === sc) ready = null;
+        const i = ready.indexOf(sc);
+        if (i >= 0) ready.splice(i, 1);
     };
     sc.sys?.events?.once('shutdown', drop);
     sc.sys?.events?.once('destroy', drop);
 });
-/** A cena da partida que está rodando agora (a de uma partida que já acabou não vale). */
-export const readyScene = (): FollowScene | null => (ready?.sys?.isActive() ? ready : null);
+/**
+ * A cena da partida que está rodando agora (a de uma partida que já acabou não vale). A mais antiga: o replay do gol
+ * (GoalReplay) abre uma segunda cena por cima; sendo a última, ela levava a quadra grande e, quando acabava, a quadra
+ * da partida parava de seguir a bola.
+ */
+export const readyScene = (): FollowScene | null => ready.find((sc) => sc.sys?.isActive()) ?? null;
 
 /**
  * Câmera da quadra grande em pé (1x e 2x), em frações da janela pra valer em qualquer celular. Calibrar aqui.

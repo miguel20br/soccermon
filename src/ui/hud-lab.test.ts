@@ -108,6 +108,24 @@ describe('cena pronta (girar o celular no meio da partida)', () => {
         scene.sys.isActive = () => true;
         expect(readyScene()).toBeNull();
     });
+    it('o replay do gol (segunda cena por cima) não leva a quadra grande, nem quando acaba', () => {
+        const cena = () => {
+            const fns: Record<string, () => void> = {};
+            return {
+                fns,
+                sys: { isActive: () => true, events: { once: (ev: string, fn: () => void) => (fns[ev] = fn) } },
+            };
+        };
+        const live = cena();
+        const replay = cena();
+        EventBus.emit('current-scene-ready', live);
+        EventBus.emit('current-scene-ready', replay);
+        expect(readyScene()).toBe(live);
+        replay.fns.destroy();
+        expect(readyScene()).toBe(live);
+        live.fns.destroy();
+        expect(readyScene()).toBeNull();
+    });
 });
 
 describe('quadra grande com a cena destruída no meio da partida', () => {

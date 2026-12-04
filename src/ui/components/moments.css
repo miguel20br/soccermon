@@ -213,3 +213,177 @@
 :root[data-reduce-motion="true"] .goal-replay-ring circle {
     animation: none;
 }
+
+/*
+ * O replay toma a quadra (GoalReplay.tsx, ReplayTv): a caixa fica exatamente em cima da parte da quadra ao vivo que
+ * aparece (left/top/width/height do JS), a faixa do clube que marcou corta pra dentro e pra fora (o corte de TV,
+ * tv-cut.css), faixas de cinema e o selo REPLAY piscando. Tocar em qualquer lugar pula.
+ */
+.goal-tv {
+    --s: 48px;
+    position: absolute;
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.goal-tv:is(.is-play, .is-leave) {
+    background: var(--bc-ink);
+}
+/* enquanto a faixa entra, a quadra do replay carrega escondida embaixo dela */
+.goal-tv.is-in > .phaser-container {
+    opacity: 0;
+}
+/* a quadra do replay enche a caixa (o Phaser encaixa a quadra inteira no meio): as regras da quadra grande do celular
+   (broadcast.css, .hud-follow: mais larga que a tela, andando de lado) valem pra quadra ao vivo, não pra esta. Sem o
+   fade de entrada, que apareceria antes de a faixa cobrir */
+.bc .pitch-wrap .goal-tv.goal-tv > .phaser-container {
+    flex: 1 1 auto;
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    margin: 0;
+    background: transparent;
+    transform: none;
+    animation: none;
+}
+/* o canvas no meio pela caixa: a margem que o Phaser calcula (autoCenter) ficava velha quando a escala da tela
+   (sharp-canvas) chegava depois, e a quadra inteira do celular em pé saía no canto */
+.bc .pitch-wrap .goal-tv.goal-tv > .phaser-container {
+    display: grid;
+    place-items: center;
+}
+.bc .pitch-wrap .goal-tv canvas {
+    /* biome-ignore lint/complexity/noImportantStyles: a margem do Phaser vem no style do canvas */
+    margin: 0 !important;
+    animation: none;
+}
+/* celular em pé (1x e 2x): o canvas do tamanho da quadra grande ao vivo, parado e centrado (sai pelos dois lados) */
+.bc .pitch-wrap .goal-tv.is-wide > .phaser-container {
+    flex: none;
+    align-self: center;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 968 / 528;
+}
+.goal-tv-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 2;
+    height: var(--bar, 9%);
+    background: #000;
+    pointer-events: none;
+    animation: goal-tv-bar 260ms var(--ease-out) both;
+}
+.goal-tv-bar.is-low {
+    top: auto;
+    bottom: 0;
+    animation-name: goal-tv-bar-low;
+}
+.goal-tv-tag {
+    position: absolute;
+    z-index: 3;
+    top: max(8px, calc(var(--bar, 9%) / 2 - 10px));
+    right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px 2px;
+    border-radius: 4px;
+    background: var(--yellow);
+    color: var(--bc-ink);
+    box-shadow: 0 2px 0 #000;
+    font-family: "Galmuri11", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    pointer-events: none;
+    animation: goal-tv-blink 1s steps(1, end) infinite;
+}
+.goal-tv-tag i {
+    width: 8px;
+    height: 8px;
+    background: var(--red);
+}
+.goal-tv-skip {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.goal-tv-skip:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: -3px;
+}
+/* a faixa: paralelogramo na cor do clube com o filete amarelo nas bordas e o logo no meio */
+.goal-tv-wipe {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-1 * var(--s));
+    z-index: 5;
+    width: calc(100% + 2 * var(--s));
+    display: grid;
+    place-items: center;
+    background: var(--yellow);
+    clip-path: polygon(var(--s) 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%);
+    pointer-events: none;
+    will-change: transform;
+}
+.goal-tv-wipe::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--team, var(--bc-ink));
+    clip-path: polygon(calc(var(--s) + 10px) 0, calc(100% - 10px) 0, calc(100% - var(--s) - 10px) 100%, 10px 100%);
+}
+.goal-tv-wipe .goal-tv-logo {
+    width: min(46%, 300px);
+    min-width: 120px;
+    height: auto;
+}
+.goal-tv-wipe.is-cover {
+    animation: goal-tv-cover 130ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+.goal-tv-wipe.is-uncover {
+    animation: goal-tv-uncover 150ms var(--ease-out) both;
+}
+@keyframes goal-tv-cover {
+    from {
+        transform: translateX(100%);
+    }
+}
+@keyframes goal-tv-uncover {
+    to {
+        transform: translateX(-100%);
+    }
+}
+@keyframes goal-tv-bar {
+    from {
+        transform: translateY(-100%);
+    }
+}
+@keyframes goal-tv-bar-low {
+    from {
+        transform: translateY(100%);
+    }
+}
+@keyframes goal-tv-blink {
+    60% {
+        opacity: 0;
+    }
+}
+/* Reduzir movimento: corte seco (sem faixa: o JS nem monta), faixas paradas e selo aceso */
+.goal-tv.is-cut :is(.goal-tv-bar, .goal-tv-tag) {
+    animation: none;
+}

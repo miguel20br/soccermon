@@ -63,3 +63,46 @@ export class GoalReplayOffer {
         EventBus.emit('match:rate', 1);
     }
 }
+
+/**
+ * O replay na quadra, como na TV (GoalReplay.tsx): `in` = a faixa do clube que marcou entra e cobre a quadra enquanto a
+ * cena do replay carrega embaixo; `play` = a faixa sai e o lance toca no lugar da quadra; `leave` = a faixa cobre de
+ * novo; `back` = a partida volta (`close`) e a faixa sai de cima dela. Reduzir movimento: sem faixa, corte seco
+ * (começa em `play` e o pulo acaba na hora).
+ */
+export type TvPhase = 'in' | 'play' | 'leave' | 'back';
+export interface TvState {
+    phase: TvPhase;
+    /** A faixa terminou de cobrir a quadra. */
+    covered: boolean;
+    /** A cena do replay está pronta (current-scene-ready). */
+    ready: boolean;
+    reduce: boolean;
+}
+/** `covered`/`uncovered` = a faixa acabou de entrar/sair; `skip` = toque em qualquer lugar ou o fim do lance. */
+export type TvAction = 'covered' | 'uncovered' | 'ready' | 'skip';
+
+export const tvStart = (reduce: boolean): TvState =>
+    reduce
+        ? { phase: 'play', covered: true, ready: true, reduce }
+        : { phase: 'in', covered: false, ready: false, reduce };
+
+/** Próximo passo; null = acabou (a partida ao vivo, sem nada por cima). A partida solta ao chegar em `back` ou null. */
+export function tvStep(s: TvState, a: TvAction): TvState | null {
+    switch (s.phase) {
+        case 'in':
+            if (a === 'skip') return s.covered ? { ...s, phase: 'back' } : { ...s, phase: 'leave' };
+            if (a === 'covered' || a === 'ready') {
+                const next = { ...s, [a]: true };
+                return next.covered && next.ready ? { ...next, phase: 'play' } : next;
+            }
+            return s;
+        case 'play':
+            if (a !== 'skip') return s;
+            return s.reduce ? null : { ...s, phase: 'leave' };
+        case 'leave':
+            return a === 'covered' ? { ...s, phase: 'back' } : s;
+        case 'back':
+            return a === 'uncovered' ? null : s;
+    }
+}

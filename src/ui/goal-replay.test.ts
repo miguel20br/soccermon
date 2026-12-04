@@ -6,7 +6,7 @@ import { Rng } from '../engine/rng';
 import { type MatchResult, runMatch } from '../engine/runners/batch-runner';
 import type { TeamSetup } from '../engine/state';
 import { EventBus } from '../game/EventBus';
-import { GoalReplayOffer, REPLAY_OFFER_MS } from './goal-replay';
+import { GoalReplayOffer, REPLAY_OFFER_MS, type TvAction, type TvState, tvStart, tvStep } from './goal-replay';
 import { goalMoment, type Moment } from './moments';
 
 function team(seed: string, name: string): TeamSetup {
@@ -119,10 +119,45 @@ describe('replay do gol na partida', () => {
         expect(JSON.stringify(m)).toBe(before);
     });
 
+    it('na quadra, como na TV: a faixa cobre, o lance toca, a faixa cobre de novo e a partida volta (só então solta)', () => {
+        const run = (reduce: boolean, actions: TvAction[]) => {
+            let s: TvState | null = tvStart(reduce);
+            const phases: string[] = [s.phase];
+            for (const a of actions) {
+                if (!s) break;
+                s = tvStep(s, a);
+                phases.push(s ? s.phase : 'live');
+            }
+            return phases;
+        };
+        // a faixa só sai depois de cobrir E de a cena do replay ficar pronta (em qualquer ordem)
+        expect(run(false, ['ready', 'covered'])).toEqual(['in', 'in', 'play']);
+        expect(run(false, ['covered', 'uncovered', 'ready'])).toEqual(['in', 'in', 'in', 'play']);
+        // fim do lance (ou toque): cobre, volta pra partida (back) e a faixa sai de cima dela
+        expect(run(false, ['covered', 'ready', 'uncovered', 'skip', 'skip', 'covered', 'uncovered'])).toEqual([
+            'in',
+            'in',
+            'play',
+            'play',
+            'leave',
+            'leave',
+            'back',
+            'live',
+        ]);
+        // tocou antes do replay aparecer: com a quadra já coberta volta direto; senão termina de cobrir antes
+        expect(run(false, ['covered', 'skip', 'uncovered'])).toEqual(['in', 'in', 'back', 'live']);
+        expect(run(false, ['skip', 'ready', 'covered', 'uncovered'])).toEqual(['in', 'leave', 'leave', 'back', 'live']);
+        // Reduzir movimento: sem faixa, corte seco nos dois sentidos
+        expect(run(true, ['ready', 'skip'])).toEqual(['play', 'play', 'live']);
+    });
+
     it('o Duelo não monta o replay do gol; a Copa, a Rota e o Time Ultimate (Match.tsx) montam', () => {
         const duel = readFileSync(new URL('./duel/DuelMatch.tsx', import.meta.url), 'utf8');
         const match = readFileSync(new URL('./screens/Match.tsx', import.meta.url), 'utf8');
         expect(duel).not.toMatch(/GoalReplay/);
         expect(match).toMatch(/<GoalReplay/);
+        // e o replay toma a quadra: nada de folha (Sheet) nem dos Melhores momentos por cima
+        const replay = readFileSync(new URL('./components/GoalReplay.tsx', import.meta.url), 'utf8');
+        expect(replay).not.toMatch(/<Moments|<Sheet/);
     });
 });

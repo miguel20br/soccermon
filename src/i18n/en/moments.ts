@@ -19,6 +19,7 @@ export const moments: typeof pt = {
     loadFailed: "Couldn't build the replay.",
     replay: 'Replay',
     replayHint: 'Watch the goal again',
+    replaySkip: 'Skip the replay',
     kind: { goal: 'GOAL', save: 'WHAT A SAVE', post: 'OFF THE POST', move: 'MOVE', evolve: 'EVOLUTION' },
     tag: 'HIGHLIGHTS',
     tagCup: 'GOAL OF THE CUP',

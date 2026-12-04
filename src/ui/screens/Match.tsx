@@ -980,16 +980,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         <MaxCueButton view={sideline} canAct={canAgency} onMax={sendMax} onWait={waitMax} />
                         <MatchHighlight teamNames={teamNames} colors={[hex(colors[0]), hex(colors[1])]} />
                         {/* replay do gol (Copa, Rota, Time Ultimate; a Liga e o Duelo seguem sem) */}
-                        {!liga && (
-                            <GoalReplay
-                                match={match}
-                                names={teamNames}
-                                colors={colors}
-                                banners={sceneData?.banners}
-                                court={sceneData?.court}
-                                offers={goalReplay}
-                            />
-                        )}
+                        {!liga && <GoalReplay match={match} scene={sceneData} offers={goalReplay} />}
                         <EvolutionOverlay />
                         <ShowdownOverlay firstTime />
                         <LeaveConfirm />

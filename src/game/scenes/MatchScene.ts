@@ -314,10 +314,20 @@ export interface ReplayClip {
     to: number;
     slowFrom: number;
     slowTo: number;
+    /** Replay do gol na partida (GoalReplay): câmera de transmissão no gol atacado por este time (`replayCamera`). */
+    goalTeam?: 0 | 1;
 }
 
 /** Velocidade da câmera lenta do replay no clímax (chute até o gol). */
 const REPLAY_SLOW = 0.35;
+/** Zoom máximo da câmera de transmissão do replay do gol: antes do chute e do chute até a rede (`replayCamera`). */
+const REPLAY_ZOOM = 1.35;
+const REPLAY_ZOOM_SHOT = 1.8;
+/**
+ * ...e o mais aberto na quadra grande do celular em pé: a faixa que aparece mostra até esta fração da largura do jogo
+ * (a sobra em cima e embaixo fica sob as faixas de cinema). No PC e deitado, a quadra inteira (zoom 1).
+ */
+const REPLAY_WIDE = 0.7;
 /** Quadra mostrada com menos que isso de largura (celular em pé): nome colado em outro some em vez de descer. */
 const COMPACT_W = 560;
 /** Fade do nome que some/volta por estar colado em outro. */
@@ -970,6 +980,8 @@ export class MatchScene extends Phaser.Scene {
     private hi5Live: { clap: number; ms: number } | null = null;
     /** O quadro da câmera quando o zoom do Toca aqui começou (a ida sai dele; a volta vai pro meio). */
     private hi5Cam: { tick: number; zoom: number; x: number; y: number; on: boolean } | null = null;
+    /** Câmera de transmissão do replay do gol: onde ela está e de onde saiu o chute (px do jogo). */
+    private replayCam: { zoom: number; x: number; y: number; shot: { x: number; y: number } } | null = null;
     /** Onde está a dupla do Toca aqui ou do Cabo Link neste quadro: a janela do celular vai até ela (`camSubject`). */
     private duoAt: { x: number; y: number } | null = null;
     private trickTick = 0;
@@ -2159,6 +2171,7 @@ export class MatchScene extends Phaser.Scene {
         this.maxRunStep();
         this.battleBox.update(time, Math.max(1, factor));
         this.rig.apply();
+        this.replayCamera(delta);
         if (this.sdBoundsPending) this.sdBoundsBack();
         this.sdSettle();
         this.cine.updatePins();
@@ -6994,6 +7007,65 @@ export class MatchScene extends Phaser.Scene {
         tex.refresh();
         tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
         return cut;
+    }
+
+    /**
+     * Replay do gol na partida (`ReplayClip.goalTeam`): câmera de transmissão. Antes do chute, a bola com folga e o gol
+     * atacado; do chute em diante (a câmera lenta), aproxima em quem chutou (de onde a bola saiu), a bola e o gol, até
+     * a rede. O gol nunca sai do quadro: o zoom só fecha até onde tudo cabe na faixa que aparece (`cine.crop`: no
+     * celular em pé o canvas é mais largo que a tela e só o meio aparece; aí a câmera pode abrir um pouco além da quadra
+     * inteira, com a sobra embaixo das faixas de cinema). Anda com mola no relógio de verdade e manda sozinha (os outros
+     * movimentos da câmera ficam de fora, como no Toca aqui). Sem efeitos cinematográficos ou com Reduzir movimento: a
+     * quadra inteira parada.
+     */
+    private replayCamera(delta: number) {
+        const clip = this.md.replay?.clips[this.clip];
+        if (clip?.goalTeam === undefined || !this.md.cinematic || this.md.reduceMotion || this.frameLocked()) return;
+        const right = clip.goalTeam === 0;
+        const first = !this.replayCam;
+        if (!this.replayCam) {
+            const { index } = this.locate(clip.slowFrom);
+            const s = this.snaps[index];
+            this.replayCam = { zoom: 1, x: GAME_W / 2, y: GAME_H / 2, shot: toPx(s.bx, s.by) };
+        }
+        const rc = this.replayCam;
+        const shot = this.playTick >= clip.slowFrom;
+        const pts = [
+            { x: this.ball.x, y: this.ball.y },
+            toPx(right ? L + 1.3 : -1.3, PW / 2 - 2),
+            toPx(right ? L + 1.3 : -1.3, PW / 2 + 2),
+            ...(shot ? [rc.shot] : []),
+        ];
+        const pad = { x: (shot ? 2.5 : 5) * PPM, y: 3 * PPM };
+        const x0 = Math.min(...pts.map((p) => p.x)) - pad.x;
+        const x1 = Math.max(...pts.map((p) => p.x)) + pad.x;
+        const y0 = Math.min(...pts.map((p) => p.y)) - pad.y;
+        const y1 = Math.max(...pts.map((p) => p.y)) + pad.y;
+        // a faixa do canvas que aparece (px do jogo) e o zoom que mostra nela a largura pedida
+        const crop = this.cine.crop ?? { x: 0, w: GAME_W };
+        const fit = Math.min(crop.w / (x1 - x0), GAME_H / (y1 - y0));
+        const most = crop.w / (GAME_W / (shot ? REPLAY_ZOOM_SHOT : REPLAY_ZOOM));
+        const least = Math.min(1, crop.w / (GAME_W * REPLAY_WIDE));
+        const zoom = Math.max(least, Math.min(most, fit));
+        // o primeiro quadro já nasce enquadrado (a faixa do corte sai em cima dele)
+        const k = first ? 1 : 1 - Math.exp(-delta / (shot ? 260 : 420));
+        rc.zoom += (zoom - rc.zoom) * k;
+        rc.x += ((x0 + x1) / 2 - rc.x) * k;
+        rc.y += ((y0 + y1) / 2 - rc.y) * k;
+        // o que aparece fica dentro da quadra (quando cabe); sem os limites do Phaser, que contam o canvas inteiro
+        const z = rc.zoom;
+        const inside = (c: number, view: number, full: number) =>
+            view >= full ? full / 2 : Math.max(view / 2, Math.min(full - view / 2, c));
+        const cx = inside(rc.x, crop.w / z, GAME_W);
+        const cy = inside(rc.y, GAME_H / z, GAME_H);
+        const cam = this.cameras.main;
+        cam.panEffect.reset();
+        cam.zoomEffect.reset();
+        cam.useBounds = false;
+        cam.setZoom(z);
+        // o meio da faixa que aparece em cima de (cx, cy)
+        cam.centerOn(cx - (crop.x + crop.w / 2 - GAME_W / 2) / z, cy);
+        cam.panEffect.destination.set(cx, cy);
     }
 
     private cameraHome() {
