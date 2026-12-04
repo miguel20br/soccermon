@@ -27,7 +27,7 @@ import { clubName, cupStageName, cupStageShort, formationText } from '../../i18n
 import { rich, useT } from '../../i18n/react';
 import { ligaRun, useLiga } from '../../league/liga-store';
 import { PhaserGame } from '../../PhaserGame';
-import { fieldKit, lookOfCupClub, lookOfProfile, matchLooks } from '../../store/club-kit';
+import { lookOfCupClub, lookOfProfile, matchLooks } from '../../store/club-kit';
 import { coachSeen, relampagoJogoDue } from '../../store/coach';
 import { liveOf, type PlaybackSpeed, playerTeam, useGame } from '../../store/game-store';
 import { isFinalStage, isLong, titleCeremony } from '../../store/long-cup';
@@ -317,7 +317,6 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                       noNeon: ultimate || undefined,
                       // a faixa da torcida é só a sua (o rival da copa não tem torcida organizada)
                       banners: [bannerText(profileClub.banner, run?.teamName || profileClub.clubName), null],
-                      kits: [fieldKit(looks[0]), fieldKit(looks[1])],
                       boards: solo ? undefined : sponsorBoards(run?.sponsors),
                       // a carta de quem dribla dá nome ao drible (os mesmos times do painel, `lockedSetup` abaixo)
                       setups:

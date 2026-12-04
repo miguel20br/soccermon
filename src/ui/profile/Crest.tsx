@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { ClubLook, CrestShape, CrestSymbol, KitPattern } from '../../store/club-kit';
+import type { ClubLook, CrestShape, CrestSymbol } from '../../store/club-kit';
 import { bannerInk, colorDistance } from '../../store/profile';
 import { hexCss } from './club';
 
@@ -11,6 +11,19 @@ const SHAPE_PATH: Record<CrestShape, string> = {
     diamante: 'M20 1 L39 22 L20 43 L1 22 Z',
     flamula: 'M5 3 H35 V39 L20 32 L5 39 Z',
 };
+
+/** Folhas do ramo esquerdo dos louros (x, y, giro em graus); o direito é o espelho. */
+const LAUREL = [
+    [5.2, 20.2, -6],
+    [7.5, 18, -82],
+    [2.8, 16.8, 12],
+    [5.7, 15.4, -64],
+    [1.4, 12.4, 27],
+    [4.6, 11.8, -49],
+    [1, 7.8, 38],
+    [4.2, 7.8, -38],
+    [2.8, 4.5, 6],
+] as const;
 
 /** Símbolos (caixa de 24x24, tinta na cor secundária `c`; `b` = cor do fundo, pros furos). */
 export function symbolArt(s: CrestSymbol, c: string, b: string): ReactNode {
@@ -130,10 +143,46 @@ export function symbolArt(s: CrestSymbol, c: string, b: string): ReactNode {
                     <path d="M2.5 16.5 L7.5 21.5 M21.5 16.5 L16.5 21.5" {...line} strokeWidth="2.6" />
                 </>
             );
+        case 'louros':
+            // dois ramos de louro abertos pra cima, folhas dos dois lados do galho (Vitórias bronze)
+            return (
+                <>
+                    <path d="M11 22 C5 20 1.8 14 2.8 4.5 M13 22 C19 20 22.2 14 21.2 4.5" {...line} strokeWidth="1.3" />
+                    {LAUREL.flatMap(([x, y, r]) => [
+                        <ellipse
+                            key={`l${x}${y}`}
+                            cx={x}
+                            cy={y}
+                            rx="1.35"
+                            ry="2.7"
+                            transform={`rotate(${r} ${x} ${y})`}
+                            fill={c}
+                        />,
+                        <ellipse
+                            key={`r${x}${y}`}
+                            cx={24 - x}
+                            cy={y}
+                            rx="1.35"
+                            ry="2.7"
+                            transform={`rotate(${-r} ${24 - x} ${y})`}
+                            fill={c}
+                        />,
+                    ])}
+                </>
+            );
+        case 'medalha':
+            // fita em V e a medalha (Campeão bronze)
+            return (
+                <>
+                    <path d="M5.5 1.5 H10 L13 9.5 H8.5 Z M18.5 1.5 H14 L11 9.5 H15.5 Z" fill={c} />
+                    <circle cx="12" cy="15" r="7" fill={c} />
+                    <circle cx="12" cy="15" r="3.6" fill="none" stroke={b} strokeWidth="1.6" />
+                </>
+            );
     }
 }
 
-/** Cor do símbolo: a secundária, ou a tinta legível se ela some no fundo (vermelho sobre vinho). */
+/** Cor do símbolo: a escolhida, ou a tinta legível se ela some no fundo (vermelho sobre vinho). */
 export const symbolInk = (look: Pick<ClubLook, 'color' | 'color2'>) =>
     colorDistance(look.color, look.color2) < 90 ? bannerInk(look.color) : look.color2;
 
@@ -170,43 +219,7 @@ export function Crest({
     );
 }
 
-/** Fundo CSS do uniforme (padrão nas duas cores): placar, VERSUS, editor. */
-export function kitBackground(c1: number, c2: number, pattern: KitPattern, stripe = '6px', dir = '90deg'): string {
-    const [a, b] = [hexCss(c1), hexCss(c2)];
-    switch (pattern) {
-        case 'liso':
-            return a;
-        case 'listras':
-            return `repeating-linear-gradient(${dir}, ${a} 0 ${stripe}, ${b} ${stripe} calc(${stripe} * 2))`;
-        case 'faixa':
-            return `linear-gradient(135deg, ${a} 0 36%, ${b} 36% 64%, ${a} 64%)`;
-        case 'meio':
-            return `linear-gradient(${dir}, ${a} 50%, ${b} 50%)`;
-    }
-}
-
-/** Camisa (silhueta) com o padrão do uniforme: editor do clube. */
-export function KitShirt({ look, className = 'kit-shirt' }: { look: ClubLook; className?: string }) {
-    return (
-        <span
-            className={className}
-            aria-hidden
-            style={{ background: kitBackground(look.color, look.color2, look.pattern, '18%') } as CSSProperties}
-        />
-    );
-}
-
-/** Só a cor secundária do padrão, por cima de um fundo (metade do VERSUS). Liso = nada. */
-export function kitOverlay(c2: number, pattern: KitPattern, stripe = '28px'): string {
-    const b = hexCss(c2);
-    switch (pattern) {
-        case 'liso':
-            return 'none';
-        case 'listras':
-            return `repeating-linear-gradient(90deg, transparent 0 ${stripe}, ${b} ${stripe} calc(${stripe} * 2))`;
-        case 'faixa':
-            return `linear-gradient(135deg, transparent 0 40%, ${b} 40% 60%, transparent 60%)`;
-        case 'meio':
-            return `linear-gradient(90deg, transparent 50%, ${b} 50%)`;
-    }
+/** Camisa (silhueta) lisa na cor do clube: o quadro da Sede. */
+export function KitShirt({ look, className = 'kit-shirt' }: { look: Pick<ClubLook, 'color'>; className?: string }) {
+    return <span className={className} aria-hidden style={{ background: hexCss(look.color) } as CSSProperties} />;
 }

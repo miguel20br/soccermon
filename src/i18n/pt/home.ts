@@ -119,7 +119,7 @@ export const home = {
         /** Plaquinha da vitrine (abre a Sala de troféus). */
         sedeTrophies: 'Troféus',
         sedeTitles: '{n} título|{n} títulos',
-        sedeKit: 'Escudo e uniforme',
+        sedeKit: 'Escudo do clube',
         /** O botão Metas da Sede e as plaquinhas dos objetos com o estado de cada um. */
         sedeLevel: 'Nível {n}',
         sedeNext: 'Próximo: {name}',

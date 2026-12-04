@@ -1665,7 +1665,6 @@ function demoCollection() {
             ...(novo
                 ? {
                       clubColor2: undefined,
-                      kitPattern: undefined,
                       crestShape: undefined,
                       crestSymbol: undefined,
                       showcase: [],
@@ -1673,7 +1672,6 @@ function demoCollection() {
                 : {
                       clubColor: 'azul',
                       clubColor2: 'branco',
-                      kitPattern: 'listras',
                       crestShape: 'escudo',
                       crestSymbol: 'coroa',
                       showcase: ['m:campeao', 'c:colPassaros', 's:6'],

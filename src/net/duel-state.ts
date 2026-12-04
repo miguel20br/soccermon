@@ -110,7 +110,7 @@ export interface Peer {
     app: string;
     /** Frase da faixa da torcida (`bannerOf`; peer de antes da faixa não tem = a 1ª). */
     banner?: number;
-    /** Escudo e uniforme (club-kit.ts: `lookOfPeer` valida; peer antigo não tem = o padrão). */
+    /** Escudo (club-kit.ts: `lookOfPeer` valida; peer antigo não tem = o padrão). `kitPattern`: peer antigo, ignorado. */
     color2?: number;
     kitPattern?: string;
     crestShape?: string;

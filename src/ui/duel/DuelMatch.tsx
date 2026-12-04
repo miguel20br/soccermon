@@ -46,7 +46,7 @@ import {
 import { baseSeedOf, holdTick, openedSegments } from '../../net/seal';
 import { duel, roomNow, useDuel } from '../../net/session';
 import { PhaserGame } from '../../PhaserGame';
-import { fieldKit, lookOfPeer, matchLooks } from '../../store/club-kit';
+import { lookOfPeer, matchLooks } from '../../store/club-kit';
 import type { ChanceSpeed, PlaybackSpeed } from '../../store/game-store';
 import { useGame } from '../../store/game-store';
 import { frameTier, parseShowcase } from '../../store/medals';
@@ -268,7 +268,6 @@ export function DuelMatch({ onSeeResult }: { onSeeResult: () => void }) {
                       banners: [s.peers.host, s.peers.guest].map((p) =>
                           p ? bannerText(p.banner, p.clubName) : null,
                       ) as [string | null, string | null],
-                      kits: [fieldKit(looks[0]), fieldKit(looks[1])],
                       // efeitos e a queda nas chances iguais pros dois: a chance de gol fica na velocidade da sala
                       cinematic: true,
                       namesOnField: settings.namesOnField,

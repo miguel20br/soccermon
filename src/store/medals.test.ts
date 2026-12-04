@@ -186,23 +186,23 @@ describe('escudo e uniforme', () => {
         };
         const keep = migrateSave(JSON.parse(JSON.stringify({ profile })), SAVE_VERSION);
         expect(keep.profile).toMatchObject(profile);
-        expect(lookOfProfile(keep.profile)).toMatchObject({
+        // o uniforme saiu (0.10.2): o padrão fica no save, sem migração, e o visual não lê mais
+        expect(keep.profile.kitPattern).toBe('listras');
+        expect(lookOfProfile(keep.profile)).toEqual({
+            color: lookOfProfile(keep.profile).color,
             shape: 'diamante',
             symbol: 'coroa',
-            pattern: 'listras',
             color2: 0xf2c230,
         });
         const bad = lookOfProfile({
             ...keep.profile,
             crestShape: 'x',
             crestSymbol: 7 as never,
-            kitPattern: '',
             clubColor2: 'nada',
         });
         expect(bad).toMatchObject({
             shape: 'escudo',
             symbol: 'pokebola',
-            pattern: 'liso',
             color2: DEFAULT_LOOK.color2,
         });
     });
@@ -220,22 +220,22 @@ describe('escudo e uniforme', () => {
         expect(mergeSaves(pc, phone, 'device').profile.crestSymbol).toBe('raio');
     });
 
-    it('rival com a mesma cor entra de reserva e liso; com cor diferente fica como é', () => {
+    it('rival com a mesma cor entra na cor reserva; com cor diferente fica como é', () => {
         const mine = { ...DEFAULT_LOOK, color: 0xe8423f };
         const theirs = lookOfPeer({
             clubColor: 0xe8423f,
             color2: 0x2f6fde,
-            kitPattern: 'listras',
             crestSymbol: 'raio',
         });
         const away = againstLook(mine, theirs);
         expect(away.color).not.toBe(0xe8423f);
-        expect(away.pattern).toBe('liso');
         expect(away.symbol).toBe('raio');
-        const blue = lookOfPeer({ clubColor: 0x2f6fde, kitPattern: 'meio' });
+        // peer antigo ainda manda o padrão do uniforme: ignorado
+        const blue = lookOfPeer({ clubColor: 0x2f6fde, kitPattern: 'meio' } as Parameters<typeof lookOfPeer>[0]);
+        expect(blue).not.toHaveProperty('pattern');
         expect(againstLook(mine, blue)).toBe(blue);
         // peer estragado não quebra
-        expect(lookOfPeer({ clubColor: -5, color2: 'x', kitPattern: {}, crestShape: null })).toMatchObject({
+        expect(lookOfPeer({ clubColor: -5, color2: 'x', crestShape: null })).toMatchObject({
             ...DEFAULT_LOOK,
         });
         expect(lookOfCupClub('Cinnabar Vulcão', 0xff0000).symbol).toBe('chama');
@@ -247,7 +247,10 @@ describe('escudo e uniforme', () => {
         expect(isUnlocked('folha', new Set(['colIniciais']), {})).toBe(true);
         expect(isUnlocked('coroa', new Set(), { campeao: 1 })).toBe(false);
         expect(isUnlocked('coroa', new Set(), { campeao: 2 })).toBe(true);
-        expect(isUnlocked('meio', new Set(), { campeao: 1 })).toBe(true);
+        // os prêmios que eram dos padrões do uniforme viraram símbolos de escudo
+        expect(isUnlocked('medalha', new Set(), {})).toBe(false);
+        expect(isUnlocked('medalha', new Set(), { campeao: 1 })).toBe(true);
+        expect(isUnlocked('louros', new Set(), { vitorias: 1 })).toBe(true);
     });
 });
 

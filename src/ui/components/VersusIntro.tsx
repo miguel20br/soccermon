@@ -17,7 +17,7 @@ import { activeTrainer, type TrainerId, trainerFx, trainerSrc } from '../../stor
 import { tagFromName } from '../../store/profile';
 import { NatalCapa } from '../ambientes/Neve';
 import { usePixelFit } from '../ambientes/sprite-scale';
-import { Crest, kitOverlay } from '../profile/Crest';
+import { Crest } from '../profile/Crest';
 import { useClubColor } from '../profile/club';
 import { frameClass, ShowcaseRow } from '../profile/Medals';
 import { lineupAverage } from '../rating';
@@ -197,7 +197,7 @@ function Side({
     const avg = lineupAverage(team.lineup, team.formation);
     return (
         <div className={`vsp-side is-${side}`}>
-            <div className="vsp-half" style={{ '--kit': kitOverlay(look.color2, look.pattern) } as CSSProperties} />
+            <div className="vsp-half" />
             <div className="vsp-team">
                 <div className="vsp-head">
                     <Crest look={look} className="crest vsp-crest" title={tag} />

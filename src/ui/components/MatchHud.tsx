@@ -7,7 +7,7 @@ import { useT } from '../../i18n/react';
 import type { ClubLook } from '../../store/club-kit';
 import type { CommentLine } from '../commentary';
 import { PRESSURE_BINS, pressureUntil } from '../match-view';
-import { Crest, kitBackground } from '../profile/Crest';
+import { Crest } from '../profile/Crest';
 
 /**
  * Peças da tela de partida que a copa e o duelo dividem (placar de transmissão, barra de pressão, narração por
@@ -122,17 +122,7 @@ export function Scoreboard({
 }) {
     const { t } = useT();
     const team = (i: 0 | 1) => (
-        <div
-            className={`bc-tm${i ? ' away' : ''}${looks ? ' has-kit' : ''}`}
-            style={
-                {
-                    '--tc': hex(colors[i]),
-                    ...(looks && {
-                        '--kit': kitBackground(looks[i].color, looks[i].color2, looks[i].pattern, '5px', '180deg'),
-                    }),
-                } as CSSProperties
-            }
-        >
+        <div className={`bc-tm${i ? ' away' : ''}`} style={{ '--tc': hex(colors[i]) } as CSSProperties}>
             {looks && <Crest look={looks[i]} className="crest bc-crest" />}
             <span className="bc-sig" title={names[i]}>
                 {tags[i]}

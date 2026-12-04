@@ -45,7 +45,6 @@ const RIVAL = {
     app: 'lab',
     clubColor: 0xe8423f,
     color2: 0xf2c230,
-    kitPattern: 'faixa',
     crestShape: 'hexagono',
     crestSymbol: 'chama',
     showcase: ['m:campeao:4', 'c:colPassaros', 's:6:holo'],

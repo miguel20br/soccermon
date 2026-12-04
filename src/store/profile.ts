@@ -72,7 +72,8 @@ export interface Profile {
     clubColor: ClubColorId;
     /** Frase da faixa da torcida (índice em `profile.club.banners` do i18n). Sem o campo = a 1ª, "Vai, {clube}!". */
     banner?: number;
-    /** Escudo e uniforme (club-kit.ts): ids opcionais; sem o campo = o padrão (escudo, pokébola, branco, liso). */
+    /** Escudo (club-kit.ts): ids opcionais; sem o campo = o padrão (escudo, Soccermon, branco). `clubColor2` = cor do
+     * símbolo. `kitPattern` era o padrão do uniforme: fica no save e é ignorado desde a 0.10.2. */
     clubColor2?: string;
     kitPattern?: string;
     crestShape?: string;

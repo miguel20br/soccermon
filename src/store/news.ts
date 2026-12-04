@@ -1,5 +1,5 @@
 import { CARD_SLOTS, slotId } from './binder';
-import { CREST_SYMBOLS, isUnlocked, KIT_PATTERNS, UNLOCK } from './club-kit';
+import { CREST_SYMBOLS, isUnlocked, UNLOCK } from './club-kit';
 import type { PersistedSave } from './game-store';
 import { type MedalView, medalProgress } from './medals';
 import { DEFAULT_TITLE, earnedTitles, FREE_TRAINERS, MISSIONS, unlockedTrainers } from './missions';
@@ -56,7 +56,7 @@ export function earnedKeys(v: MedalView, p: Pick<Profile, 'missionsDone' | 'rede
         tiers[medal.id] = tier;
         if (tier) out.push(newsKey.medal(medal.id, tier));
     }
-    for (const piece of [...CREST_SYMBOLS, ...KIT_PATTERNS])
+    for (const piece of CREST_SYMBOLS)
         if (UNLOCK[piece] && isUnlocked(piece, v.done, tiers)) out.push(newsKey.kit(piece));
     for (const m of MISSIONS) if (m.group === 'colecoes' && v.done.has(m.id)) out.push(newsKey.collection(m.id));
     const kanto = kantoComplete(v.dex);

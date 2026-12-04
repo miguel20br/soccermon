@@ -107,7 +107,7 @@ export const home: typeof pt = {
         sedeFirst: 'Your first trophy goes here',
         sedeTrophies: 'Trophies',
         sedeTitles: '{n} title|{n} titles',
-        sedeKit: 'Crest and kit',
+        sedeKit: 'Club crest',
         sedeLevel: 'Level {n}',
         sedeNext: 'Next: {name}',
         sedeAsked: '{n} request|{n} requests',

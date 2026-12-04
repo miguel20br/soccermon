@@ -265,8 +265,6 @@ export interface MatchSceneData {
     banners?: [string | null, string | null];
     /** Placas dos Patrocínios da sua copa na beira de cima da quadra, na metade do rival (nome curto e cor da marca). */
     boards?: { text: string; color: number }[];
-    /** Uniforme em quadra: cor secundária no disco embaixo do Pokémon (null = liso, só o anel na cor do time). */
-    kits?: [{ color2: number } | null, { color2: number } | null];
     /** Duelo curto: toca N vezes mais rápido que a velocidade escolhida (a partida é a mesma). Padrão: 1. */
     pace?: number;
     /** Começa parada (tela de VERSUS); a partida só rola depois de 'match:resume'. */
@@ -968,10 +966,10 @@ export class MatchScene extends Phaser.Scene {
     private herd: Phaser.GameObjects.Sprite[] = [];
     /** O tick do estouro que já mugiu (o grito sai uma vez só). */
     private herdCried = -1;
-    /** O quadro da câmera quando o zoom do Toca aqui começou (a ida sai dele; a volta vai pro meio). */
-    private hi5Cam: { tick: number; zoom: number; x: number; y: number; on: boolean } | null = null;
     /** O Toca aqui deste quadro: quando as mãos batem e quanto já passou do gol (ms). */
     private hi5Live: { clap: number; ms: number } | null = null;
+    /** O quadro da câmera quando o zoom do Toca aqui começou (a ida sai dele; a volta vai pro meio). */
+    private hi5Cam: { tick: number; zoom: number; x: number; y: number; on: boolean } | null = null;
     /** Onde está a dupla do Toca aqui ou do Cabo Link neste quadro: a janela do celular vai até ela (`camSubject`). */
     private duoAt: { x: number; y: number } | null = null;
     private trickTick = 0;
@@ -1783,13 +1781,11 @@ export class MatchScene extends Phaser.Scene {
         const skin = this.loadedSkin(speciesId, shiny);
         const size = shadowSize(skin);
         const shadow = new FlatEllipse(this, 0, 0, 14 + size * 6, 6 + size * 2, this.ellRes, 0x000000, 0.3);
-        const kit = this.md.kits?.[team];
         const ring = new FlatEllipse(this, 0, 0, 22 + size * 6, 9 + size * 2, this.ellRes).setStrokeStyle(
             2.5,
             color,
             0.95,
         );
-        if (kit) ring.setFillStyle(kit.color2, 0.55);
         const sprite = this.add
             .sprite(0, 0, atlasKey(skin))
             .setScale(this.ssNow)
@@ -3142,6 +3138,10 @@ export class MatchScene extends Phaser.Scene {
         return this.md.reduceMotion ? { lift: 0, sx: 1, sy: 1 } : sky.pose;
     }
 
+    private skyBall() {
+        return this.md.reduceMotion ? 0 : this.skyNow()?.pose.ball;
+    }
+
     /**
      * Zoom do Toca aqui: a câmera chega na dupla pouco antes das mãos baterem, segura e volta pro meio, pelo tempo do
      * lance (`hi5Zoom`). Enquanto anda, manda sozinha (o drama do gol, que voltaria pro meio no meio da batida, para).
@@ -3174,10 +3174,6 @@ export class MatchScene extends Phaser.Scene {
         if (!this.frameLocked() && !this.cer) this.cameraHome();
     }
 
-    private skyBall() {
-        return this.md.reduceMotion ? 0 : this.skyNow()?.pose.ball;
-    }
-
     /** Imagem da comemoração reaproveitada (n = qual) com a textura `key`. */
     private celebImg(n: number, key: string) {
         this.celebImgs[n] ??= this.add.image(0, 0, key);
@@ -3195,19 +3191,19 @@ export class MatchScene extends Phaser.Scene {
         const g = this.reactG;
         const ground = (v: PlayerView) => ({ x: v.sprite.x, y: v.shadow.y - 1 });
         const height = (v: PlayerView) => bodyHeight(v.skin) * this.baseScale(v);
-        if (!hi) this.hi5CamOff();
         this.duoAt = null;
         // Toca aqui: o estalo das mãos e o texto em cima delas
         const hi = this.hi5Live && phase === 'goal' ? this.recentOf(this.duo.hi5, 0, HI5.textEnd) : null;
         const [ha, hb] = hi ? [this.players[hi.it.a], this.players[hi.it.b]] : [];
+        if (!hi) this.hi5CamOff();
         if (hi && ha && hb && this.hi5Live) {
             const { clap, ms } = this.hi5Live;
             const at = {
-            this.hi5Camera(hi.it.tick, ms, clap, { x: at.x, y: (at.y + this.duoAt.y) / 2 });
                 x: (ground(ha).x + ground(hb).x) / 2,
                 y: (ground(ha).y + ground(hb).y) / 2 - Math.min(height(ha), height(hb)) * 0.6,
             };
             this.duoAt = { x: at.x, y: (ground(ha).y + ground(hb).y) / 2 };
+            this.hi5Camera(hi.it.tick, ms, clap, { x: at.x, y: (at.y + this.duoAt.y) / 2 });
             const k = reduce ? null : hi5Burst(ms, clap);
             if (k !== null) {
                 this.celebImg(5, 'fx-impact')

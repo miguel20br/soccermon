@@ -11,9 +11,9 @@ describe('nomes dos menus sem colisão', () => {
         expect(en.ultimate.tabs.goals).toBe('Objectives');
     });
 
-    it('"Clube" é do UT; o escudo e as cores da Sede são o Uniforme', () => {
+    it('"Clube" é do UT; o escudo e as cores da Sede são o Escudo (o uniforme saiu na 0.10.2)', () => {
         expect(pt.ultimate.tabs.club).toBe('Clube');
-        expect(pt.profile.tabs.clube).toBe('Uniforme');
+        expect(pt.profile.tabs.clube).toBe('Escudo');
         expect(en.profile.tabs.clube).not.toBe(en.ultimate.tabs.club);
         // a aba da Sede embaixo também: em inglês ela era "Club", o mesmo nome da aba do UT
         expect(en.home.amb.tabs.sede).not.toBe(en.ultimate.tabs.club);

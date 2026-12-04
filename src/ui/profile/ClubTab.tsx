@@ -10,8 +10,6 @@ import {
     CREST_SYMBOLS,
     type CrestSymbol,
     isUnlocked,
-    KIT_PATTERNS,
-    type KitPattern,
     lookOfCupClub,
     lookOfProfile,
     SECOND_COLORS,
@@ -33,7 +31,7 @@ import {
 } from '../../store/profile';
 import { useCardEditor } from '../doors';
 import { Stepper } from '../kit/controls';
-import { Crest, KitShirt, kitBackground } from './Crest';
+import { Crest } from './Crest';
 import { avatarGif, bannerText, hexCss, titleName, trainerLabel } from './club';
 import { CheckIcon, LockIcon, ShinySpark } from './icons';
 import { useMedalView } from './Medals';
@@ -376,28 +374,13 @@ export function ClubTab({ part }: { part: 'trainer' | 'club' }) {
                             role="img"
                             aria-label={t('profile.club.previewAria', { tag: profile.clubTag })}
                         >
-                            <span
-                                className="pf-pv-team"
-                                style={{
-                                    ['--kit' as string]: kitBackground(look.color, look.color2, look.pattern, '3px'),
-                                }}
-                            >
+                            <span className="pf-pv-team" style={{ ['--kit' as string]: hexCss(look.color) }}>
                                 <i />
                                 <Crest look={look} className="crest pf-pv-crest" />
                                 {profile.clubTag}
                             </span>
                             <b>2 x 1</b>
-                            <span
-                                className="pf-pv-team away"
-                                style={{
-                                    ['--kit' as string]: kitBackground(
-                                        rivalLook.color,
-                                        rivalLook.color2,
-                                        rivalLook.pattern,
-                                        '3px',
-                                    ),
-                                }}
-                            >
+                            <span className="pf-pv-team away" style={{ ['--kit' as string]: hexCss(rivalLook.color) }}>
                                 CER
                                 <Crest look={rivalLook} className="crest pf-pv-crest" />
                                 <i />
@@ -411,7 +394,7 @@ export function ClubTab({ part }: { part: 'trainer' | 'club' }) {
     );
 }
 
-/** Escudo (formato, símbolo) e uniforme (cor secundária, padrão). Peça bloqueada mostra como liberar. */
+/** Escudo (formato, símbolo, cor do símbolo). Peça bloqueada mostra como liberar. */
 function KitEditor({ save }: { save: (patch: Partial<Profile>) => void }) {
     const profile = useGame((s) => s.profile);
     const view = useMedalView();
@@ -419,8 +402,8 @@ function KitEditor({ save }: { save: (patch: Partial<Profile>) => void }) {
     const { t, d } = useT();
     const [hint, setHint] = useState<string | null>(null);
     const look = lookOfProfile(profile);
-    const open = (piece: CrestSymbol | KitPattern) => isUnlocked(piece, view.done, tiers);
-    const how = (piece: CrestSymbol | KitPattern) => {
+    const open = (piece: CrestSymbol) => isUnlocked(piece, view.done, tiers);
+    const how = (piece: CrestSymbol) => {
         const u = UNLOCK[piece];
         if (!u) return '';
         return 'collection' in u
@@ -430,7 +413,7 @@ function KitEditor({ save }: { save: (patch: Partial<Profile>) => void }) {
                   tier: d.profile.medals.tiers[TIER_NAMES[u.tier]],
               });
     };
-    const lockedBtn = (piece: CrestSymbol | KitPattern, name: string, art: React.ReactNode) => (
+    const lockedBtn = (piece: CrestSymbol, name: string, art: React.ReactNode) => (
         <button
             type="button"
             key={piece}
@@ -451,7 +434,6 @@ function KitEditor({ save }: { save: (patch: Partial<Profile>) => void }) {
             <span className="kit-title">{t('profile.club.kitTitle')}</span>
             <div className="kit-hero" aria-hidden>
                 <Crest look={look} className="crest kit-hero-crest" />
-                <KitShirt look={look} className="kit-shirt kit-hero-shirt" />
             </div>
 
             <fieldset className="kit-group">
@@ -518,29 +500,6 @@ function KitEditor({ save }: { save: (patch: Partial<Profile>) => void }) {
                 </div>
             </fieldset>
 
-            <fieldset className="kit-group">
-                <legend>{t('profile.club.kitPattern')}</legend>
-                <div className="kit-opts">
-                    {KIT_PATTERNS.map((pattern) => {
-                        const name = d.profile.club.patterns[pattern] ?? pattern;
-                        const art = <KitShirt look={{ ...look, pattern }} />;
-                        if (!open(pattern)) return lockedBtn(pattern, name, art);
-                        return (
-                            <button
-                                type="button"
-                                key={pattern}
-                                aria-pressed={look.pattern === pattern}
-                                className={`kit-opt${look.pattern === pattern ? ' active' : ''}`}
-                                onClick={() => save({ kitPattern: pattern })}
-                            >
-                                {art}
-                                <small>{name}</small>
-                                {UNLOCK[pattern] && <NewBadge k={newsKey.kit(pattern)} className="corner" />}
-                            </button>
-                        );
-                    })}
-                </div>
-            </fieldset>
             {hint && (
                 <small className="kit-hint" role="status">
                     <LockIcon /> {hint}

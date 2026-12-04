@@ -130,7 +130,6 @@ describe('escudo do amigo', () => {
         ).toEqual({
             color: clubColorHex('vermelho'),
             color2: 0x3a3f4b,
-            pattern: 'meio',
             shape: 'hexagono',
             symbol: 'lua',
         });

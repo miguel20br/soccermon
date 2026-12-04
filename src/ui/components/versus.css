@@ -192,14 +192,6 @@
     filter: drop-shadow(0 3px 0 rgb(0 0 0 / 35%));
 }
 
-/* padrão do uniforme (cor secundária) por cima da metade do time, bem de leve */
-.vsp-half::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--kit, none);
-    opacity: 0.16;
-}
 /* vitrine do treinador (Duelo): medalhas e cartas numa fileira só */
 .vsp-shows {
     display: flex;
