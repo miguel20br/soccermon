@@ -381,8 +381,12 @@ function transformDittos(s: MatchState, candidates: PlayerState[]) {
             level: best.inst.level,
             moves: [...best.inst.moves],
             ability: best.inst.ability,
+            // carta = campo (achado M-10): a carta do Ditto mostra a Eviolite sem efeito (ele não evolui), então ela
+            // não vale na cópia que evolui; o item continua com ele em campo
+            item: p.inst.item === 'eviolite' ? null : p.inst.item,
         };
         const fresh = createPlayer(p.idx, p.team, p.slot, copy, p.role, bonusesOf(s, p.team));
+        fresh.item = p.item;
         fresh.origin = p.inst;
         fresh.name = p.name;
         fresh.pos = p.pos;

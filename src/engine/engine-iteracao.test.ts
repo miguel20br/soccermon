@@ -5,6 +5,7 @@ import { species } from './data';
 import { aiDraftTeam, draftOptions } from './draft';
 import { FORMATIONS } from './formations';
 import { createInstance, viewInstance } from './instance';
+import { cardAttributes } from './modifiers';
 import { computeLinks } from './links';
 import { captainFactor, createMatch } from './match';
 import { rewardOptions } from './rewards';
@@ -254,6 +255,20 @@ describe('v0.5: físico, sinergias de história e Ditto', () => {
         expect(s.events.find((e) => e.type === 'transform')).toMatchObject({ by: 0, into: 143 });
         const r = runMatch(FUTSAL_5, home, away, 1, { snapshots: false });
         expect(r.roster[0].speciesId).toBe(132);
+    });
+
+    it('Ditto com Eviolite: a carta mostra a Eviolite sem efeito, e em campo também (achado M-10, carta = campo)', () => {
+        // Ditto contra time que ainda evolui: a cópia (Snorlax não; aqui todos evoluem) levaria +30% da Eviolite
+        const home = setup([132, 19, 16, 10, 13], 'Casa');
+        const away = setup([1, 4, 7, 25, 29], 'Fora');
+        const withItem = { ...home, lineup: home.lineup.map((p, i) => (i ? p : { ...p, item: 'eviolite' })) };
+        const a = createMatch(FUTSAL_5, home, away, 1).players[0];
+        const b = createMatch(FUTSAL_5, withItem, away, 1).players[0];
+        expect(b.origin?.speciesId).toBe(132);
+        expect(b.inst.speciesId).not.toBe(132);
+        expect(b.attr).toEqual(a.attr);
+        expect(b.item).toBe('eviolite');
+        expect(cardAttributes(withItem.lineup[0])).toEqual(cardAttributes(home.lineup[0]));
     });
 
     it('combo de sinergia acontece no máximo 1 vez por tempo por sinergia', () => {
