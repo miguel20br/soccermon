@@ -1,5 +1,13 @@
 # Novidades
 
+## 0.10.0.1 · Time Ultimate sem Pular e prêmio do Desafio de Natal (2026-12-04)
+
+### Time Ultimate
+- A partida do Time Ultimate não tem mais o Pular pro fim: dá pra acelerar, mas a partida passa na tela (entrar e pular em série dava Evolução sem jogar)
+
+### Consertos
+- Desafio de Natal: o prêmio não some mais ao juntar o save com a nuvem nem na primeira vez que você abre o Time Ultimate
+
 ## 0.10.0 · Copa de Natal, sinergias secretas e menus novos (2026-11-30)
 
 ### Natal (de 30/11 a 06/01)

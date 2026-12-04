@@ -588,8 +588,9 @@ export function mergeUltimate(keep: unknown, other: unknown): UltimateSave {
     return {
         ...win,
         legacy: mergeLegacy(win.legacy, { ...lose.legacy, seasons: [...lose.legacy.seasons, ...(lost ? [lost] : [])] }),
-        // presente aberto em qualquer lado não abre de novo, ganhe o lado que ganhar
-        gifts: [...new Set([...win.gifts, ...lose.gifts])],
+        // os presentes do lado que fica: o lado que perde leva junto as Fichas e os pacotes que eles deram, então o
+        // degrau do Desafio (e o presente de 25/12) abre de novo aqui, uma vez (juntar os dois apagava o prêmio)
+        gifts: win.gifts,
         // o relógio mais adiantado dos dois: juntar com o aparelho de relógio atrasado não volta o tempo
         seen: Math.max(win.seen, lose.seen),
     };

@@ -533,6 +533,6 @@ export const ultimate: typeof pt = {
     match: {
         stage: 'Team Ultimate',
         stageShort: 'ULTIMATE',
-        locked: 'Resumed match: you can watch or skip, but not change tactics or the team.',
+        locked: 'Resumed match: you can watch it, but not change tactics or the team.',
     },
 };
