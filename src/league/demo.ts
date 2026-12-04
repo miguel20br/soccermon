@@ -1,7 +1,8 @@
 import { useCloud } from '../cloud/cloud';
 import { buildCupOpponents } from '../engine/cup';
 import { type DuelTeamRecipe, teamRecipe } from '../engine/duel-validate';
-import { LIGA_SEGMENTS, simulateLiga } from '../engine/league';
+import { LIGA_SEGMENTS, type LigaTrecho, ligaSamePast, ligaTrechosOk, simulateLiga } from '../engine/league';
+import type { MatchOrder } from '../engine/state';
 import { dailyDay, putDaily } from '../store/daily';
 import { useGame } from '../store/game-store';
 import {
@@ -117,6 +118,8 @@ export function startLeagueDemo(kind: 'dia' | 'liga', state: string | null) {
     let elo = 1080;
     let games = 6;
     let open: LigaOpen | null = null;
+    let trechos: LigaTrecho[] = [];
+    let committed: MatchOrder[] = [];
     const server: LeagueServer = {
         dailyBegin: async () => ({ day: dailyDay() }),
         dailyReport: async () => true,
@@ -172,19 +175,33 @@ export function startLeagueDemo(kind: 'dia' | 'liga', state: string | null) {
                 };
                 return open as T;
             }
+            // as mesmas conferências da função `liga` (o `?demo=liga` serve de teste da tela com ordens)
             if (action === 'trecho' && open) {
-                const k = Math.max(open.seeds.length - 1, Number(body.k));
-                open = { ...open, seeds: demoSeeds(k) };
+                const k = Number(body.k);
+                if (k > open.seeds.length - 1) {
+                    const orders = (body.orders ?? []) as MatchOrder[];
+                    const last = trechos.at(-1)?.tick ?? 0;
+                    if (!ligaSamePast(committed, orders, last)) return { error: 'ordens' };
+                    trechos.push({ k, tick: Number(body.tick) });
+                    committed = orders;
+                    open = { ...open, seeds: demoSeeds(k) };
+                }
                 return { seeds: open.seeds } as T;
             }
             if (action === 'resultado' && open) {
+                const orders = (body.orders ?? []) as MatchOrder[];
+                if (!ligaSamePast(committed, orders, trechos.at(-1)?.tick ?? 0)) return { error: 'ordens' };
                 const r = simulateLiga(
                     open.myTeam,
                     open.ghostTeam,
                     open.seed!,
                     demoSeeds(LIGA_SEGMENTS - 1),
-                    (body.orders ?? []) as never,
+                    orders,
+                    trechos.map((x) => x.tick),
                 );
+                if (!ligaTrechosOk(trechos, r.minutes)) return { error: 'ordens' };
+                trechos = [];
+                committed = [];
                 const won = r.winner === 0;
                 const before = elo;
                 elo = eloAfter(elo, open.ghostElo, won, games);
