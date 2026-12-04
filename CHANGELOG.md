@@ -1,5 +1,14 @@
 # Novidades
 
+## 0.10.2 · Animações de dupla (2026-12-14)
+
+### Partida
+- Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!")
+- Skylab: no combo dos Irmãos Hitmon e do Casal Nido, quem chuta sobe nas costas do parceiro e chuta do alto
+- Uma das sinergias secretas ganhou animação própria no gol de dupla
+- Estouro dos Tauros: às vezes, num gol do Tauros, uma manada de Tauros atravessa a quadra
+- Replay do gol: depois de cada gol aparece um botão de replay por 3 segundos; tocando nele, o gol passa de novo e a partida continua de onde parou (Copa, Rota e Time Ultimate)
+
 ## 0.10.1 · Evento de Natal, Ditto disfarçado e loja no Duelo (2026-12-07)
 
 ### Natal (de 07/12 a 05/01)
