@@ -4,7 +4,7 @@
 //
 // Antes do deploy: `npm run edge:liga` (gera ./engine.js com o motor da versão atual). Deploy (só com o ok do Miguel):
 //   supabase functions deploy liga --project-ref vszcxacbcabohhdwxfpb
-// Precisa das migrações 20261019180000_copa_do_dia_e_liga.sql e 20261204120000_liga_trechos.sql aplicadas. Plano: docs/planos/liga.md.
+// Precisa das migrações 20261019180000_copa_do_dia_e_liga.sql e 20261204130000_liga_trechos.sql aplicadas. Plano: docs/planos/liga.md.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.117.2';
 import * as L from './engine.js';
 

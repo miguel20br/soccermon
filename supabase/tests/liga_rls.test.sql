@@ -30,7 +30,7 @@ insert into auth.users values
     ('00000000-0000-0000-0000-000000000003');
 
 \ir ../migrations/20261019180000_copa_do_dia_e_liga.sql
-\ir ../migrations/20261204120000_liga_trechos.sql
+\ir ../migrations/20261204130000_liga_trechos.sql
 
 -- ------------------------------------------------------------------------- ajudantes
 create function pg_temp.como(sub text, anonimo boolean default false) returns void language plpgsql as $$
