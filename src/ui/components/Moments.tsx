@@ -42,6 +42,7 @@ export function Moments({
     cup = false,
     banners,
     court,
+    live = false,
     onClose,
 }: {
     result: MatchResult;
@@ -53,6 +54,8 @@ export function Moments({
     banners?: [string | null, string | null];
     /** Quadra do ginásio do rival, a mesma da partida (sem ela o replay caía na quadra padrão). */
     court?: LeaderId;
+    /** Replay do gol no meio da partida (GoalReplay): etiqueta "Replay" e, no fim do lance, volta sozinho pra partida. */
+    live?: boolean;
     onClose: () => void;
 }) {
     const { t, d } = useT();
@@ -97,6 +100,7 @@ export function Moments({
         };
         const onDone = () => {
             if (mode === 'record') recorder.current?.finish();
+            else if (live) onClose();
             else setDone(true);
         };
         const onTick = (tk: { tick: number }) => {
@@ -148,7 +152,7 @@ export function Moments({
             EventBus.off('match:tick', onTick);
             EventBus.off('current-scene-ready', onReady);
         };
-    }, [mode, recIndex, clips, mime, names, colors, cup, t, d]);
+    }, [mode, recIndex, clips, mime, names, colors, cup, live, onClose, t, d]);
 
     // saindo no meio da gravação: para sem gerar arquivo; o clipe pronto libera a memória
     useEffect(() => () => recorder.current?.cancel(), []);
@@ -193,7 +197,11 @@ export function Moments({
         >
             <div className="bc-screenhead moments-head">
                 <span className="bc-tag">
-                    {cup ? t('moments.cup.h') : t('moments.of', { n: index + 1, total: clips.length })}
+                    {cup
+                        ? t('moments.cup.h')
+                        : live
+                          ? t('moments.replay')
+                          : t('moments.of', { n: index + 1, total: clips.length })}
                 </span>
             </div>
 

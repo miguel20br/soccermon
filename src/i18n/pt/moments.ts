@@ -16,6 +16,9 @@ export const moments = {
     failed: 'Não deu pra gravar o clipe neste navegador.',
     loading: 'Preparando o replay…',
     loadFailed: 'Não deu pra montar o replay.',
+    /** Botão redondo depois do gol, na partida (some em 3 s). */
+    replay: 'Replay',
+    replayHint: 'Ver o gol de novo',
     /** Rótulo do lance (tela e clipe; sem emoji). */
     kind: { goal: 'GOL', save: 'DEFESAÇA', post: 'NA TRAVE', move: 'GOLPE', evolve: 'EVOLUÇÃO' },
     tag: 'MELHORES MOMENTOS',

@@ -17,6 +17,8 @@ export const moments: typeof pt = {
     failed: "Couldn't record the clip in this browser.",
     loading: 'Getting the replay ready…',
     loadFailed: "Couldn't build the replay.",
+    replay: 'Replay',
+    replayHint: 'Watch the goal again',
     kind: { goal: 'GOAL', save: 'WHAT A SAVE', post: 'OFF THE POST', move: 'MOVE', evolve: 'EVOLUTION' },
     tag: 'HIGHLIGHTS',
     tagCup: 'GOAL OF THE CUP',

@@ -43,6 +43,7 @@ import { BattleText } from '../components/BattleText';
 import { EvolutionOverlay } from '../components/EvolutionOverlay';
 import { FinalCard } from '../components/FinalCard';
 import { GoalCue } from '../components/GoalCue';
+import { GoalReplay } from '../components/GoalReplay';
 import { HalftimePanel, rivalHtSubs } from '../components/HalftimePanel';
 import { MatchHighlight } from '../components/MatchHighlight';
 import {
@@ -95,6 +96,7 @@ import { useCourtFollow } from '../court-follow';
 import { RivalEmotes } from '../duel/Emotes';
 import { rivalEmotes } from '../duel/emote-faces';
 import { utGoalTracks } from '../goal-cue';
+import { GoalReplayOffer } from '../goal-replay';
 import { readHud } from '../hud-lab';
 import { CourtStands } from '../kit/backdrop';
 import { playMoment } from '../kit/MomentWipe';
@@ -252,6 +254,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     const { open, showTab, pickTab } = useCoachFold(wide, tab, setTab);
     const latest = useRef<MatchResult | null>(match);
     const recorded = useRef(false);
+    /** Replay do gol (GoalReplay): enquanto ele toca, a partida ignora o que a cena do replay fala no EventBus. */
+    const [goalReplay] = useState(() => new GoalReplayOffer());
     const tickRef = useRef(0);
     const scoreboardRef = useRef<HTMLDivElement>(null);
     const coachRef = useRef<HTMLDivElement>(null);
@@ -351,7 +355,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     // a fase continua aberta e, com a mesma seed, a partida se repete igual.
     useEffect(() => {
         const record = () => {
-            if (!recorded.current && latest.current) {
+            if (!recorded.current && latest.current && !goalReplay.watching) {
                 recorded.current = true;
                 recordResult(latest.current);
                 // sinergias secretas: as que aconteceram nesta partida (a tela de resultado mostra as novas)
@@ -362,7 +366,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         return () => {
             EventBus.off('match:ended', record);
         };
-    }, [recordResult]);
+    }, [recordResult, goalReplay]);
 
     useEffect(() => {
         let alive = true;
@@ -382,6 +386,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         // faria todas as cobranças passarem de uma vez
         let afterFulltime = false;
         const onEvent = (e: MatchEvent) => {
+            if (goalReplay.watching) return;
             if (e.type === 'sub' && e.team === 0) setSubsDone((prev) => [...prev, e.inUid]);
             // gol: salva o ponto na hora (não dá para sair e voltar antes dele)
             if (e.type === 'goal') saveLiveRef.current({ tick: e.tick });
@@ -395,6 +400,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         };
         let lastSave = 0;
         const onTick = (t: Clock) => {
+            if (goalReplay.watching) return;
             tickRef.current = t.tick;
             setClock(t);
             const now = performance.now();
@@ -404,6 +410,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
             }
         };
         const onEnded = () => {
+            if (goalReplay.watching) return;
             setEnded(true);
             setHalftime(false);
         };
@@ -417,6 +424,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         EventBus.on('match:timeout', onTimeout);
         EventBus.on('match:penalty-pick', onPenaltyPick);
         const onReady = () => {
+            if (goalReplay.watching) return;
             setSceneReady(true);
             // VERSUS já foi embora antes de a quadra carregar: começa direto
             if (introDoneRef.current) EventBus.emit('match:resume');
@@ -969,6 +977,17 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         />
                         <MaxCueButton view={sideline} canAct={canAgency} onMax={sendMax} onWait={waitMax} />
                         <MatchHighlight teamNames={teamNames} colors={[hex(colors[0]), hex(colors[1])]} />
+                        {/* replay do gol (Copa, Rota, Time Ultimate; a Liga e o Duelo seguem sem) */}
+                        {!liga && (
+                            <GoalReplay
+                                match={match}
+                                names={teamNames}
+                                colors={colors}
+                                banners={sceneData?.banners}
+                                court={sceneData?.court}
+                                offers={goalReplay}
+                            />
+                        )}
                         <EvolutionOverlay />
                         <ShowdownOverlay firstTime />
                         <LeaveConfirm />
