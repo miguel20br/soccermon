@@ -130,7 +130,7 @@ export interface SkyPose {
  */
 export function skylab(ms: number, back: number): SkyPose | null {
     if (ms < SKY.from || ms > SKY.fall + SKY.settle) return null;
-    const apex = Math.max(60, back * 2.6);
+    const apex = Math.max(64, back * 3);
     const press = 0.62;
     let gsy = 1;
     if (ms >= SKY.land && ms < SKY.launch) gsy = 1 - (1 - press) * easeOut((ms - SKY.land) / (SKY.launch - SKY.land));

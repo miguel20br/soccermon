@@ -967,6 +967,8 @@ export class MatchScene extends Phaser.Scene {
     private herdCried = -1;
     /** O Toca aqui deste quadro: quando as mãos batem e quanto já passou do gol (ms). */
     private hi5Live: { clap: number; ms: number } | null = null;
+    /** Onde está a dupla do Toca aqui ou do Cabo Link neste quadro: a janela do celular vai até ela (`camSubject`). */
+    private duoAt: { x: number; y: number } | null = null;
     private trickTick = 0;
     /** Os squash & stretch já contados no `?squashdebug=1`. */
     private sqSeen = new Set<string>();
@@ -2455,8 +2457,9 @@ export class MatchScene extends Phaser.Scene {
         const next = this.snaps[Math.min(index + 2, this.snaps.length - 1)];
         const smooth = lerpOk && prev.phase === a.phase && next.phase === b.phase;
         this.reactG.clear();
-        for (const m of this.celebMarks) m.setVisible(false);
-        for (const m of this.celebImgs) m.setVisible(false);
+        // os índices altos (Toca aqui, Cabo Link) deixam buracos no array
+        for (const m of this.celebMarks) m?.setVisible(false);
+        for (const m of this.celebImgs) m?.setVisible(false);
         this.hi5Live = null;
         const trick = this.trickNow();
         for (let i = 0; i < this.players.length; i++) {
@@ -2735,7 +2738,7 @@ export class MatchScene extends Phaser.Scene {
         }
         d.owner = carrier;
         d.tick = this.playTick;
-        this.camCarrier = carrier >= 0 ? (pxOf[carrier] ?? null) : null;
+        this.camCarrier = carrier >= 0 ? (pxOf[carrier] ?? null) : this.duoAt;
         // o time 0 ataca pra direita o jogo todo (attackSign do motor)
         if (near.owner >= 0) this.camAttack = this.players[near.owner]?.team === 1 ? -1 : 1;
         // bola na mão do goleiro que acabou de mergulhar acompanha o mergulho
@@ -3087,25 +3090,30 @@ export class MatchScene extends Phaser.Scene {
         if (phase !== 'goal') return null;
         const hit = this.recentOf(this.duo.hi5, 0, GOAL_CELEB_MS + 600);
         if (!hit || (hit.it.a !== i && hit.it.b !== i)) return null;
+        const other = hit.it.a === i ? hit.it.b : hit.it.a;
         const me = this.rawPx(i, a, b, k);
-        const them = this.rawPx(hit.it.a === i ? hit.it.b : hit.it.a, a, b, k);
-        const dx = them.x - me.x;
-        const dy = them.y - me.y;
-        const d = Math.hypot(dx, dy) || 1;
+        const them = this.rawPx(other, a, b, k);
+        const d = Math.hypot(them.x - me.x, them.y - me.y);
         const clap = hi5Clap(d / PPM);
         this.hi5Live = { clap, ms: hit.ms };
         const reduce = !!this.md.reduceMotion;
         const pose = hi5Pose(hit.ms, clap);
-        const go = reduce ? 0 : Math.max(0, d / 2 - 0.5 * PPM) * pose.u;
+        // os dois lado a lado no meio do caminho (de perfil, um de frente pro outro), a meio corpo de distância
+        const side = me.x !== them.x ? Math.sign(me.x - them.x) : i === hit.it.a ? -1 : 1;
+        const wide = (this.players[i].sprite.displayWidth + (this.players[other]?.sprite.displayWidth ?? 0)) / 4;
+        const gap = Math.max(0.6 * PPM, 0.9 * wide);
+        const to = { x: (me.x + them.x) / 2 + side * gap - me.x, y: (me.y + them.y) / 2 - me.y };
+        const u = reduce ? 0 : pose.u;
+        const run = hit.ms < clap && Math.hypot(to.x, to.y) > 4;
         // a pose entra no lugar da comemoração da espécie (o mesmo formato; 'pulo' não desenha enfeite)
         const body: ReturnType<typeof goalCelebPose> & { kind: Comemoracao; ms: number } = {
             anim: reduce ? (hit.ms < clap ? 'Idle' : 'Pose') : pose.anim,
-            facing: pose.toPartner ? dir8({ x: dx, y: dy }, 0) : 0,
+            facing: !pose.toPartner ? 0 : run ? dir8(to, 0) : dir8({ x: -side, y: 0 }, 0),
             ...(reduce ? { sx: 1, sy: 1, lift: 0 } : { sx: pose.sx, sy: pose.sy, lift: pose.lift }),
             kind: 'pulo',
             ms: hit.ms,
         };
-        return { off: { x: (dx / d) * go, y: (dy / d) * go }, pose: body };
+        return { off: { x: to.x * u, y: to.y * u }, pose: body };
     }
 
     /** O Skylab de quem chuta o combo agora (o pulo e a bola), ou null. Sem efeitos cinematográficos, não tem. */
@@ -3133,7 +3141,7 @@ export class MatchScene extends Phaser.Scene {
     /** Imagem da comemoração reaproveitada (n = qual) com a textura `key`. */
     private celebImg(n: number, key: string) {
         this.celebImgs[n] ??= this.add.image(0, 0, key);
-        return this.celebImgs[n].setTexture(key).setVisible(true).setAlpha(1).setRotation(0);
+        return this.celebImgs[n].setTexture(key).setVisible(true).setAlpha(1).setRotation(0).clearTint();
     }
 
     /**
@@ -3147,6 +3155,7 @@ export class MatchScene extends Phaser.Scene {
         const g = this.reactG;
         const ground = (v: PlayerView) => ({ x: v.sprite.x, y: v.shadow.y - 1 });
         const height = (v: PlayerView) => bodyHeight(v.skin) * this.baseScale(v);
+        this.duoAt = null;
         // Toca aqui: o estalo das mãos e o texto em cima delas
         const hi = this.hi5Live && phase === 'goal' ? this.recentOf(this.duo.hi5, 0, HI5.textEnd) : null;
         const [ha, hb] = hi ? [this.players[hi.it.a], this.players[hi.it.b]] : [];
@@ -3156,12 +3165,14 @@ export class MatchScene extends Phaser.Scene {
                 x: (ground(ha).x + ground(hb).x) / 2,
                 y: (ground(ha).y + ground(hb).y) / 2 - Math.min(height(ha), height(hb)) * 0.6,
             };
+            this.duoAt = { x: at.x, y: (ground(ha).y + ground(hb).y) / 2 };
             const k = reduce ? null : hi5Burst(ms, clap);
             if (k !== null) {
                 this.celebImg(5, 'fx-impact')
                     .setPosition(at.x, at.y)
                     .setScale((0.2 + 0.4 * Phaser.Math.Easing.Cubic.Out(k)) * s)
                     .setAlpha(1 - k * k)
+                    .setTint(0xfff3a0)
                     .setDepth(REACT_DEPTH + 1);
                 g.lineStyle(2 * s, 0xffffff, 1 - k);
                 for (let n = 0; n < 6; n++) {
@@ -3177,7 +3188,7 @@ export class MatchScene extends Phaser.Scene {
             }
             if (ms >= clap) {
                 const t = ms - clap;
-                this.celebMark(5, tr('battle.hi5'), 15, '#ffe14d')
+                this.celebMark(5, tr('battle.hi5'), 22, '#ffe14d')
                     .setPosition(at.x, at.y - (12 + (reduce ? 0 : 8 * Phaser.Math.Easing.Cubic.Out(t / 300))) * s)
                     .setScale(reduce ? 1 : Phaser.Math.Easing.Back.Out(Math.min(1, t / 220)))
                     .setAlpha(Math.min(1, (HI5.textEnd - ms) / 200));
@@ -3191,6 +3202,7 @@ export class MatchScene extends Phaser.Scene {
             const fade = Math.min(1, (CABO.end + 200 - ms) / 200);
             const hand = (v: PlayerView) => ({ x: ground(v).x, y: ground(v).y - height(v) * 0.45 });
             const [A, B] = [hand(ca), hand(cz)];
+            this.duoAt = { x: (ground(ca).x + ground(cz).x) / 2, y: (ground(ca).y + ground(cz).y) / 2 };
             const px = Math.max(2, Math.round(2 * s));
             const pts = cablePts(A, B, reduce ? 1 : (ms - CABO.from) / (CABO.plug - CABO.from), px);
             for (const [w, col, dy] of [
@@ -3217,7 +3229,7 @@ export class MatchScene extends Phaser.Scene {
                 g.fillStyle(0xffffff, fade).fillRect(q.x - px, q.y - px, 2 * px, 2 * px);
             }
             if (reduce ? ms >= CABO.blinkOn : caboBlink(ms))
-                this.celebMark(6, tr('battle.trade'), 15, '#9be7ff')
+                this.celebMark(6, tr('battle.trade'), 20, '#9be7ff')
                     .setPosition((A.x + B.x) / 2, Math.min(A.y, B.y) - 10 * s)
                     .setAlpha(fade);
         }
