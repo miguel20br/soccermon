@@ -30,14 +30,18 @@ export function Neve() {
 
 /**
  * A capa de Natal das telas de fora dos ambientes (VERSUS, campeão, mapa da copa e da Rota, Time Ultimate, menu de
- * modos, Perfil): o festão com o pisca-pisca no alto e a neve, por cima de tudo e sem toque. Quem chama confere
- * `natalOn`.
+ * modos, Perfil): o festão com o pisca-pisca no alto, por cima de tudo, e a neve atrás do conteúdo (V-04 da revisão
+ * geral: os flocos passavam por cima dos números da carta e dos botões). Sem toque. Quem chama confere `natalOn`.
  */
 export function NatalCapa() {
     return (
-        <div className="natal-capa" aria-hidden>
-            <Neve />
-            <div className="natal-festao" />
-        </div>
+        <>
+            <div className="natal-neve-fundo" aria-hidden>
+                <Neve />
+            </div>
+            <div className="natal-capa" aria-hidden>
+                <div className="natal-festao" />
+            </div>
+        </>
     );
 }

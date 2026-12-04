@@ -167,7 +167,8 @@ export function Reward() {
                     }}
                     onRevealed={() => held && setWalkOn(walker.uid)}
                 >
-                    <div className="k-pick3 reward-pick3">
+                    {/* 4 opções (Laboratório de Cinnabar): grade 2x2 no celular em pé, 4 numa linha no resto (A-08, styles.css) */}
+                    <div className={`k-pick3 reward-pick3${run.rewards.length === 4 ? ' is-quad' : ''}`}>
                         {run.rewards.map((r, i) => (
                             <div
                                 key={rewardKey(r)}
@@ -500,6 +501,7 @@ export function GainTarget({
                         byUid={byUid}
                         captainUid={run.captainUid}
                         projection={reward.kind === 'pokemon' ? reward.inst : null}
+                        projectionCompare
                         stateOf={(_ref, uid) => (uid === holder ? 'selected' : canPick.has(uid) ? 'target' : 'locked')}
                         onSlot={(_ref, uid) => {
                             if (!canPick.has(uid)) return;

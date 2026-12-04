@@ -55,7 +55,7 @@ import { rivalColor } from '../../store/profile';
 import { Commentator, type CommentLine } from '../commentary';
 import { EvolutionOverlay } from '../components/EvolutionOverlay';
 import { FinalCard } from '../components/FinalCard';
-import { HalftimePanel, rivalHtSubs } from '../components/HalftimePanel';
+import { HalftimePanel, htNameAt, rivalHtSubs } from '../components/HalftimePanel';
 import { MatchHighlight } from '../components/MatchHighlight';
 import {
     type Clock,
@@ -677,15 +677,7 @@ export function DuelMatch({ onSeeResult }: { onSeeResult: () => void }) {
                                 match={match}
                                 names={teamNames}
                                 side={side}
-                                nameOf={(idx) => {
-                                    const ht = match.events.find((e) => e.type === 'halftime')?.tick ?? 0;
-                                    const ko =
-                                        match.events.find((e) => e.type === 'kickoff' && e.tick > ht)?.tick ?? ht;
-                                    const sub = match.events
-                                        .filter((e) => e.type === 'sub' && e.outIdx === idx && e.tick <= ko)
-                                        .at(-1);
-                                    return sub && sub.type === 'sub' ? sub.in : match.roster[idx].name;
-                                }}
+                                nameOf={(idx) => htNameAt(match, idx)}
                                 canSub={canSub}
                                 onSub={() => openBoard()}
                                 suggest={

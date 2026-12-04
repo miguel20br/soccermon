@@ -18,6 +18,7 @@ export const result: typeof pt = {
         off: '{name} played out of position ({role}: {rating}; as {best} it would be {bestRating}).',
     },
     rematch: 'Play again with this team',
+    rematchBig: 'Rematch',
     chooseReward: 'Choose a reward',
     feedback: 'Send feedback',
     utBridge: '+1 Mini Pack in Team Ultimate',

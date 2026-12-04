@@ -12,6 +12,9 @@ export const shop = {
         goals: 'Gols',
         clean: 'Sem sofrer gol',
         bonus: 'Patrocínio',
+        /** A casa "₽ em dobro" da Rota e a recompensa da Equipe Rocket (resultado da partida). */
+        prize: 'Em dobro',
+        rocket: 'Equipe Rocket',
         interest: 'Juros',
     },
     interestHint: 'Guardar rende juros: ₽1 a cada ₽5, até ₽{cap}.',

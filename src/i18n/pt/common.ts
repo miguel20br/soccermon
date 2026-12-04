@@ -139,8 +139,8 @@ export const common = {
     /** "Oitavas de final vencidas", "Semifinal vencida"... */
     stageWon: ['Oitavas de final vencidas', 'Quartas de final vencidas', 'Semifinal vencida', 'Final vencida'],
     tactic: {
-        balanced: 'Equilibrado',
-        offensive: 'Ofensivo',
+        balanced: 'Equilibrada',
+        offensive: 'Ofensiva',
         defensive: 'Retranca',
         counter: 'Contra-ataque',
     },

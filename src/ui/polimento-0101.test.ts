@@ -63,7 +63,8 @@ describe('polimento da 0.10.1', () => {
     it('fim da copa: "Voltar ao início", o mesmo nome da partida e do Duelo (era "Menu")', () => {
         const res = src('./screens/Result.tsx');
         expect(res).not.toContain("t('result.menu')");
-        expect(res.match(/res-home" onClick=\{advance\}>\s*\{t\('common\.ui\.backHome'\)\}/g)).toHaveLength(2);
+        // Copa do Dia, revanche (0.10.2, A-12) e o fim comum
+        expect(res.match(/res-home" onClick=\{advance\}>\s*\{t\('common\.ui\.backHome'\)\}/g)).toHaveLength(3);
     });
 
     it('partida no celular: velocidades e Substituir com 44 px, e o Sair com área de toque de 44', () => {

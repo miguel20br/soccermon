@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8" />
+    <!-- o Google Tradutor reescreve o texto do React e quebra a tela ("removeChild" no draft, U-13): o jogo já tem PT e EN -->
+    <meta name="google" content="notranslate" />
     <!-- ícones do logo final (trailer/arte/logo/final, publicar.mjs): .ico com o 16 px feito à mão + 32/48, SVG do ícone pequeno -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/assets/ui/favicon.svg" />
@@ -47,7 +49,7 @@
 </head>
 <body>
     <!-- some quando o React monta (createRoot troca o conteúdo do #root) -->
-    <div id="root"><div class="boot"><img src="/assets/ui/simbolo.svg" alt="Soccermon" width="120" height="152" /></div></div>
+    <div id="root" translate="no"><div class="boot"><img src="/assets/ui/simbolo.svg" alt="Soccermon" width="120" height="152" /></div></div>
     <!-- SEO: fora do #root de propósito. O Google indexa a página depois de rodar o JS; texto dentro do #root sumiria
          quando o React monta, e o <noscript> o Google ignora com JS ligado. Fica no DOM, escondido da tela como o
          .sr-only, e o leitor de tela também lê. -->

@@ -113,7 +113,7 @@ import {
 } from '../animation-manager';
 import { playCrowd, playCry, playGoalCry, playMax, playSample, playSfx } from '../audio';
 import { trailParticle, typeBurst } from '../ball-trail';
-import { BattleBox } from '../battle-box';
+import { BattleBox, boxFit } from '../battle-box';
 import { drawCeleb } from '../celeb-fx';
 import {
     type CeremonyKind,
@@ -1030,6 +1030,8 @@ export class MatchScene extends Phaser.Scene {
     private readonly snapped: { o: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text; x: number; y: number }[] = [];
     /** Quanto dos zooms dos lances vale (1 = tudo; a quadra grande do ?lab=hud já vem ampliada). */
     private zoomDamp = 1;
+    /** Tela e faixa em que a caixa de batalha foi medida (`fitBattleBox`). */
+    private boxFitFor = '';
     /** Câmera da quadra grande: quem conduz (px do mundo, null com a bola solta) e pra que lado o time da bola ataca. */
     private camCarrier: { x: number; y: number } | null = null;
     private camAttack = 1;
@@ -1606,6 +1608,7 @@ export class MatchScene extends Phaser.Scene {
     /** Clipe 9:16: a faixa da tela que entra no vídeo (os textos presos vão pra dentro dela). */
     setClipView(x: number, w: number) {
         this.cine.crop = { x, w };
+        if (this.battleBox && this.boxFitFor !== `${this.scale.displaySize.width || GAME_W}|${w}`) this.fitBattleBox();
     }
 
     /** Bola na tela (px do canvas, com pan e zoom da câmera): o clipe 9:16 segue o lance. */
@@ -1764,9 +1767,21 @@ export class MatchScene extends Phaser.Scene {
             v.label.setFontSize(name.size).setStroke('#000000', name.stroke).setScale(k);
             v.badge.setFontSize(badge.size).setStroke('#000000', badge.stroke).setScale(k);
         }
-        // caixa de batalha presa à base da tela (no celular cresce só um pouco)
-        const bs = Math.min(this.uiScale, 1.3);
-        this.cine.pin(this.battleBox.container, GAME_W / 2, GAME_H - 30 * bs, bs);
+        this.fitBattleBox();
+    }
+
+    /**
+     * Caixa de batalha presa à base da tela, com a letra de pelo menos 12 px na tela; na quadra grande do celular ela
+     * cabe na faixa à vista (A-06). Refeita quando a tela ou a faixa mudam de largura.
+     */
+    private fitBattleBox() {
+        const shown = this.scale.displaySize.width || GAME_W;
+        const c = this.cine.crop;
+        const k = c ? CROP_TEXT_SCALE : 1;
+        const fit = boxFit(shown / GAME_W, c?.w ?? GAME_W, Math.min(this.uiScale, 1.3), 560, k);
+        this.boxFitFor = `${shown}|${c?.w ?? 0}`;
+        this.battleBox.setWidth(fit.width);
+        this.cine.pin(this.battleBox.container, GAME_W / 2, GAME_H - 30 * fit.scale * k, fit.scale);
     }
 
     // ------------------------------------------------------------------ jogadores

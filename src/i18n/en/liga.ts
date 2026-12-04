@@ -33,6 +33,8 @@ export const liga: typeof pt = {
         abandoned: 'Cup ended',
         unranked: 'unranked',
         unrankedNote: "Today's cup is not ranked.",
+        unrankedGuest: "Without an account, the Daily Cup isn't ranked. Sign in and tomorrow's will count.",
+        unrankedLogin: 'Sign in with Google',
         next: 'Next Daily Cup in {h}h{m}',
         share: 'Share',
         shareN: 'Share #{n}',

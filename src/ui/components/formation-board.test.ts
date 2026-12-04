@@ -91,3 +91,40 @@ describe('nome das vagas do banco', () => {
         expect(board()).not.toContain('Capitão');
     });
 });
+
+describe('troca do contratado na recompensa (A-09)', () => {
+    it('a cor da vaga é a comparação com quem está lá, e "fora" vem escrito', async () => {
+        const { formationOf } = await import('../../engine/formations');
+        const { ratingAt } = await import('../rating');
+        const slots = formationOf('1-2-1').slots;
+        const rng = new Rng('a09');
+        // Magikarp de titular em todas as vagas; o contratado é alguém fora de posição numa delas, mas melhor que ele
+        const karps = slots.map((_, i) => ({ ...createInstance(129, rng), uid: `m${i}` }));
+        let hit: { inst: ReturnType<typeof createInstance>; slot: number } | null = null;
+        for (let id = 1; id <= 151 && !hit; id++) {
+            const inst = { ...createInstance(id, rng), uid: 'novo' };
+            const slot = slots.findIndex(
+                (role, i) =>
+                    ratingAt(inst, role).fit === 'off' && ratingAt(inst, role).rating > ratingAt(karps[i], role).rating,
+            );
+            if (slot >= 0) hit = { inst, slot };
+        }
+        expect(hit).not.toBeNull();
+        const html = (compare: boolean) =>
+            renderToStaticMarkup(
+                createElement(FormationBoard, {
+                    formation: '1-2-1',
+                    lineup: karps.map((k) => k.uid),
+                    bench: [],
+                    byUid: new Map(karps.map((k) => [k.uid, k])),
+                    projection: hit!.inst,
+                    projectionCompare: compare,
+                } as never),
+            );
+        const slotOf = (h: string) => h.split('<button').filter((b) => b.includes('proj-'))[hit!.slot];
+        // sem a comparação, fora de posição = vermelho (lia como "pior" mesmo melhorando a vaga)
+        expect(slotOf(html(false))).toContain('proj-bad');
+        expect(slotOf(html(true))).toContain('proj-good');
+        expect(slotOf(html(true))).toMatch(/proj-badge good">\d+ · fora</);
+    });
+});

@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { MOVES } from '../../engine/data';
 import { type PokemonInstance, viewInstance } from '../../engine/instance';
 import { moveProfile } from '../../engine/moves';
@@ -96,6 +96,7 @@ export function TmTeachPanel({
     const [slot, setSlot] = useState<number | null>(null);
     const [taught, setTaught] = useState(false);
     const [ready, setReady] = useState(false);
+    const doneRef = useRef<HTMLDivElement>(null);
     const target = team.find((p) => p.uid === uid) ?? null;
     const newName = moveName(move);
 
@@ -109,6 +110,8 @@ export function TmTeachPanel({
 
     useEffect(() => {
         if (!taught) return;
+        // celular baixo: a folha rolou até o Ensinar; a caixa do "Pronto!" aparece inteira
+        doneRef.current?.scrollIntoView({ block: 'nearest' });
         setReady(false);
         const t = window.setTimeout(() => {
             setReady(true);
@@ -120,7 +123,7 @@ export function TmTeachPanel({
     if (!target) {
         return (
             <div className="panel reward-pick tm-panel">
-                <h2>{t('reward.tm.whoLearns', { move: newName })}</h2>
+                {/* o título ("Fissure · Quem aprende o golpe?") e o efeito já estão no topo da folha (A-10) */}
                 <div className="squad-strip">
                     {team.map((p) => {
                         const ok = canLearn(p, move);
@@ -162,8 +165,7 @@ export function TmTeachPanel({
             <p className="muted tm-new">
                 {rich(t('reward.tm.newMove'), {
                     move: <b style={{ color: TYPE_COLOR[MOVES[move].type] }}>{newName}</b>,
-                })}{' '}
-                <span className="tm-move-desc">{moveFutsal(move)}</span>
+                })}
             </p>
             <div className="tm-moves">
                 {target.moves.map((m, i) => {
@@ -256,7 +258,7 @@ export function TmTeachPanel({
                     aria-modal="true"
                     aria-label={t('reward.tm.doneLabel')}
                 >
-                    <div className="panel tm-done-box">
+                    <div className="panel tm-done-box" ref={doneRef}>
                         <TmDisc type={MOVES[move].type} size={64} />
                         <p className="tm-count">{ready ? t('reward.tm.poof') : t('reward.tm.count')}</p>
                         <p className={`tm-done-text${ready ? ' show' : ''}`}>

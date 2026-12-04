@@ -43,7 +43,7 @@ import { BattleText } from '../components/BattleText';
 import { EvolutionOverlay } from '../components/EvolutionOverlay';
 import { FinalCard } from '../components/FinalCard';
 import { GoalCue } from '../components/GoalCue';
-import { HalftimePanel, rivalHtSubs } from '../components/HalftimePanel';
+import { HalftimePanel, htNameAt, rivalHtSubs } from '../components/HalftimePanel';
 import { MatchHighlight } from '../components/MatchHighlight';
 import {
     type Clock,
@@ -833,9 +833,11 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                 agency.max.level >= 1 &&
                 !maxBusy &&
                 !jogoOn &&
+                // no intervalo não dá pra usar o golpe: a dica espera a bola rolar (A-03 da revisão geral)
+                !halftime &&
                 (!jogoFirst || coachSeen(profileClub.coach, 'relampagoJogo'))
             }
-            pause={maxBusy}
+            pause={maxBusy || !!halftime}
             onActive={setGolpeOn}
         />
     );
@@ -989,16 +991,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                             <HalftimePanel
                                 match={match}
                                 names={teamNames}
-                                nameOf={(idx) => {
-                                    const ht = match.events.find((e) => e.type === 'halftime')?.tick ?? 0;
-                                    // trocas até a saída de bola do 2º tempo (as feitas no intervalo entram)
-                                    const ko =
-                                        match.events.find((e) => e.type === 'kickoff' && e.tick > ht)?.tick ?? ht;
-                                    const sub = match.events
-                                        .filter((e) => e.type === 'sub' && e.outIdx === idx && e.tick <= ko)
-                                        .at(-1);
-                                    return sub && sub.type === 'sub' ? sub.in : match.roster[idx].name;
-                                }}
+                                nameOf={(idx) => htNameAt(match, idx)}
                                 coachTip={htCoach}
                                 canSub={canSub}
                                 onSub={() => openBoard()}

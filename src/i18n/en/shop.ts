@@ -13,6 +13,8 @@ export const shop: typeof pt = {
         goals: 'Goals',
         clean: 'Clean sheet',
         bonus: 'Sponsor',
+        prize: 'Doubled',
+        rocket: 'Team Rocket',
         interest: 'Interest',
     },
     interestHint: 'Saving pays interest: ₽1 per ₽5, up to ₽{cap}.',

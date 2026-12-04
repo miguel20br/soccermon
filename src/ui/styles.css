@@ -2093,7 +2093,7 @@ button,
         grid-template-columns: repeat(2, var(--k-card-w));
         row-gap: 14px;
     }
-    .reward-pick3 > :nth-child(3) {
+    .reward-pick3:not(.is-quad) > :nth-child(3) {
         grid-column: 1 / -1;
         justify-self: center;
         width: var(--k-card-w);
@@ -2110,14 +2110,44 @@ button,
         flex-shrink: 0;
     }
 }
-/* o selo "Do Celadon Pokémon Center" quebra em 2 linhas em vez de cortar com reticências */
+/* a fita "Do <rival>" fica em cima da carta, fora da arte (A-01: cobria a cabeça do Pokémon); "Do Celadon Pokémon
+   Center" quebra em 2 linhas em vez de cortar com reticências */
+.reward-pick3 .fut-ribbon {
+    top: auto;
+    bottom: 100%;
+    right: 50%;
+    translate: 50% 6px;
+    max-width: 100%;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: 1.15;
+    text-align: center;
+    border-radius: 4px;
+    width: max-content;
+}
+.reward-pick3 .option:has(.fut-ribbon) {
+    padding-top: 12px;
+}
+/* 4 opções (Laboratório de Cinnabar, A-08): no celular em pé, grade 2x2 (a 3ª não ocupa a linha inteira, senão a 4ª
+   ficava sozinha à esquerda, atrás da barra de baixo); no celular baixo as cartas medem por 2 linhas e a tela rola se
+   faltar altura. Deitado e no PC, as 4 numa linha */
+.reward-pick3.is-quad {
+    --k-n: 4;
+}
 @media (orientation: portrait) {
-    .reward-pick3 .fut-ribbon {
-        max-width: 94%;
-        overflow: visible;
-        white-space: normal;
-        text-overflow: clip;
-        line-height: 1.15;
+    .reward-pick3.is-quad {
+        --k-n: 2;
+        row-gap: 14px;
+    }
+}
+@media (max-width: 700px) and (orientation: portrait) and (max-height: 789.98px) {
+    .reward-pick3.is-quad {
+        --k-card-w: min(
+            190px,
+            calc((100 * var(--vw) - 32px - var(--k-gap)) / 2),
+            calc((100 * var(--vh) - 200px) / 2.82)
+        );
     }
 }
 /* 320: com 3 de ~92 px o texto da MT não cabia na proporção da carta; a MT e o item crescem pra baixo (sobra altura) */

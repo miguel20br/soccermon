@@ -100,15 +100,15 @@ export const match = {
         /** Sugestão de troca (só abre o Substituir; nada troca sozinho). */
         suggest: '{name} com {p}% de fôlego: trocar?',
         tipShots: 'Eles chutaram {a} vezes, você {b}. Retranca segura o jogo.',
-        tipPossession: 'Muita posse e pouco chute: o Ofensivo arrisca mais.',
+        tipPossession: 'Muita posse e pouco chute: a Ofensiva arrisca mais.',
         tipAhead: 'Você está na frente: segurar ou ampliar?',
         tipEven: 'Ainda tem o 2º tempo inteiro.',
         /** Dica do técnico no intervalo (uma por intervalo, nenhuma repete na copa). */
         coach: {
-            behind: 'Perdendo? A tática Ofensivo põe mais gente no ataque. Toque em Tática.',
+            behind: 'Perdendo? A tática Ofensiva põe mais gente no ataque. Toque em Tática.',
             ahead: 'Na frente? A tática Retranca segura o resultado. Toque em Tática.',
             fixos: 'Dois Fixos fortes no elenco: a formação 2-2 usa os dois. Dá pra trocar na escalação da próxima partida.',
-            tactic: 'Empatado de Equilibrado? O Contra-ataque deixa o Pivô esperando na frente. Toque em Tática.',
+            tactic: 'Empatado na Equilibrada? O Contra-ataque deixa o Pivô esperando na frente. Toque em Tática.',
         },
         /** Lembrete da evolução do rival no 1º tempo. */
         rivalEvo: 'Rival evoluiu',

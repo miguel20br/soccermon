@@ -4,7 +4,7 @@ vi.mock('idb-keyval', () => ({ get: async () => undefined, set: async () => {}, 
 vi.mock('../../game/audio', () => ({ playSfx: () => {} }));
 
 import { match } from '../../i18n/pt/match';
-import { htTip, share } from './HalftimePanel';
+import { htNameAt, htTip, share } from './HalftimePanel';
 
 /**
  * Revisão de textos, bloco 3 (25/10): o cansado já aparece no quadro e no "trocar?", a dica não repete. E o "Ainda tem
@@ -29,5 +29,25 @@ describe('barra do intervalo', () => {
         expect(share(10, 4)).toBeCloseTo(10 / 14);
         expect(share(0, 3)).toBe(0);
         expect(share(0, 0)).toBe(0.5);
+    });
+});
+
+/** A-02 da revisão geral: o intervalo dizia "Haunter" com o Gengar já em quadra (o nome vinha só da troca). */
+describe('nome no intervalo', () => {
+    const roster = [{ name: 'Haunter' }, { name: 'Onix' }] as never;
+    const ev = (e: Record<string, unknown>) => e as never;
+    it('quem evoluiu no 1º tempo aparece com o nome novo; a troca depois da evolução vale', () => {
+        const events = [
+            ev({ type: 'evolve', tick: 100, by: 0, team: 0, uid: 'h', from: 93, into: 94, role: 'ALA' }),
+            ev({ type: 'halftime', tick: 200 }),
+            ev({ type: 'kickoff', tick: 260 }),
+        ];
+        expect(htNameAt({ roster, events }, 0)).toBe('Gengar');
+        expect(htNameAt({ roster, events }, 1)).toBe('Onix');
+        const sub = ev({ type: 'sub', tick: 230, outIdx: 0, in: 'Gloom', out: 'Gengar' });
+        expect(htNameAt({ roster, events: [...events.slice(0, 2), sub, events[2]] }, 0)).toBe('Gloom');
+        // evolução do 2º tempo ainda não vale no intervalo
+        const late = [events[1], events[2], ev({ type: 'evolve', tick: 300, by: 0, from: 93, into: 94 })];
+        expect(htNameAt({ roster, events: late }, 0)).toBe('Haunter');
     });
 });

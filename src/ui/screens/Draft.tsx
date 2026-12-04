@@ -1,4 +1,5 @@
 import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { cloudEnabled, signInWithGoogle, useCloud } from '../../cloud/cloud';
 import { DRAFT_PICKS } from '../../engine/draft';
 import { evolvedRating } from '../../engine/evolution';
 import type { FormationId } from '../../engine/formations';
@@ -252,9 +253,7 @@ export function Draft() {
                         </span>
                         <h1>{t('team.draft.chooseFormation')}</h1>
                     </div>
-                    {run.daily && daily.find((e) => e.day === run.daily)?.ranked === false && (
-                        <p className="muted center">{t('liga.daily.unrankedNote')}</p>
-                    )}
+                    {run.daily && daily.find((e) => e.day === run.daily)?.ranked === false && <UnrankedNote />}
                     <FormationCarousel value={shown} onChange={setFormation} />
                 </Stage>
                 <AutoDraft formation={shown}>
@@ -561,5 +560,23 @@ export function Draft() {
                 <AutoDraft />
             )}
         </>
+    );
+}
+
+/**
+ * Copa do Dia fora do ranking: o visitante (sem conta) fica sabendo por quê e tem o botão de entrar (A-16 da revisão
+ * geral; antes só "não entra no ranking"). Com conta, o motivo é o relógio do aparelho (Daily.tsx).
+ */
+function UnrankedNote() {
+    const { t } = useT();
+    const user = useCloud((c) => c.user);
+    if (user || !cloudEnabled) return <p className="muted center">{t('liga.daily.unrankedNote')}</p>;
+    return (
+        <p className="muted center daily-unranked">
+            {t('liga.daily.unrankedGuest')}{' '}
+            <button type="button" className="link-btn" onClick={() => void signInWithGoogle()}>
+                {t('liga.daily.unrankedLogin')}
+            </button>
+        </p>
     );
 }

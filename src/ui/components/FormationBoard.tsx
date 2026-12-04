@@ -34,6 +34,12 @@ interface Props {
      * com a nota que ele teria naquela vaga.
      */
     projection?: PokemonInstance | null;
+    /**
+     * A projeção é de quem entra no lugar de quem está lá (contratar na recompensa): a cor diz se melhora a vaga
+     * (verde) ou piora (vermelho), e "fora" vem escrito quando ele joga fora de posição (A-09; antes o vermelho de
+     * "fora de posição" lia como "pior").
+     */
+    projectionCompare?: boolean;
     stateOf?: (slot: SlotRef, uid: string) => SlotState;
     onSlot?: (slot: SlotRef, uid: string) => void;
     emptyLabel?: string;
@@ -90,6 +96,7 @@ export function FormationBoard({
     captainUid,
     preview,
     projection,
+    projectionCompare,
     stateOf,
     benchLabels,
     onSlot,
@@ -143,7 +150,8 @@ export function FormationBoard({
         const clickable = !!onSlot && state !== 'locked';
         // projeção do selecionado (não no banco nem na própria vaga dele)
         const proj = projection && ref.zone === 'lineup' && uid !== projection.uid ? ratingAt(projection, role) : null;
-        const projClass = proj ? (proj.fit === 'off' ? ' proj-bad' : ' proj-good') : '';
+        const projGood = proj && (projectionCompare && r ? proj.rating > r.rating : proj.fit !== 'off');
+        const projClass = proj ? (projGood ? ' proj-good' : ' proj-bad') : '';
         const tier = inst ? species(inst.speciesId).tier : null;
         const edition = inst ? editionOf(inst) : null;
         const card = inst ? cardLook(inst) : null;
@@ -169,7 +177,10 @@ export function FormationBoard({
                 {inst?.uid === captainUid && inst && <span className="captain-badge">C</span>}
                 {inst && badgeOf?.(inst)}
                 {proj && (inst || !ghost) && (
-                    <span className={`proj-badge ${proj.fit === 'off' ? 'bad' : 'good'}`}>{proj.display}</span>
+                    <span className={`proj-badge ${projGood ? 'good' : 'bad'}`}>
+                        {proj.display}
+                        {projectionCompare && proj.fit === 'off' && t('team.board.off')}
+                    </span>
                 )}
                 {shown ? (
                     <>

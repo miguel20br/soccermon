@@ -179,6 +179,9 @@ export class ClipRecorder {
 
     /** Um quadro: fundo, placar, quadra seguindo a bola, legenda e o site. */
     private draw() {
+        // a partida acabou (saiu da tela, "Recarregar") com o cartão final ainda rodando: a cena morta não tem câmera
+        // ("reading 'zoom'" no ar, U-13); fica o último quadro e o cartão escurece por cima
+        if (!this.scene.sys?.isActive()) return;
         const ctx = this.ctx;
         const src = this.scene.game.canvas;
         ctx.drawImage(this.bg, 0, 0);

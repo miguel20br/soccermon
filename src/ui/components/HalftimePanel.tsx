@@ -81,6 +81,23 @@ function SubPlate({ x, text, undo }: { x: HtSub; text: ReactNode; undo?: string 
 }
 
 /**
+ * O nome de quem está na vaga `idx` no intervalo: a troca até a saída de bola do 2º tempo (as feitas no intervalo
+ * entram) e a evolução do 1º tempo (A-02 da revisão geral: "MAIS CANSADO Haunter" com o Gengar já em quadra). Vale o
+ * lance mais novo dos dois. Copa e Duelo usam o mesmo.
+ */
+export function htNameAt(m: Pick<MatchResult, 'events' | 'roster'>, idx: number): string {
+    const ht = m.events.find((e) => e.type === 'halftime')?.tick ?? 0;
+    const ko = m.events.find((e) => e.type === 'kickoff' && e.tick > ht)?.tick ?? ht;
+    let name = m.roster[idx].name;
+    for (const e of m.events) {
+        if (e.tick > ko) continue;
+        if (e.type === 'sub' && e.outIdx === idx) name = e.in;
+        else if (e.type === 'evolve' && e.by === idx && name === species(e.from).name) name = species(e.into).name;
+    }
+    return name;
+}
+
+/**
  * Intervalo de verdade (estilo Retro Bowl/FM), o vestiário: a partida para, mostra como foi o 1º tempo e uma dica, e o
  * técnico decide (tática e substituição continuam nos controles de sempre). Várias trocas no mesmo intervalo, cada uma
  * com desfazer até o 2º tempo começar, e as do rival à vista. Nada muda sozinho: "Continuar" segue o jogo.

@@ -7,9 +7,11 @@ import {
     creditsOn,
     longMatchBonus,
     longWinEarnings,
+    longWinGain,
     nodeOpponent,
     paradeOn,
     ROCKET_BOUNTY,
+    rematchFirst,
     titleCeremony,
 } from './long-cup';
 
@@ -90,5 +92,32 @@ describe('titleCeremony (a taça só no título)', () => {
             expect(titleCeremony({ mode: 'longa', stage })).toBeUndefined();
         expect(titleCeremony({ mode: 'longa', stage: LONG_MATCHES - 1 })).toBe('invasao');
         expect(titleCeremony(null)).toBeUndefined();
+    });
+});
+
+describe('A-12: revanche como ação principal ao cair perto', () => {
+    const r = (score: [number, number], extra: Record<string, unknown> = {}) => ({
+        results: [{ won: false, score, ...extra }],
+    });
+    it('pênaltis e derrota por 1 ou 2 gols na Copa normal: sim; por 3, vitória, Copa do Dia e Rota: não', () => {
+        expect(rematchFirst(r([2, 3]))).toBe(true);
+        expect(rematchFirst(r([1, 3]))).toBe(true);
+        expect(rematchFirst(r([2, 2], { shootout: { score: [3, 4] } }))).toBe(true);
+        expect(rematchFirst(r([0, 3]))).toBe(false);
+        expect(rematchFirst({ results: [{ won: true, score: [3, 2] }] })).toBe(false);
+        expect(rematchFirst({ ...r([2, 3]), daily: '20261204' })).toBe(false);
+        expect(rematchFirst({ ...r([2, 3]), mode: 'rota' as never })).toBe(false);
+        expect(rematchFirst({ results: [] })).toBe(false);
+    });
+});
+
+describe('R-03: o ganho da vitória da Rota soma o "₽ em dobro"', () => {
+    it('a casa ₽ X2 e a Equipe Rocket entram no total que o resultado mostra', () => {
+        const base = longWinEarnings([3, 1], [], true);
+        const g = longWinGain([3, 1], [], true, { prize: base.total, rocket: 0 });
+        expect(g.total).toBe(base.total * 2);
+        expect(g.prize).toBe(base.total);
+        expect(longWinGain([3, 1], [], true, { rocket: ROCKET_BOUNTY }).total).toBe(base.total + ROCKET_BOUNTY);
+        expect(longWinGain([3, 1], [], true).total).toBe(base.total);
     });
 });

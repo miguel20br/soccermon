@@ -18,6 +18,8 @@ export const result = {
         off: '{name} jogou fora de posição ({role}: {rating}; de {best} seria {bestRating}).',
     },
     rematch: 'Jogar de novo com este time',
+    /** Caiu por 1–2 gols ou nos pênaltis: o botão principal do fim. */
+    rematchBig: 'Revanche',
     chooseReward: 'Escolher recompensa',
     feedback: 'Dar feedback',
     /** Ponte da Copa (ultimate-fc.md): o título pagou 1 pacote no Time Ultimate. */

@@ -18,7 +18,7 @@ import { clubName, secretText } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { dailyNumber } from '../../store/daily';
 import { lineupPosition, useGame } from '../../store/game-store';
-import { cupLength, foulOf, isLong, nextCupMode } from '../../store/long-cup';
+import { cupLength, foulOf, isLong, nextCupMode, rematchFirst } from '../../store/long-cup';
 import { rivalColor } from '../../store/profile';
 import { lineupFact } from '../coach-tips';
 import { Bracket, bracketRivals, bracketYou } from '../components/Bracket';
@@ -158,6 +158,8 @@ export function Result() {
     };
     // Copa do Dia: o Compartilhar estilo Wordle (número do dia, quadradinhos e link) é a ação gorda do fim
     const dailyEnd = !!run.daily && (eliminated || champion);
+    // caiu perto: "Revanche" é a ação gorda e "Nova copa" vira o link do lado (o mesmo arranjo da Copa do Dia)
+    const revenge = eliminated && rematchFirst(run);
     const shareDay = async () => {
         const g = useGame.getState();
         const entry = g.daily.find((e) => e.day === run.daily);
@@ -197,8 +199,31 @@ export function Result() {
     );
     const thumb = (
         // fim da copa: "Nova copa" em 1 toque na barra do polegar, "Voltar ao início" fantasma do lado (o mesmo nome da partida e do Duelo)
-        <div className={`bc-thumbbar${dailyEnd ? ' res-daily-bar' : ''}`}>
-            {dailyEnd ? (
+        <div className={`bc-thumbbar${dailyEnd || revenge ? ' res-daily-bar' : ''}`}>
+            {revenge ? (
+                <>
+                    <button type="button" className="btn ghost res-home" onClick={advance}>
+                        {t('common.ui.backHome')}
+                    </button>
+                    <button
+                        type="button"
+                        className="btn primary big"
+                        data-testid="rematch"
+                        onClick={() => useGame.getState().rematch()}
+                    >
+                        {t('result.rematchBig')}
+                        <HudIcon kind="next" />
+                    </button>
+                    <button
+                        type="button"
+                        className="link-btn res-newcup"
+                        onClick={() => newRun(run.teamName, undefined, undefined, nextCupMode(run))}
+                    >
+                        {t('result.newCup')}
+                        <HudIcon kind="next" />
+                    </button>
+                </>
+            ) : dailyEnd ? (
                 <>
                     <button type="button" className="btn ghost res-home" onClick={advance}>
                         {t('common.ui.backHome')}
@@ -491,8 +516,9 @@ function NearMiss({ run }: { run: NonNullable<ReturnType<typeof useGame.getState
                           })}
                 </p>
             )}
-            {/* revanche: botão secundário, só na Copa normal (Copa do Dia e Rota não têm) */}
-            {!run.daily && !run.mode && (
+            {/* revanche: botão secundário, só na Copa normal (Copa do Dia e Rota não têm); caiu perto, ela já é o
+                botão gordo da barra (rematchFirst) */}
+            {!run.daily && !run.mode && !rematchFirst(run) && (
                 <div className="near-miss-actions">
                     <button type="button" className="link-btn" data-testid="rematch" onClick={() => rematch()}>
                         {t('result.rematch')}

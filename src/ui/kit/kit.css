@@ -66,13 +66,15 @@
     box-shadow: none;
     padding: 16px;
 }
-/* sem caixa dentro de caixa: o painel (ou a superfície) dentro de outro fica solto sobre o fundo dele */
-.panel :is(.panel, .bc-surface):not(.modal, .k-sheet, .ht-panel) {
+/* sem caixa dentro de caixa: o painel (ou a superfície) dentro de outro fica solto sobre o fundo dele. A caixa de um
+   diálogo por cima (`.modal-backdrop > .panel`, o "Pronto!" da MT) continua caixa: sem fundo, o texto lia por cima da
+   lista (A-10 da revisão geral) */
+.panel :is(.panel, .bc-surface):not(.modal, .k-sheet, .ht-panel, .modal-backdrop > *) {
     border-color: transparent;
     background: none;
     box-shadow: none;
 }
-.panel .panel:not(.modal, .k-sheet, .ht-panel) {
+.panel .panel:not(.modal, .k-sheet, .ht-panel, .modal-backdrop > *) {
     padding-inline: 0;
 }
 /* o trilho do seletor dentro do painel (formações da Escalação): filete em vez de caixa escura */

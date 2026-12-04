@@ -32,6 +32,9 @@ export const liga = {
         abandoned: 'Copa encerrada',
         unranked: 'fora do ranking',
         unrankedNote: 'Esta Copa do Dia não entra no ranking.',
+        /** Visitante (sem conta) na Copa do Dia: o motivo e o botão de entrar. */
+        unrankedGuest: 'Sem conta, a Copa do Dia não entra no ranking. Com conta, a de amanhã já conta.',
+        unrankedLogin: 'Entrar com o Google',
         next: 'Próxima Copa do Dia em {h}h{m}',
         share: 'Compartilhar',
         shareN: 'Compartilhar #{n}',

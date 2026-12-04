@@ -75,7 +75,7 @@ export const battle = {
     /** Cabo Link: o cabo do Game Boy entre os dois. */
     trade: 'TROCA!',
     /** `{x}` = quem usou (o inglês oficial cita o nome). */
-    missed: 'Mas errou!',
+    missed: 'Mas {x} errou!',
     superEffective: 'É super efetivo!',
     superPop: 'SUPER EFETIVO!',
     notVeryEffective: 'Não é muito efetivo...',

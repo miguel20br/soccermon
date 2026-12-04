@@ -859,3 +859,35 @@ button.sp-slot:hover {
         --shop-reserve: 480px;
     }
 }
+
+/*
+ * Celular em pé (R-01 da revisão geral): as prateleiras empilhadas e a página rola pra baixo (Contratações, Pacote e
+ * item, Patrocínios). Antes elas corriam de lado numa linha só e o Pacote, o item e a MT ficavam fora da tela (um "P"
+ * cortado na borda; MT com 0% de compra no ar). O carrossel fica só dentro de cada prateleira, se não couber.
+ */
+@media (max-width: 700px) and (orientation: portrait) {
+    .shop-stage > .k-stage-body {
+        overflow: hidden auto;
+    }
+    .shop-rack {
+        --shop-w: min(calc((100 * var(--vw) - 56px) / 3), var(--k-card-max, 190px));
+    }
+    .shop-rack .shop-rail-track {
+        flex-direction: column;
+        overflow: visible;
+        scroll-snap-type: none;
+        gap: 10px;
+    }
+    .shop-rack .shop-rail-arrow {
+        display: none;
+    }
+    .shop-rack .shop-grid {
+        justify-content: safe center;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    /* as contratações são 2: cartas maiores que as 3 do pacote, item e MT */
+    .shop-rack .shop-shelf:first-child .fut-wrap {
+        --fut-w: min(calc((100 * var(--vw) - 56px) / 2.3), 170px);
+    }
+}

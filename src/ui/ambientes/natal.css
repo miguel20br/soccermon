@@ -147,6 +147,14 @@
     z-index: 300;
     pointer-events: none;
 }
+/* a neve das outras telas: fixa na janela, atrás do conteúdo (aparece no fundo e entre as cartas, nunca por cima) */
+.natal-neve-fundo {
+    --px: 3px;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
 /* o festão: galho verde em arcos de pixel (contorno escuro, borda dura) pendurado no alto; uma lâmpada no fundo de
    cada arco, nas 4 cores correndo como as dos ambientes (o mesmo cordão, sem o fio reto) */
 .natal-festao {

@@ -44,6 +44,23 @@ export function longWinEarnings(score: readonly number[], sponsors: readonly str
     return jogo ? { ...e, win: e.win + ROTA_JOGO_PAY, total: e.total + ROTA_JOGO_PAY } : e;
 }
 
+/**
+ * O ₽ que a vitória da Rota rendeu, como o resultado mostra: o da vitória mais o "₽ em dobro" da casa e a recompensa
+ * da Equipe Rocket (R-03 da revisão geral: a casa "₽ X2" rendia ₽22 e o resultado dizia +₽11). A aposta do Blue tem a
+ * tela dela.
+ */
+export function longWinGain(
+    score: readonly number[],
+    sponsors: readonly string[] | undefined,
+    jogo: boolean,
+    bonus?: { prize?: number; rocket?: number },
+) {
+    const e = longWinEarnings(score, sponsors, jogo);
+    const prize = bonus?.prize ?? 0;
+    const rocket = bonus?.rocket ?? 0;
+    return { ...e, prize, rocket, total: e.total + prize + rocket };
+}
+
 /** Cartões amarelos: na Copa longa uma derrota fora da Final não elimina; a segunda é o vermelho. */
 export const YELLOW_CARDS = 1;
 /**
@@ -159,6 +176,20 @@ export const bonusTotal = (b: MatchBonus | undefined) => (b?.prize ?? 0) + (b?.r
 /** "Nova copa" no fim de uma copa: o mesmo modo (Rota começa outra Rota; Relâmpago e Copa do Dia, a Relâmpago). */
 export const nextCupMode = (run: { mode?: CupMode; daily?: string }): CupMode | undefined =>
     run.daily ? undefined : run.mode;
+
+/**
+ * Caiu perto (pênaltis ou por 1–2 gols) na Copa normal: a revanche com o mesmo time vira a ação gorda do fim (A-12 da
+ * revisão geral; antes era um link escondido atrás da barra). Copa do Dia e Rota não têm revanche.
+ */
+export function rematchFirst(run: {
+    mode?: CupMode;
+    daily?: string;
+    results: readonly { won: boolean; score: readonly number[]; shootout?: unknown }[];
+}): boolean {
+    const last = run.results.at(-1);
+    if (run.daily || run.mode || !last || last.won) return false;
+    return !!last.shootout || last.score[1] - last.score[0] <= 2;
+}
 
 /** Está fora (machucado ou na Creche)? */
 export const isOut = (run: LongRunFields, uid: string) => (run.out?.[uid] ?? 0) > 0;
