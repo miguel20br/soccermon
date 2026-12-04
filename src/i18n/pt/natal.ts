@@ -54,7 +54,7 @@ export const natal = {
         tap: 'Toque para continuar',
         why: 'A comunidade marcou {total} gols: degrau {n} de {of} do Desafio de Natal',
         from: 'Desafio de Natal · você marcou {n} gol|Desafio de Natal · você marcou {n} gols',
-        giftWhy: 'Presente de Natal: hoje é dia 25',
+        giftWhy: 'Presente de Natal do Time Ultimate',
         giftFrom: 'Time Ultimate',
         cupWhy: 'Você ganhou a Copa de Natal',
         cupFrom: 'Copa do Dia',

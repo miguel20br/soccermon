@@ -188,7 +188,7 @@ describe('Pokémon Pick (ultimate-fc.md, decidido em 09/11)', () => {
     });
 });
 
-describe('presente de Natal (25/12)', () => {
+describe('presente de Natal (25/12 a 05/01)', () => {
     const at = (d: string) => Date.parse(`${d}T15:00:00Z`);
     it('dia 24 não dá, dia 25 dá uma vez, de novo não dá; toda opção sai Evento', () => {
         const u = newUltimate('g', T0);
@@ -199,5 +199,13 @@ describe('presente de Natal (25/12)', () => {
         expect(pickOptions(v, p).every((c) => editionOf(c) === 'evento' || editionOf(c) === 'icone')).toBe(true);
         expect(natalGift(v, at('2026-12-25'))).toBeNull();
         expect(ultimateOf(JSON.parse(JSON.stringify(v))).gifts).toEqual(['natal-2026']);
+    });
+    it('a janela vai até 05/01 (Brasília): quem abre no dia 26 ou em 05/01 ainda ganha; 06/01 não', () => {
+        const u = newUltimate('g2', T0);
+        expect(natalGift(u, at('2026-12-26'))?.gifts).toEqual(['natal-2026']);
+        expect(natalGift(u, at('2027-01-05'))?.gifts).toEqual(['natal-2026']);
+        // 05/01 23h30 em Brasília (02h30 UTC do dia 6) ainda é 05/01
+        expect(natalGift(u, Date.parse('2027-01-06T02:30:00Z'))).not.toBeNull();
+        expect(natalGift(u, at('2027-01-06'))).toBeNull();
     });
 });

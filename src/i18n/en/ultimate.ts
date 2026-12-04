@@ -218,7 +218,7 @@ export const ultimate: typeof pt = {
         ends: 'Ends in {time}',
         hint: 'Event cards in packs and objectives of its own. Complete them all: a Profile ornament and an Event Pick.',
         ornament: 'Ornament earned',
-        gift: 'Christmas gift: open Team Ultimate on Dec 25 and get a Christmas Pick',
+        gift: 'Christmas gift: open Team Ultimate between Dec 25 and Jan 5 and get a Christmas Pick',
     },
     pass: {
         title: 'Season pass',

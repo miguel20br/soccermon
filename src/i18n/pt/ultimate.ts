@@ -221,7 +221,7 @@ export const ultimate = {
         ends: 'Termina em {time}',
         hint: 'Cartas Evento nos pacotes e objetivos próprios. Complete todos: enfeite do Perfil e um Pick de Evento.',
         ornament: 'Enfeite ganho',
-        gift: 'Presente de Natal: abra o Time Ultimate no dia 25/12 e ganhe um Pick de Natal',
+        gift: 'Presente de Natal: abra o Time Ultimate entre 25/12 e 05/01 e ganhe um Pick de Natal',
     },
     pass: {
         title: 'Passe da temporada',

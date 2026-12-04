@@ -156,12 +156,13 @@ describe('revisão do Time Ultimate (0.10.1)', () => {
         expect(src('./Home.tsx')).toContain('n: pays(u.live?.level ?? paid(level)),');
     });
 
-    it('A7: aviso do presente de Natal de 20/12 ao dia 25, até o presente chegar', () => {
+    it('A7: aviso do presente de Natal de 20/12 a 05/01, até o presente chegar', () => {
         expect(natalGiftSoon({ gifts: [] }, day('2026-12-19'))).toBe(false);
         expect(natalGiftSoon({ gifts: [] }, day('2026-12-20'))).toBe(true);
         expect(natalGiftSoon({ gifts: [] }, day('2026-12-25'))).toBe(true);
         expect(natalGiftSoon({ gifts: [NATAL_GIFT] }, day('2026-12-25'))).toBe(false);
-        expect(natalGiftSoon({ gifts: [] }, day('2026-12-26'))).toBe(false);
+        expect(natalGiftSoon({ gifts: [] }, day('2027-01-05'))).toBe(true);
+        expect(natalGiftSoon({ gifts: [] }, day('2027-01-06'))).toBe(false);
         expect(src('./Home.tsx')).toContain("t('ultimate.event.gift')");
         expect(src('./Goals.tsx')).toContain("t('ultimate.event.gift')");
     });

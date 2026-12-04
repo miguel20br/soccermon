@@ -1307,11 +1307,18 @@ export function finishMatch(u: UltimateSave, m: UltimateMatch, now: number): Ult
 
 const gymOf = (id: string) => GYMS.find((g) => g.id === id);
 
-/** Presente de Natal (25/12, Brasília): na primeira vez que abre o Time Ultimate, um Pick de Natal em Meus pacotes. */
+/**
+ * Presente de Natal (de 25/12 a 05/01, Brasília; era só o dia 25, Miguel aprovou a janela em 04/12): na primeira vez que
+ * abre o Time Ultimate nesses dias, um Pick de Natal em Meus pacotes. Um por save.
+ */
 export const NATAL_GIFT = 'natal-2026';
+const giftDay = (now: number) => dailyDay(new Date(now));
+const NATAL_GIFT_FROM = '2026-12-25';
+const NATAL_GIFT_TO = '2027-01-05';
 export function natalGift(u: UltimateSave, now: number): UltimateSave | null {
     const pick = EVENTS.find((e) => e.id === NATAL_GIFT)?.pick;
-    if (!pick || dailyDay(new Date(now)) !== '2026-12-25' || u.gifts.includes(NATAL_GIFT)) return null;
+    const day = giftDay(now);
+    if (!pick || day < NATAL_GIFT_FROM || day > NATAL_GIFT_TO || u.gifts.includes(NATAL_GIFT)) return null;
     return {
         ...u,
         gifts: [...u.gifts, NATAL_GIFT],
@@ -1319,10 +1326,10 @@ export function natalGift(u: UltimateSave, now: number): UltimateSave | null {
     };
 }
 
-/** O aviso do presente (revisão do UT, A7): de 20/12 até o dia 25 (Brasília), enquanto ele não veio. */
+/** O aviso do presente (revisão do UT, A7): de 20/12 até o fim da janela (Brasília), enquanto ele não veio. */
 export const natalGiftSoon = (u: Pick<UltimateSave, 'gifts'>, now: number) => {
-    const day = dailyDay(new Date(now));
-    return day >= '2026-12-20' && day <= '2026-12-25' && !u.gifts.includes(NATAL_GIFT);
+    const day = giftDay(now);
+    return day >= '2026-12-20' && day <= NATAL_GIFT_TO && !u.gifts.includes(NATAL_GIFT);
 };
 
 /** Prêmio pendente (null = não paga nada). */
