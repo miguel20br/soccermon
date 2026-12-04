@@ -60,7 +60,9 @@ prêmio de medalha (`faixa`, `meio`) ganham outro prêmio; save sem migração (
 
 ## Decisões do Miguel (com a recomendação)
 
-Responder pelo número ("D1 sim, D2 não…"). O que não for respondido fica parado.
+**04/12: o Miguel aprovou todas as recomendações.** Onde a recomendação diz "medir antes", "números antes", "galeria
+antes" ou "print antes", esse passo continua: mostrar e esperar o ok dos números ou do visual antes de entrar. A janela
+do presente (D20) entra já na 0.10.1.
 
 **Copa, partida e motor**
 
@@ -114,8 +116,9 @@ Responder pelo número ("D1 sim, D2 não…"). O que não for respondido fica pa
 
 ## Pedidos novos (04/12)
 
-- **Replay:** já existe na Copa (botão "Melhores momentos" na tela de resultado: lances de novo + clipe 9:16). Falta
-  saber onde ele sentiu falta (UT, Duelo, durante a partida) pra levar o botão até lá.
+- **Replay do gol na hora** (aprovado em 04/12): depois de um gol aparece um circulozinho com 3 s pra tocar; tocou, a
+  partida pausa e mostra o gol de novo (reaproveita o replay dos "Melhores momentos", que já existe no resultado da
+  Copa); não tocou, some. Copa, Rota e UT; no Duelo ao vivo não (as duas telas teriam que pausar juntas) · M · direto
 - **Desempenho no celular:** fps mínimo abaixo de 30 em 56% das partidas no ar; medir com a neve ligada e desligada
   antes de mexer · M · direto
 - **Inglês:** en-US começa copa 41% contra 60% do pt-BR; revisar a 1ª tela e o draft em inglês · M · direto
