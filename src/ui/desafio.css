@@ -397,17 +397,57 @@
     line-height: 1.2;
 }
 
-/* ---------- a tela de prêmio ---------- */
+/* ---------- a tela de prêmio, no molde "Prêmio novo" (E-08, ADR 0010): o presente cai, treme e abre ---------- */
 .rr-back {
     position: fixed;
     inset: 0;
     z-index: 600;
     display: grid;
-    place-items: center;
+    grid-template-rows: 1fr auto minmax(170px, auto) 1.2fr;
+    justify-items: center;
     overflow: hidden;
-    padding: 16px;
-    background: rgb(5 8 20 / 88%);
-    animation: rr-fade 240ms var(--ease-out) both;
+    padding: 16px 16px max(28px, env(safe-area-inset-bottom));
+    background: rgb(5 8 20 / 86%);
+    animation: rr-fade 0.24s var(--ease-out) both;
+    transition: background-color 0.3s var(--ease-out);
+}
+@keyframes rr-fade {
+    from {
+        background-color: transparent;
+    }
+}
+.rr-back.is-flying {
+    background-color: transparent;
+}
+.rr-rays {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: 900px;
+    height: 900px;
+    margin: -450px 0 0 -450px;
+    background: repeating-conic-gradient(rgb(255 203 5 / 12%) 0 10deg, transparent 10deg 20deg);
+    mask: radial-gradient(circle, #000 0 20%, transparent 60%);
+    opacity: 0;
+    scale: 0.4;
+    transition:
+        opacity 0.3s var(--ease-out),
+        scale 0.5s var(--ease-out);
+    animation: rr-spin 40s linear infinite;
+    pointer-events: none;
+}
+.b-open .rr-rays,
+.b-show .rr-rays {
+    opacity: 1;
+    scale: 1;
+}
+.is-flying .rr-rays {
+    opacity: 0;
+}
+@keyframes rr-spin {
+    to {
+        rotate: 360deg;
+    }
 }
 .rr-hit {
     position: absolute;
@@ -416,70 +456,208 @@
     background: none;
     cursor: pointer;
 }
-.rr-hit:focus-visible {
-    outline: none;
+.rr-stage {
+    position: relative;
+    grid-row: 2;
+    width: 240px;
+    height: 260px;
+    pointer-events: none;
 }
-/* raios atrás do prêmio, girando devagar (só decoração) */
-.rr-rays {
+.rr-crate {
     position: absolute;
     left: 50%;
-    top: 40%;
-    width: 900px;
-    height: 900px;
-    margin: -450px 0 0 -450px;
-    background: repeating-conic-gradient(rgb(255 203 5 / 10%) 0 10deg, transparent 10deg 20deg);
-    mask: radial-gradient(circle, #000 0 20%, transparent 60%);
-    animation: rr-spin 40s linear infinite;
-    pointer-events: none;
+    bottom: 10px;
+    width: 144px;
+    translate: -50% 0;
 }
-.rr-card {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    gap: 8px;
-    width: min(440px, 100%);
-    text-align: center;
-    pointer-events: none;
-    animation: rr-pop 260ms var(--ease-pop) both;
-    transition:
-        opacity 220ms var(--ease-out),
-        transform 220ms var(--ease-out);
+.rr-crate svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 4px 0 rgb(0 0 0 / 45%));
 }
-.rr-back.out .rr-card {
+.b-drop .rr-crate {
+    animation: rr-fall 0.38s cubic-bezier(0.55, 0, 1, 0.45) both;
+}
+@keyframes rr-fall {
+    from {
+        transform: translateY(-70vh) rotate(-8deg);
+    }
+}
+.b-land .rr-crate svg {
+    animation: rr-squash 0.38s var(--ease-out) both;
+}
+@keyframes rr-squash {
+    0% {
+        transform: scale(1.3, 0.7);
+    }
+    45% {
+        transform: scale(0.88, 1.14) translateY(-10px);
+    }
+    100% {
+        transform: none;
+    }
+}
+.b-shake .rr-crate svg {
+    animation: rr-crate-shake 1.29s linear both;
+}
+/* três tremidas, cada uma mais forte (o som sobe junto) */
+@keyframes rr-crate-shake {
+    0%,
+    20%,
+    32%,
+    52%,
+    65%,
+    100% {
+        transform: none;
+    }
+    4% {
+        transform: rotate(-4deg);
+    }
+    8% {
+        transform: rotate(4deg);
+    }
+    12% {
+        transform: rotate(-3deg);
+    }
+    36% {
+        transform: rotate(-7deg) translateY(-6px);
+    }
+    40% {
+        transform: rotate(7deg) translateY(-6px);
+    }
+    44% {
+        transform: rotate(-6deg) translateY(-3px);
+    }
+    69% {
+        transform: rotate(-11deg) translateY(-14px) scale(1.04);
+    }
+    73% {
+        transform: rotate(11deg) translateY(-16px) scale(1.06);
+    }
+    77% {
+        transform: rotate(-10deg) translateY(-14px) scale(1.06);
+    }
+    81% {
+        transform: rotate(9deg) translateY(-10px) scale(1.04);
+    }
+    88% {
+        transform: scale(1.18, 0.82);
+    }
+}
+.rr-crate-lid {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+.rr-crate.is-open .rr-crate-lid {
+    animation: rr-lid 0.6s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+@keyframes rr-lid {
+    to {
+        transform: translate(-9px, -22px) rotate(-48deg);
+        opacity: 0;
+    }
+}
+.rr-crate.is-open {
+    animation: rr-crate-out 0.4s 0.22s var(--ease-out) both;
+}
+@keyframes rr-crate-out {
+    to {
+        transform: translateY(40px);
+        opacity: 0;
+    }
+}
+.rr-crate-glow {
+    position: absolute;
+    left: 50%;
+    top: 20%;
+    width: 160px;
+    height: 160px;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, rgb(255 236 150 / 90%), transparent);
     opacity: 0;
-    transform: scale(0.92) translateY(-8px);
+    pointer-events: none;
 }
+.rr-crate.is-open .rr-crate-glow {
+    animation: rr-glow 0.5s ease-out both;
+}
+@keyframes rr-glow {
+    30% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        scale: 1.6;
+    }
+}
+.rr-stage .mfx-burst {
+    top: 55%;
+}
+/* o prêmio sobe girando de dentro do presente e fica flutuando */
 .rr-art {
-    position: relative;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 4;
     display: grid;
     place-items: center;
-    min-height: 190px;
-    margin: 6px 0;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    animation:
+        rr-up 0.6s var(--ease-pop) both,
+        rr-float 1.8s 0.7s ease-in-out infinite alternate;
 }
-.rr-art::before {
-    content: "";
-    position: absolute;
-    width: 240px;
-    height: 240px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(255 213 74 / 45%), transparent 65%);
-    animation: rr-glow 900ms var(--ease-out) both;
+@keyframes rr-up {
+    from {
+        transform: translate(-50%, 10%) scale(0.3) rotate(-24deg);
+        opacity: 0;
+    }
+}
+@keyframes rr-float {
+    from {
+        transform: translate(-50%, -50%);
+    }
+    to {
+        transform: translate(-50%, calc(-50% - 7px)) rotate(2deg);
+    }
+}
+/* tocou no botão: voa até o lugar dele (a aba, as Fichas) e encolhe; sem lugar na tela, sobe e some */
+.is-flying .rr-art {
+    animation: rr-fly 0.64s cubic-bezier(0.45, 0, 0.6, 1) both;
+}
+@keyframes rr-fly {
+    0% {
+        transform: translate(-50%, -50%);
+    }
+    20% {
+        transform: translate(-50%, calc(-50% - 22px)) scale(1.08);
+    }
+    100% {
+        transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy))) scale(0.12);
+        opacity: 0.6;
+    }
 }
 .rr-art .dn-packimg {
-    height: 174px;
-    image-rendering: pixelated;
+    height: 170px;
+    filter: drop-shadow(0 0 14px rgb(255 216 74 / 55%));
 }
 .rr-art .dn-back {
-    transform: translate(18px, -8px) rotate(8deg);
+    transform: translate(16px, -8px) rotate(9deg);
 }
 .rr-art .dn-art-x {
     right: -18px;
-    font-size: 22px;
+    bottom: -6px;
+    font-size: 28px;
+    text-shadow: 0 3px 0 #000;
 }
 .rr-art :is(.dn-art-coin, .dn-art-orn) {
-    width: 132px;
-    height: 132px;
-    border-width: 4px;
+    width: 128px;
+    height: 128px;
+    border-width: 5px;
+    box-shadow:
+        0 6px 0 rgb(0 0 0 / 45%),
+        0 0 24px rgb(255 216 74 / 55%);
 }
 .rr-art .dn-art-coin b {
     font-size: 34px;
@@ -492,140 +670,68 @@
     max-width: none;
 }
 .rr-art .dn-title-plate {
-    padding: 14px 22px;
-    border-width: 3px;
-    font-size: 26px;
+    padding: 14px 18px;
+    border-width: 4px;
+    border-radius: 8px;
+    box-shadow: 0 5px 0 rgb(0 0 0 / 45%);
+    font-size: 22px;
+    white-space: nowrap;
 }
-.rr-sparks {
-    position: absolute;
-    left: 50%;
-    top: 50%;
+.rr-text {
+    position: relative;
+    grid-row: 3;
+    align-content: start;
+    z-index: 3;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    width: min(100%, 360px);
+    text-align: center;
+    transition: opacity 0.2s var(--ease-out);
 }
-.rr-sparks i {
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    margin: -3px;
-    background: var(--yellow);
+.is-flying .rr-text {
     opacity: 0;
-    animation: rr-spark 760ms var(--ease-out) 120ms both;
-}
-.rr-sparks i:nth-child(3n) {
-    background: #fff;
-}
-.rr-head {
-    font-size: 10px;
 }
 .rr-name {
     margin: 0;
-    font-family: "Galmuri14", "Galmuri11", monospace;
-    font-size: var(--gfs, 26px);
+    font-family: "Galmuri14", ui-monospace, monospace;
+    font-size: 28px;
     font-weight: 400;
-    color: var(--yellow);
     line-height: 1.15;
+    color: var(--yellow);
+    text-shadow: 0 3px 0 #000;
+    animation: k-pop-in var(--dur-pop) var(--ease-pop) both;
 }
 .rr-hint {
-    margin: 0;
+    margin: 0 0 10px;
+    font-size: 15px;
     color: var(--muted);
-    font-size: 13px;
+    animation: rr-in 0.3s 0.12s var(--ease-out) both;
 }
-.rr-facts {
-    display: grid;
-    gap: 6px;
+.rr-go {
     width: 100%;
-    margin: 6px 0 0;
-    padding: 10px 12px;
-    border: 3px solid var(--bc-edge);
-    border-radius: 8px;
-    background: var(--bc-ink);
-    list-style: none;
-    text-align: left;
+    animation: rr-in 0.3s 0.22s var(--ease-out) both;
 }
-.rr-facts li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 8px;
-    align-items: start;
-    font-size: 12px;
-    line-height: 1.4;
+@keyframes rr-in {
+    from {
+        transform: translateY(16px);
+        opacity: 0;
+    }
 }
-.rr-facts .hud-icon {
-    width: 14px;
-    height: 14px;
-    margin-top: 1px;
-    color: var(--yellow);
-    stroke-width: 3;
-}
-.rr-tap {
-    margin-top: 8px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--text);
-    animation: rr-blink 1.4s ease-in-out 600ms infinite;
-}
-@media (max-height: 700px) {
-    .rr-art {
-        min-height: 120px;
+@media (max-height: 640px) {
+    .rr-stage {
+        height: 200px;
     }
     .rr-art .dn-packimg {
-        height: 116px;
-        image-rendering: auto;
+        height: 130px;
     }
     .rr-art :is(.dn-art-coin, .dn-art-orn) {
-        width: 96px;
-        height: 96px;
+        width: 100px;
+        height: 100px;
     }
 }
-@keyframes rr-fade {
-    from {
-        opacity: 0;
-    }
-}
-@keyframes rr-pop {
-    from {
-        opacity: 0;
-        transform: scale(0.6);
-    }
-}
-@keyframes rr-glow {
-    from {
-        opacity: 0;
-        transform: scale(0.3);
-    }
-}
-@keyframes rr-spark {
-    0% {
-        opacity: 1;
-        transform: rotate(var(--a)) translateX(10px) scale(1.4);
-    }
-    100% {
-        opacity: 0;
-        transform: rotate(var(--a)) translateX(var(--d)) scale(0.4);
-    }
-}
-@keyframes rr-spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-@keyframes rr-blink {
-    50% {
-        opacity: 0.45;
-    }
-}
-/* Reduzir movimento: sem raios girando, sem faíscas e sem escala; fica só o fade */
-:root[data-reduce-motion="true"] :is(.rr-rays, .rr-tap, .dn-fill) {
+/* Reduzir movimento: a regra geral do motion.css acaba tudo na hora (o TSX já nasce aberto); os raios param */
+:root[data-reduce-motion="true"] :is(.rr-rays, .dn-fill) {
     animation: none;
     transition: none;
-}
-:root[data-reduce-motion="true"] .rr-sparks {
-    display: none;
-}
-:root[data-reduce-motion="true"] .rr-card {
-    animation-name: rr-fade;
-}
-:root[data-reduce-motion="true"] .rr-back.out .rr-card {
-    transform: none;
 }

@@ -24,3 +24,17 @@ export const pushReveals = (items: Reveal[]) => {
     if (items.length) useReveal.setState((s) => ({ queue: [...s.queue, ...items] }));
 };
 export const shiftReveal = () => useReveal.setState((s) => ({ queue: s.queue.slice(1) }));
+
+/** Onde o prêmio fica: pacote e Pick em Meus pacotes (aba Loja), Fichas no contador, título e enfeite no Perfil. */
+export type RevealDest = 'shop' | 'fichas' | 'profile';
+export const revealDest = (item: DesafioItem): RevealDest =>
+    item.kind === 'pack' || item.kind === 'pick' ? 'shop' : item.kind === 'fichas' ? 'fichas' : 'profile';
+
+/**
+ * O que a fila ainda não entregou na tela: o contador de Fichas e o número da Loja mostram o valor de antes até o
+ * prêmio voar até eles (o save já tem tudo; aqui é só o número que pula uma vez, na chegada).
+ */
+export const heldFichas = (queue: readonly Reveal[]) =>
+    queue.reduce((n, r) => n + (r.item.kind === 'fichas' ? r.item.n : 0), 0);
+export const heldPacks = (queue: readonly Reveal[]) =>
+    queue.reduce((n, r) => n + (r.item.kind === 'pack' ? r.item.n : r.item.kind === 'pick' ? 1 : 0), 0);

@@ -21,6 +21,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'A arte das cartas Evento de Natal também tem gorro, nos 151 Pokémon e nos Shiny',
                     'O pacote do Mercado é de tipo Gelo durante o evento',
                     'A carta Evento de Natal aparece com o papel de presente vermelho também na escalação',
+                    'Prêmio novo: o presente cai, treme e abre, e o prêmio voa até a Loja, as Fichas ou o Perfil. O número de lá muda quando ele chega',
                 ],
             },
             {
@@ -3397,6 +3398,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'The art on Christmas Event cards also has a Santa hat, on all 151 Pokémon and on Shinies',
                     'The Market pack is Ice type during the event',
                     'The Christmas Event card shows its red gift wrap in the lineup too',
+                    'New reward: the gift drops, shakes and opens, and the reward flies to the Store, your Coins or your Profile. The number there changes when it lands',
                 ],
             },
             {

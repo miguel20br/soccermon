@@ -8,6 +8,7 @@
 - A arte das cartas Evento de Natal também tem gorro, nos 151 Pokémon e nos Shiny
 - O pacote do Mercado é de tipo Gelo durante o evento
 - A carta Evento de Natal aparece com o papel de presente vermelho também na escalação
+- Prêmio novo: o presente cai, treme e abre, e o prêmio voa até a Loja, as Fichas ou o Perfil. O número de lá muda quando ele chega
 
 ### Cartas e pacotes
 - O Ditto sai do pacote disfarçado de outro Pokémon do mesmo metal, com os olhinhos de ponto do Ditto, e fica disfarçado até você tocar nele
