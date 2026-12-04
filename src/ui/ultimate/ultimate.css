@@ -1556,6 +1556,13 @@
         width: 20px;
         height: 20px;
     }
+    /* "OBJECTIVES"/"OBJETIVOS" inteiro na coluna de 76 px (revisão do UT, A23) */
+    .ut-tab {
+        padding: 0;
+    }
+    .ut-tab-lbl {
+        letter-spacing: 0;
+    }
 }
 /* a aba acesa igual à da barra dos ambientes (Lab, Rota, Estádio…): o botão azul chanfrado e o rótulo branco, no
    lugar do sublinhado amarelo que só o Time Ultimate tinha */
@@ -1680,6 +1687,13 @@
     color: var(--blue);
     text-decoration: underline;
     text-underline-offset: 3px;
+}
+.ut-level .ut-today {
+    color: var(--yellow);
+}
+.ut-gift-soon {
+    color: var(--yellow);
+    font-weight: 700;
 }
 .ut-level-chip .hud-icon {
     width: 16px;
@@ -1884,8 +1898,9 @@
         transition: none;
     }
 }
-/* na folha o painel perde a moldura (.panel .panel, kit.css), mas a faixa do clube fica: o texto não encosta nela */
-.k-sheet .ut-level .ut-rival {
+/* na folha o painel perde a moldura (.panel .panel, kit.css), mas a faixa do clube fica: o texto não encosta nela.
+   Com .bc-stripe a regra ganha do `padding-inline: 0` do kit.css em qualquer ordem de carga (revisão do UT, A19) */
+.k-sheet .ut-level .ut-rival.bc-stripe {
     padding: 10px 12px 10px 20px;
 }
 .ut-pend-coin {

@@ -41,7 +41,7 @@ export const PATCH_NOTES: PatchNotes[] = [
             {
                 title: 'Time Ultimate',
                 lines: [
-                    'Batalhas de Treinador e Draft: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa. No Normal, vitórias 31% ⇒ 43% e derrotas 52% ⇒ 40% nas simulações',
+                    'Batalhas de Treinador: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa. No Normal, vitórias 31% ⇒ 43% e derrotas 52% ⇒ 40% nas simulações',
                     'Difícil: o rival fica um ponto mais forte que antes (média do time dele +4 ⇒ +5 acima da sua). Com as duas mudanças, vitórias 22% ⇒ 35% e derrotas 64% ⇒ 45% nas simulações',
                     'Os desafios de líder de ginásio continuam com o líder reagindo na beira da quadra',
                     'Aviso no canto da partida quando um gol seu avança o objetivo de gols ou a Evolução de quem marcou',
@@ -58,7 +58,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'Nota, química e força do time contam até o número novo depois de uma troca',
                     'No painel de química, tocar numa carta da coleção abre a ficha dela',
                     'No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta abre a ficha, e o Escolher da ficha já fica com a carta',
-                    'Na primeira vez, o botão Abra o 1º pacote abre os pacotes na hora e emenda no Seu primeiro craque; no fim, o time está pronto pra jogar',
+                    'Na primeira vez, o botão Abrir pacotes abre os pacotes na hora e emenda no Seu primeiro craque; no fim, o time está pronto pra jogar',
                     'Quadra do Clube com o mesmo toque da escalação da Copa: toque em dois pra trocar de vaga, até com o banco. Tocar duas vezes no mesmo mostra a química dele',
                     'Capitão, tática, formação e bola parada logo embaixo da quadra do Clube',
                     'A lista de Trocar mostra como fica a química do time com cada carta',
@@ -67,6 +67,12 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'Evolução: cada posição tem a sua meta e ninguém precisa mais ser o craque. Cada passo pede 5 partidas e 20 defesas (goleiro), 5 desarmes ou interceptações (Fixo), 8 gols ou assistências (Ala) ou 8 gols (Pivô). Eram 3 partidas, 2 gols e 1 vez craque pra todo mundo, e Fixo e goleiro quase nunca evoluíam',
                     'Cada passo da Evolução e do Treino custa Fichas: 100 (bronze), 200 (prata) ou 300 (ouro)',
                     'Loja: bronze e prata custam mais quanto maior a nota, como o ouro. Bronze de 400 a 625 e prata de 800 a 1.340 (eram 240 e 640)',
+                    'As Fichas de partida do dia aparecem no nível, na folha do nível e no letreiro da quadra (ex.: 320/400 hoje). Com o limite do dia atingido, o prêmio mostra 0',
+                    'A partir de 20/12, aviso do presente de Natal: abra o Time Ultimate no dia 25/12 para ganhar um Pick de Natal',
+                    'A carta de abertura do passe já vem trancada, então não vai mais para a venda rápida nem para a Faxina de Bronze',
+                    'O texto do passe agora diz que a carta de abertura sobe +1 em tudo (dizia +2)',
+                    'Folha do nível: a faixa amarela não cobre mais o nome do rival, e a campanha embaixo dele diz que é a sua',
+                    'Celular deitado: Objetivos aparece inteiro na barra da esquerda',
                 ],
             },
             {
@@ -3410,7 +3416,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
             {
                 title: 'Team Ultimate',
                 lines: [
-                    'Trainer Battles and Draft: the rival no longer uses the coach (timeout, fly goalkeeper and max move) and plays with the crowd on your side, as in the Cup. On Normal, wins 31% ⇒ 43% and losses 52% ⇒ 40% in simulations',
+                    'Trainer Battles: the rival no longer uses the coach (timeout, fly goalkeeper and max move) and plays with the crowd on your side, as in the Cup. On Normal, wins 31% ⇒ 43% and losses 52% ⇒ 40% in simulations',
                     'Hard: the rival is one point stronger than before (their team average +4 ⇒ +5 above yours). With both changes, wins 22% ⇒ 35% and losses 64% ⇒ 45% in simulations',
                     'Gym Leader challenges still have the leader reacting from the touchline',
                     'A note in the corner of the match when your goal moves the goals objective or the Evolution of the scorer',
@@ -3427,7 +3433,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'Team rating, chemistry and strength count up to the new number after a swap',
                     'In the chemistry panel, tapping a card from your collection opens its sheet',
                     'In Your first star and the other pick 1 of 5 choices, tapping a card opens its sheet, and Choose there keeps the card',
-                    'The first time, the Open your 1st pack button opens the packs right away and goes on to Your first star; at the end, the team is ready to play',
+                    'The first time, the Open packs button opens the packs right away and goes on to Your first star; at the end, the team is ready to play',
                     'The Club court swaps like the Cup lineup: tap two to swap their spots, bench included. Tap the same one twice to see their chemistry',
                     'Captain, tactic, formation and set pieces right under the Club court',
                     'The Swap list shows what the team chemistry becomes with each card',
@@ -3436,6 +3442,12 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'Evolution: each position has its own goal and nobody needs to be the star anymore. Each step asks for 5 matches and 20 saves (goalkeeper), 5 tackles or interceptions (Fixo), 8 goals or assists (Ala) or 8 goals (Pivô). It used to be 3 matches, 2 goals and being the star once for everyone, and Fixo and goalkeepers almost never evolved',
                     'Each Evolution and Training step costs Coins: 100 (bronze), 200 (silver) or 300 (gold)',
                     'Shop: bronze and silver cost more the higher the rating, like gold. Bronze from 400 to 625 and silver from 800 to 1,340 (they were 240 and 640)',
+                    'Match Coins earned today show on the level, on the level sheet and on the court sign (e.g. 320/400 today). Once the daily limit is reached, the prize shows 0',
+                    'From Dec 20, a Christmas gift notice: open Team Ultimate on Dec 25 to get a Christmas Pick',
+                    'The season pass opening card now comes locked, so it no longer goes to quick sell or to the Bronze Cleanup',
+                    'The pass text now says the opening card gets +1 to everything (it said +2)',
+                    'Level sheet: the yellow stripe no longer covers the rival name, and the record under it says it is yours',
+                    'Phone in landscape: Objectives shows in full on the left bar',
                 ],
             },
             {

@@ -27,6 +27,7 @@ import {
 } from './rules';
 import { gymOk, newPass, passFocus, passGain, passTrail, seasonN } from './season';
 import {
+    canSell,
     cupBridge,
     finishMatch,
     homeTeam,
@@ -209,6 +210,9 @@ describe('passe grátis da temporada', () => {
         const card = one.cards.find((c) => c.uid === passCardUid(1));
         expect(card?.speciesId).toBe(PASS_CARD);
         expect(card?.trained ?? 0).toBe(0);
+        // nasce trancada (revisão do UT, A6): não vai pra venda rápida nem pra Faxina
+        expect(one.locked).toContain(card!.uid);
+        expect(canSell(one, card!.uid)).toBe(false);
         expect(one.pass.marks).toBe(1);
         // pagar de novo sem pontos novos não muda nada
         expect(payPass(one)).toEqual(one);

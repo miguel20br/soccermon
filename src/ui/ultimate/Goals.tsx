@@ -24,7 +24,7 @@ import {
     type Objective,
     TRAIN_STEPS,
 } from '../../store/ultimate/rules';
-import { evoClash, pendingUid } from '../../store/ultimate/ultimate';
+import { evoClash, natalGiftSoon, pendingUid } from '../../store/ultimate/ultimate';
 import { FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
 import { MonIcon } from '../components/MonIcon';
@@ -111,6 +111,7 @@ function Objectives({ period }: { period: Objective['period'] }) {
     const pending = useGame((s) => s.ultimate.pending);
     const redeem = useGame((s) => s.ultimateRedeem);
     const ornament = useGame((s) => s.ultimate.legacy.ornaments);
+    const gifts = useGame((s) => s.ultimate.gifts);
     const reward = useReward();
     const [open, setOpen] = useState(startOpen);
     const event = eventAt(now);
@@ -160,6 +161,9 @@ function Objectives({ period }: { period: Objective['period'] }) {
                         <small className={ornament.includes(event.id) ? 'ut-pass-done' : 'muted'}>
                             {ornament.includes(event.id) ? t('ultimate.event.ornament') : t('ultimate.event.hint')}
                         </small>
+                    )}
+                    {period === 'event' && natalGiftSoon({ gifts }, now) && (
+                        <small className="ut-gift-soon">{t('ultimate.event.gift')}</small>
                     )}
                     <ul className="ut-goal-list">
                         {list.map((o) => {

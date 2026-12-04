@@ -9,11 +9,12 @@ import { chemistry, chemTotal } from '../../store/ultimate/chemistry';
 import { utNow } from '../../store/ultimate/clock';
 import { evoReady } from '../../store/ultimate/evolutions';
 import { eventAhead, objectiveById } from '../../store/ultimate/objectives';
-import { FICHAS, FIRST_STEPS, PASS_MARKS, STARTERS } from '../../store/ultimate/rules';
+import { FIRST_STEPS, MATCH_FICHAS_DAY_MAX, PASS_MARKS, STARTERS } from '../../store/ultimate/rules';
 import { lastDayPrizes } from '../../store/ultimate/season';
 import {
     lastPacks,
     momentGoal,
+    natalGiftSoon,
     nextPackIn,
     packsReady,
     stackCount,
@@ -71,7 +72,7 @@ export function Home({
     const { t, tn, d, lang } = useT();
     const now = useNow();
     const name = usePickName();
-    const { u, home, ready, rival, level, paid } = useBattle();
+    const { u, home, ready, rival, level, paid, today, pays } = useBattle();
     const scale = sceneScale(useMq(SMALL), useMq(BIG));
 
     const last = u.last && !u.last.seen ? u.last : null;
@@ -112,7 +113,9 @@ export function Home({
             ? t('ultimate.home.next', {
                   club: clubName(versus.name, lang),
                   level: d.ultimate.play.levels[u.live?.level ?? level],
-                  n: FICHAS[u.live?.level ?? paid(level)].win,
+                  n: pays(u.live?.level ?? paid(level)),
+                  today,
+                  max: MATCH_FICHAS_DAY_MAX,
               })
             : (goalText ?? need)
     ).toUpperCase();
@@ -203,7 +206,8 @@ export function Home({
                         <button type="button" className="btn cb cb-green es-play" onClick={onOpenPacks}>
                             <i className="cb-shine" aria-hidden />
                             <b className="es-play-verb">
-                                {u.cards.length ? t('ultimate.play.toPacks') : d.ultimate.first.steps.pack}
+                                {/* um texto por botão (revisão geral U-23): "Abra o 1º pacote" é o cartão dos Objetivos */}
+                                {t('ultimate.play.toPacks')}
                             </b>
                             <small className="es-play-sub">{need}</small>
                         </button>
@@ -322,9 +326,11 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
                       tab: 'goals' as const,
                       art: <HudIcon kind="sparkle" className="ut-hl-ic" />,
                       title: t('ultimate.event.title', { name: d.ultimate.events[event.id] ?? event.id }),
-                      line: live
-                          ? t('ultimate.event.ends', { time: hms(event.end - now) })
-                          : t('ultimate.hl.eventSoon', { time: hms(event.start - now) }),
+                      line: natalGiftSoon(u, now)
+                          ? t('ultimate.event.gift')
+                          : live
+                            ? t('ultimate.event.ends', { time: hms(event.end - now) })
+                            : t('ultimate.hl.eventSoon', { time: hms(event.start - now) }),
                       cta: t('ultimate.home.goals'),
                   },
               ]

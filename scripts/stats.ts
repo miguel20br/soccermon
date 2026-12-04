@@ -816,6 +816,50 @@ function relatorio(all: Ev[], starts: Map<string, Ev>, todasVisitas: Visita[]) {
         item('Título com / sem Patrocínio', `${tit(com)} (${com.length}) / ${tit(sem)} (${sem.length})`);
     }
 
+    // Time Ultimate (0.10.1, revisão do UT A1): partidas, teto do dia, pacotes, compras e Evolução
+    const utJogos = by('ut_match_end');
+    const utPacotes = by('ut_pack');
+    const utCompras = by('ut_buy');
+    const utEvos = by('ut_evo');
+    if (utJogos.length || utPacotes.length || utCompras.length) {
+        const batalhas = utJogos.filter((e) => !bool(e.props.draft));
+        const soma = (l: Ev[], k: string) => l.reduce((a, e) => a + num(e.props[k]), 0);
+        line();
+        line(MD ? '**Time Ultimate**' : '  Time Ultimate');
+        item(
+            'Batalhas',
+            `${fmt(batalhas.length)} em ${fmt(new Set(utJogos.map((e) => e.session)).size)} sessões · vitória ${pct(batalhas.filter((e) => e.props.outcome === 'win').length, batalhas.length)} · no teto do dia ${pct(batalhas.filter((e) => bool(e.props.capped)).length, batalhas.length)} · Draft ${fmt(utJogos.length - batalhas.length)}`,
+        );
+        item(
+            'Nível',
+            listaCurta(
+                count(batalhas, (e) => (e.props.gym ? 'líder' : str(e.props.level))),
+                batalhas.length,
+            ),
+        );
+        item(
+            'Pacotes abertos',
+            `${fmt(soma(utPacotes, 'n'))} (${fmt(soma(utPacotes, 'repeats'))} repetidas) · ${listaCurta(
+                count(utPacotes, (e) => str(e.props.kind)),
+                utPacotes.length,
+            )}`,
+        );
+        item(
+            'Compras',
+            `${listaCurta(
+                count(utCompras, (e) => str(e.props.what)),
+                utCompras.length,
+            )} · ${fmt(soma(utCompras, 'price'))} Fichas`,
+        );
+        item(
+            'Evolução',
+            listaCurta(
+                count(utEvos, (e) => `${str(e.props.action)}${bool(e.props.end) ? ' (fim)' : ''}`),
+                utEvos.length,
+            ),
+        );
+    }
+
     // 6. Erros
     titulo('6. Erros');
     const erros = by('error');

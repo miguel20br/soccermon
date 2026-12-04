@@ -19,7 +19,7 @@
 - No celular, os emotes ficam abertos embaixo das abas durante a partida (em tela baixa, continuam no botão)
 
 ### Time Ultimate
-- Batalhas de Treinador e Draft: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa. No Normal, vitórias 31% ⇒ 43% e derrotas 52% ⇒ 40% nas simulações
+- Batalhas de Treinador: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa. No Normal, vitórias 31% ⇒ 43% e derrotas 52% ⇒ 40% nas simulações
 - Difícil: o rival fica um ponto mais forte que antes (média do time dele +4 ⇒ +5 acima da sua). Com as duas mudanças, vitórias 22% ⇒ 35% e derrotas 64% ⇒ 45% nas simulações
 - Os desafios de líder de ginásio continuam com o líder reagindo na beira da quadra
 - Aviso no canto da partida quando um gol seu avança o objetivo de gols ou a Evolução de quem marcou
@@ -36,7 +36,7 @@
 - Nota, química e força do time contam até o número novo depois de uma troca
 - No painel de química, tocar numa carta da coleção abre a ficha dela
 - No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta abre a ficha, e o Escolher da ficha já fica com a carta
-- Na primeira vez, o botão Abra o 1º pacote abre os pacotes na hora e emenda no Seu primeiro craque; no fim, o time está pronto pra jogar
+- Na primeira vez, o botão Abrir pacotes abre os pacotes na hora e emenda no Seu primeiro craque; no fim, o time está pronto pra jogar
 - Quadra do Clube com o mesmo toque da escalação da Copa: toque em dois pra trocar de vaga, até com o banco. Tocar duas vezes no mesmo mostra a química dele
 - Capitão, tática, formação e bola parada logo embaixo da quadra do Clube
 - A lista de Trocar mostra como fica a química do time com cada carta
@@ -45,6 +45,12 @@
 - Evolução: cada posição tem a sua meta e ninguém precisa mais ser o craque. Cada passo pede 5 partidas e 20 defesas (goleiro), 5 desarmes ou interceptações (Fixo), 8 gols ou assistências (Ala) ou 8 gols (Pivô). Eram 3 partidas, 2 gols e 1 vez craque pra todo mundo, e Fixo e goleiro quase nunca evoluíam
 - Cada passo da Evolução e do Treino custa Fichas: 100 (bronze), 200 (prata) ou 300 (ouro)
 - Loja: bronze e prata custam mais quanto maior a nota, como o ouro. Bronze de 400 a 625 e prata de 800 a 1.340 (eram 240 e 640)
+- As Fichas de partida do dia aparecem no nível, na folha do nível e no letreiro da quadra (ex.: 320/400 hoje). Com o limite do dia atingido, o prêmio mostra 0
+- A partir de 20/12, aviso do presente de Natal: abra o Time Ultimate no dia 25/12 para ganhar um Pick de Natal
+- A carta de abertura do passe já vem trancada, então não vai mais para a venda rápida nem para a Faxina de Bronze
+- O texto do passe agora diz que a carta de abertura sobe +1 em tudo (dizia +2)
+- Folha do nível: a faixa amarela não cobre mais o nome do rival, e a campanha embaixo dele diz que é a sua
+- Celular deitado: Objetivos aparece inteiro na barra da esquerda
 
 ### Copa
 - Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)

@@ -1200,6 +1200,10 @@ export const cappedFichas = (paidToday: number, fichas: number) =>
         ? fichas
         : Math.max(MATCH_FICHAS_DAY_MAX - paidToday, Math.min(fichas, FICHAS_OVER_CAP));
 
+/** Fichas de partida já pagas hoje (Brasília), pro teto do dia: o apito final e as telas leem a mesma conta. */
+export const fichasToday = (u: Pick<UltimateSave, 'matchFichas'>, now: number) =>
+    u.matchFichas.day === dailyDay(new Date(now)) ? u.matchFichas.n : 0;
+
 /** O desafio do líder `id` pode começar com o seu time titular de agora (a regra dele). */
 export function gymReady(u: UltimateSave, id: string): boolean {
     const gym = GYMS.find((g) => g.id === id);
@@ -1227,7 +1231,7 @@ export function finishMatch(u: UltimateSave, m: UltimateMatch, now: number): Ult
     const gym = u.live.gym;
     // teto do dia (Brasília): passou dele, a partida paga FICHAS_OVER_CAP (com o Pular, era Ficha sem fim)
     const day = dailyDay(new Date(now));
-    const paidToday = u.matchFichas.day === day ? u.matchFichas.n : 0;
+    const paidToday = fichasToday(u, now);
     const fichas = cappedFichas(paidToday, fichasFor(u.live.level, outcome, !!gym));
     const noGold = u.live.home.lineup.every((p) => metalOf(viewInstance(p).overall) !== 'ouro');
     const obj = countObjectives(u.objectives, { outcome, level: u.live.level, goals: m.score[0], noGold }, now);
@@ -1314,6 +1318,12 @@ export function natalGift(u: UltimateSave, now: number): UltimateSave | null {
         picks: [...u.picks, { ...pick, uid: `gift-${NATAL_GIFT}`, from: 'event', ref: NATAL_GIFT }],
     };
 }
+
+/** O aviso do presente (revisão do UT, A7): de 20/12 até o dia 25 (Brasília), enquanto ele não veio. */
+export const natalGiftSoon = (u: Pick<UltimateSave, 'gifts'>, now: number) => {
+    const day = dailyDay(new Date(now));
+    return day >= '2026-12-20' && day <= '2026-12-25' && !u.gifts.includes(NATAL_GIFT);
+};
 
 /** Prêmio pendente (null = não paga nada). */
 function prizeOf(
@@ -1531,7 +1541,9 @@ export function payPass(u: UltimateSave): UltimateSave {
         const uid = passCardUid(u.season);
         if (r.card === 'card' && !out.cards.some((c) => c.uid === uid)) {
             const inst = createInstance(PASS_CARD, new Rng(u.salt, `ut-pass-${u.season}`));
-            out = addCards(out, [{ ...inst, uid, shiny: false }]);
+            // nasce trancada (revisão do UT, A6): sem ela, os marcos de crescer do passe não têm em quem subir
+            const added = addCards(out, [{ ...inst, uid, shiny: false }]);
+            out = { ...added, locked: [...added.locked, uid] };
         }
         if (r.card === 'grow')
             out = {
