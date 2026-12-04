@@ -100,8 +100,10 @@ export const STOPPAGE = { min: 1, max: 3 };
  *     opinião do Claude em 25/11, docs/planos/sinergias-secretas-fase2.md.
  * 35 = goleiro não fica preso no próprio golpe (playtester, 11/11/2026): Metronome, Mirror Move e Mimic no goleiro não
  *     tiram nem copiam golpe que trava quem usa (`locksUser`: carga, Fly/Dig, Explosion, Hyper Beam, Jump Kick, Rest).
+ * 36 = blindagem da revisão geral (04/12/2026): Liga com seed por trecho (`trecho` na função `liga`), receita do Duelo
+ *     e da Liga com o uid da carta (Eevee vira a forma da carta) e o golpe escolhido, e Ditto com Eviolite sem os +30%.
  */
-export const ENGINE_VERSION = 35;
+export const ENGINE_VERSION = 36;
 
 export const FUTSAL_5: MatchConfig = {
     preset: 'futsal5',
