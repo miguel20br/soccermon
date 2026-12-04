@@ -11,15 +11,53 @@ export const PATCH_NOTES: PatchNotes[] = [
     {
         version: '0.10.2',
         date: '2026-12-14',
-        title: 'Animações de dupla',
+        title: 'Animações de dupla e escudo do clube',
         sections: [
             {
                 title: 'Partida',
                 lines: [
-                    'Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!")',
+                    'Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!"), com a câmera chegando perto na batida',
                     'Skylab: no combo dos Irmãos Hitmon e do Casal Nido, quem chuta sobe nas costas do parceiro e chuta do alto',
                     'Uma das sinergias secretas ganhou animação própria no gol de dupla',
                     'Estouro dos Tauros: às vezes, num gol do Tauros, uma manada de Tauros atravessa a quadra',
+                    'A caixa de texto embaixo da quadra ficou maior no celular e no PC, e o golpe que erra diz de quem era ("Mas Rhydon errou!")',
+                    'No intervalo, quem evoluiu no 1º tempo aparece com o nome novo',
+                    'A dica do golpe máximo não abre mais no intervalo',
+                    'Táticas com nome no feminino: Equilibrada e Ofensiva',
+                ],
+            },
+            {
+                title: 'Escudo do clube',
+                lines: [
+                    'O uniforme saiu: o editor do clube ficou com o escudo (formato, símbolo e cor do símbolo)',
+                    'Anel embaixo dos Pokémon, placar e VERSUS na cor do clube',
+                    'Novos símbolos de escudo: Louros (medalha Vitórias bronze) e Medalha (medalha Campeão bronze), no lugar dos padrões de uniforme',
+                ],
+            },
+            {
+                title: 'Copa',
+                lines: [
+                    'Eliminado nos pênaltis ou por 1 ou 2 gols: Revanche vira o botão principal, com Nova copa ao lado',
+                    'Recompensa com 4 opções em grade 2x2 no celular',
+                    'A fita "Do <rival>" fica em cima da carta, sem cobrir o Pokémon',
+                    'Ao ensinar uma MT, o "Pronto!" aparece numa caixa, e o título e o efeito do golpe não se repetem',
+                    'Na troca do contratado, a vaga fica verde quando ele melhora a vaga e vermelha quando piora, com "fora" escrito quando ele joga fora de posição',
+                    'Copa do Dia sem conta: a tela diz por que não entra no ranking e tem o botão de entrar com o Google',
+                ],
+            },
+            {
+                title: 'Rota e Mercado',
+                lines: [
+                    'Mercado no celular em pé: contratações, pacote e item, e patrocínios um embaixo do outro, com rolagem pra baixo',
+                    'Vitória com ₽ em dobro: o resultado mostra o ganho total, com o dobro somado',
+                ],
+            },
+            {
+                title: 'Outros',
+                lines: [
+                    'A neve de Natal passa atrás das cartas e dos botões',
+                    'O tradutor automático do navegador fica desligado no jogo (ele quebrava a tela do draft)',
+                    'Erro raro ao terminar o clipe da partida depois de sair dela',
                 ],
             },
         ],
@@ -3396,15 +3434,52 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
     {
         version: '0.10.2',
         date: '2026-12-14',
-        title: 'Duo animations',
+        title: 'Duo animations and club crest',
         sections: [
             {
                 title: 'Match',
                 lines: [
-                    'Duo celebration: after a secret synergy goal, the passer and the scorer run to each other for a high five ("HIGH FIVE!")',
+                    'Duo celebration: after a secret synergy goal, the passer and the scorer run to each other for a high five ("HIGH FIVE!"), with the camera zooming in on the slap',
                     "Skylab: on the Hitmon Brothers and Nido Couple combos, the shooter jumps off the partner's back and shoots from above",
                     'One of the secret synergies got its own animation on duo goals',
                     'Tauros Stampede: sometimes, when Tauros scores, a herd of Tauros runs across the court',
+                    'The text box under the court is bigger on phones and PC, and a missed move says whose it was ("Rhydon\'s attack missed!")',
+                    'At half-time, a Pokémon that evolved in the 1st half shows its new name',
+                    'The max move tip no longer opens at half-time',
+                ],
+            },
+            {
+                title: 'Club crest',
+                lines: [
+                    'The kit is gone: the club editor now has the crest (shape, symbol and symbol color)',
+                    'Ring under the Pokémon, scoreboard and VERSUS in the club color',
+                    'New crest symbols: Laurels (Wins bronze medal) and Medal (Champion bronze medal), replacing the kit patterns',
+                ],
+            },
+            {
+                title: 'Cup',
+                lines: [
+                    'Knocked out on penalties or by 1 or 2 goals: Rematch becomes the main button, with New cup next to it',
+                    'Rewards with 4 options in a 2x2 grid on phones',
+                    'The "From <rival>" ribbon sits above the card, without covering the Pokémon',
+                    'When teaching a TM, "Poof!" shows in a box, and the move title and effect are no longer repeated',
+                    'When swapping in a signing, the slot turns green if he improves it and red if not, with "off" written when he plays out of position',
+                    "Daily Cup without an account: the screen says why it isn't ranked and has the Sign in with Google button",
+                ],
+            },
+            {
+                title: 'Route and Market',
+                lines: [
+                    'Market on portrait phones: signings, pack and item, and sponsors stacked, scrolling down',
+                    'Win with double ₽: the result shows the full gain, with the double added',
+                ],
+            },
+            {
+                title: 'Other',
+                lines: [
+                    'Christmas snow falls behind cards and buttons',
+                    "The browser's automatic translator is off in the game (it broke the draft screen)",
+                    'Rare error when finishing the match clip after leaving the match',
                 ],
             },
         ],

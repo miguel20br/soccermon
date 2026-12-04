@@ -1,5 +1,39 @@
 # Novidades
 
+## 0.10.2 · Animações de dupla e escudo do clube (2026-12-14)
+
+### Partida
+- Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!"), com a câmera chegando perto na batida
+- Skylab: no combo dos Irmãos Hitmon e do Casal Nido, quem chuta sobe nas costas do parceiro e chuta do alto
+- Uma das sinergias secretas ganhou animação própria no gol de dupla
+- Estouro dos Tauros: às vezes, num gol do Tauros, uma manada de Tauros atravessa a quadra
+- A caixa de texto embaixo da quadra ficou maior no celular e no PC, e o golpe que erra diz de quem era ("Mas Rhydon errou!")
+- No intervalo, quem evoluiu no 1º tempo aparece com o nome novo
+- A dica do golpe máximo não abre mais no intervalo
+- Táticas com nome no feminino: Equilibrada e Ofensiva
+
+### Escudo do clube
+- O uniforme saiu: o editor do clube ficou com o escudo (formato, símbolo e cor do símbolo)
+- Anel embaixo dos Pokémon, placar e VERSUS na cor do clube
+- Novos símbolos de escudo: Louros (medalha Vitórias bronze) e Medalha (medalha Campeão bronze), no lugar dos padrões de uniforme
+
+### Copa
+- Eliminado nos pênaltis ou por 1 ou 2 gols: Revanche vira o botão principal, com Nova copa ao lado
+- Recompensa com 4 opções em grade 2x2 no celular
+- A fita "Do <rival>" fica em cima da carta, sem cobrir o Pokémon
+- Ao ensinar uma MT, o "Pronto!" aparece numa caixa, e o título e o efeito do golpe não se repetem
+- Na troca do contratado, a vaga fica verde quando ele melhora a vaga e vermelha quando piora, com "fora" escrito quando ele joga fora de posição
+- Copa do Dia sem conta: a tela diz por que não entra no ranking e tem o botão de entrar com o Google
+
+### Rota e Mercado
+- Mercado no celular em pé: contratações, pacote e item, e patrocínios um embaixo do outro, com rolagem pra baixo
+- Vitória com ₽ em dobro: o resultado mostra o ganho total, com o dobro somado
+
+### Outros
+- A neve de Natal passa atrás das cartas e dos botões
+- O tradutor automático do navegador fica desligado no jogo (ele quebrava a tela do draft)
+- Erro raro ao terminar o clipe da partida depois de sair dela
+
 ## 0.10.1 · Evento de Natal, Ditto disfarçado e loja no Duelo (2026-12-07)
 
 ### Natal (de 07/12 a 05/01)
