@@ -164,6 +164,8 @@ describe('revisão do Time Ultimate (0.10.1)', () => {
         expect(natalGiftSoon({ gifts: [] }, day('2027-01-05'))).toBe(true);
         expect(natalGiftSoon({ gifts: [] }, day('2027-01-06'))).toBe(false);
         expect(src('./Home.tsx')).toContain("t('ultimate.event.gift')");
+        // no Início, o slide do evento com o aviso vem primeiro (era o último do carrossel)
+        expect(src('./Home.tsx')).toContain("const slides = gift ? [...all.filter((x) => x.id === 'event')");
         expect(src('./Goals.tsx')).toContain("t('ultimate.event.gift')");
     });
 

@@ -277,7 +277,8 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
     const packs = packsReady(u, now) + u.bigPacks + u.evMini + u.evBig;
     const event = eventAhead(now);
     const live = event && now >= event.start;
-    const slides: Slide[] = [
+    const gift = natalGiftSoon(u, now);
+    const all: Slide[] = [
         ...(packs
             ? [
                   {
@@ -326,7 +327,7 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
                       tab: 'goals' as const,
                       art: <HudIcon kind="sparkle" className="ut-hl-ic" />,
                       title: t('ultimate.event.title', { name: d.ultimate.events[event.id] ?? event.id }),
-                      line: natalGiftSoon(u, now)
+                      line: gift
                           ? t('ultimate.event.gift')
                           : live
                             ? t('ultimate.event.ends', { time: hms(event.end - now) })
@@ -336,6 +337,8 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
               ]
             : []),
     ];
+    // o aviso do presente vem no 1º slide (o carrossel não troca sozinho com movimento reduzido)
+    const slides = gift ? [...all.filter((x) => x.id === 'event'), ...all.filter((x) => x.id !== 'event')] : all;
     const box = useRef<HTMLDivElement>(null);
     const [at, setAt] = useState(0);
     const touched = useRef(false);
