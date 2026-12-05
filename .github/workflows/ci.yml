@@ -89,8 +89,58 @@ jobs:
           path: fumaca/
           retention-days: 14
 
+  # Tudo se move (ADR 0011): o teleporte percorre os fluxos contra o build do modo fumaça e derruba a rodada com corte
+  # seco NOVO. O que já se sabe fica em scripts/teleporte-conhecidos.json, que só pode diminuir em relação à main.
+  # Também a auditoria visual (texto cortado, sobreposição, letra < 12 px, toque < 44 px, rolagem pro lado, palavras
+  # demais, marcado apagado). Os 4 tamanhos em paralelo; prints no artefato teleporte-<tamanho>.
+  teleporte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [390x844, 320x568, 844x390, 1440x900]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: A lista de conhecidos só diminui
+        run: |
+          git cat-file -e origin/main:scripts/teleporte-conhecidos.json 2>/dev/null || exit 0
+          git show origin/main:scripts/teleporte-conhecidos.json > main-conhecidos.json
+          node -e "const fs=require('fs');const a=new Set(JSON.parse(fs.readFileSync('main-conhecidos.json')));const add=JSON.parse(fs.readFileSync('scripts/teleporte-conhecidos.json')).filter(k=>!a.has(k));if(add.length){console.log('Entrou na lista de conhecidos (ela só pode diminuir; anime em vez de listar):\n'+add.join('\n'));process.exit(1)}"
+      - run: npm ci
+      - run: npm install --no-save playwright@1.64.1
+      - run: SOCCERMON_SMOKE=1 npm run build:vite
+      - name: Teleporte ${{ matrix.size }}
+        env:
+          PW_CHANNEL: chrome
+        run: |
+          npx vite preview --config vite/config.prod.mjs --port 4173 --strictPort &
+          for i in $(seq 30); do curl -fs http://localhost:4173/ > /dev/null && break; sleep 1; done
+          mkdir -p teleporte
+          # saída num arquivo, não no tee: o Node deixa o stdout não bloqueante e o tee morria com EAGAIN na rajada
+          rc=0
+          node scripts/teleporte.mjs http://localhost:4173 ${{ matrix.size }} --out teleporte --paralelo 3 > teleporte/log.txt 2>&1 || rc=$?
+          grep -E '^\[|NOVO|^ok:' teleporte/log.txt | grep -v 'falhou' | tail -n 80
+          exit $rc
+      - if: always()
+        name: Resumo
+        run: grep -E 'NOVO|^ok:|não apareceram' teleporte/log.txt | head -n 60 >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: teleporte-${{ matrix.size }}
+          path: teleporte/
+          retention-days: 14
+
   tempo:
-    needs: [check, smoke]
+    needs: [check, smoke, teleporte]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -104,5 +154,6 @@ jobs:
             echo "### Rodada: $((s / 60)) min $((s % 60)) s"
             echo "- check: ${{ needs.check.result }} (trilha ${{ needs.check.outputs.trilha }})"
             echo "- fumaça: resumo no job smoke, prints no artefato fumaca-prints"
+            echo "- teleporte: ${{ needs.teleporte.result }} (prints nos artefatos teleporte-*)"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "rodada: ${s}s"

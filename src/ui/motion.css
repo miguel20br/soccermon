@@ -86,6 +86,17 @@
         margin-block: 0;
     }
 }
+/* troca de conteúdo no mesmo lugar (ADR 0011: nunca troca seco): quem troca dá `key` novo ao elemento e a classe
+   `k-swap`; o React monta o novo e ele entra com fade e um passinho. `backwards`: não fica contexto de empilhamento */
+.k-swap {
+    animation: swap-in var(--dur-ui) var(--ease-out) backwards;
+}
+@keyframes swap-in {
+    from {
+        opacity: 0;
+        translate: 0 4px;
+    }
+}
 /* painel que abre dentro da linha (confirmação de remover/bloquear amigo): abre a altura, não empurra de uma vez */
 .fr-confirm {
     overflow: hidden;

@@ -111,7 +111,10 @@ export function HallParade({ entry, trainer, onDone }: { entry: HallEntry; train
                     </div>
                 )}
                 <small className={`hp-skip${i < total ? '' : ' done'}`}>
-                    {i < total ? t('title.hall.skip') : t('common.ui.close')}
+                    {/* Toque pra pular → Fechar: a palavra nova entra com fade (k-swap) */}
+                    <span key={i < total ? 'skip' : 'close'} className="k-swap">
+                        {i < total ? t('title.hall.skip') : t('common.ui.close')}
+                    </span>
                 </small>
             </button>
         </ClockCtx.Provider>
