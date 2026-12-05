@@ -207,6 +207,8 @@
     outline-offset: 3px;
 }
 .emote-muted {
+    /* entra com fade depois que o balão encolheu (Emotes.tsx), não aparece seco */
+    animation: row-in var(--dur-ui) var(--ease-out) backwards;
     position: absolute;
     top: calc(100% + 8px);
     z-index: 20;

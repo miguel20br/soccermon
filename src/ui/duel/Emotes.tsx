@@ -161,8 +161,11 @@ export function EmoteBubbles({
     const mute = () => {
         duel.setMuted(true);
         setTheirs((s) => s && { ...s, leaving: true });
-        window.setTimeout(() => setTheirs(null), LEAVE_MS);
-        showNote();
+        // o aviso vem depois: na mesma hora ele cobria o balão encolhendo
+        window.setTimeout(() => {
+            setTheirs(null);
+            showNote();
+        }, LEAVE_MS);
     };
     return (
         <>
@@ -268,7 +271,7 @@ export function RivalEmotes({
                         setMuted(true);
                         // encolhe pro rosto e sai (o efeito de cima tira depois do emote-out)
                         setShown((s) => s && { ...s, leaving: true });
-                        showNote();
+                        window.setTimeout(showNote, LEAVE_MS);
                     }}
                 />
             )}
