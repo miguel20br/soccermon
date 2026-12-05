@@ -1161,7 +1161,9 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                 <div className="bc-thumb">
                     {!ended ? (
                         <>
-                            <fieldset className="bc-seg speed-seg" aria-label={t('match.coach.speed')}>
+                            {/* no apito a fileira inteira sai junta (velocidade, golpe máximo, pular): cada uma com a
+                                sua cópia apagando no lugar (exit-motion.ts); sozinha, a do pular caía no lugar errado */}
+                            <fieldset className="bc-seg speed-seg" aria-label={t('match.coach.speed')} data-exit>
                                 {/* "Lances" (a velocidade) só aparece se for a escolhida nas Configurações: o nome é o da aba */}
                                 {SPEEDS.filter((s) => s.value !== 'highlights' || settings.speed === 'highlights').map(
                                     (s) => (

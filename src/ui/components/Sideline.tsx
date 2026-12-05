@@ -468,7 +468,7 @@ export function MaxThumb({ view, canAct, onMax }: { view: AgencyView; canAct: bo
     const face = maxFace(view, a);
     return (
         // a cor do N3 no invólucro: o botão e o anel (irmão dele) herdam
-        <span className="bc-maxwrap" style={look.style}>
+        <span className="bc-maxwrap" style={look.style} data-exit>
             <button
                 type="button"
                 className={`bc-maxthumb${lit ? ' ready' : ''}${live ? ' live' : ''} mm-host`}
