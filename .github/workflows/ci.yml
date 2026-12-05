@@ -92,14 +92,27 @@ jobs:
   # Tudo se move (ADR 0011): o teleporte percorre os fluxos contra o build do modo fumaça e derruba a rodada com corte
   # seco NOVO. O que já se sabe fica em scripts/teleporte-conhecidos.json, que só pode diminuir em relação à main.
   # Também a auditoria visual (texto cortado, sobreposição, letra < 12 px, toque < 44 px, rolagem pro lado, palavras
-  # demais, marcado apagado). Os 4 tamanhos em paralelo; prints no artefato teleporte-<tamanho>.
+  # demais, marcado apagado). Os 4 tamanhos x 3 grupos de fluxo em paralelo (a copa e o Time Ultimate, os mais longos,
+  # num job cada; o resto junto): era um job por tamanho, ~12 min; assim cada um fica perto de 4 min. Prints no artefato
+  # teleporte-<tamanho>-<grupo>.
   teleporte:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         size: [390x844, 320x568, 844x390, 1440x900]
+        grupo: [copa, ut, resto]
+        include:
+          - grupo: copa
+            fluxos: copa
+            paralelo: 1
+          - grupo: ut
+            fluxos: ut
+            paralelo: 1
+          - grupo: resto
+            fluxos: partida,rota,menus,mercado,dia,duelo
+            paralelo: 3
     steps:
       - uses: actions/checkout@v4
         with:
@@ -117,7 +130,7 @@ jobs:
       - run: npm ci
       - run: npm install --no-save playwright@1.64.1
       - run: SOCCERMON_SMOKE=1 npm run build:vite
-      - name: Teleporte ${{ matrix.size }}
+      - name: Teleporte ${{ matrix.size }} (${{ matrix.grupo }})
         env:
           PW_CHANNEL: chrome
         run: |
@@ -126,7 +139,7 @@ jobs:
           mkdir -p teleporte
           # saída num arquivo, não no tee: o Node deixa o stdout não bloqueante e o tee morria com EAGAIN na rajada
           rc=0
-          node scripts/teleporte.mjs http://localhost:4173 ${{ matrix.size }} --out teleporte --paralelo 3 > teleporte/log.txt 2>&1 || rc=$?
+          node scripts/teleporte.mjs http://localhost:4173 ${{ matrix.size }} --fluxos ${{ matrix.fluxos }} --out teleporte --paralelo ${{ matrix.paralelo }} > teleporte/log.txt 2>&1 || rc=$?
           grep -E '^\[|NOVO|^ok:' teleporte/log.txt | grep -v 'falhou' | tail -n 80
           exit $rc
       - if: always()
@@ -135,7 +148,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: teleporte-${{ matrix.size }}
+          name: teleporte-${{ matrix.size }}-${{ matrix.grupo }}
           path: teleporte/
           retention-days: 14
 
