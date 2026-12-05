@@ -381,8 +381,15 @@ export function Draft() {
                         · {formationText(run.formation, lang).name}
                     </span>
                     <div className="draft-title">
-                        <h1>{title}</h1>
-                        {hint && <p className="muted">{hint}</p>}
+                        {/* capitão → vaga → opções: o título novo entra com fade no lugar do velho (k-swap) */}
+                        <h1 key={title} className="k-swap">
+                            {title}
+                        </h1>
+                        {hint && (
+                            <p key={hint} className="muted k-swap">
+                                {hint}
+                            </p>
+                        )}
                     </div>
                     <div className="steps" role="img" aria-label={t('team.draft.progress')}>
                         {Array.from({ length: DRAFT_PICKS }, (_, i) => (

@@ -242,9 +242,9 @@ async function runFlow(fluxo, fn) {
         screen: () => page.evaluate(() => document.querySelector('.app')?.dataset.screen ?? '?').catch(() => '?'),
         vis: (sel) =>
             page
-                .locator(sel)
-                .first()
-                .isVisible()
+                .locator(`${sel} >> visible=true`)
+                .count()
+                .then((k) => k > 0)
                 .catch(() => false),
         /** Um passo: roda, espera assentar e junta os achados com o nome do passo. Falha no passo não para o fluxo. */
         async step(passo, fn2, settle = 500) {
@@ -261,8 +261,15 @@ async function runFlow(fluxo, fn) {
             const loc =
                 what instanceof RegExp
                     ? page.locator('button:visible, [role=button]:visible', { hasText: what }).first()
-                    : page.locator(what).first();
-            await loc.click({ timeout });
+                    : page.locator(`${what} >> visible=true`).first();
+            await F.press(loc, timeout);
+        },
+        /** Clique; o botão com enfeite em laço nunca fica "estável" pro Playwright: depois de 2 s, à força. */
+        async press(loc, timeout = 4000) {
+            await loc.click({ timeout: Math.min(timeout, 2000) }).catch(async (e) => {
+                if (timeout <= 2000) throw e;
+                await loc.click({ timeout: timeout - 2000, force: true });
+            });
         },
         /** Toca em cada elemento visível dos seletores (abas, "?", linhas que abrem Sheet) e fecha com Esc. */
         async poke(sels, max = 12) {
@@ -305,6 +312,8 @@ async function runFlow(fluxo, fn) {
                     if (onScreen[s]) await onScreen[s](F);
                 }
                 const stuck = same >= 8 && same % 2 === 0 ? (ESCAPE[s] ?? []) : [];
+                // em círculo: uma folha aberta pode estar segurando a tela
+                if (stuck.length) await page.keyboard.press('Escape');
                 const sels = [
                     ...stuck,
                     ...(PILOT[s] ?? []),
@@ -314,13 +323,15 @@ async function runFlow(fluxo, fn) {
                 let did = false;
                 for (const sel of sels) {
                     const loc =
-                        sel instanceof RegExp ? page.locator('button:visible', { hasText: sel }) : page.locator(sel);
+                        sel instanceof RegExp
+                            ? page.locator('button:visible', { hasText: sel })
+                            : page.locator(`${sel} >> visible=true`);
                     const el = loc.first();
                     if (!(await el.isVisible().catch(() => false))) continue;
                     if (await el.isDisabled().catch(() => true)) continue;
                     if (await el.evaluate(behind).catch(() => true)) continue;
                     if (NEVER.test((await el.innerText().catch(() => '')) ?? '')) continue;
-                    await F.step(`${s}: ${String(sel)}`, () => el.click({ timeout: 3000 }), 700);
+                    await F.step(`${s}: ${String(sel)}`, () => F.press(el), 700);
                     did = true;
                     break;
                 }
@@ -353,8 +364,8 @@ const PILOT = {
     home: ['.mm-play:not(.off)', '.es-play'],
     draft: ['.cpack-btn', '.fut-action:visible', '.slot.target', '.fc-choose', '.btn.primary.wide'],
     lineup: ['.btn.primary.wide'],
-    match: ['button.vs-start:not([disabled])', '.ht-panel .btn.primary', /^Ver resultado/, /Bater|Cobrar|Chutar/],
-    'ultimate-match': ['button.vs-start:not([disabled])', '.ht-panel .btn.primary', /^Ver resultado|^Continuar/],
+    match: ['button.vs-start:not([disabled])', /2º tempo/, /^Ver resultado/, /Bater|Cobrar|Chutar/],
+    'ultimate-match': ['button.vs-start:not([disabled])', /2º tempo/, /^Ver resultado|^Continuar/],
     result: [
         /Escolher recompensa/,
         /^Continuar|^Próxim|^Avançar|^Seguir/,
@@ -365,8 +376,8 @@ const PILOT = {
     reward: ['.k-sheet .slot.target', '.slot.target', '.fut-action:not(:has-text("Escolhido"))', '.reward-skip'],
     shop: ['.shop-pack-skip', '.btn.confirm:not(.shop-buy)'],
     map: ['.btn.confirm.wide', '.btn.primary.wide', '.cm-node.open'],
-    event: ['.ev-opt'],
-    treino: ['.tr-mon:not(.still)', '.btn.confirm', '.btn.primary'],
+    event: ['.k-sheet .target-btn', '.ev-opt'],
+    treino: ['.tr-mon.bench', '.btn.confirm', '.btn.primary'],
     group: ['.btn.primary', '.btn.confirm'],
     // Time Ultimate: rasgar o pacote, virar o Pick, guardar, abrir todos, o próximo
     ultimate: [
@@ -396,8 +407,9 @@ async function partida(F, { pular = false, ms = 150000 } = {}) {
     await F.step(
         'versus',
         async () => {
-            await page.locator('button.vs-start:not([disabled])').waitFor({ timeout: 40000 });
-            await page.locator('button.vs-start:not([disabled])').click();
+            // o VERSUS (a copa) ou a quadra direto (os ?demo= de partida começam rolando)
+            await page.locator('button.vs-start:not([disabled]), .bc-skip').first().waitFor({ timeout: 40000 });
+            if (await F.vis('button.vs-start:not([disabled])')) await F.click('button.vs-start:not([disabled])');
         },
         2500,
     );
@@ -405,7 +417,7 @@ async function partida(F, { pular = false, ms = 150000 } = {}) {
     let timeout = false;
     const t0 = Date.now();
     while (Date.now() - t0 < ms) {
-        if (await F.vis('.ht-panel')) await F.step('intervalo', () => F.click(/2º tempo/), 900);
+        if (await F.vis('button:has-text("2º tempo")')) await F.step('intervalo', () => F.click(/2º tempo/), 900);
         if (
             !timeout &&
             (await page
@@ -418,7 +430,7 @@ async function partida(F, { pular = false, ms = 150000 } = {}) {
             await F.step('pedido de tempo', () => page.locator('.sl-btn:not([disabled])').first().click(), 1500);
         }
         const max = page.locator('.bc-maxthumb.ready, .sl-max.ready').first();
-        if (await max.isVisible().catch(() => false)) await F.step('golpe máximo', () => max.click(), 2500);
+        if (await max.isVisible().catch(() => false)) await F.step('golpe máximo', () => F.press(max), 2500);
         if (await F.vis('button:has-text("Ver resultado")')) break;
         if (pular && Date.now() - t0 > 8000 && (await F.vis('.bc-skip:not([disabled])')))
             await F.step('pular pro fim', () => F.click('.bc-skip:not([disabled])'), 500);
@@ -474,8 +486,11 @@ const FLUXOS = {
     async partida(F) {
         for (const demo of ['maximo', 'evolucao', 'fim&res=derrota', 'acrescimos', 'penaltis', 'campeao']) {
             await F.go(`/?demo=${demo}`, { wait: 2500 });
-            await F.step(`${demo}: Jogar`, () => F.click('.btn.primary.wide', 15000), 1500);
-            await partida(F, { pular: true, ms: 60000 });
+            // o campeão já abre no título (a copa inteira joga sozinha)
+            if (demo !== 'campeao') {
+                await F.step(`${demo}: Jogar`, () => F.click('.btn.primary.wide', 15000), 1500);
+                await partida(F, { pular: true, ms: 60000 });
+            }
             await F.pilot({
                 until: (s) => s !== 'result' && s !== 'match',
                 ms: 25000,
@@ -533,10 +548,13 @@ const FLUXOS = {
         await F.go('/?lab=ultimate', { wait: 3000 });
         await F.step('menu de modos: Time Ultimate', () => F.click('.mm-s-ultimate'), 900);
         await F.step('JOGAR', () => F.click('.mm-play:not(.off)'), 2500);
-        await F.pilot({
-            until: () => F.vis('.ut-tab'),
-            ms: 60000,
-        });
+        await F.pilot({ until: () => F.vis('.ut-tab'), ms: 60000 });
+        // a Loja: abrir os pacotes que o 1º acesso deu (rasgar, Pick, guardar) e voltar
+        await F.step('Abrir pacotes', () => F.click(/Abrir pacotes/), 2500);
+        await F.pilot({ until: () => F.vis('.ut-tab'), ms: 60000 });
+        await F.step('Ver desafios', () => F.click(/Ver desafios/), 1200);
+        await F.poke(['.k-sheetrow', '.k-info', '[role=tab]'], 4);
+        await F.step('voltar', () => F.page.keyboard.press('Escape'), 800);
         await F.poke(
             ['.ut-tab', '.bc-seg button', '.ut-grp-head', '.slot', '.ut-captain-box .k-sheetrow', '.k-info'],
             6,
