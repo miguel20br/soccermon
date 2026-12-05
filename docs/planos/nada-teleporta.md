@@ -134,16 +134,22 @@ regra 4 da ADR 0011: trocar por uma regra que mantém só `opacity` com 120 ms e
 
 ## Auditoria visual (05/12/2026): o que mais acusa
 
-Primeira rodada nos 4 tamanhos (todas já na lista de conhecidos; cada conserto tira linhas dela):
+Rodada de semente fixa nos 4 tamanhos (tudo já na lista de conhecidos; cada conserto tira linhas dela). Cortes secos
+da mesma rodada por fluxo: copa 34, Time Ultimate 39, partida 23, Mercado 7, Rota 5, menus 1, Duelo 1, Copa do Dia 0.
 
 | Tipo | Achados | Exemplos |
 |---|---|---|
-| letra pequena (< 12 px) | ~490 | rótulo da vaga ("Goleiro" 9–11 px), nome e nota da vaga (11 px), legendas do placar |
-| sobreposição | ~225 | a nota projetada (`.proj-badge`, o "61") encostada no rótulo GOLEIRO (`.pos-badge`) no Elenco do UT; selo AO VIVO sobre a fatia do menu de modos |
-| alvo de toque (< 44 px) | ~170 | segmentos do Clube (118x38), ícones da barra de cima |
-| texto cortado | ~135 | "Charmand…"/"Kangaskh…" nas vagas e na faixa do Elenco (`.slot-name`), "Charmander" na Coleção em 320, "Carregando a quadra…" |
+| letra pequena (< 12 px) | ~485 | rótulo da vaga ("Goleiro" 9–11 px), nome e nota da vaga (11 px), descrição da tática |
+| sobreposição | ~215 | a nota projetada (`.proj-badge`, o "61") encostada no rótulo da posição (`.pos-badge`, GOLEIRO) no Elenco do UT, no Mercado e na recompensa |
+| alvo de toque (< 44 px) | ~165 | segmentos do Clube (118x38), ícones da barra de cima |
+| texto cortado | ~105 | "Kangaskh…"/"Charmand…" nas vagas e na faixa do Elenco (`.slot-name`), "Charmeleon" no Mercado, "Charmander" na Coleção em 320 |
 | palavras demais (> 12) | ~50 telas | Resultado, recompensa, Mercado, Início do UT |
-| marcado coberto/apagado | ~10 | aba Loja marcada atrás do pacote (momento em tela cheia já não conta) |
+| marcado coberto | 9 | aba Destaques do Resultado sob o botão Escolher recompensa; aba do Estádio sob o selo |
+| folha cobrindo a quadra | 1 | na escalação (844 e 1440) a folha cobre 94% da quadra |
+
+Ainda não pega: a vaga marcada que some porque a quadra inteira apaga (o "marcado apagado" só olha opacidade e
+filtro nos pais; a quadra do Clube escurece por outro caminho). Próximo passo: comparar o brilho do marcado com o dos
+vizinhos no print.
 
 Prioridade sugerida: texto cortado e sobreposição primeiro (são bug, o jogador vê), depois toque < 44 px no celular,
 depois letra < 12 px (decisão de marca: a Galmuri em 10–11 px é escolha antiga, ver `docs/marca/`), por último

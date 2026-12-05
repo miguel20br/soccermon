@@ -401,7 +401,9 @@ function audit(mobile) {
         // coberto por um momento em tela cheia (pacote, walkout) é de propósito; por um pedaço da tela, não
         const cover = top?.closest('[role=dialog], [aria-modal="true"], .k-moment')?.getBoundingClientRect();
         const full = cover && cover.width * cover.height > vw * vh * 0.8;
-        if (top && !el.contains(top) && !top.contains(el) && !full) push('marcado coberto', el, `por ${name(top)}`);
+        // (o que cobre passando, como o selo que bate e some, também não)
+        if (top && !el.contains(top) && !top.contains(el) && !full && still(top))
+            push('marcado coberto', el, `por ${name(top)}`);
     }
 }
 
