@@ -22,7 +22,8 @@
     border-radius: 4px;
     background: #f4f1e6;
     color: var(--bc-ink);
-    font-size: 20px;
+    --gs: 20px;
+    font-size: var(--gfs, 20px);
     text-align: center;
 }
 .mr-score i {
@@ -36,6 +37,10 @@
     }
 }
 .mr-reveal {
+    /* o zoom do palco (tela baixa encolhe: --mr-z) entra no --gz, que acerta o tamanho da Galmuri14 */
+    --mr-z: 1;
+    zoom: var(--mr-z);
+    --gz: calc(var(--ui-zoom, 1) * var(--k-z, 1) * var(--mr-z));
     position: relative;
     width: 360px;
     height: 560px;
@@ -52,7 +57,8 @@
 .mr-title {
     margin: 0;
     font-family: "Galmuri14", ui-monospace, monospace;
-    font-size: 30px;
+    --gs: 30px;
+    font-size: var(--gfs, 30px);
     font-weight: 400;
     color: #fff;
     text-shadow: 0 3px 0 #000;
@@ -79,6 +85,7 @@
     display: grid;
     place-items: center;
     zoom: 1.3;
+    --gz: calc(var(--ui-zoom, 1) * var(--k-z, 1) * var(--mr-z, 1) * 1.3);
 }
 .mr-card {
     position: relative;
@@ -302,7 +309,8 @@
     margin: 0;
 }
 .mr-count .cb-num {
-    font-size: 46px;
+    --gs: 46px;
+    font-size: var(--gfs, 46px);
     color: var(--yellow);
     text-shadow: 0 3px 0 #000;
 }
@@ -334,17 +342,17 @@
    desce o zoom do PC) */
 @media (max-height: 700px) {
     .mr-reveal {
-        zoom: 0.84;
+        --mr-z: 0.84;
     }
 }
 @media (max-height: 580px) {
     .mr-reveal {
-        zoom: 0.76;
+        --mr-z: 0.76;
     }
 }
 @media (max-height: 480px) {
     .mr-reveal {
-        zoom: 0.5;
+        --mr-z: 0.5;
     }
     .mr-score {
         margin-bottom: 0;
