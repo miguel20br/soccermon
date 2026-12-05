@@ -123,12 +123,15 @@ jobs:
         run: |
           npx vite preview --config vite/config.prod.mjs --port 4173 --strictPort &
           for i in $(seq 30); do curl -fs http://localhost:4173/ > /dev/null && break; sleep 1; done
-          set -o pipefail
           mkdir -p teleporte
-          node scripts/teleporte.mjs http://localhost:4173 ${{ matrix.size }} --out teleporte --paralelo 3 | tee teleporte/log.txt
+          # saída num arquivo, não no tee: o Node deixa o stdout não bloqueante e o tee morria com EAGAIN na rajada
+          rc=0
+          node scripts/teleporte.mjs http://localhost:4173 ${{ matrix.size }} --out teleporte --paralelo 3 > teleporte/log.txt 2>&1 || rc=$?
+          grep -E '^\[|NOVO|^ok:' teleporte/log.txt | grep -v 'falhou' | tail -n 80
+          exit $rc
       - if: always()
         name: Resumo
-        run: tail -n 40 teleporte/log.txt >> "$GITHUB_STEP_SUMMARY" || true
+        run: grep -E 'NOVO|^ok:|não apareceram' teleporte/log.txt | head -n 60 >> "$GITHUB_STEP_SUMMARY" || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
