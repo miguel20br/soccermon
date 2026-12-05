@@ -73,7 +73,10 @@ describe('onda 1: os 15 que todo jogador vê', () => {
         ['src/ui/screens/Reward.tsx', /className=\{`row reward-pass-actions\$\{passing \? ' is-on' : ''\}`\}/],
         ['src/ui/motion.css', /\.reward-pass-actions:not\(\.is-on\) \{\s*visibility: hidden/],
         // 11. emote silenciado encolhe pro rosto antes de sair
-        ['src/ui/duel/Emotes.tsx', /setShown\(\(s\) => s && \{ \.\.\.s, leaving: true \}\);\s*window\.setTimeout\(showNote, LEAVE_MS\)/],
+        [
+            'src/ui/duel/Emotes.tsx',
+            /setShown\(\(s\) => s && \{ \.\.\.s, leaving: true \}\);\s*window\.setTimeout\(showNote, LEAVE_MS\)/,
+        ],
         ['src/ui/duel/Emotes.tsx', /setTheirs\(\(s\) => s && \{ \.\.\.s, leaving: true \}\)/],
         // 12. aviso de cansaço: entra e troca de nome com k-swap
         ['src/ui/components/MatchHud.tsx', /<span key=\{tired\.name\} className="bc-warn k-swap">/],
