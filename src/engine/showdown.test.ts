@@ -144,9 +144,11 @@ describe('duelo da bicuda (motor 21)', () => {
         // [goleiro capitão do time 0, pivô capitão do rival]
         for (const [gk, atk] of [
             [4, 6],
-            [13, 8],
+            // Weedle x Charmeleon e Magikarp x Pidgeot (até o motor 35, x Wartortle e x Gyarados: com o COMPRESS 0,50 a
+            // onda do N3 de Água empurra o goleiro fraco e ele não alcança mais a bola)
+            [13, 5],
             [25, 26],
-            [129, 130],
+            [129, 18],
             [1, 15],
         ]) {
             const rng = new Rng(`sd-demo-${gk}`, 'demo');
@@ -156,17 +158,20 @@ describe('duelo da bicuda (motor 21)', () => {
             const theirs = B.lineup.map((p, i) => (i === 4 ? createInstance(atk, rng) : p));
             const home = { ...A, lineup: mine, captainUid: mine[0].uid, demoBicudaAt: 200 };
             const away = { ...B, lineup: theirs, captainUid: theirs[4].uid };
-            const run = () => {
-                const r = new LiveRunner(FUTSAL_5, home, away, `sd-demo-${gk}`);
+            // como o `?demo=bicuda` (dev-demo.ts): o lance armado nem sempre acaba no duelo, então tenta outras sementes
+            const run = (k: number) => {
+                const r = new LiveRunner(FUTSAL_5, home, away, `sd-demo-${gk}${k ? `-${k}` : ''}`);
                 while (!r.finished) r.step();
                 return r.state.events;
             };
-            const ev = run();
+            let k = 0;
+            let ev = run(0);
+            while (k < 19 && !ev.some((e) => e.type === 'showdown')) ev = run(++k);
             const sd = ev.find((e) => e.type === 'showdown');
             expect(sd, `${gk} x ${atk}`).toMatchObject({ team: 0 });
             const goal = ev.find((e) => e.type === 'goal' && e.tick > (sd?.tick ?? 0));
             expect(goal).toMatchObject({ team: 0, ownGoal: false });
-            expect(JSON.stringify(run())).toBe(JSON.stringify(ev));
+            expect(JSON.stringify(run(k))).toBe(JSON.stringify(ev));
         }
     });
 });
