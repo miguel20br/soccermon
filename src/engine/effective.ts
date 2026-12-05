@@ -24,11 +24,11 @@ export const TACTIC_MODS: Record<Tactic, { attrs: Partial<Record<AttrKey, number
 
 /**
  * Em campo, a diferença de atributos pesa um pouco menos do que na carta (o time mais forte vencia 75% das
- * vezes; a meta é 60–65% pra ter zebra). A carta continua mostrando o número cheio. 0,42 ⇒ 0,45 (05/12): com 0,42 a
- * diferença de até 9 de nota era quase moeda e o time 80+ caía na 1ª da Copa do Dia 15% das vezes. Ficou 0,45:
+ * vezes; a meta é 60–65% pra ter zebra). A carta continua mostrando o número cheio. 0,42 ⇒ 0,46 (05/12): com 0,42 a
+ * diferença de até 9 de nota era quase moeda e o time 80+ caía na 1ª da Copa do Dia 15% das vezes. Ficou 0,46:
  * com 0,50 o favorito (3+ de nota a mais) ia a 69% e as viradas do fim caíam pela metade.
  */
-const COMPRESS = 0.45;
+const COMPRESS = 0.46;
 const COMPRESS_MID = 60;
 /** A mesma compressão para um número de 0 a 99 que não é atributo (o tamanho na disputa no alto). */
 export const compressed = (v: number) => COMPRESS_MID + (v - COMPRESS_MID) * COMPRESS;
