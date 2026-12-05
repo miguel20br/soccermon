@@ -697,6 +697,42 @@
 }
 
 /* ---------- animações (todas de uma vez só) ---------- */
+/* saída (data-exit, src/ui/exit-motion.ts): o botão afunda, o VS apaga e as duas metades abrem pros lados como
+   cortina, revelando a quadra que já está atrás (a cópia não tem o fundo escuro) */
+.vs-overlay.vsp.is-leaving.is-leaving {
+    background: transparent;
+    animation: vsp-out 340ms linear both;
+}
+.vsp.is-leaving .vsp-side {
+    animation: vsp-side-out 320ms cubic-bezier(0.55, 0, 0.75, 0.2) both;
+}
+.vsp.is-leaving :is(.vsp-vs, .vs-stage, .vsp-beam, .vsp-burst, .vs-progress, .natal-capa) {
+    animation: leave-fade 140ms ease-out both;
+}
+.vsp.is-leaving .vs-start {
+    animation: vsp-btn-out 140ms ease-in both;
+}
+@keyframes vsp-out {
+    0%,
+    80% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+@keyframes vsp-side-out {
+    to {
+        translate: var(--fx) var(--fy);
+    }
+}
+@keyframes vsp-btn-out {
+    to {
+        opacity: 0;
+        scale: 0.9;
+        translate: 0 8px;
+    }
+}
 @keyframes vsp-side-in {
     from {
         translate: var(--fx) var(--fy);

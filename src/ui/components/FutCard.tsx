@@ -229,7 +229,8 @@ export function FutCard({
                 </button>
             )}
             {fullButton && !inModal && canPick && (
-                <button type="button" className="fut-full fut-pick" onClick={openPick}>
+                // ao começar a partida o botão afunda e some (exit-motion.ts), junto do corte de TV
+                <button type="button" className="fut-full fut-pick" onClick={openPick} data-exit="shrink">
                     <span>
                         <b>{t('team.card.pick')}</b>
                     </span>

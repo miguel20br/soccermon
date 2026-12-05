@@ -541,6 +541,14 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    /* desce do topo ao entrar na copa (ADR 0011), não aparece seca */
+    animation: cupbar-in 250ms var(--ease-out) both;
+}
+@keyframes cupbar-in {
+    from {
+        opacity: 0;
+        translate: 0 -12px;
+    }
 }
 /* no mapa da Rota a tela rola até a casa de agora: a barra (voltar, ₽) fica presa em cima */
 .app:has(.cm-route) > .topbar {

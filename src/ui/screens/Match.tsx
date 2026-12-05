@@ -1186,6 +1186,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                 <button
                                     type="button"
                                     className="bc-skip"
+                                    // no apito some encolhendo (exit-motion.ts), não seco
+                                    data-exit="shrink"
                                     disabled={pending || !sceneReady}
                                     aria-label={t('match.skip')}
                                     title={t('match.skip')}

@@ -291,6 +291,15 @@ function levelLook(view: AgencyView): { 'data-lv': number; style?: CSSProperties
 /** Gomos da barra (o rótulo do botão mostra o nível). */
 const maxLevelLabel = (lv: number, tpl: string) => tpl.replace('{n}', String(lv));
 
+/** A linha de baixo do botão: o texto novo entra com fade no lugar do velho (k-swap, ADR 0011), nunca troca seco. */
+function SwapSmall({ children }: { children: string }) {
+    return (
+        <small key={children} className="k-swap">
+            {children}
+        </small>
+    );
+}
+
 /** Nome, ícone e dica do botão: o golpe máximo, ou a bicuda com o capitão no gol. */
 function maxFace(view: AgencyView, a: ReturnType<typeof useT>['d']['match']['agency']) {
     return view.bicuda
@@ -313,13 +322,13 @@ function FlyGkButton({ view, canAct, onFlyGk }: { view: AgencyView; canAct: bool
             <HudIcon kind="flyGk" />
             <span>
                 <b>{a.flyGk}</b>
-                <small>
+                <SwapSmall>
                     {view.flyPending !== null
                         ? `${view.flyPending ? a.flyGkOn : a.flyGkOff}…`
                         : view.flyOn
                           ? a.flyGkOn
                           : a.flyGkOff}
-                </small>
+                </SwapSmall>
             </span>
         </button>
     );
@@ -375,6 +384,8 @@ export function SidelineControls({
                     <button
                         type="button"
                         className="sl-btn"
+                        // usado: sai encolhendo e o golpe máximo desliza pro lugar (exit-motion.ts)
+                        data-exit="shrink"
                         title={a.timeoutHint}
                         disabled={!canAct || view.timeoutUsed || view.timeoutPending}
                         onClick={onTimeout}
@@ -382,13 +393,13 @@ export function SidelineControls({
                         <HudIcon kind="timeout" />
                         <span>
                             <b>{a.timeout}</b>
-                            <small>
+                            <SwapSmall>
                                 {view.timeoutPending
                                     ? a.timeoutPending
                                     : view.timeoutUsed
                                       ? a.timeoutUsed
                                       : a.timeoutPerHalf}
-                            </small>
+                            </SwapSmall>
                         </span>
                     </button>
                 )}
@@ -408,13 +419,13 @@ export function SidelineControls({
                     <HudIcon kind={face.icon} />
                     <span>
                         <b>{face.name}</b>
-                        <small>
+                        <SwapSmall>
                             {view.maxPending
                                 ? a.maxCalling
                                 : lit
                                   ? a.maxReady
                                   : maxLevelLabel(view.max.level, a.maxLevel)}
-                        </small>
+                        </SwapSmall>
                     </span>
                     <FxBadge view={view} />
                     <MaxMeter max={view.max} type={view.capType} size="btn" />

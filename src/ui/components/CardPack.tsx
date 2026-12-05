@@ -231,6 +231,8 @@ export function CardPack({
                 <button
                     type="button"
                     className="cpack-btn"
+                    // pulou no meio do rasgo: o pacote estoura e apaga por cima das cartas (styles.css, exit-motion.ts)
+                    data-exit
                     onClick={tap}
                     onFocus={() => {
                         btnFocused.current = true;

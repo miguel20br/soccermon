@@ -189,6 +189,29 @@
     opacity: 0;
 }
 /* encostou: acende na cor do nível e se desfaz */
+/* nascem do botão (ADR 0011): o anel cresce de 0,6 e o alvo pulsa uma vez. `scale` soma com o `transform` do --q */
+.sl-ring {
+    animation: sl-ring-in var(--dur-ui) var(--ease-out) backwards;
+}
+.sl-ring-target {
+    animation: sl-target-in 280ms var(--ease-out) backwards;
+}
+@keyframes sl-ring-in {
+    from {
+        opacity: 0;
+        scale: 0.6;
+    }
+}
+@keyframes sl-target-in {
+    0% {
+        opacity: 0;
+        scale: 0.6;
+    }
+    60% {
+        opacity: 1;
+        scale: 1.15;
+    }
+}
 .sl-ring.hit {
     border-color: var(--lvc, var(--yellow));
     animation: sl-ring-hit 300ms var(--ease-out) forwards;

@@ -399,6 +399,8 @@ export function VersusIntro({
         <div
             className={`vs-overlay vsp${final ? ' is-final' : ''}`}
             style={style}
+            // ao sair, as duas metades abrem pros lados como cortina e revelam a quadra (versus.css, exit-motion.ts)
+            data-exit
             role="dialog"
             aria-modal="true"
             aria-label={t('match.vs.aria', { home: home.name, away: awayName })}

@@ -36,6 +36,8 @@ export function MomentStage({
     return createPortal(
         <div
             className={`k-moment ${className}`}
+            // o momento sai com fade (exit-motion.ts), nunca some seco (ADR 0011)
+            data-exit
             role="dialog"
             aria-modal="true"
             aria-label={label}

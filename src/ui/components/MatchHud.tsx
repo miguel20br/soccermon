@@ -648,7 +648,8 @@ export function TacticControls({
                     <HudIcon kind="sub" />
                     <b>{t('match.substitute')}</b>
                     {tired && (
-                        <span className="bc-warn">
+                        // o aviso entra com fade e troca de nome com passagem (k-swap), nunca seco
+                        <span key={tired.name} className="bc-warn k-swap">
                             {t('match.coach.tired', { name: tired.name, p: Math.round(tired.energy * 100) })}
                             <img className="pixel" src={tired.sprite} alt="" />
                         </span>

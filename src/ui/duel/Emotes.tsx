@@ -10,6 +10,8 @@ import { emoteFace, FACE, type RivalEmote } from './emote-faces';
 
 /** Quanto o emote fica na tela e quanto o "Rival silenciado · Desfazer" espera (tempo real). */
 const SHOW_MS = 2600;
+/** A saída do balão (emote-out, emotes.css) antes de ele sair do DOM. */
+const LEAVE_MS = 220;
 const NOTE_MS = 4000;
 /** Copa: emote que a reprodução passou há mais que isso (pulou pro fim, voltou pra partida) não aparece. */
 const LATE_TICKS = 60;
@@ -155,9 +157,11 @@ export function EmoteBubbles({
             clearTimeout(id);
         };
     }, [me, pose]);
+    // silenciar: o balão encolhe pro rosto (emote-out) e só então sai, nunca some seco
     const mute = () => {
         duel.setMuted(true);
-        setTheirs(null);
+        setTheirs((s) => s && { ...s, leaving: true });
+        window.setTimeout(() => setTheirs(null), LEAVE_MS);
         showNote();
     };
     return (
@@ -245,7 +249,7 @@ export function RivalEmotes({
     }, []);
     useEffect(() => {
         if (!shown) return;
-        const id = window.setTimeout(() => setShown(null), shown.leaving ? 220 : SHOW_MS);
+        const id = window.setTimeout(() => setShown(null), shown.leaving ? LEAVE_MS : SHOW_MS);
         return () => clearTimeout(id);
     }, [shown]);
     useEffect(() => {
@@ -262,7 +266,8 @@ export function RivalEmotes({
                     color={color}
                     onMute={() => {
                         setMuted(true);
-                        setShown(null);
+                        // encolhe pro rosto e sai (o efeito de cima tira depois do emote-out)
+                        setShown((s) => s && { ...s, leaving: true });
                         showNote();
                     }}
                 />

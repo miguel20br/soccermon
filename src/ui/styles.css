@@ -709,6 +709,14 @@ img.ce-mini,
     border-radius: 6px;
     background: rgba(0, 0, 0, 0.18);
     border-left: 4px solid var(--team-color, var(--line));
+    /* tudo se move (ADR 0011): a linha nova desce do topo do feed com fade; a de gol entra com pop */
+    animation: feed-in var(--dur-ui) var(--ease-out) both;
+}
+@keyframes feed-in {
+    from {
+        opacity: 0;
+        translate: 0 -6px;
+    }
 }
 .feed-line .min {
     color: var(--muted);
@@ -717,6 +725,13 @@ img.ce-mini,
 .feed-line.goal {
     background: rgba(255, 203, 5, 0.18);
     font-weight: 700;
+    animation: feed-goal 300ms var(--ease-pop) both;
+}
+@keyframes feed-goal {
+    from {
+        opacity: 0;
+        scale: 0.92;
+    }
 }
 .feed-line.big {
     background: rgba(255, 255, 255, 0.08);
@@ -1849,6 +1864,8 @@ button,
     position: absolute;
     inset: 0;
     z-index: 3;
+    /* aparece com fade (segurar ou passar o mouse), não seca */
+    animation: row-in var(--dur-ui) var(--ease-out) both;
     /* carta pequena (celular deitado): a prévia não vaza por cima do botão */
     overflow: hidden;
     display: flex;
@@ -4183,6 +4200,10 @@ button,
 }
 .evo-phase-done .evo-mon.new {
     animation: evo-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+/* a evolução sai com fade de 300 ms enquanto a quadra volta (data-exit, exit-motion.ts) */
+.evo-overlay.is-leaving.is-leaving {
+    animation: leave-fade 300ms var(--ease-out) both;
 }
 .evo-text {
     position: relative;
@@ -7185,6 +7206,24 @@ p.muted.center a {
     }
 }
 
+/* saída do botão do pacote (data-exit): pulou no meio do rasgo, o pacote ainda à vista estoura (cresce e apaga) por
+   cima das cartas que já estão no lugar; se o leque acabou sozinho (.is-played) o pacote já caiu e a cópia não aparece */
+.cpack-btn.is-leaving.is-leaving {
+    animation-duration: 250ms;
+}
+.cpack-btn.is-leaving .cpack {
+    animation: cpack-pop-out 250ms var(--ease-out) both;
+}
+.is-played > .cpack-btn.is-leaving {
+    visibility: hidden;
+}
+@keyframes cpack-pop-out {
+    to {
+        opacity: 0;
+        scale: 1.15;
+    }
+}
+
 /* cartas saindo do pacote (ou só virando, no "Sortear de novo" da recompensa) */
 .cpack-card {
     position: relative;
@@ -8215,6 +8254,11 @@ body {
     from {
         opacity: 0;
     }
+}
+
+/* Resultado (eliminado): o time desmaiando entra com fade quando o sprite carrega, não aparece seco */
+.rh-faint {
+    animation: row-in var(--dur-ui) var(--ease-out) both;
 }
 
 /* sprite PMD animado nas telas de menu (PmdSprite): pixel art em escala inteira */

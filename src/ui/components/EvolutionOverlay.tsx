@@ -110,6 +110,8 @@ export function EvolutionOverlay() {
         <div
             ref={boxRef}
             className={`evo-overlay evo-phase-${phase}`}
+            // sai com fade de 300 ms enquanto a quadra volta (exit-motion.ts, evo.css)
+            data-exit
             onClick={tap}
             onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
@@ -156,8 +158,9 @@ export function EvolutionOverlay() {
                     })}
                 </div>
             )}
+            {/* as falas trocam com passagem (k-swap): "O quê?" sai e "Parabéns!" entra com fade */}
             <div className="evo-text">
-                <span>
+                <span key={phase === 'done' ? 'done' : 'run'} className="k-swap">
                     {phase === 'done'
                         ? rich(t('team.evolution.evolved'), {
                               name: <b>{evo.name}</b>,
@@ -165,7 +168,9 @@ export function EvolutionOverlay() {
                           })
                         : rich(t('team.evolution.evolving'), { name: <b>{evo.name}</b> })}
                 </span>
-                <small>{phase === 'done' ? t('team.evolution.tapContinue') : t('team.evolution.tapSkip')}</small>
+                <small key={phase === 'done' ? 'done' : 'run'} className="k-swap">
+                    {phase === 'done' ? t('team.evolution.tapContinue') : t('team.evolution.tapSkip')}
+                </small>
             </div>
             <div className="evo-flash" aria-hidden />
         </div>
