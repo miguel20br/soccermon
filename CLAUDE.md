@@ -1,6 +1,6 @@
 # Soccermon: contexto para o Claude
 
-Este arquivo leva para qualquer aparelho (PC, celular, nuvem) o que o Claude precisa saber do projeto e do
+Este arquivo leva a qualquer aparelho (PC, celular, nuvem) o que o Claude precisa saber do projeto e do
 Miguel, o dono. As preferências abaixo valem em toda sessão.
 
 Planos: [docs/planos/roadmap.md](docs/planos/roadmap.md). Memórias do Claude (PC): [docs/memoria/](docs/memoria/), via
@@ -21,7 +21,7 @@ você é o Claude e `git log` mostrar commits com `miguelcunhabr@`, avise o Migu
 - **Sempre comece cada resposta com "Miguel,"** (nome e vírgula). É o teste de sanidade dele: se a resposta não
   começar assim, é sinal de contexto degradado.
 - Português do Brasil, informal. Ele é fã enorme de Pokémon: pode usar jargão (BST, learnset, cries, Gen 1, PMD)
-  sem explicar. Nada de alerta jurídico alarmista: ele sabe que é fan game.
+  sem explicar. Sem alerta jurídico: ele sabe que é fan game.
 - **Navegador:** teste do jogo sempre headless (Playwright `headless: true`); janela visível rouba o foco
   dele. Contas pessoais (TikTok, LinkedIn…) ficam no Brave, que o Claude não controla; para o Claude in Chrome
   ele criou um perfil pessoal no Chrome (Linux) que só aparece com o Claude Code logado na conta pessoal dele.
@@ -35,8 +35,8 @@ você é o Claude e `git log` mostrar commits com `miguelcunhabr@`, avise o Migu
 - **Social media (20/10/2026):** o Miguel passou as redes pro Claude ("masterize a arte de ser meu social media").
   Skill `soccermon-social`: pauta numerada por semana em `docs/marketing/pauta.md`, ele aprova numa linha ("ok 1–5")
   e o Claude grava, agenda e acompanha; nada vai ao ar fora de uma pauta aprovada.
-- Antes de planejar algo grande e novo, ele gosta de uma pesquisa ampla de referências (repos do GitHub, libs,
-  assets, skills de game design).
+- Antes de planejar algo grande e novo, ele gosta de uma pesquisa ampla de referências (GitHub, libs,
+  assets, game design).
 
 ## Regras de design (decididas com ele)
 
@@ -51,17 +51,16 @@ você é o Claude e `git log` mostrar commits com `miguelcunhabr@`, avise o Migu
 - **Cartas:** minimalistas, bronze/prata/ouro pela nota (≤64 / 65–74 / 75+, padrão FIFA), nota e atributos
   grandes, raridade só como acabamento. Edições especiais (Shiny, Destaque, Ícone, Evento) têm visual próprio.
   Mudança visual de carta: mostrar na galeria `?cards=1` antes de espalhar.
-- **Nada teleporta, nada sobra:** transição de 200–300 ms ([ADR 0004](docs/adr/0004-nada-teleporta.md)); uma ação por tela, momento que se mexe, movimento que guia ([ADR 0010](docs/adr/0010-tela-limpa-movimento-que-guia.md)).
+- **Nada teleporta, nada sobra:** nada aparece, some ou pula sem movimento de 200–300 ms ([0004](docs/adr/0004-nada-teleporta.md), [0011](docs/adr/0011-tudo-se-move.md)); uma ação por tela, momento que se mexe, movimento que guia ([0010](docs/adr/0010-tela-limpa-movimento-que-guia.md)).
 - **Sem emoji na interface do jogo** (golpes, menus, gráficos): use ícones desenhados (SVG ou Phaser). O texto
   de Compartilhar pode ter emoji.
-- **Carta = campo:** `src/engine/modifiers.ts` é a regra única de bônus; carta, painel e motor usam a mesma (carta para em 99).
+- **Carta = campo:** `src/engine/modifiers.ts` é a regra única de bônus; carta, painel e motor usam a mesma (até 99).
 - **Sem faltas** (09/11): nem falta nem pênalti no meio da partida.
 
 ## O projeto
 
 Fan game de navegador **sem fins lucrativos** (AGPL-3.0): draft roguelike "escolha 1 de 3" com os 151 de Kanto
-+ copa de futsal 5v5 simulada. No ar em https://soccermon.com (domínio próprio desde 15/10/2026; o soccermon.vercel.app continua
-respondendo). Repo: github.com/miguel20br/soccermon.
++ copa de futsal 5v5 simulada. No ar em https://soccermon.com (domínio próprio desde 15/10/2026; o .vercel.app também responde). Repo: github.com/miguel20br/soccermon.
 
 - Stack: Vite 8, React 19, TypeScript, Phaser 4, Zustand (save em IndexedDB), Vitest, Biome.
 - Motor em `src/engine/` **determinístico** a 20 Hz ([ADR 0001](docs/adr/0001-motor-deterministico-e-engine-version.md)).
