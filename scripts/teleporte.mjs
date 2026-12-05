@@ -629,7 +629,8 @@ const PILOT = {
     draft: ['.cpack-btn', '.fut-action:visible', '.slot.target', '.fc-choose', '.btn.primary.wide'],
     lineup: ['.btn.primary.wide'],
     match: ['button.vs-start:not([disabled])', /2º tempo/, /^Ver resultado/, /Bater|Cobrar|Chutar/],
-    'ultimate-match': ['button.vs-start:not([disabled])', /2º tempo/, /^Ver resultado|^Continuar/],
+    // "Voltar pro jogo": a folha do pedido de tempo aberta segurava o piloto até o fim do tempo (1440)
+    'ultimate-match': ['button.vs-start:not([disabled])', /2º tempo/, /^Ver resultado|^Continuar/, /^Voltar pro jogo/],
     result: [
         /Escolher recompensa/,
         /^Continuar|^Próxim|^Avançar|^Seguir/,
@@ -656,6 +657,8 @@ const PILOT = {
         '.ut-b-cta',
         '.es-play',
         'button.btn.confirm',
+        // o Pick no PC: a carta virada abre a ficha, e o Escolher mora nela
+        /^Escolher$/,
     ],
 };
 // a saída de cada tela quando o piloto anda em círculo
