@@ -65,3 +65,8 @@ export function CountUp({
     }, [to, ms, skip]);
     return <span className={`count-up${hl ? ' cu-hl' : ''} ${className}`}>{format(Math.round(shown))}</span>;
 }
+
+/** Nota escrita (o "?" do Ditto não conta): número rola com o `CountUp`, o resto aparece como está. */
+export function CountText({ text }: { text: string }) {
+    return /^\d+$/.test(text) ? <CountUp to={Number(text)} /> : <>{text}</>;
+}

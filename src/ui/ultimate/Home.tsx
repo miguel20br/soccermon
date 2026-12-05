@@ -414,7 +414,11 @@ function BlockHead({
         <span className="ut-b-head">
             <HudIcon kind={icon} />
             <b>{title}</b>
-            {!!count && <i className="ut-count">{count}</i>}
+            {!!count && (
+                <i className="ut-count" data-exit="shrink">
+                    <CountUp to={count} />
+                </i>
+            )}
             {state && <small>{state}</small>}
         </span>
     );

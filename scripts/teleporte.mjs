@@ -85,6 +85,8 @@ function watch() {
     const finite = (a) =>
         a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY;
     const moving = (el) => {
+        // cena no relógio dela (walkout: estilo escrito por quadro, data-motion="relogio"): é movimento, só não é CSS
+        if (el.closest?.('[data-motion="relogio"]')) return true;
         if (el.getAnimations({ subtree: true }).some(finite)) return true;
         for (let e = el.parentElement; e; e = e.parentElement) if (e.getAnimations().some(finite)) return true;
         return vt();

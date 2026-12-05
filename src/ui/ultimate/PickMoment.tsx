@@ -196,14 +196,22 @@ export function UtPickMoment({ pick, onClose }: { pick: UtPick; onClose: () => v
             {open && (
                 <div className="ut-pack-acts">
                     {/* todas viradas: a dica em texto (a escolha mora na ficha de cada carta) */}
+                    {/* virou todas: o botão sai encolhendo (exit-motion.ts) e a dica entra com fade no lugar dele */}
                     {all ? (
-                        <p className="ut-pick-hint">{t('ultimate.pick.tapOne')}</p>
+                        <p className="ut-pick-hint k-swap">{t('ultimate.pick.tapOne')}</p>
                     ) : (
-                        <button type="button" className="btn ut-pick-all" onClick={() => flip(opts.map((_, i) => i))}>
+                        <button
+                            type="button"
+                            className="btn ut-pick-all"
+                            data-exit="shrink"
+                            onClick={() => flip(opts.map((_, i) => i))}
+                        >
                             {t('ultimate.pick.flipAll')}
                         </button>
                     )}
-                    <small className="muted">{all ? t('ultimate.pick.rest') : t('ultimate.pick.tapFlip')}</small>
+                    <small key={all ? 'rest' : 'flip'} className="muted k-swap">
+                        {all ? t('ultimate.pick.rest') : t('ultimate.pick.tapFlip')}
+                    </small>
                 </div>
             )}
             {walk === 'on' && <Walkout inst={opts[best]} onDone={() => setWalk('done')} />}

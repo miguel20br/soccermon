@@ -7,6 +7,7 @@ import { useT } from '../../i18n/react';
 import { chemistry, chemTotal, chemWhy, diamondsOf, nextType } from '../../store/ultimate/chemistry';
 import { STARTERS } from '../../store/ultimate/rules';
 import type { UltimateSave } from '../../store/ultimate/ultimate';
+import { CountUp } from '../components/CountUp';
 import { LinkChip, SynergyChip } from '../components/LinkChips';
 import { HudIcon } from '../components/MatchHud';
 import { MonIcon } from '../components/MonIcon';
@@ -62,7 +63,7 @@ export function Chemistry({ u, onCard }: { u: UltimateSave; onCard: (c: PokemonI
                 <HudIcon kind="max" />
                 {t('ultimate.chem.title')}
                 <b className="ut-chem-avg">
-                    {chemTotal(ch)}/{STARTERS * 3}
+                    <CountUp to={chemTotal(ch)} />/{STARTERS * 3}
                 </b>
             </h2>
             <ul className="ut-chem-players">
@@ -74,7 +75,12 @@ export function Chemistry({ u, onCard }: { u: UltimateSave; onCard: (c: PokemonI
                             <MonIcon id={p.speciesId} shiny={p.shiny} />
                             <span>{name(p)}</span>
                             <Diamonds n={diamondsOf(row.chem)} />
-                            <b>{row.chem > 1 ? `+${pct(row.chem)}%` : '0%'}</b>
+                            <b>
+                                <CountUp
+                                    to={row.chem > 1 ? pct(row.chem) : 0}
+                                    format={(v) => (v > 0 ? `+${v}%` : '0%')}
+                                />
+                            </b>
                         </li>
                     );
                 })}
@@ -121,7 +127,9 @@ export function Chemistry({ u, onCard }: { u: UltimateSave; onCard: (c: PokemonI
                                     <TypeBadge key={type} type={type} />
                                 ))}
                                 {ch.nearTypes.length > TYPES_MAX && (
-                                    <small className="ut-chem-more">+{ch.nearTypes.length - TYPES_MAX}</small>
+                                    <small className="ut-chem-more">
+                                        +<CountUp to={ch.nearTypes.length - TYPES_MAX} />
+                                    </small>
                                 )}
                             </span>
                             <small className="muted">{t('ultimate.chem.typeNear')}</small>

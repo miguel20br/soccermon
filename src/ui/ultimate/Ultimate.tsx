@@ -20,6 +20,7 @@ import { CountUp } from '../components/CountUp';
 import { EvolutionOverlay } from '../components/EvolutionOverlay';
 import { HudIcon, type HudIconKind } from '../components/MatchHud';
 import { MenuHead } from '../components/MenuHead';
+import { flyInto } from '../exit-motion';
 import { ConfirmSheet } from '../kit/Sheet';
 import { preloadWalkout } from '../kit/WalkoutStage';
 import { metalLabel } from '../rarity';
@@ -160,6 +161,12 @@ export function Ultimate() {
         setWarn(true);
     }, [warned, today]);
     // o número em cima da aba: o que espera você ali (como no FC)
+    // guardar o pacote: as cartas voam até a aba Clube (onde elas ficam) e ela pula; o momento sai com fade por baixo
+    const flyToClub = () =>
+        flyInto(
+            [...document.querySelectorAll('.ut-pack-moment .fut-card2')],
+            document.querySelector('#ut-tab-club .ut-tab-ic'),
+        );
     const count: Partial<Record<UtTab, number>> = {
         club: u.pending.length,
         home: lastDay,
@@ -230,9 +237,10 @@ export function Ultimate() {
                         >
                             <span className="ut-tab-ic">
                                 <HudIcon kind={TAB_ICON[id]} />
+                                {/* o número rola (CountUp) e a bolinha sai encolhendo quando zera (exit-motion.ts) */}
                                 {!!count[id] && (
-                                    <i className="ut-dot ut-count" aria-hidden>
-                                        {Math.min(99, count[id])}
+                                    <i className="ut-dot ut-count" aria-hidden data-exit="shrink">
+                                        <CountUp to={Math.min(99, count[id])} />
                                     </i>
                                 )}
                             </span>
@@ -246,10 +254,12 @@ export function Ultimate() {
                     key={pack.packs.map((p) => p.cards[0]?.uid).join()}
                     open={pack}
                     onClose={() => {
+                        flyToClub();
                         setPack(null);
                         if (chain) nextPick();
                     }}
                     onPending={() => {
+                        flyToClub();
                         setPack(null);
                         setChain(false);
                         toPending();
@@ -339,6 +349,8 @@ function Packs({ onOpen, onPick }: { onOpen: (kind?: PackKind, n?: number) => vo
                                     <button
                                         type="button"
                                         className="btn confirm big ut-open-all"
+                                        // abriu: sai encolhendo e a lista desliza pro lugar (exit-motion.ts)
+                                        data-exit="shrink"
                                         onClick={() => onOpen()}
                                     >
                                         {t('ultimate.stack.openAll', { n: packN })}

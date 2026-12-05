@@ -14,6 +14,7 @@ import { editionLabel, finishOf, METAL, metalOf } from '../rarity';
 import { ratingAt } from '../rating';
 import { useSwapMotion } from '../swap-motion';
 import { TYPE_COLOR } from '../type-colors';
+import { CountText } from './CountUp';
 import { monoAura } from './LinkChips';
 import { HudIcon } from './MatchHud';
 import { natalArt } from './natal-art';
@@ -196,7 +197,7 @@ export function FormationBoard({
                         {inst && <span className="slot-name">{viewInstance(inst).displayName}</span>}
                         {r && (
                             <span className={`slot-rating ${r.fit}`}>
-                                {r.display}
+                                <CountText text={r.display} />
                                 {r.fit === 'off' && <span className="slot-off">{t('team.board.off')}</span>}
                             </span>
                         )}

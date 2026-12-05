@@ -4,6 +4,7 @@ import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import type { UltimateSave } from '../../store/ultimate/ultimate';
 import { usePixelFit } from '../ambientes/sprite-scale';
+import { CountText } from '../components/CountUp';
 import { cardLook } from '../components/FormationBoard';
 import { cardArt } from '../components/PokeCard';
 import { TIP_PRESS_MS } from '../components/Tip';
@@ -323,7 +324,7 @@ export function ClubStrip({
                                 />
                                 <span className="slot-name">{name}</span>
                                 <span className={`slot-rating ${r.fit}`}>
-                                    {r.display}
+                                    <CountText text={r.display} />
                                     {r.fit === 'off' && <span className="slot-off">{t('team.board.off')}</span>}
                                 </span>
                                 {chem !== 0 && (

@@ -25,6 +25,7 @@ import {
     TRAIN_STEPS,
 } from '../../store/ultimate/rules';
 import { evoClash, pendingUid } from '../../store/ultimate/ultimate';
+import { CountUp } from '../components/CountUp';
 import { FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
 import { MonIcon } from '../components/MonIcon';
@@ -60,7 +61,7 @@ export function FirstSteps({ compact = false }: { compact?: boolean }) {
                 <HudIcon kind="flag" />
                 {t('ultimate.first.title')}
                 <small className="ut-reset">
-                    {firsts.length}/{FIRST_STEPS.length}
+                    <CountUp to={firsts.length} />/{FIRST_STEPS.length}
                 </small>
             </h2>
             {!compact && <small className="muted">{t('ultimate.first.hint')}</small>}

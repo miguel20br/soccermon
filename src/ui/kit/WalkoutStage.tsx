@@ -233,10 +233,12 @@ export function WalkoutStage({
     let cardOp = 1;
     if (calm) cardOp = cardK;
     else if (spin > 500) {
+        // sobe de baixo girando (de costas pra frente) e acende nos primeiros 160 ms: nunca aparece seca (ADR 0011)
         const e = outCubic(cardK);
         const turns = plan.tier === 'especial' ? 1080 : 720;
         const thump = 1 + 0.07 * Math.sin(Math.PI * ramp(t, landed, landed + 220));
-        cardTf = `rotateY(${lerp(turns, 0, e)}deg) scale(${lerp(0.2, 1, e) * thump})`;
+        cardTf = `translateY(${lerp(120, 0, e) * u}px) rotateY(${lerp(turns, 0, e)}deg) scale(${lerp(0.2, 1, e) * thump})`;
+        cardOp = ramp(t, plan.card, plan.card + 160);
     } else {
         cardTf = `translateY(${lerp(80, 0, outBack(cardK)) * u}px) scale(${lerp(0.8, 1, outBack(cardK))})`;
         cardOp = ramp(t, plan.card, plan.card + 160);
@@ -244,7 +246,11 @@ export function WalkoutStage({
     const artK = plan.art === undefined ? 1 : ramp(t, plan.art, plan.art + 320);
     const shineAt = plan.art ?? landed;
     const shineK = ramp(t, shineAt, shineAt + 650);
-    const flash = plan.art !== undefined && t >= plan.art ? 1 - ramp(t, plan.art, plan.art + 260) : 0;
+    // o clarão da arte acende em 60 ms e apaga em 260 (não nasce já aceso)
+    const flash =
+        plan.art !== undefined && t >= plan.art
+            ? Math.min(ramp(t, plan.art, plan.art + 60), 1 - ramp(t, plan.art + 60, plan.art + 320))
+            : 0;
     const done = t >= plan.end;
     const shakeK = !calm && plan.count && t >= hit ? 1 - hitK : 0;
     const edgeK = calm ? 0 : ramp(t, landed, landed + 300);
@@ -252,7 +258,16 @@ export function WalkoutStage({
 
     const rootStyle = { '--u': `${u}px`, '--l1': l1, '--l2': l2, '--c1': typeColor } as CSSProperties;
     return createPortal(
-        <div className="wk-ph" role="dialog" aria-modal="true" aria-label={view.displayName} style={rootStyle}>
+        <div
+            className="wk-ph"
+            role="dialog"
+            aria-modal="true"
+            aria-label={view.displayName}
+            style={rootStyle}
+            // tudo aqui anda no relógio da cena (estilo por quadro, não animação de CSS): o `npm run teleporte` conta
+            // como movimento o que nasce aqui dentro
+            data-motion="relogio"
+        >
             {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: tocar adianta a batida; no teclado, Pular (Esc) e Continuar fazem o mesmo */}
             <div ref={host} className="wk-ph-host" onClick={() => scene()?.tap()} />
             {on && plateIn > 0 && plateOut < 1 && !calm && (
