@@ -35,6 +35,7 @@ import {
     type NamedDribble,
     namedDribbles,
     namedDribblesOf,
+    orderFits,
     SAVE_DIVE,
     SOLD_LEAN,
     saveDivePose,
@@ -678,5 +679,21 @@ describe('velocidade nos lances (chanceFloor)', () => {
         expect(chanceFloor(2, 4)).toBe(2);
         // "não cair"
         expect(chanceFloor(8, 0)).toBe(8);
+    });
+});
+
+describe('orderFits: ordem com folga até o apito real (Miguel, 04/12: no fim nada funcionava)', () => {
+    // 2 tempos de 3600 ticks; apito com 2 min de acréscimo (~720 ticks) no 7920
+    const events = [{ type: 'fulltime', tick: 7920 }];
+    const lead8x = 40 * 8;
+    it('no 38º minuto em 8x a tática ainda entra (antes travava a partir do 37º)', () => {
+        const min38 = Math.round((38 / 40) * 7200);
+        expect(orderFits(min38, lead8x, events)).toBe(true);
+    });
+    it('nos acréscimos (Pressão final) ainda entra, se cabe antes do apito', () => {
+        expect(orderFits(7400, lead8x, events)).toBe(true);
+    });
+    it('não entra se só cairia depois do apito', () => {
+        expect(orderFits(7700, lead8x, events)).toBe(false);
     });
 });
