@@ -8,14 +8,17 @@ vi.mock('idb-keyval', () => ({ get: async () => undefined, set: async () => {}, 
 
 import { readFileSync } from 'node:fs';
 import { FORMATIONS } from '../../engine/formations';
-import { createInstance } from '../../engine/instance';
+import { createInstance, viewInstance } from '../../engine/instance';
 import { Rng } from '../../engine/rng';
 import { useGame } from '../../store/game-store';
 import { chemTotal } from '../../store/ultimate/chemistry';
 import { STARTERS } from '../../store/ultimate/rules';
 import { fillTeam, newUltimate, setMember, type UltimateSave } from '../../store/ultimate/ultimate';
+import { metalOf } from '../rarity';
 import { chemOf } from './Chemistry';
-import { Squad, stripCards, stripTap } from './Squad';
+import { ClubStrip } from './ClubStrip';
+import { stripCards, stripTap } from './club-pick';
+import { Squad } from './Squad';
 
 /**
  * Retorno do Miguel (05/12): "por que no Ultimate Team tem esse método arcaico de clicar, clicar no botão de trocar e
@@ -99,5 +102,84 @@ describe('faixa do Clube no Elenco', () => {
         const src = readFileSync(new URL('./Squad.tsx', import.meta.url), 'utf8');
         expect(src).not.toContain('SlotSheet');
         expect(src).not.toContain("t('ultimate.why.swap')");
+    });
+});
+
+/**
+ * Retorno do Miguel (05/12, depois da faixa): "deve ter um jeito de ver todas elas num menu maior" e "um clique normal
+ * deve selecionar a carta pra troca, um clique com o botão direito deve abrir o menu da carta, e no celular o usuário
+ * deverá segurar a carta".
+ */
+describe('grade do Clube (Ver todas) e menu da carta', () => {
+    const src = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
+    const strip = (open: boolean, u = club()) =>
+        renderToStaticMarkup(
+            createElement(ClubStrip, {
+                u,
+                slot: 2,
+                held: null,
+                locked: false,
+                open,
+                onAll: () => undefined,
+                onTap: () => undefined,
+                onDrop: () => undefined,
+            }),
+        );
+
+    it('a faixa tem o Ver todas; aberta, vira a grade com todas as cartas, na mesma ordem, e os filtros', () => {
+        const u = club();
+        const closed = strip(false, u);
+        expect(closed).toContain('Ver todas · 13');
+        expect(closed).not.toContain('ut-pos-seg');
+        const open = strip(true, u);
+        expect(open).toMatch(/class="panel ut-strip open"/);
+        expect(open).toContain('ut-pos-seg');
+        expect(open).toContain('aria-expanded="true"');
+        const uids = [...open.matchAll(/data-uid="([^"]+)"/g)].map((m) => m[1]);
+        expect(uids).toEqual(stripCards(u, 2).map((x) => x.c.uid));
+    });
+
+    it('filtro da grade por posição e metal, com a ordem e a química da faixa', () => {
+        const u = club();
+        const all = stripCards(u, 2);
+        for (const f of [
+            { pos: 'ALA' as const, metal: null },
+            { pos: null, metal: 'ouro' as const },
+            { pos: 'GK' as const, metal: 'prata' as const },
+        ]) {
+            const got = stripCards(u, 2, f);
+            const want = all.filter(({ c }) => {
+                const v = viewInstance(c);
+                return (!f.pos || v.positions.includes(f.pos)) && (!f.metal || metalOf(v.overall) === f.metal);
+            });
+            expect(got.map((x) => [x.c.uid, x.chem])).toEqual(want.map((x) => [x.c.uid, x.chem]));
+        }
+    });
+
+    it('escolheu a carta (na faixa ou na grade): ela entra e a grade fecha', () => {
+        expect(src('./Squad.tsx')).toMatch(/setHeld\(null\);\s+setAll\(false\);\s+setMember\(i, uid\);/);
+    });
+
+    it('toque marca pra troca; botão direito, Shift+F10 e segurar (o tempo das dicas) abrem o menu, sem o do navegador', () => {
+        const menu = src('./CardMenu.tsx');
+        expect(menu).toContain("document.addEventListener('contextmenu', menu);");
+        expect(menu).toMatch(
+            /const menu = \(e: MouseEvent\) => \{\s+const el = cardOf\(e\.target\);\s+if \(!el\) return;\s+e\.preventDefault\(\);/,
+        );
+        expect(menu).toMatch(/\}, TIP_PRESS_MS\);/);
+        expect(menu).toContain("e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')");
+        expect(menu).toContain('role="menu"');
+        expect(menu).toContain('role="menuitem"');
+        // o 2º toque na mesma vaga não abre mais a carta nem a química: só o menu abre
+        const lineup = src('../screens/Lineup.tsx');
+        expect(lineup).toContain('} else if (!wide && !onMenu) {');
+        expect(lineup).toContain('if (onMenu) return onMenu(selected);');
+        const squad = src('./Squad.tsx');
+        expect(squad).toContain('useCardMenuTrigger(');
+        expect(squad).toMatch(/\{ label: t\('ultimate\.why\.card'\), onClick: \(\) => see\(c\) \}/);
+        expect(squad).toMatch(/i >= 0 \? \[\{ label: t\('ultimate\.menu\.chem'\), onClick: \(\) => setWhy\(i\) \}\]/);
+        expect(squad).not.toContain('useLongPress');
+        // as cartas da faixa avisam que têm menu (leitor de tela e teclado)
+        expect(strip(false)).toContain('aria-haspopup="menu"');
     });
 });

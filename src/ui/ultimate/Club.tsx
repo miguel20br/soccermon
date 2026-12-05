@@ -38,8 +38,8 @@ import { Squad } from './Squad';
 export type ClubSeg = 'squad' | 'cards' | 'pending';
 type Sort = 'rating' | 'name' | 'dex' | 'recent';
 type EditionKey = 'normal' | 'shiny' | 'icone' | 'evento' | 'destaque';
-const POSITIONS: Position[] = ['GK', 'FIXO', 'ALA', 'PIVO'];
-const METALS: Metal[] = ['bronze', 'prata', 'ouro'];
+export const POSITIONS: Position[] = ['GK', 'FIXO', 'ALA', 'PIVO'];
+export const METALS: Metal[] = ['bronze', 'prata', 'ouro'];
 const EDITIONS: EditionKey[] = ['normal', 'shiny', 'icone', 'evento', 'destaque'];
 const SORTS: Sort[] = ['rating', 'name', 'dex', 'recent'];
 
@@ -387,9 +387,9 @@ export function useCardActions(onPlaced: () => void) {
             onClick: () => setEvo(c),
         };
     };
-    /** `onCourt`: a carta é titular e a ficha abriu pela quadra; sem o Escalar (a troca é na quadra, com a faixa do Clube). */
-    const actions = (c: PokemonInstance, onCourt?: boolean): CardAction[] => [
-        ...(onCourt ? [] : [{ label: t('ultimate.club.place'), primary: true, onClick: () => setPlace(c) }]),
+    /** `noPlace`: a ficha abriu pelo Elenco; sem o Escalar (a troca é na quadra, com a faixa do Clube). */
+    const actions = (c: PokemonInstance, noPlace?: boolean): CardAction[] => [
+        ...(noPlace ? [] : [{ label: t('ultimate.club.place'), primary: true, onClick: () => setPlace(c) }]),
         // titular: o Capitão da ficha (o mesmo da Copa); no banco a braçadeira não vale
         ...(u.team.order.slice(0, STARTERS).includes(c.uid)
             ? [captainAction(t, c.uid === fieldCaptain(u.team), () => setTeam({ captainUid: c.uid }), !!u.live)]
@@ -429,7 +429,7 @@ export function useCardActions(onPlaced: () => void) {
     return { actions, sheets };
 }
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
     return (
         <button type="button" className={`btn k-chip ut-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={onClick}>
             {children}

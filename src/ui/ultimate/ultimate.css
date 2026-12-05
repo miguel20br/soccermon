@@ -3136,6 +3136,8 @@
     /* a trilha é larga (todas as cartas): sem isto ela alargava a coluna da quadra e a página rolava de lado */
     contain: inline-size;
     min-width: 0;
+    /* a grade abre e sobe até a tela: o fim dela fica acima da barra de abas */
+    scroll-margin-bottom: 80px;
     margin-top: var(--gap);
     padding: 0;
     user-select: none;
@@ -3213,13 +3215,149 @@
     background: var(--red);
     color: #fff;
 }
+/* o "Ver todas" no canto da faixa; aberta, os filtros (posição e metal) em cima da grade */
+.ut-strip-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px 8px;
+    padding: 6px 8px 0;
+}
+.ut-strip-all {
+    min-height: 32px;
+    padding-inline: 10px;
+}
+.ut-strip-filters {
+    display: grid;
+    gap: 6px;
+    flex: 1 1 100%;
+    order: 2;
+    animation: ut-strip-fade 220ms ease-out;
+}
+@keyframes ut-strip-fade {
+    from {
+        opacity: 0;
+        translate: 0 -6px;
+    }
+}
+/* a grade do Clube: a mesma faixa, quebrando em linhas e rolando pra baixo */
+.ut-strip.open .ut-strip-scroll {
+    overflow: hidden auto;
+    max-height: min(calc(62 * var(--svh, 1vh)), 560px);
+}
+.ut-strip.open .ut-strip-track {
+    width: auto;
+    flex-wrap: wrap;
+    row-gap: 14px;
+}
+/* na grade o dedo rola pra baixo (arrastar até a vaga fica pro mouse) */
+.ut-strip.open .slot {
+    touch-action: pan-y;
+}
+/* carta que entra na faixa (filtro, troca) cresce no lugar, não aparece seca */
+.ut-strip .slot {
+    animation: ut-strip-in 200ms ease-out;
+}
+@keyframes ut-strip-in {
+    from {
+        opacity: 0;
+        scale: 0.9;
+    }
+}
+.ut-strip-none {
+    padding: 12px 4px;
+}
+
+/* o menu da carta (botão direito, segurar): nasce da carta e volta pra ela */
+.ut-panel .vt-room {
+    position: relative;
+}
+.ut-menu {
+    position: absolute;
+    z-index: 40;
+    display: grid;
+    min-width: 176px;
+    max-width: 240px;
+    padding: 6px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 14px 30px rgb(0 0 0 / 50%);
+    animation: ut-menu-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ut-menu.out {
+    animation: ut-menu-out 140ms ease-in forwards;
+    pointer-events: none;
+}
+.ut-menu-title {
+    padding: 4px 10px 6px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ut-menu > button {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+.ut-menu > button:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--yellow), transparent 82%);
+    outline: none;
+}
+.ut-menu > button:disabled {
+    color: var(--muted);
+    cursor: default;
+    background: none;
+}
+@keyframes ut-menu-in {
+    from {
+        opacity: 0;
+        scale: 0.9;
+    }
+}
+@keyframes ut-menu-out {
+    to {
+        opacity: 0;
+        scale: 0.94;
+    }
+}
+:root[data-reduce-motion="true"] .ut-menu {
+    animation-name: ut-strip-fade-only;
+}
+:root[data-reduce-motion="true"] .ut-menu.out {
+    animation-name: ut-menu-fade-out;
+}
+:root[data-reduce-motion="true"] .ut-strip .slot {
+    animation-name: ut-strip-fade-only;
+}
+@keyframes ut-strip-fade-only {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes ut-menu-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
 /* a vaga debaixo da carta arrastada */
 .ut-panel .formation-board .slot.drop {
     border-color: var(--yellow);
     box-shadow: 0 0 0 3px rgb(255 203 5 / 45%);
 }
-/* segurar o dedo no titular abre a química: sem o menu de copiar a imagem */
-.ut-panel .court .slot {
+/* segurar o dedo na carta abre o menu dela: sem o menu de copiar a imagem */
+.ut-panel .formation-board .slot {
     -webkit-touch-callout: none;
     user-select: none;
     -webkit-user-select: none;

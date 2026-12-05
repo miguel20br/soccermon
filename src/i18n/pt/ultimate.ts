@@ -462,6 +462,13 @@ export const ultimate = {
     /** A faixa do Clube embaixo da quadra do Elenco. */
     strip: {
         chem: 'química {n}',
+        all: 'Ver todas · {n}',
+        less: 'Fechar',
+        none: 'Nenhuma carta com esse filtro',
+    },
+    /** O menu da carta no Elenco (botão direito, segurar). */
+    menu: {
+        chem: 'Química',
     },
     why: {
         total: 'Química dela',

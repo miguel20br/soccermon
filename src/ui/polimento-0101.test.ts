@@ -25,11 +25,11 @@ describe('polimento da 0.10.1', () => {
 
     it('Clube do UT: a ficha de um titular aberta pela quadra não tem Escalar (a troca é na quadra, com a faixa)', () => {
         expect(src('./ultimate/Club.tsx')).toMatch(
-            /\.\.\.\(onCourt \? \[\] : \[\{ label: t\('ultimate\.club\.place'\), primary: true/,
+            /\.\.\.\(noPlace \? \[\] : \[\{ label: t\('ultimate\.club\.place'\), primary: true/,
         );
         const squad = src('./ultimate/Squad.tsx');
-        expect(squad).toMatch(/card\.actions\(\s*c,\s*lineup\.some\(\(p\) => p\.uid === c\.uid\),?\s*\)/);
-        expect(squad).not.toMatch(/actions: card\.actions\(|modalActions=\{card\.actions\(/);
+        expect(squad).toContain('...card.actions(c, true)');
+        expect(squad).toContain('actions: card.actions(c, true) });');
     });
 
     it('recompensa no 320: a MT não estica a carta (o Escolher dela ficava atrás da dica)', () => {

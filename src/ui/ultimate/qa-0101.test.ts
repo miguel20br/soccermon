@@ -19,7 +19,7 @@ describe('auditoria do Clube (0.10.1)', () => {
     it('Ver carta fecha a folha do titular antes de abrir a sua (nada de folha em cima de folha)', () => {
         const squad = src('./Squad.tsx');
         expect(squad).toMatch(/const fromWhy = \(go: \(\) => void\) => \(\) => \{\s+if \(!wide\) setWhy\(null\);/);
-        expect(squad).toMatch(/onClick=\{fromWhy\(\(\) =>\s+openCard\(/);
+        expect(squad).toContain('onClick={fromWhy(() => see(p))}');
     });
 
     it('cobrador de escanteio numa lista como a do capitão (no lugar das setas), que fecha ao escolher', () => {
@@ -33,8 +33,8 @@ describe('auditoria do Clube (0.10.1)', () => {
     it('ficha aberta pela quadra tem as ações da grade de Cartas (Evoluir…), com botões de 44 px', () => {
         const squad = src('./Squad.tsx');
         expect(squad).toContain('const card = useCardActions(');
-        expect(squad).toContain('actions: actionsOf(p)');
-        expect(squad).toContain('modalActions={actionsOf(lineup[shown])}');
+        expect(squad).toContain('...card.actions(c, true)');
+        expect(squad).toContain('modalActions={card.actions(lineup[shown], true)}');
         expect(squad).toContain('{card.sheets}');
         expect(src('./Club.tsx')).toContain('const { actions, sheets } = useCardActions(onSquad);');
         expect(src('../styles.css')).toMatch(/\.modal-actions\.has-main > \.k-chip \{[^}]*min-height: 44px;/);
@@ -67,16 +67,18 @@ describe('auditoria do Clube (0.10.1)', () => {
 
     it('química: os ícones "Na coleção" abrem a ficha da carta', () => {
         expect(src('./Chemistry.tsx')).toMatch(/<button[\s\S]*?onClick=\{\(\) => onCard\(c\)\}\s*>\s*<MonIcon/);
-        expect(src('./Squad.tsx')).toContain('onCard={(c) => openCard(c, { actions: actionsOf(c) })}');
+        expect(src('./Squad.tsx')).toContain('onCard={(c) => openCard(c, { actions: card.actions(c) })}');
     });
 
-    it('quadra do Clube com o toque da Copa: toque em dois troca (até com o banco), de novo no mesmo abre a carta', () => {
+    it('quadra do Clube com o toque da Copa: toque em dois troca (até com o banco), de novo no mesmo desmarca', () => {
         const squad = src('./Squad.tsx');
         expect(squad).not.toContain('onSlotTap');
-        expect(squad).toContain(
-            'onSelect={(ref) => (ref && held ? tap({ slot: orderIndex(ref.zone, ref.index) }) : setSel(ref))}',
+        expect(squad).toMatch(
+            /if \(ref && held\) tap\(\{ slot: orderIndex\(ref\.zone, ref\.index\) \}\);\s+else setSel\(ref\);/,
         );
-        expect(squad).toContain('onOpen={open}');
+        // o 2º toque na mesma não abre nada (o menu é no botão direito ou segurando)
+        expect(squad).not.toContain('onOpen={');
+        expect(squad).toContain('onMenu={menuAt}');
         const lineup = src('../screens/Lineup.tsx');
         expect(lineup).not.toContain('onSlotTap');
         // trocou pela faixa do Clube: a vaga marcada pelo 1º toque cai, senão o próximo toque trocaria quem entrou
@@ -100,9 +102,9 @@ describe('auditoria do Clube (0.10.1)', () => {
     });
 
     it('faixa do Clube mostra a química que o time teria, com a troca do store e a conta da quadra', () => {
-        const squad = src('./Squad.tsx');
-        expect(squad).toContain('chemTotal(chemOf({ ...u, team: teamWith(u.team, i, c.uid) }).ch) - now');
-        expect(squad).toMatch(/setMember as teamWith,/);
+        const pick = src('./club-pick.ts');
+        expect(pick).toContain('chemTotal(chemOf({ ...u, team: teamWith(u.team, i, c.uid) }).ch) - now');
+        expect(pick).toMatch(/setMember as teamWith,/);
     });
 
     it('Capitão na ficha de um titular: o mesmo botão no Time Ultimate e na Copa', () => {

@@ -458,6 +458,13 @@ export const ultimate: typeof pt = {
     /** A faixa do Clube embaixo da quadra do Elenco. */
     strip: {
         chem: 'chemistry {n}',
+        all: 'See all · {n}',
+        less: 'Close',
+        none: 'No card with this filter',
+    },
+    /** Card menu in the Squad (right click, hold). */
+    menu: {
+        chem: 'Chemistry',
     },
     why: {
         total: 'Its chemistry',

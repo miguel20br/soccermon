@@ -388,7 +388,7 @@ export const help = {
             'Objetivos pagam Fichas. Na Loja, Fichas viram pacotes e cartas.',
         ],
         utClube: [
-            'Toque em dois pra trocar, até com o banco e o Clube embaixo. Segure um titular pra ver a química dele.',
+            'Toque em dois pra trocar, até com o banco e o Clube embaixo. Segure uma carta (no PC, botão direito) pro menu dela.',
             'Química vem do tipo, da história e da posição certa, e sobe os atributos.',
         ],
         utJogar: [

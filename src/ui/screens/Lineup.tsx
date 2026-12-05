@@ -338,6 +338,7 @@ export function LineupEditor({
     onCaptain,
     onSelect,
     onOpen,
+    onMenu,
     wall,
     side,
     footer,
@@ -377,8 +378,13 @@ export function LineupEditor({
     onCaptain?: (uid: string) => void;
     /** A vaga marcada pelo 1º toque (null = desmarcou ou trocou): o Time Ultimate acende os parceiros de química. */
     onSelect?: (ref: SlotRef | null) => void;
-    /** Tocar de novo na mesma vaga (ou no chip Carta): no lugar da carta da Copa (o Time Ultimate abre a química). */
+    /** Tocar de novo na mesma vaga (ou no chip Carta): no lugar da carta da Copa. */
     onOpen?: (ref: SlotRef) => void;
+    /**
+     * Time Ultimate: a carta tem menu próprio (botão direito, segurar); tocar de novo na mesma vaga só desmarca e o
+     * chip Carta abre o menu.
+     */
+    onMenu?: (ref: SlotRef) => void;
     /** Objeto a mais na parede do vestiário, à esquerda do quadro da tática (a chave, na copa). */
     wall?: ReactNode;
     side: ReactNode;
@@ -491,7 +497,7 @@ export function LineupEditor({
             onSwap(selected, ref);
         } else if (onOpen) {
             onOpen(ref);
-        } else if (!wide) {
+        } else if (!wide && !onMenu) {
             // tocar de novo no mesmo (que antes só desmarcava) abre a carta; a troca continua sendo dois toques em vagas diferentes
             setCardOpen(true);
         }
@@ -723,6 +729,7 @@ export function LineupEditor({
                             type="button"
                             className="vt-cardchip"
                             onClick={() => {
+                                if (onMenu) return onMenu(selected);
                                 if (!onOpen) return setCardOpen(true);
                                 onOpen(selected);
                                 pick(null);

@@ -58,7 +58,8 @@ export const PATCH_NOTES: PatchNotes[] = [
                 lines: [
                     'Elenco: as cartas do Clube ficam numa faixa embaixo da quadra. Toque na vaga e depois na carta (ou arraste a carta até a vaga) e ela entra no time, sem abrir a lista de Trocar',
                     'Com uma vaga marcada, a faixa mostra primeiro quem joga naquela posição e quanto a química do time sobe ou desce com cada carta',
-                    'No celular, a química de um titular abre ao segurar o dedo nele; tocar duas vezes no mesmo abre a carta',
+                    'Ver todas abre o Clube inteiro em grade, no lugar da faixa, com filtro por posição e metal; escolheu a carta, ela entra e a grade fecha',
+                    'Toque ou clique marca a carta pra troca; botão direito no PC (ou Shift+F10) e segurar o dedo no celular abrem o menu dela: Ver carta, Química, Evoluir, Comparar e o resto',
                 ],
             },
             {
@@ -3489,7 +3490,8 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 lines: [
                     'Squad: your Club cards sit in a strip below the court. Tap a spot and then a card (or drag the card onto the spot) and it joins the team, no Swap list',
                     'With a spot selected, the strip shows players of that position first and how much team chemistry goes up or down with each card',
-                    'On mobile, hold a starter to see their chemistry; tap the same one twice to open their card',
+                    'See all opens your whole Club as a grid, right where the strip is, with position and metal filters; pick a card and it joins, then the grid closes',
+                    'Tap or click selects a card to swap; right-click on PC (or Shift+F10) and holding on mobile open its menu: See card, Chemistry, Evolve, Compare and the rest',
                 ],
             },
             {
