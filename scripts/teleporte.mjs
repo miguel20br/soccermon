@@ -101,7 +101,8 @@ function watch() {
             const animated = moving(el);
             setTimeout(() => {
                 const around = (hist.get(el) ?? []).filter((x) => x > t - 2500 && x < t + 1200).length;
-                if (around >= 3 || animated || !el.isConnected) return;
+                // o CountUp (src/ui/components/CountUp.tsx) rola por quadro: de 0 a 1 só troca uma vez, e não é pulo
+                if (around >= 3 || animated || !el.isConnected || el.closest('.count-up')) return;
                 const r = el.getBoundingClientRect();
                 if (onScreen(r) && r.width > 0 && shown(el)) push('pulou', el, `${a} → ${b}`);
             }, 1200);
@@ -113,7 +114,7 @@ function watch() {
         const nb = num(b);
         if (na !== null && nb !== null) return numberChanged(el, na, nb);
         // só os dígitos mudaram (relógio, "Começa em 2d 03:12"): é contagem, não troca de conteúdo
-        if (a.replace(/\d/g, '0') === b.replace(/\d/g, '0') || !a.trim() || !b.trim()) return;
+        if (a.replace(/\d+/g, '0') === b.replace(/\d+/g, '0') || !a.trim() || !b.trim()) return;
         requestAnimationFrame(() => {
             if (!el.isConnected || moving(el)) return;
             const r = el.getBoundingClientRect();
@@ -191,7 +192,11 @@ const browser = await pw.chromium.launch({
     executablePath: process.env.CHROMIUM || undefined,
 });
 // o que tirar a pessoa do jogo ou mexer em conta: o piloto nunca toca
-const NEVER = /Compartilhar|Abandonar|Desistir|Apagar|Excluir|Entrar com|Google|Copiar|Sair da conta|Restaurar|Baixar/i;
+const NEVER =
+    /Compartilhar|Abandonar|Desistir|Apagar|Excluir|Entrar com|Google|Copiar|Sair da conta|Sair da sala|Restaurar|Baixar|Nova copa/i;
+// com um momento ou uma folha aberta por cima, ninguém toca no que está atrás
+const behind = (e) =>
+    !!e.closest('[inert]') || [...document.querySelectorAll('[aria-modal="true"]')].some((m) => !m.contains(e));
 
 /** Um fluxo: página nova (save vazio), um passo por vez; cada passo junta o que a página acusou. */
 async function runFlow(fluxo, fn) {
@@ -266,10 +271,6 @@ async function runFlow(fluxo, fn) {
                 for (let i = 0; i < k; i++) {
                     const el = page.locator(sel).nth(i);
                     if (!(await el.isVisible().catch(() => false))) continue;
-                    // com um momento aberto por cima ninguém toca no que está atrás
-                    const behind = (e) =>
-                        !!e.closest('[inert]') ||
-                        [...document.querySelectorAll('[aria-modal="true"]')].some((m) => !m.contains(e));
                     if (await el.evaluate(behind).catch(() => true)) continue;
                     if (NEVER.test((await el.innerText().catch(() => '')) ?? '')) continue;
                     await F.step(
@@ -291,14 +292,25 @@ async function runFlow(fluxo, fn) {
         async pilot({ until, ms = 120000, onScreen = {}, skip = true }) {
             const t0 = Date.now();
             const visited = new Set();
+            let prev = '';
+            let same = 0;
             while (Date.now() - t0 < ms) {
                 const s = await F.screen();
                 if (await until?.(s)) return true;
+                // muitas voltas na mesma tela: a saída dela (Pular, Sair) antes do botão de sempre
+                same = s === prev ? same + 1 : 0;
+                prev = s;
                 if (!visited.has(s)) {
                     visited.add(s);
                     if (onScreen[s]) await onScreen[s](F);
                 }
-                const sels = [...(PILOT[s] ?? []), ...(skip ? ['.bc-skip:not([disabled])'] : []), ...FALLBACK];
+                const stuck = same >= 8 && same % 2 === 0 ? (ESCAPE[s] ?? []) : [];
+                const sels = [
+                    ...stuck,
+                    ...(PILOT[s] ?? []),
+                    ...(skip ? ['.bc-skip:not([disabled])'] : []),
+                    ...FALLBACK,
+                ];
                 let did = false;
                 for (const sel of sels) {
                     const loc =
@@ -306,6 +318,7 @@ async function runFlow(fluxo, fn) {
                     const el = loc.first();
                     if (!(await el.isVisible().catch(() => false))) continue;
                     if (await el.isDisabled().catch(() => true)) continue;
+                    if (await el.evaluate(behind).catch(() => true)) continue;
                     if (NEVER.test((await el.innerText().catch(() => '')) ?? '')) continue;
                     await F.step(`${s}: ${String(sel)}`, () => el.click({ timeout: 3000 }), 700);
                     did = true;
@@ -337,15 +350,37 @@ async function runFlow(fluxo, fn) {
 
 // o botão que leva adiante em cada tela (o 1º visível e ativo); o FALLBACK vale pra qualquer tela
 const PILOT = {
-    home: ['.es-play', '.mm-play:not(.off)'],
+    home: ['.mm-play:not(.off)', '.es-play'],
     draft: ['.cpack-btn', '.fut-action:visible', '.slot.target', '.fc-choose', '.btn.primary.wide'],
     lineup: ['.btn.primary.wide'],
     match: ['button.vs-start:not([disabled])', '.ht-panel .btn.primary', /^Ver resultado/, /Bater|Cobrar|Chutar/],
     'ultimate-match': ['button.vs-start:not([disabled])', '.ht-panel .btn.primary', /^Ver resultado|^Continuar/],
-    result: [/Escolher recompensa/, /^Continuar|^Próxim|^Avançar|^Seguir/, '.btn.primary.big', '.btn.confirm.big'],
-    reward: ['.fut-action:visible', '.slot.target', '.reward-pick .btn.confirm', '.reward-skip'],
-    shop: ['.shop-pack-skip', '.btn.confirm'],
+    result: [
+        /Escolher recompensa/,
+        /^Continuar|^Próxim|^Avançar|^Seguir/,
+        '.btn.primary.big',
+        '.btn.confirm.big',
+        '.res-home',
+    ],
+    reward: ['.k-sheet .slot.target', '.slot.target', '.fut-action:not(:has-text("Escolhido"))', '.reward-skip'],
+    shop: ['.shop-pack-skip', '.btn.confirm:not(.shop-buy)'],
+    map: ['.btn.confirm.wide', '.btn.primary.wide', '.cm-node.open'],
+    event: ['.ev-opt'],
+    treino: ['.tr-mon:not(.still)', '.btn.confirm', '.btn.primary'],
+    group: ['.btn.primary', '.btn.confirm'],
+    // Time Ultimate: rasgar o pacote, virar o Pick, guardar, abrir todos, o próximo
+    ultimate: [
+        '.cpack-btn',
+        '.ut-pick-all',
+        '.ut-pick-opt .btn',
+        '.ut-pack-keep',
+        '.ut-open-all',
+        '.ut-pack-acts .btn.confirm',
+        '.ut-b-cta',
+    ],
 };
+// a saída de cada tela quando o piloto anda em círculo
+const ESCAPE = { reward: ['.reward-skip'], shop: ['.btn.confirm:not(.shop-buy)'] };
 const FALLBACK = ['.btn.primary.wide', '.btn.confirm.wide', '.btn.primary.big', '.btn.confirm.big', '.cb-gold'];
 
 // o que tocar em cada tela na 1ª visita: abas, "?", linhas que abrem folha, botões da barra da partida
@@ -370,7 +405,7 @@ async function partida(F, { pular = false, ms = 150000 } = {}) {
     let timeout = false;
     const t0 = Date.now();
     while (Date.now() - t0 < ms) {
-        if (await F.vis('.ht-panel')) await F.step('intervalo', () => F.click('.ht-panel .btn.primary'), 900);
+        if (await F.vis('.ht-panel')) await F.step('intervalo', () => F.click(/2º tempo/), 900);
         if (
             !timeout &&
             (await page
@@ -382,16 +417,10 @@ async function partida(F, { pular = false, ms = 150000 } = {}) {
             timeout = true;
             await F.step('pedido de tempo', () => page.locator('.sl-btn:not([disabled])').first().click(), 1500);
         }
-        if (
-            await page
-                .locator('.bc-maxthumb:not([disabled]).on, .bc-maxthumb.ready')
-                .first()
-                .isVisible()
-                .catch(() => false)
-        )
-            await F.step('golpe máximo', () => page.locator('.bc-maxthumb').first().click(), 2500);
+        const max = page.locator('.bc-maxthumb.ready, .sl-max.ready').first();
+        if (await max.isVisible().catch(() => false)) await F.step('golpe máximo', () => max.click(), 2500);
         if (await F.vis('button:has-text("Ver resultado")')) break;
-        if (pular && Date.now() - t0 > 6000 && (await F.vis('.bc-skip:not([disabled])')))
+        if (pular && Date.now() - t0 > 8000 && (await F.vis('.bc-skip:not([disabled])')))
             await F.step('pular pro fim', () => F.click('.bc-skip:not([disabled])'), 500);
         await F.step('partida', () => page.waitForTimeout(700), 0);
     }
@@ -446,7 +475,7 @@ const FLUXOS = {
         for (const demo of ['maximo', 'evolucao', 'fim&res=derrota', 'acrescimos', 'penaltis', 'campeao']) {
             await F.go(`/?demo=${demo}`, { wait: 2500 });
             await F.step(`${demo}: Jogar`, () => F.click('.btn.primary.wide', 15000), 1500);
-            await partida(F, { pular: demo === 'campeao', ms: 90000 });
+            await partida(F, { pular: true, ms: 60000 });
             await F.pilot({
                 until: (s) => s !== 'result' && s !== 'match',
                 ms: 25000,
@@ -502,7 +531,8 @@ const FLUXOS = {
     // Objetivos, Evolução → partida e pós-jogo
     async ut(F) {
         await F.go('/?lab=ultimate', { wait: 3000 });
-        await F.pilot({ until: (s) => s === 'ultimate', ms: 20000 });
+        await F.step('menu de modos: Time Ultimate', () => F.click('.mm-s-ultimate'), 900);
+        await F.step('JOGAR', () => F.click('.mm-play:not(.off)'), 2500);
         await F.pilot({
             until: () => F.vis('.ut-tab'),
             ms: 60000,
