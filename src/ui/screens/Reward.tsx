@@ -463,6 +463,8 @@ export function GainTarget({
     const holding = holder ? byUid.get(holder) : null;
     // 2º passo do item: quem segurava já tinha um item, falta escolher quem fica com o antigo
     const passing = reward.kind === 'item' && !!holding?.item;
+    // alguém do time segura item: o 2º passo pode vir, e o espaço das ações dele já fica reservado
+    const canPass = reward.kind === 'item' && squad.some((p) => p.item);
     const canPick = new Set((passing ? squad.filter((p) => p.uid !== holder) : targets).map((p) => p.uid));
     if (emptyBench && !passing) canPick.add('');
     const fitItem = reward.kind === 'item' ? reward.item : null;
@@ -526,8 +528,15 @@ export function GainTarget({
                                 : ''
                         }
                     />
-                    {passing && (
-                        <div className="row reward-pass-actions">
+                    {/* o lugar das ações fica guardado (invisível) enquanto dá pra passar o item: elas entram com fade
+                        sem empurrar a prancheta (ADR 0011) */}
+                    {canPass && (
+                        <div
+                            key={passing ? 'on' : 'off'}
+                            className={`row reward-pass-actions${passing ? ' is-on' : ''}`}
+                            aria-hidden={!passing}
+                            inert={!passing}
+                        >
                             <button
                                 type="button"
                                 className="btn small ghost"
@@ -535,7 +544,7 @@ export function GainTarget({
                                     onClaim(holder!);
                                 }}
                             >
-                                {t('reward.discardItem', { item: itemName(holding!.item!) })}
+                                {t('reward.discardItem', { item: itemName(holding?.item ?? fitItem ?? '') })}
                             </button>
                             <button type="button" className="btn small ghost" onClick={() => setHolder(null)}>
                                 {t('common.ui.back')}
