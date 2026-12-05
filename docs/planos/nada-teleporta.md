@@ -66,7 +66,10 @@ de cada passo com achado e `teleporte-<LxA>.json` na pasta `--out`.
 
 **CI** (job `teleporte` em `.github/workflows/ci.yml`): contra o build do modo fumaça, em 390x844, 320x568, 844x390 e
 1440x900, cada tamanho em 3 jobs (copa, Time Ultimate, o resto), os 12 em paralelo (prints no artefato
-`teleporte-<tamanho>-<grupo>`). Falha quando aparece algo **novo**: o que já existia
+`teleporte-<tamanho>-<grupo>`). Tempo (05/12): Time Ultimate ~2 min (as duas metades, `ut` e `utmeta`, em paralelo),
+o resto ~3,5 min, a copa 3,5–4,5 min (o 1º jogo pula aos 75 s); achado novo roda o fluxo de novo pra confirmar e soma
+o tempo dele. Antes era um job por tamanho, ~12 min. Classe só de movimento (`k-swap`, `count-up`) não entra no nome
+do achado. Falha quando aparece algo **novo**: o que já existia
 em 05/12 está em `scripts/teleporte-conhecidos.json`, que **só pode diminuir** (outro passo do job compara com a main).
 Achado novo roda o fluxo de novo e só conta se repetir (a página tem tempo de verdade). Consertou? Rode com
 `--atualizar` (ou tire a linha da lista) no mesmo PR.
