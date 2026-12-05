@@ -221,7 +221,17 @@ export const ultimate = {
         ends: 'Termina em {time}',
         hint: 'Cartas Evento nos pacotes e objetivos próprios. Complete todos: enfeite do Perfil e um Pick de Evento.',
         ornament: 'Enfeite ganho',
-        gift: 'Presente de Natal: abra o Time Ultimate entre 25/12 e 05/01 e ganhe um Pick de Natal',
+    },
+    /** O presente do Ditto (DittoGift.tsx): o Início e os Objetivos do evento de Natal. */
+    gift: {
+        label: 'Presente de Natal',
+        soon: 'Abre amanhã|Abre em {n} dias',
+        soonLine: 'Tem alguma coisa se mexendo aí dentro',
+        day: 'Chegou!',
+        dayLine: 'Toque no presente',
+        ditto: 'Era o Ditto!',
+        pick: 'Ele trouxe um Pick de Natal',
+        open: 'Abrir o presente de Natal',
     },
     pass: {
         title: 'Passe da temporada',

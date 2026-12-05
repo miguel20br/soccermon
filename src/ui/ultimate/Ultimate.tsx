@@ -75,13 +75,7 @@ export function Ultimate() {
     const live = !!u.live;
     // biome-ignore lint/correctness/useExhaustiveDependencies: `n` e `live` são o gatilho da virada
     useEffect(() => roll(), [n, live, roll]);
-    // 25/12 a 05/01 (Brasília): presente de Natal, uma vez por save, na tela de prêmio (RewardReveal)
-    const gift = useGame((s) => s.ultimateGift);
-    const today0 = dailyDay(new Date(now));
-    // biome-ignore lint/correctness/useExhaustiveDependencies: o dia é o gatilho
-    useEffect(() => {
-        gift();
-    }, [today0, gift]);
+    // presente de Natal: não chega mais sozinho; abre no toque no presente do Ditto (DittoGift, no Início e nos Objetivos)
     // troca de aba volta pro topo (a barra embaixo é fixa; a página nova nasce do começo)
     // biome-ignore lint/correctness/useExhaustiveDependencies: `tab` é o gatilho
     useEffect(() => {

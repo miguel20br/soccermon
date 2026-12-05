@@ -1326,11 +1326,17 @@ export function natalGift(u: UltimateSave, now: number): UltimateSave | null {
     };
 }
 
-/** O aviso do presente (revisão do UT, A7): de 20/12 até o fim da janela (Brasília), enquanto ele não veio. */
-export const natalGiftSoon = (u: Pick<UltimateSave, 'gifts'>, now: number) => {
+/**
+ * O presente do Ditto no Início e nos Objetivos (aprovado pelo Miguel na 0.10.1): do começo do evento de Natal até
+ * 24/12, quantos dias faltam pro dia 25 (Brasília); de 25/12 a 05/01, 0 (chegou, toque pra abrir); null fora disso ou
+ * depois de aberto.
+ */
+export function natalGiftDays(u: Pick<UltimateSave, 'gifts'>, now: number): number | null {
+    const ev = EVENTS.find((e) => e.id === NATAL_GIFT);
     const day = giftDay(now);
-    return day >= '2026-12-20' && day <= NATAL_GIFT_TO && !u.gifts.includes(NATAL_GIFT);
-};
+    if (!ev || now < ev.start || day > NATAL_GIFT_TO || u.gifts.includes(NATAL_GIFT)) return null;
+    return Math.max(0, Math.round((Date.parse(NATAL_GIFT_FROM) - Date.parse(day)) / 86_400_000));
+}
 
 /** Prêmio pendente (null = não paga nada). */
 function prizeOf(

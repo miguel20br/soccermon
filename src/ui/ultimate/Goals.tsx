@@ -24,11 +24,12 @@ import {
     type Objective,
     TRAIN_STEPS,
 } from '../../store/ultimate/rules';
-import { evoClash, natalGiftSoon, pendingUid } from '../../store/ultimate/ultimate';
+import { evoClash, natalGiftDays, pendingUid } from '../../store/ultimate/ultimate';
 import { FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
 import { MonIcon } from '../components/MonIcon';
 import { hms, useNow } from './clock';
+import { DittoGift } from './DittoGift';
 import { Pass } from './Season';
 
 /** Aba Metas: o passe da temporada, os objetivos do evento, do dia e da semana (pagam sozinhos) e as Evoluções. */
@@ -115,6 +116,8 @@ function Objectives({ period }: { period: Objective['period'] }) {
     const reward = useReward();
     const [open, setOpen] = useState(startOpen);
     const event = eventAt(now);
+    // o presente do Ditto, menor, no bloco do evento (o mesmo do Início)
+    const gift = natalGiftDays({ gifts }, now);
     if (period === 'event' && !event) return null;
     const list = event && period === 'event' ? event.objectives : OBJECTIVES.filter((o) => o.period === period);
     const doneN = list.filter((o) => g.done.includes(o.id)).length;
@@ -162,9 +165,7 @@ function Objectives({ period }: { period: Objective['period'] }) {
                             {ornament.includes(event.id) ? t('ultimate.event.ornament') : t('ultimate.event.hint')}
                         </small>
                     )}
-                    {period === 'event' && natalGiftSoon({ gifts }, now) && (
-                        <small className="ut-gift-soon">{t('ultimate.event.gift')}</small>
-                    )}
+                    {period === 'event' && gift !== null && <DittoGift days={gift} small />}
                     <ul className="ut-goal-list">
                         {list.map((o) => {
                             const done = g.done.includes(o.id);

@@ -1691,10 +1691,6 @@
 .ut-level .ut-today {
     color: var(--yellow);
 }
-.ut-gift-soon {
-    color: var(--yellow);
-    font-weight: 700;
-}
 .ut-level-chip .hud-icon {
     width: 16px;
     height: 16px;

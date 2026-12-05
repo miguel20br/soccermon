@@ -46,7 +46,7 @@
 - Cada passo da Evolução e do Treino custa Fichas: 100 (bronze), 200 (prata) ou 300 (ouro)
 - Loja: bronze e prata custam mais quanto maior a nota, como o ouro. Bronze de 400 a 625 e prata de 800 a 1.340 (eram 240 e 640)
 - As Fichas de partida do dia aparecem no nível, na folha do nível e no letreiro da quadra (ex.: 320/400 hoje). Com o limite do dia atingido, o prêmio mostra 0
-- Presente de Natal do Time Ultimate: dá pra pegar de 25/12 a 05/01 (antes era só no dia 25), e o aviso aparece a partir de 20/12
+- O presente de Natal do Time Ultimate fica no Início durante todo o evento, com os dias que faltam pro dia 25. De 25/12 a 05/01, toque nele pra abrir e pegar o Pick de Natal (antes era só no dia 25)
 - A carta de abertura do passe já vem trancada, então não vai mais para a venda rápida nem para a Faxina de Bronze
 - O texto do passe agora diz que a carta de abertura sobe +1 em tudo (dizia +2)
 - Folha do nível: a faixa amarela não cobre mais o nome do rival, e a campanha embaixo dele diz que é a sua

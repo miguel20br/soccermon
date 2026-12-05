@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { FORMATIONS } from '../../engine/formations';
 import { clubName } from '../../i18n';
 import { useT } from '../../i18n/react';
@@ -14,7 +14,7 @@ import { lastDayPrizes } from '../../store/ultimate/season';
 import {
     lastPacks,
     momentGoal,
-    natalGiftSoon,
+    natalGiftDays,
     nextPackIn,
     packsReady,
     stackCount,
@@ -41,6 +41,7 @@ import { Beat, useCascade } from '../kit/Cascade';
 import { useClubColor } from '../profile/club';
 import { reduceMotionOn } from '../reduce-motion';
 import { hms, useNow } from './clock';
+import { DittoGift } from './DittoGift';
 import { useReward } from './Goals';
 import { usePickName } from './PickMoment';
 import { useBattle } from './Play';
@@ -260,7 +261,7 @@ function UtCourt({
     );
 }
 
-type Slide = { id: string; tab: UtTab; art: ReactNode; title: string; line: string; cta: string };
+type Slide = { id: string; tab: UtTab; art: ReactNode; title: string; line: string; cta: string; node?: ReactNode };
 
 /** Troca o destaque sozinho a cada tanto (pausa quando a pessoa mexe; parado com Reduzir movimento). */
 const SLIDE_MS = 6000;
@@ -277,7 +278,8 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
     const packs = packsReady(u, now) + u.bigPacks + u.evMini + u.evBig;
     const event = eventAhead(now);
     const live = event && now >= event.start;
-    const gift = natalGiftSoon(u, now);
+    // o presente do Ditto (desde o começo do evento de Natal até ser aberto ou 05/01) no lugar do slide do evento
+    const gift = natalGiftDays(u, now);
     const all: Slide[] = [
         ...(packs
             ? [
@@ -320,25 +322,36 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
                   },
               ]
             : []),
-        ...(event
+        ...(event && gift !== null
             ? [
                   {
                       id: 'event',
                       tab: 'goals' as const,
-                      art: <HudIcon kind="sparkle" className="ut-hl-ic" />,
-                      title: t('ultimate.event.title', { name: d.ultimate.events[event.id] ?? event.id }),
-                      line: gift
-                          ? t('ultimate.event.gift')
-                          : live
-                            ? t('ultimate.event.ends', { time: hms(event.end - now) })
-                            : t('ultimate.hl.eventSoon', { time: hms(event.start - now) }),
-                      cta: t('ultimate.home.goals'),
+                      art: null,
+                      title: t('ultimate.gift.label'),
+                      line: '',
+                      cta: '',
+                      node: <DittoGift days={gift} />,
                   },
               ]
-            : []),
+            : event
+              ? [
+                    {
+                        id: 'event',
+                        tab: 'goals' as const,
+                        art: <HudIcon kind="sparkle" className="ut-hl-ic" />,
+                        title: t('ultimate.event.title', { name: d.ultimate.events[event.id] ?? event.id }),
+                        line: live
+                            ? t('ultimate.event.ends', { time: hms(event.end - now) })
+                            : t('ultimate.hl.eventSoon', { time: hms(event.start - now) }),
+                        cta: t('ultimate.home.goals'),
+                    },
+                ]
+              : []),
     ];
-    // o aviso do presente vem no 1º slide (o carrossel não troca sozinho com movimento reduzido)
-    const slides = gift ? [...all.filter((x) => x.id === 'event'), ...all.filter((x) => x.id !== 'event')] : all;
+    // o presente vem no 1º slide (o carrossel não troca sozinho com movimento reduzido)
+    const slides =
+        gift !== null ? [...all.filter((x) => x.id === 'event'), ...all.filter((x) => x.id !== 'event')] : all;
     const box = useRef<HTMLDivElement>(null);
     const [at, setAt] = useState(0);
     const touched = useRef(false);
@@ -372,22 +385,26 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
                     setAt(Math.round(el.scrollLeft / el.clientWidth));
                 }}
             >
-                {slides.map((sl) => (
-                    <button
-                        type="button"
-                        key={sl.id}
-                        className={`panel bc-surface bc-stripe ut-block ut-hl-slide is-${sl.id}`}
-                        onClick={() => onTab(sl.tab)}
-                    >
-                        {sl.art}
-                        <span className="ut-hl-text">
-                            <span className="bc-lbl">{t('ultimate.hl.title')}</span>
-                            <b>{sl.title}</b>
-                            <small>{sl.line}</small>
-                        </span>
-                        <span className="btn small confirm ut-b-cta">{sl.cta}</span>
-                    </button>
-                ))}
+                {slides.map((sl) =>
+                    sl.node ? (
+                        <Fragment key={sl.id}>{sl.node}</Fragment>
+                    ) : (
+                        <button
+                            type="button"
+                            key={sl.id}
+                            className={`panel bc-surface bc-stripe ut-block ut-hl-slide is-${sl.id}`}
+                            onClick={() => onTab(sl.tab)}
+                        >
+                            {sl.art}
+                            <span className="ut-hl-text">
+                                <span className="bc-lbl">{t('ultimate.hl.title')}</span>
+                                <b>{sl.title}</b>
+                                <small>{sl.line}</small>
+                            </span>
+                            <span className="btn small confirm ut-b-cta">{sl.cta}</span>
+                        </button>
+                    ),
+                )}
             </div>
             {n > 1 && (
                 <span className="ut-hl-dots">

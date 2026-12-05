@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FICHAS, MATCH_FICHAS_DAY_MAX } from '../../store/ultimate/rules';
-import { cappedFichas, fichasToday, NATAL_GIFT, natalGiftSoon } from '../../store/ultimate/ultimate';
+import { cappedFichas, fichasToday } from '../../store/ultimate/ultimate';
 
 /**
  * Consertos da auditoria do Clube do Time Ultimate (01/12/2026, `auditoria-ut-0101`). Como na rodada 2 da 0.10.0, o
@@ -156,19 +156,7 @@ describe('revisão do Time Ultimate (0.10.1)', () => {
         expect(src('./Home.tsx')).toContain('n: pays(u.live?.level ?? paid(level)),');
     });
 
-    it('A7: aviso do presente de Natal de 20/12 a 05/01, até o presente chegar', () => {
-        expect(natalGiftSoon({ gifts: [] }, day('2026-12-19'))).toBe(false);
-        expect(natalGiftSoon({ gifts: [] }, day('2026-12-20'))).toBe(true);
-        expect(natalGiftSoon({ gifts: [] }, day('2026-12-25'))).toBe(true);
-        expect(natalGiftSoon({ gifts: [NATAL_GIFT] }, day('2026-12-25'))).toBe(false);
-        expect(natalGiftSoon({ gifts: [] }, day('2027-01-05'))).toBe(true);
-        expect(natalGiftSoon({ gifts: [] }, day('2027-01-06'))).toBe(false);
-        expect(src('./Home.tsx')).toContain("t('ultimate.event.gift')");
-        // no Início, o slide do evento com o aviso vem primeiro (era o último do carrossel)
-        expect(src('./Home.tsx')).toContain("const slides = gift ? [...all.filter((x) => x.id === 'event')");
-        expect(src('./Goals.tsx')).toContain("t('ultimate.event.gift')");
-    });
-
+    // A7 (o aviso do presente) virou o presente do Ditto: ditto-gift.test.ts
     it('A19: na folha do nível, a faixa do rival não come o nome (ganha do padding-inline: 0 do kit.css)', () => {
         expect(src('./ultimate.css')).toMatch(
             /\.k-sheet \.ut-level \.ut-rival\.bc-stripe \{\s+padding: 10px 12px 10px 20px;/,
