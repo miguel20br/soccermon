@@ -74,11 +74,14 @@
 }
 /* Mercado: o pacote comprado e a prancheta de "quem recebe" entram com fade em vez de aparecer do nada */
 .shop-pack,
-.reward-pick,
+.reward-pick {
+    animation: row-in var(--dur-ui) var(--ease-out) both;
+}
+/* `backwards`: depois de entrar não fica animação presa (nem contexto de empilhamento) */
 .reward-pass-actions.is-on,
 .ut-pack-acts,
 .ut-stack-clock {
-    animation: row-in var(--dur-ui) var(--ease-out) both;
+    animation: row-in var(--dur-ui) var(--ease-out) backwards;
 }
 /* recompensa: o lugar das ações do 2º passo do item fica guardado, sem nada à vista, até elas entrarem */
 .reward-pass-actions:not(.is-on) {

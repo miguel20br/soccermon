@@ -710,7 +710,7 @@ img.ce-mini,
     background: rgba(0, 0, 0, 0.18);
     border-left: 4px solid var(--team-color, var(--line));
     /* tudo se move (ADR 0011): a linha nova desce do topo do feed com fade; a de gol entra com pop */
-    animation: feed-in var(--dur-ui) var(--ease-out) both;
+    animation: feed-in var(--dur-ui) var(--ease-out) backwards;
 }
 @keyframes feed-in {
     from {
@@ -725,7 +725,7 @@ img.ce-mini,
 .feed-line.goal {
     background: rgba(255, 203, 5, 0.18);
     font-weight: 700;
-    animation: feed-goal 300ms var(--ease-pop) both;
+    animation: feed-goal 300ms var(--ease-pop) backwards;
 }
 @keyframes feed-goal {
     from {
@@ -1865,7 +1865,7 @@ button,
     inset: 0;
     z-index: 3;
     /* aparece com fade (segurar ou passar o mouse), não seca */
-    animation: row-in var(--dur-ui) var(--ease-out) both;
+    animation: row-in var(--dur-ui) var(--ease-out) backwards;
     /* carta pequena (celular deitado): a prévia não vaza por cima do botão */
     overflow: hidden;
     display: flex;
@@ -8258,7 +8258,7 @@ body {
 
 /* Resultado (eliminado): o time desmaiando entra com fade quando o sprite carrega, não aparece seco */
 .rh-faint {
-    animation: row-in var(--dur-ui) var(--ease-out) both;
+    animation: row-in var(--dur-ui) var(--ease-out) backwards;
 }
 
 /* sprite PMD animado nas telas de menu (PmdSprite): pixel art em escala inteira */

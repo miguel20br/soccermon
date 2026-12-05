@@ -542,7 +542,7 @@
     align-items: center;
     gap: 8px;
     /* desce do topo ao entrar na copa (ADR 0011), não aparece seca */
-    animation: cupbar-in 250ms var(--ease-out) both;
+    animation: cupbar-in 250ms var(--ease-out) backwards;
 }
 @keyframes cupbar-in {
     from {
