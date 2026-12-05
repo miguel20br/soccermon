@@ -116,9 +116,13 @@ export function CardMenu({
     const [out, setOut] = useState(false);
     const [hot, setHot] = useState<string | null>(null);
     const box = useRef<HTMLDivElement>(null);
-    const [pos, setPos] = useState<{ left: number; top: number; spots: { x: number; y: number }[]; r: number } | null>(
-        null,
-    );
+    const [pos, setPos] = useState<{
+        left: number;
+        top: number;
+        spots: { x: number; y: number }[];
+        ny: number;
+        nx: number;
+    } | null>(null);
     useEffect(() => {
         setHot(null);
         if (at) {
@@ -151,7 +155,8 @@ export function CardMenu({
         setPos({
             left: (ring.cx - o.left) / z,
             top: (ring.cy - o.top) / z,
-            r: ring.r / z,
+            ny: ring.nameY / z,
+            nx: (r.left + r.width / 2 - ring.cx) / z,
             spots: ring.spots.map((p) => ({ x: p.x / z, y: p.y / z })),
         });
     }, [view, room, out, n]);
@@ -197,7 +202,7 @@ export function CardMenu({
             onKeyDown={keys}
             style={
                 pos
-                    ? ({ left: pos.left, top: pos.top, '--r': `${pos.r}px` } as CSSProperties)
+                    ? ({ left: pos.left, top: pos.top, '--nx': `${pos.nx}px`, '--ny': `${pos.ny}px` } as CSSProperties)
                     : { left: 0, top: 0, visibility: 'hidden' }
             }
         >

@@ -175,8 +175,12 @@ describe('grade do Clube (Ver todas) e menu da carta', () => {
         expect(lineup).toContain('if (onMenu) return onMenu(selected);');
         const squad = src('./Squad.tsx');
         expect(squad).toContain('useCardMenuTrigger(');
-        expect(squad).toMatch(/\{ label: t\('ultimate\.why\.card'\), icon: 'cards' as const, onClick: \(\) => see\(c\) \}/);
-        expect(squad).toMatch(/\{ label: t\('ultimate\.menu\.chem'\), icon: 'max' as const, onClick: \(\) => setWhy\(i\) \}/);
+        expect(squad).toMatch(
+            /\{ label: t\('ultimate\.why\.card'\), icon: 'cards' as const, onClick: \(\) => see\(c\) \}/,
+        );
+        expect(squad).toMatch(
+            /\{ label: t\('ultimate\.menu\.chem'\), icon: 'max' as const, onClick: \(\) => setWhy\(i\) \}/,
+        );
         expect(squad).not.toContain('useLongPress');
         // as cartas da faixa avisam que têm menu (leitor de tela e teclado)
         expect(strip(false)).toContain('aria-haspopup="menu"');
@@ -194,7 +198,7 @@ describe('revisão do Elenco', () => {
     it('anel de ações: nada sai da tela, nem com a carta na beirada do celular (320x568, abas embaixo)', () => {
         const view = { left: 4, top: 4, right: 316, bottom: 500 };
         const card = (x: number, y: number) => ({ left: x, top: y, right: x + 62, bottom: y + 70 });
-        for (const c of [card(4, 4), card(254, 4), card(4, 420), card(254, 420), card(129, 200)])
+        for (const c of [card(4, 4), card(254, 4), card(4, 420), card(254, 420), card(129, 200), card(200, 200)])
             for (const n of [3, 5, 7]) {
                 const ring = ringLayout(c, n, view, 44);
                 for (const p of ring.spots) {
@@ -203,18 +207,21 @@ describe('revisão do Elenco', () => {
                     expect(ring.cy + p.y - 22).toBeGreaterThanOrEqual(view.top);
                     expect(ring.cy + p.y + 22).toBeLessThanOrEqual(view.bottom);
                 }
-                // em cima fica o nome: nenhum botão no topo do anel
-                expect(Math.min(...ring.spots.map((p) => p.y))).toBeGreaterThan(
-                    -ring.r * Math.cos((39 * Math.PI) / 180),
-                );
+                // botões de 44 sem encostar um no outro
+                for (let k = 1; k < n; k++) {
+                    const [a, b] = [ring.spots[k - 1], ring.spots[k]];
+                    expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeGreaterThanOrEqual(44);
+                }
             }
-        // longe da beirada o anel fica centrado na carta
+        // longe da beirada: o anel inteiro, centrado na carta, com o topo livre pro nome
         const mid = ringLayout(card(129, 200), 6, view, 44);
         expect([mid.cx, mid.cy]).toEqual([160, 235]);
-        // botões de 44 sem encostar um no outro
-        const s6 = mid.spots;
-        for (let k = 1; k < s6.length; k++)
-            expect(Math.hypot(s6[k].x - s6[k - 1].x, s6[k].y - s6[k - 1].y)).toBeGreaterThanOrEqual(44);
+        expect(mid.nameY).toBe(-mid.r);
+        expect(Math.min(...mid.spots.map((p) => p.y))).toBeGreaterThan(-mid.r * Math.cos((39 * Math.PI) / 180));
+        // na beirada direita: meio anel do lado esquerdo (não por cima da própria carta), o nome em cima da carta
+        const edge = ringLayout(card(254, 200), 6, view, 44);
+        expect(edge.spots.every((p) => p.x < 0)).toBe(true);
+        expect(edge.cx).toBe(285);
         const ring = src('./CardMenu.tsx');
         expect(ring).toContain('<HudIcon kind={it.icon');
         expect(ring).not.toContain('{it.label}</button>');
@@ -254,8 +261,8 @@ describe('revisão do Elenco', () => {
         expect(css).toMatch(
             /\.ut-panel \.formation-board \.slot\.sc:is\(\.proj-good, \.proj-bad\) \{[^}]*background: var\(--metal-base\);/,
         );
-        // o número da projeção embaixo (em cima encostava no GOLEIRO)
-        expect(css).toMatch(/\.ut-panel \.formation-board \.proj-badge \{\s+top: auto;\s+bottom: -9px;/);
+        // o número da projeção no meio do lado (em cima encostava no GOLEIRO, embaixo nos losangos)
+        expect(css).toMatch(/\.ut-panel \.formation-board \.proj-badge \{\s+top: 50%;\s+left: -14px;/);
     });
 
     it('sem as dicas fixas em volta da quadra no Elenco (a regra mora no balão e no "?")', () => {

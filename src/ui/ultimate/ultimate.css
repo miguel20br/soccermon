@@ -3354,8 +3354,8 @@
 }
 .ut-ring-name {
     position: absolute;
-    left: 0;
-    top: calc(-1 * var(--r) - 4px);
+    left: var(--nx, 0px);
+    top: calc(var(--ny, 0px) - 4px);
     translate: -50% -50%;
     max-width: 150px;
     padding: 2px 8px;
@@ -3491,12 +3491,17 @@
         inset 0 0 0 2px var(--edge),
         0 3px 0 rgb(0 0 0 / 30%);
 }
-/* o número da projeção no canto de baixo (em cima ele encostava no rótulo GOLEIRO) */
+/* o número da projeção no meio do lado esquerdo (em cima encostava no rótulo GOLEIRO, embaixo nos losangos) */
 .ut-panel .formation-board .proj-badge {
-    top: auto;
-    bottom: -9px;
-    left: -10px;
+    top: 50%;
+    left: -14px;
+    translate: 0 -50%;
     z-index: 2;
+}
+/* o chip Carta (abre o anel da carta marcada) no tamanho de um chip, também no celular deitado (crescia com a tela) */
+.ut-panel .vt-cardchip {
+    padding: 3px 10px;
+    font-size: 12px;
 }
 
 /* a vaga debaixo da carta arrastada */
