@@ -53,3 +53,15 @@ describe('Evolução e Destaque antes do Resultado', () => {
         expect(matchReveals({ events: [] }, [i], 'i', at)[0].before.special).toEqual({ kind: 'icone' });
     });
 });
+
+describe('saída da revelação pro Resultado (Miguel, 05/12: "tá só cortando seco")', () => {
+    it('a última carta sai animada antes do Resultado e o chip chega pulando', async () => {
+        const { readFileSync } = await import('node:fs');
+        const src = readFileSync('src/ui/components/MatchReveal.tsx', 'utf8');
+        const css = readFileSync('src/ui/components/match-reveal.css', 'utf8');
+        const res = readFileSync('src/ui/screens/Result.tsx', 'utf8');
+        expect(src).toContain('window.setTimeout(onDone, LEAVE_MS)');
+        expect(css).toMatch(/\.mr-stage\.is-leaving \.mr-reveal\s*\{\s*animation: mr-leave/);
+        expect(res).toContain('fresh={revealed > 0}');
+    });
+});

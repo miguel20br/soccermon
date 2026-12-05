@@ -122,6 +122,9 @@ const short = (name: string) =>
  * a forma nova, com os ▲ entrando e a nota contando; a do craque leva o selo MVP caindo como carimbo. Tocar adianta pro
  * fim da batida e depois pra próxima; a última tem o "Ver resultado". Reduzir movimento: cada uma já nasce no fim.
  */
+/** A saída pro Resultado (ms): igual à `mr-leave` do CSS. */
+const LEAVE_MS = 300;
+
 export function MatchReveal({
     items,
     score,
@@ -135,10 +138,18 @@ export function MatchReveal({
 }) {
     const { t } = useT();
     const [i, setI] = useState(0);
+    const [leaving, setLeaving] = useState(false);
     const last = i >= items.length - 1;
-    const next = () => (last ? onDone() : setI(i + 1));
+    // a última carta não corta seco pro Resultado: ela encolhe e desce pro chip onde fica, e o palco apaga (ADR 0004)
+    const next = () => {
+        if (!last) return setI(i + 1);
+        if (reduceMotionOn()) return onDone();
+        if (leaving) return;
+        setLeaving(true);
+        window.setTimeout(onDone, LEAVE_MS);
+    };
     return (
-        <MomentStage label={t('result.reveal.label')} className="mr-stage">
+        <MomentStage label={t('result.reveal.label')} className={`mr-stage${leaving ? ' is-leaving' : ''}`}>
             <div className="mr-score" role="img" aria-label={`${names[0]} ${score[0]} x ${score[1]} ${names[1]}`}>
                 <b>{short(names[0])}</b>
                 <span className="cb-num">{score[0]}</span>

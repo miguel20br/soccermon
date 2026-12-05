@@ -98,7 +98,7 @@ export function Result() {
     // card do título pronto antes do toque: o menu de compartilhar exige o gesto recente do jogador
     const [card, setCard] = useState<Blob | null>(null);
     // as evoluções e o Destaque da partida passaram (E-02): o Resultado entra
-    const [, setRevealed] = useState(0);
+    const [revealed, setRevealed] = useState(0);
     useEffect(() => {
         setCard(null);
         if (run?.status !== 'champion') return;
@@ -303,7 +303,7 @@ export function Result() {
     const actions = (
         <>
             <SecretFound />
-            <RevealChip items={reveals} />
+            <RevealChip items={reveals} fresh={revealed > 0} />
             {eliminated && <NearMiss run={run} />}
             {thumb}
         </>
@@ -321,7 +321,7 @@ export function Result() {
                     extra={
                         <>
                             <SecretFound />
-                            <RevealChip items={reveals} />
+                            <RevealChip items={reveals} fresh={revealed > 0} />
                             {run.champ?.utBridge && (
                                 <p className="res-ut-bridge">
                                     <HudIcon kind="bag" />
@@ -392,13 +392,13 @@ export function Result() {
 }
 
 /** O que a partida revelou (evolução, Destaque) num chip só, embaixo do placar: as cartas já passaram antes. */
-function RevealChip({ items }: { items: readonly MatchRevealItem[] }) {
+function RevealChip({ items, fresh }: { items: readonly MatchRevealItem[]; fresh: boolean }) {
     const { t } = useT();
     if (!items.length) return null;
     const name = (x: MatchRevealItem['after']) => x.nickname ?? species(x.speciesId).name;
     return (
         <div className="res-secret">
-            <span className="link-chip res-reveal-chip">
+            <span className={`link-chip res-reveal-chip${fresh ? ' is-fresh' : ''}`}>
                 <HudIcon kind={items.some((x) => x.kind === 'destaque') ? 'max' : 'up'} />{' '}
                 {items
                     .map((x) =>

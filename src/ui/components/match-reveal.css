@@ -334,9 +334,53 @@
 .mr-go {
     min-width: 220px;
 }
-/* o que a partida revelou fica num chip no Resultado (sem repetir as cartas) */
+/* saída pro Resultado: a carta encolhe e desce pro chip onde ela fica, o placar sobe e o palco apaga */
+.mr-stage.is-leaving .mr-reveal {
+    animation: mr-leave 0.3s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+.mr-stage.is-leaving .mr-score {
+    animation: mr-leave-score 0.3s ease-in both;
+}
+.mr-stage.is-leaving {
+    animation: mr-fade 0.3s 0.05s ease-in both;
+}
+@keyframes mr-leave {
+    to {
+        transform: translateY(26vh) scale(0.35);
+        opacity: 0;
+    }
+}
+@keyframes mr-leave-score {
+    to {
+        transform: translateY(-12px);
+        opacity: 0;
+    }
+}
+@keyframes mr-fade {
+    to {
+        opacity: 0;
+    }
+}
+/* o que a partida revelou fica num chip no Resultado (sem repetir as cartas); vindo da revelação, ele chega pulando */
 .res-reveal-chip .hud-icon {
     color: var(--yellow);
+}
+.res-reveal-chip.is-fresh {
+    animation: mr-chip-in 0.45s 0.2s cubic-bezier(0.2, 1.4, 0.5, 1) both;
+}
+@keyframes mr-chip-in {
+    from {
+        transform: translateY(16px) scale(0.6);
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mr-stage.is-leaving,
+    .mr-stage.is-leaving .mr-reveal,
+    .mr-stage.is-leaving .mr-score,
+    .res-reveal-chip.is-fresh {
+        animation: none;
+    }
 }
 /* tela baixa (celular pequeno, deitado): o palco encolhe inteiro pra o "Ver resultado" caber (o useFitZoom só
    desce o zoom do PC) */
