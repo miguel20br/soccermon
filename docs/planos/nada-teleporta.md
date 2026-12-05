@@ -15,7 +15,9 @@ teleporta. Tudo se transiciona, se movimenta, tudo é fluido, nada simplesmente 
 - **Trocar:** tela por tela é o corte de TV (`src/ui/tv.ts`) ou View Transition; estado por estado é morph ou
   crossfade. Texto que troca no mesmo lugar usa o `k-swap` (abaixo).
 - **Números contam:** placar, Fichas, ₽, nota, contador e barra usam o `CountUp` (`src/ui/components/CountUp.tsx`).
-- **Reduzir movimento:** troca o movimento por fade curto, nunca por corte.
+- **Reduzir movimento:** troca o movimento por fade curto, nunca por corte. Feito na infra (05/12): toda animação de
+  CSS fica com 120 ms e só a opacidade (`src/ui/reduce-motion-fade.ts`), a saída com `data-exit` e a troca de tela
+  (View Transition) continuam, só com o fade.
 - **Tokens:** `--ease-out`, `--ease-pop`, `--dur-ui` (200 ms). Interface até 300 ms; momentos de jogo podem passar.
 
 ### As peças prontas (use antes de inventar)
@@ -23,7 +25,9 @@ teleporta. Tudo se transiciona, se movimenta, tudo é fluido, nada simplesmente 
 | Peça | Onde | Pra quê |
 |---|---|---|
 | Troca de tela | `src/store/screen-transition.ts`, `src/ui/view-transition.ts`, `src/ui/tv.ts` | toda mudança de `screen` passa pelo corte de TV ou por View Transition |
-| Saída | `src/ui/exit-motion.ts` + `data-exit` (ou `data-exit="collapse"`) | o React tira o elemento e uma cópia sem clique sai com fade (ou fecha a altura) no lugar dele; `.modal-backdrop` (todo Sheet) já sai assim |
+| Saída | `src/ui/exit-motion.ts` + `data-exit` (ou `"collapse"`, `"shrink"`) | o React tira o elemento e uma cópia sem clique sai com fade (ou fecha a altura) no lugar dele; `"shrink"`: a cópia sai do fluxo e encolhe, e os vizinhos deslizam pro lugar novo; `.modal-backdrop` (todo Sheet) e todo `MomentStage` já saem assim |
+| Voar até o destino | `flyInto` em `src/ui/exit-motion.ts` | cópias do prêmio voam até a aba/contador e ele pula (ADR 0010 regra 3); o pacote guardado do UT voa pro Clube |
+| Cena no relógio | `data-motion="relogio"` | o que anda por estilo escrito a cada quadro (walkout); o teleporte conta como movimento |
 | Entrada de linha | `row-in` em `src/ui/motion.css` | linha, pacote e prancheta que chegam entram com fade e 6 px |
 | Troca de texto | `.k-swap` em `src/ui/motion.css` (05/12) | dê `key` nova ao elemento que troca de texto e a classe `k-swap`: o novo entra com fade e 4 px |
 | Número | `CountUp` | rola do valor da tela até o novo (~400 ms, overshoot leve) |
@@ -61,7 +65,8 @@ fila: `scripts/pesado.sh`, com `CHROMIUM=` apontando o chrome-headless-shell). S
 de cada passo com achado e `teleporte-<LxA>.json` na pasta `--out`.
 
 **CI** (job `teleporte` em `.github/workflows/ci.yml`): contra o build do modo fumaça, em 390x844, 320x568, 844x390 e
-1440x900 em paralelo (prints no artefato `teleporte-<tamanho>`). Falha quando aparece algo **novo**: o que já existia
+1440x900, cada tamanho em 3 jobs (copa, Time Ultimate, o resto), os 12 em paralelo (prints no artefato
+`teleporte-<tamanho>-<grupo>`). Falha quando aparece algo **novo**: o que já existia
 em 05/12 está em `scripts/teleporte-conhecidos.json`, que **só pode diminuir** (outro passo do job compara com a main).
 Achado novo roda o fluxo de novo e só conta se repetir (a página tem tempo de verdade). Consertou? Rode com
 `--atualizar` (ou tire a linha da lista) no mesmo PR.
@@ -71,7 +76,13 @@ Achado novo roda o fluxo de novo e só conta se repetir (a página tem tempo de 
 Tamanho: **P** (uma classe, `data-exit`, `k-swap` ou `CountUp`), **M** (uma animação nova num componente), **G**
 (momento ou coreografia entre telas). Cada conserto vem com GIF antes, em ondas.
 
-### Os 15 de maior impacto (todo jogador vê, toda partida)
+### Os 15 de maior impacto (todo jogador vê, toda partida): onda 1 consertada (05/12, branch `tudo-se-move`)
+
+Todos os 15 saíram da lista de conhecidos; GIFs em `~/Vídeos/soccermon-postar/qa-0102/tudo-se-move/`. O que ficou
+diferente da proposta: no 3 o placar não faz morph até o do Resultado (a troca é pelo corte de TV; a cartela sai com
+fade por baixo dele); no 14 o número da aba Clube conta os Pendentes, então a aba pula e o número só muda quando há
+repetidas; no 15 a cena já animava no relógio dela (o teleporte não via): a carta agora acende e sobe girando, e o
+`data-motion="relogio"` ensina o teleporte.
 
 | # | Onde | O que corta | Proposta de movimento | Tam. |
 |---|---|---|---|---|
@@ -129,8 +140,10 @@ menu (`.k-menubar`) aparece seca ao entrar — desce do topo junto do corte (P);
 do Estádio (`.es-ball`) e o logo do menu de modos aparecem como "pulou de lugar" no desktop: é movimento por JS que
 para um quadro, provável falso positivo (conferir no GIF antes de mexer).
 
-**Infra (G)**: "Reduzir movimento" hoje zera todas as animações em `src/ui/motion.css` (inclusive os fades), contra a
-regra 4 da ADR 0011: trocar por uma regra que mantém só `opacity` com 120 ms e corta deslocamento, giro e escala.
+**Infra (G)**: ~~"Reduzir movimento" zera todas as animações~~ **consertado (05/12)**: `src/ui/reduce-motion-fade.ts`
+deixa só a opacidade com 120 ms; transição de posição acaba no lugar. Falta: as ~58 telas que olham `reduceMotionOn()`
+no JS e pulam a animação inteira (o pacote revela as cartas na hora, por exemplo) caem num corte; trocar cada uma pelo
+fade em ondas.
 
 ## Auditoria visual (05/12/2026): o que mais acusa
 
