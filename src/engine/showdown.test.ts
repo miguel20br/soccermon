@@ -144,7 +144,7 @@ describe('duelo da bicuda (motor 21)', () => {
         // [goleiro capitão do time 0, pivô capitão do rival]
         for (const [gk, atk] of [
             [4, 6],
-            // Weedle x Charmeleon e Magikarp x Pidgeot (até o motor 35, x Wartortle e x Gyarados: com o COMPRESS 0,50 a
+            // Weedle x Charmeleon e Magikarp x Pidgeot (até o motor 35, x Wartortle e x Gyarados: com o COMPRESS maior (motor 36) a
             // onda do N3 de Água empurra o goleiro fraco e ele não alcança mais a bola)
             [13, 5],
             [25, 26],

@@ -16,7 +16,7 @@ no Duelo e na Liga sem dar vantagem a ninguém. `ENGINE_VERSION` 7.
   minuto de acréscimo dura o mesmo que um minuto do relógio (9 s de jogo, 180 ticks), mais as bolas paradas.
 - **Pressão final** (`FINAL_PRESSURE` e `finalPressureTeam` em `src/engine/effective.ts`): do minuto 37 até o apito
   final (acréscimos incluídos), quem está perdendo ganha +6% de chute, +4% de passe e drible e +3% de velocidade, e a
-  IA sobe o time (o mesmo empurrão da tática: `attack` +1,5, `defend` +1, `pressBias` +0,03). Empatou, acabou;
+  IA sobe o time (o mesmo empurrão da tática: `attack` +3, `defend` +2,5, `pressBias` +0,06 desde o motor 36). Empatou, acabou;
   virou, passa pro outro lado. O placar mostra o selo vermelho **PRESSÃO FINAL** em cima do lado de quem perde (fade
   de 250 ms), e a narração avisa quando começa.
 - O minuto exibido nunca passa de 40: estatísticas, minutos jogados, barra de pressão e os trechos de seed do Duelo

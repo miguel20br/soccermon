@@ -24,10 +24,11 @@ export const TACTIC_MODS: Record<Tactic, { attrs: Partial<Record<AttrKey, number
 
 /**
  * Em campo, a diferença de atributos pesa um pouco menos do que na carta (o time mais forte vencia 75% das
- * vezes; a meta é 60–65% pra ter zebra). A carta continua mostrando o número cheio. 0,42 ⇒ 0,50 (05/12): com 0,42 a
- * diferença de até 9 de nota era quase moeda e o time 80+ caía na 1ª da Copa do Dia 15% das vezes.
+ * vezes; a meta é 60–65% pra ter zebra). A carta continua mostrando o número cheio. 0,42 ⇒ 0,45 (05/12): com 0,42 a
+ * diferença de até 9 de nota era quase moeda e o time 80+ caía na 1ª da Copa do Dia 15% das vezes. Ficou 0,45:
+ * com 0,50 o favorito (3+ de nota a mais) ia a 69% e as viradas do fim caíam pela metade.
  */
-const COMPRESS = 0.5;
+const COMPRESS = 0.45;
 const COMPRESS_MID = 60;
 /** A mesma compressão para um número de 0 a 99 que não é atributo (o tamanho na disputa no alto). */
 export const compressed = (v: number) => COMPRESS_MID + (v - COMPRESS_MID) * COMPRESS;
@@ -53,9 +54,11 @@ export const FINAL_PRESSURE: {
 } = {
     lastMinutes: 3,
     attrs: { shooting: 1.06, passing: 1.04, dribble: 1.04, pace: 1.03 },
-    attack: 1.5,
-    defend: 1,
-    pressBias: 0.03,
+    // 05/12: +1,5 / +1 / +0,03 ⇒ +3 / +2,5 / +0,06. Com o COMPRESS 0,50 as viradas do fim caíam de 12% pra 6%; o time
+    // de trás sobe mais e pressiona mais (sem atributo a mais), o que também abre o contra-ataque
+    attack: 3,
+    defend: 2.5,
+    pressBias: 0.06,
 };
 
 /** Quem está na Pressão final agora: o time que perde, do minuto 37 (futsal) até o apito final. */

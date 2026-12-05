@@ -24,7 +24,7 @@ describe('vantagem tática das formações', () => {
 
 describe('armação pelo fixo: Linha de 3 (motor 29) e Losango (motor 30)', () => {
     it.each([
-        ['3-1', '1-2-1', 0.25],
+        ['3-1', '1-2-1', 0.22], // motor 36: 9 de 38 passes (era > 25%)
         ['1-2-1', '3-1', 0.12], // mais fraco: 4 ⇒ 6 de 42 passes
     ] as const)('%s: o ala no nosso campo passa nas mesmas horas, mas a bola procura o fixo', (f, rival, share) => {
         const mk = (name: string, form: FormationId): TeamSetup => ({
