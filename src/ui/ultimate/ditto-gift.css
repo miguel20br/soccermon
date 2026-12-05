@@ -2080,8 +2080,8 @@ button.dg-slide {
 }
 .dg-notes {
     position: absolute;
-    left: 10px;
-    bottom: 44px;
+    left: 0;
+    bottom: 54px;
     width: 0;
     height: 0;
 }
@@ -2089,8 +2089,8 @@ button.dg-slide {
     position: absolute;
     left: 0;
     bottom: 0;
-    width: 10px;
-    height: 15px;
+    width: 12px;
+    height: 18px;
     opacity: 0;
     animation: dg-note 1.2s ease-out infinite;
     animation-delay: calc(var(--k) * 0.4s);
@@ -2104,20 +2104,33 @@ button.dg-slide {
         opacity: 1;
     }
     50% {
-        transform: translate(14px, -18px);
+        transform: translate(6px, -20px);
     }
     100% {
         opacity: 0;
-        transform: translate(26px, -36px);
+        transform: translate(0, -40px);
     }
 }
 
 /* Versão menor (bloco do evento em Objetivos): o mesmo presente encolhido, sem o painel */
+/* celular estreito: o palco do slide encolhe pro "Abre em N dias" caber numa linha */
+@media (max-width: 360px) {
+    .ut-hl .dg-stage {
+        width: 108px;
+    }
+    .ut-hl .dg-big {
+        font-size: 16px;
+        white-space: nowrap;
+    }
+    .ut-hl .dg-big em {
+        font-size: 24px;
+    }
+}
 button.dg-small {
     min-height: 0;
     width: 100%;
-    margin: 6px 0 2px;
-    padding: 0;
+    margin: 0;
+    padding: 0 12px 8px;
     border: 0;
     background: none;
     color: inherit;
@@ -2125,6 +2138,7 @@ button.dg-small {
     gap: 4px;
 }
 .dg-small .dg-stage {
+    --gz: calc(var(--ui-zoom, 1) * 0.6);
     zoom: 0.6;
 }
 .dg-small .dg-big {

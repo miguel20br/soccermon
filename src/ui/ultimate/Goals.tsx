@@ -158,6 +158,8 @@ function Objectives({ period }: { period: Objective['period'] }) {
                         : t('ultimate.goals.reset', { time: hms(nextReset(now, period as 'day' | 'week') - now) })}
                 </small>
             </button>
+            {/* fora da dobra: o presente aparece com o bloco fechado */}
+            {period === 'event' && gift !== null && <DittoGift days={gift} small />}
             <div className="bc-fold" id={fold} inert={!open}>
                 <div>
                     {event && period === 'event' && (
@@ -165,7 +167,6 @@ function Objectives({ period }: { period: Objective['period'] }) {
                             {ornament.includes(event.id) ? t('ultimate.event.ornament') : t('ultimate.event.hint')}
                         </small>
                     )}
-                    {period === 'event' && gift !== null && <DittoGift days={gift} small />}
                     <ul className="ut-goal-list">
                         {list.map((o) => {
                             const done = g.done.includes(o.id);

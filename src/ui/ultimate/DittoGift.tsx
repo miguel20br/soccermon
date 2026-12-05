@@ -545,9 +545,9 @@ function Notes() {
                     style={{ '--k': k } as CSSProperties}
                     aria-hidden
                 >
-                    <rect x="2" y="0" width="1" height="5" fill="#ffc6e0" />
-                    <rect x="3" y="0" width="1" height="2" fill="#ffc6e0" />
-                    <rect x="0" y="4" width="3" height="2" fill="#ffc6e0" />
+                    <rect x="2" y="0" width="1" height="5" fill="#ffe3f1" />
+                    <rect x="3" y="0" width="1" height="2" fill="#ffe3f1" />
+                    <rect x="0" y="4" width="3" height="2" fill="#ffe3f1" />
                 </svg>
             ))}
         </span>
