@@ -59,7 +59,16 @@ function watch() {
         events.push({ kind, el: name(el), detail, screen: document.querySelector('.app')?.dataset.screen ?? '?' });
     };
     // View Transition ou o corte de TV (src/ui/tv.ts) na tela: a troca acontece por baixo da faixa, não teleporta
+    // a troca dentro do startViewTransition acontece antes das animações dele existirem: marca a janela da troca
+    let vtUntil = 0;
+    const svt = document.startViewTransition?.bind(document);
+    if (svt)
+        document.startViewTransition = (...a) => {
+            vtUntil = performance.now() + 600;
+            return svt(...a);
+        };
     const vt = () =>
+        performance.now() < vtUntil ||
         !!document.querySelector('.tv-cut') ||
         document.getAnimations().some((a) => String(a.effect?.pseudoElement ?? '').startsWith('::view-transition'));
     // laço infinito (brilho, pulso) não é entrada nem saída: só animação/transição que acaba conta
@@ -155,7 +164,11 @@ function watch() {
                     // a aba nova entra com fade no lugar da velha (decidido): troca de conteúdo de aba não conta
                     const tab = m.target.closest?.('[role=tabpanel]');
                     const seen = last.get(n);
-                    if (!ghost && !tab && n.matches(SOME) && seen?.[4] && !seen[5] && !vt()) push('sumiu', n);
+                    if (ghost || tab || !n.matches(SOME) || !seen?.[4] || seen[5] || vt()) continue;
+                    // trocado no mesmo lugar por um novo que entra animado (key nova + k-swap): é passagem, não sumiço
+                    const novo = [...m.addedNodes].filter((a) => a instanceof HTMLElement && !leaving(a));
+                    if (!novo.length) push('sumiu', n);
+                    else requestAnimationFrame(() => novo.some((a) => a.isConnected && moving(a)) || push('sumiu', n));
                 }
             }
         }).observe(document.body, { childList: true, subtree: true, characterData: true, characterDataOldValue: true });
@@ -317,7 +330,9 @@ async function runFlow(fluxo, fn) {
         async press(loc, timeout = 4000) {
             await loc.click({ timeout: Math.min(timeout, 2000) }).catch(async (e) => {
                 if (timeout <= 2000) throw e;
-                await loc.click({ timeout: timeout - 2000, force: true });
+                // painel com rolagem que encaixa (scroll-snap) devolve o botão pra fora a cada rolagem do Playwright:
+                // o clique do próprio DOM, sem rolar
+                await loc.click({ timeout: timeout - 2000, force: true }).catch(() => loc.evaluate((b) => b.click()));
             });
         },
         /** Toca em cada elemento visível dos seletores (abas, "?", linhas que abrem Sheet) e fecha com Esc. */
@@ -610,7 +625,8 @@ const FLUXOS = {
             6,
         );
         await F.step('Início', () => F.click('#ut-tab-home'), 800);
-        await F.step('JOGAR', () => F.click(/JOGAR|Jogar/), 2000);
+        await F.step('JOGAR (Início)', () => F.click('.es-play'), 1500);
+        await F.step('JOGAR (a partida)', () => F.click('.ut-go'), 2500);
         await F.pilot({ until: (s) => s === 'ultimate-match', ms: 20000 });
         await partida(F, { ms: 120000 });
         await F.pilot({ until: (s) => s === 'ultimate' && F.vis('.ut-tab'), ms: 40000, skip: false });
