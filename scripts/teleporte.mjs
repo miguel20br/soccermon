@@ -629,8 +629,7 @@ const PILOT = {
     draft: ['.cpack-btn', '.fut-action:visible', '.slot.target', '.fc-choose', '.btn.primary.wide'],
     lineup: ['.btn.primary.wide'],
     match: ['button.vs-start:not([disabled])', /2º tempo/, /^Ver resultado/, /Bater|Cobrar|Chutar/],
-    // "Voltar pro jogo": a folha do pedido de tempo aberta segurava o piloto até o fim do tempo (1440)
-    'ultimate-match': ['button.vs-start:not([disabled])', /2º tempo/, /^Ver resultado|^Continuar/, /^Voltar pro jogo/],
+    'ultimate-match': ['button.vs-start:not([disabled])', /2º tempo/, /^Ver resultado|^Continuar/],
     result: [
         /Escolher recompensa/,
         /^Continuar|^Próxim|^Avançar|^Seguir/,
@@ -657,8 +656,6 @@ const PILOT = {
         '.ut-b-cta',
         '.es-play',
         'button.btn.confirm',
-        // o Pick no PC: a carta virada abre a ficha, e o Escolher mora nela
-        /^Escolher$/,
     ],
 };
 // a saída de cada tela quando o piloto anda em círculo
@@ -828,6 +825,9 @@ const FLUXOS = {
         await F.step('JOGAR', () => F.click('.mm-play:not(.off)'), 2500);
         await F.pilot({ until: (s) => s === 'ultimate-match', ms: 60000, skip: false });
         await F.poke(['.ut-tab', '.ut-block', '.bc-seg button', '.ut-grp-head', '.k-sheetrow', '.k-info'], 6);
+    },
+    // a 2ª metade do Time Ultimate, em paralelo com a 1ª (o CI roda as duas no job do UT); os achados saem como "ut"
+    async utmeta(F) {
         // a partida e o pós-jogo (objetivo de gols, Evolução): ?demo=ut-meta começa na partida
         await F.go('/?demo=ut-meta', { wait: 2500 });
         await partida(F, { ms: 120000 });
@@ -847,6 +847,9 @@ const FLUXOS = {
 // ---------- roda, compara com a lista conhecida e conta ----------
 
 const names = only ? only.split(',') : Object.keys(FLUXOS);
+/** O nome do fluxo nas chaves: as metades de um fluxo grande saem com o nome dele. */
+const ALIAS = { utmeta: 'ut' };
+const keyName = (f) => ALIAS[f] ?? f;
 async function runAll(list) {
     const res = new Map();
     const queue = [...list];
@@ -854,7 +857,7 @@ async function runAll(list) {
         Array.from({ length: Math.max(1, par) }, async () => {
             while (queue.length) {
                 const f = queue.shift();
-                for (const [k, v] of await runFlow(f, FLUXOS[f])) res.set(k, v);
+                for (const [k, v] of await runFlow(keyName(f), FLUXOS[f])) res.set(k, v);
             }
         }),
     );
@@ -867,14 +870,15 @@ let novos = [...found.keys()].filter((k) => !knownSet.has(k));
 // achado novo: o fluxo roda de novo e só fica o que repetir (a página tem tempo de verdade; um quadro atrasado no CI
 // não pode derrubar a rodada)
 if (novos.length && !update) {
-    const again = [...new Set(novos.map((k) => k.split(' · ')[0]))];
+    const flows = new Set(novos.map((k) => k.split(' · ')[0]));
+    const again = names.filter((f) => flows.has(keyName(f)));
     console.log(`achado novo em ${again.join(', ')}: rodando de novo pra confirmar`);
     const second = await runAll(again);
     novos = novos.filter((k) => second.has(k));
     for (const [k, v] of second) if (!found.has(k)) found.set(k, v);
 }
 await browser.close();
-const ran = new Set(names);
+const ran = new Set(names.map(keyName));
 const stale = known.filter((k) => ran.has(k.split(' · ')[0]) && !found.has(k));
 const byFlow = {};
 for (const [k, v] of found) {

@@ -108,8 +108,8 @@ jobs:
             fluxos: copa
             paralelo: 1
           - grupo: ut
-            fluxos: ut
-            paralelo: 1
+            fluxos: ut,utmeta
+            paralelo: 2
           - grupo: resto
             fluxos: partida,rota,menus,mercado,dia,duelo
             paralelo: 3
