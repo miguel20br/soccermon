@@ -122,33 +122,24 @@ describe('Reduzir movimento vira fade curto, nunca corte (ADR 0011, regra 4)', (
         expect(read('src/main.tsx')).toMatch(/startReduceMotionFade\(\);/);
     });
 
-    it('fadeOnly: fica só a opacidade; sem opacidade, nada se mexe', async () => {
+    it('fadeOnly: só a opacidade anda; o resto fica parado no lugar do fim (ou sai, na cópia que está saindo)', async () => {
         const { fadeOnly } = await import('./reduce-motion-fade');
-        expect(
-            fadeOnly([
-                { offset: 0, opacity: 0, translate: '0 6px', easing: 'ease' },
-                { offset: 1, opacity: 1, translate: 'none' },
-            ]),
-        ).toEqual([
+        // entrada (row-in): sem quadro de fim, o deslocamento sai e fica o fade
+        expect(fadeOnly([{ offset: 0, opacity: 0, translate: '0 6px', easing: 'ease' }])).toEqual([
             { offset: 0, opacity: 0, easing: 'ease' },
-            { offset: 1, opacity: 1 },
         ]);
-        // só desliza (a metade do VERSUS, o pacote flutuando): fica parada no lugar
+        // painel que desliza e fica: já começa no lugar do fim, sem andar
         expect(
             fadeOnly([
-                { offset: 0, translate: '-100% 0' },
-                { offset: 1, translate: 'none' },
-            ]),
-        ).toEqual([]);
-        // a opacidade que falta num quadro é a de sempre (1)
-        expect(
-            fadeOnly([
-                { offset: 0, opacity: 0, scale: 0.6 },
-                { offset: 1, scale: 1 },
+                { offset: 0, translate: '100% 0' },
+                { offset: 1, translate: '0 0' },
             ]),
         ).toEqual([
-            { offset: 0, opacity: 0 },
-            { offset: 1, opacity: 1 },
+            { offset: 0, translate: '0 0' },
+            { offset: 1, translate: '0 0' },
         ]);
+        // a cópia saindo (a metade do VERSUS indo pro lado): não anda, só apaga com quem a contém
+        expect(fadeOnly([{ offset: 1, translate: '-100% 0' }], false)).toEqual([{ offset: 1 }]);
+        expect(fadeOnly([{ offset: 1, opacity: 0, scale: 0.85 }], false)).toEqual([{ offset: 1, opacity: 0 }]);
     });
 });
