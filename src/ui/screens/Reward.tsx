@@ -264,7 +264,10 @@ export function Reward() {
                                             aria-pressed={chosen === i}
                                             onClick={() => pick(i)}
                                         >
-                                            {t(chosen === i ? 'reward.chosen' : 'reward.pick')}
+                                            {/* Escolher ↔ Escolhido: a palavra nova entra com fade (k-swap) */}
+                                            <span key={chosen === i ? 'chosen' : 'pick'} className="k-swap">
+                                                {t(chosen === i ? 'reward.chosen' : 'reward.pick')}
+                                            </span>
                                         </button>
                                     </div>
                                 )}
@@ -483,7 +486,8 @@ export function GainTarget({
                 // na prancheta: toca em quem sai do banco / em quem segura o item; se ele já tem item, toca em quem
                 // fica com o antigo (ou descarta). As cartas que podem ser escolhidas acendem, as outras apagam.
                 <div className="panel reward-pick" data-exit>
-                    <h2>
+                    {/* "Entregar pra…" → "Pra quem vai a X?": o título novo entra com fade (k-swap) */}
+                    <h2 key={passing ? 'pass' : 'pick'} className="k-swap">
                         {passing
                             ? t('reward.passTitle', { item: itemName(holding!.item!) })
                             : t(

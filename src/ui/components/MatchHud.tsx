@@ -154,7 +154,14 @@ export function Scoreboard({
             {team(0)}
             <div className="bc-mid">
                 <span className={`bc-clock${clock.text ? ' txt' : ''}`}>
-                    {clock.main}
+                    {/* o minuto conta; "Intervalo", "Fim de jogo", "Pênaltis" entram com fade no lugar dele (k-swap) */}
+                    {clock.text ? (
+                        <span key={clock.main} className="k-swap">
+                            {clock.main}
+                        </span>
+                    ) : (
+                        clock.main
+                    )}
                     {clock.added && <span className="bc-add">{clock.added}</span>}
                 </span>
                 {clock.sub && <span className="bc-half">{clock.sub}</span>}

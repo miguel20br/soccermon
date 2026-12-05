@@ -332,7 +332,9 @@ async function runFlow(fluxo, fn) {
                 if (timeout <= 2000) throw e;
                 // painel com rolagem que encaixa (scroll-snap) devolve o botão pra fora a cada rolagem do Playwright:
                 // o clique do próprio DOM, sem rolar
-                await loc.click({ timeout: timeout - 2000, force: true }).catch(() => loc.evaluate((b) => b.click()));
+                await loc
+                    .click({ timeout: timeout - 2000, force: true })
+                    .catch(() => loc.evaluate((b) => b.click(), null, { timeout: 1000 }));
             });
         },
         /** Toca em cada elemento visível dos seletores (abas, "?", linhas que abrem Sheet) e fecha com Esc. */
@@ -440,11 +442,12 @@ const PILOT = {
     reward: ['.k-sheet .slot.target', '.slot.target', '.fut-action:not(:has-text("Escolhido"))', '.reward-skip'],
     shop: ['.shop-pack-skip', '.btn.confirm:not(.shop-buy)'],
     map: ['.btn.confirm.wide', '.btn.primary.wide', '.cm-node.open'],
-    event: ['.target-btn', '.ev-opt'],
+    event: ['.btn.primary', '.target-btn', '.ev-opt'],
     treino: ['.tr-mon.bench', '.btn.confirm', '.btn.primary'],
     group: ['.btn.primary', '.btn.confirm'],
     // Time Ultimate: rasgar o pacote, virar o Pick, guardar, abrir todos, o próximo
     ultimate: [
+        '.ut-go',
         '.cpack-btn',
         '.ut-pick-all',
         '.ut-pick-opt .btn',
@@ -452,6 +455,7 @@ const PILOT = {
         '.ut-open-all',
         '.ut-pack-acts .btn.confirm',
         '.ut-b-cta',
+        '.es-play',
     ],
 };
 // a saída de cada tela quando o piloto anda em círculo
@@ -472,7 +476,10 @@ async function partida(F, { pular = false, ms = 150000 } = {}) {
         'versus',
         async () => {
             // o VERSUS (a copa) ou a quadra direto (os ?demo= de partida começam rolando)
-            await page.locator('button.vs-start:not([disabled]), .bc-skip').first().waitFor({ timeout: 40000 });
+            await page
+                .locator('button.vs-start:not([disabled]), .bc-skip, .bc-hudbtn, .sl-btn >> visible=true')
+                .first()
+                .waitFor({ timeout: 40000 });
             if (await F.vis('button.vs-start:not([disabled])')) await F.click('button.vs-start:not([disabled])');
         },
         2500,
@@ -491,7 +498,7 @@ async function partida(F, { pular = false, ms = 150000 } = {}) {
                 .catch(() => false))
         ) {
             timeout = true;
-            await F.step('pedido de tempo', () => page.locator('.sl-btn:not([disabled])').first().click(), 1500);
+            await F.step('pedido de tempo', () => F.click('.sl-btn:not([disabled])'), 1500);
         }
         const max = page.locator('.bc-maxthumb.ready, .sl-max.ready').first();
         if (await max.isVisible().catch(() => false)) await F.step('golpe máximo', () => F.press(max), 2500);
@@ -591,7 +598,7 @@ const FLUXOS = {
         ]) {
             await F.go(`/?demo=${demo}`, { wait: 2500 });
             await F.poke([...sels, ...SECUNDARIOS], 4);
-            await F.pilot({ until: (s) => s === 'lineup' || s === 'home', ms: 20000 });
+            await F.pilot({ until: (s) => s === 'lineup' || s === 'home', ms: 15000 });
         }
     },
     async dia(F) {
@@ -612,24 +619,15 @@ const FLUXOS = {
         await F.go('/?lab=ultimate', { wait: 3000 });
         await F.step('menu de modos: Time Ultimate', () => F.click('.mm-s-ultimate'), 900);
         await F.step('JOGAR', () => F.click('.mm-play:not(.off)'), 2500);
-        await F.pilot({ until: () => F.vis('.ut-tab'), ms: 60000 });
-        await F.diag('Time Ultimate');
-        // a Loja: abrir os pacotes que o 1º acesso deu (rasgar, Pick, guardar) e voltar
-        await F.step('Abrir pacotes', () => F.click(/Abrir pacotes/), 2500);
-        await F.pilot({ until: () => F.vis('.ut-tab'), ms: 60000 });
-        await F.step('Ver desafios', () => F.click(/Ver desafios/), 1200);
-        await F.poke(['.k-sheetrow', '.k-info', '[role=tab]'], 4);
-        await F.step('voltar', () => F.page.keyboard.press('Escape'), 800);
-        await F.poke(
-            ['.ut-tab', '.bc-seg button', '.ut-grp-head', '.slot', '.ut-captain-box .k-sheetrow', '.k-info'],
-            6,
-        );
-        await F.step('Início', () => F.click('#ut-tab-home'), 800);
-        await F.step('JOGAR (Início)', () => F.click('.es-play'), 1500);
-        await F.step('JOGAR (a partida)', () => F.click('.ut-go'), 2500);
-        await F.pilot({ until: (s) => s === 'ultimate-match', ms: 20000 });
+        // 1º acesso: o JOGAR do Início abre o 1º pacote (rasgar, walkout, Pick, guardar); depois o JOGAR vai pra partida
+        await F.pilot({ until: (s) => s === 'ultimate-match', ms: 90000, skip: false });
         await partida(F, { ms: 120000 });
-        await F.pilot({ until: (s) => s === 'ultimate' && F.vis('.ut-tab'), ms: 40000, skip: false });
+        // pós-jogo: prêmios, Evolução, objetivos, até voltar pras abas
+        await F.pilot({ until: async (s) => s === 'ultimate' && (await F.vis('.ut-tab')), ms: 45000, skip: false });
+        // as abas (Clube/Elenco com a faixa, Loja, Objetivos), os blocos do Início e o que abre folha
+        await F.poke(['.ut-tab', '.ut-block', '.bc-seg button', '.ut-grp-head', '.k-sheetrow', '.k-info'], 6);
+        await F.step('Clube', () => F.click('#ut-tab-club'), 900);
+        await F.poke(['.slot', '.ut-captain-box .k-sheetrow', '.bc-seg button'], 6);
     },
 };
 
