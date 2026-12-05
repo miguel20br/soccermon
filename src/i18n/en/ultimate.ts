@@ -302,6 +302,9 @@ export const ultimate: typeof pt = {
         cards: '{n} card in the club|{n} cards in the club',
         evosReady: '{n} evolution ready|{n} evolutions ready',
         change: 'Level',
+        onTeam: '{n}/{max} on the team',
+        open: 'Open',
+        openAria: 'Open the pack',
     },
     club: {
         squad: 'Squad',

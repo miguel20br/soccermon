@@ -360,10 +360,7 @@ export const help: typeof pt = {
         golpe: ["Bar at L1: your captain's max move is unlocked.", 'Tap as the green circle closes.'],
         bicuda: ['Bicuda duel: their keeper stopped your N3 and sends it back.'],
         utRepetida: ["A duplicate doesn't join the Club: sell it or swap it for the one you have."],
-        ut: [
-            'Open your 1st pack: your team comes from it.',
-            'Objectives pay Coins. In the Store, Coins buy packs and cards.',
-        ],
+        ut: ['Objectives pay Coins.', 'In the Store, Coins buy packs and cards.'],
         utClube: [
             'Tap two to swap their spots, bench included. Tap the same one twice to see their chemistry.',
             'Chemistry comes from type, history and the right position, and raises stats.',

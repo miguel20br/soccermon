@@ -62,5 +62,9 @@ export const natal = {
         whereFichas: 'Já está nas suas Fichas',
         whereProfile: 'Já está no seu Perfil',
         whereTitle: 'Já está nos seus títulos, no Perfil',
+        open: 'Abrir o presente',
+        toShop: 'Guardar na Loja',
+        toFichas: 'Guardar nas Fichas',
+        toProfile: 'Guardar no Perfil',
     },
 };

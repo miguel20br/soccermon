@@ -21,6 +21,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'A arte das cartas Evento de Natal também tem gorro, nos 151 Pokémon e nos Shiny',
                     'O pacote do Mercado é de tipo Gelo durante o evento',
                     'A carta Evento de Natal aparece com o papel de presente vermelho também na escalação',
+                    'Prêmio novo: o presente cai, treme e abre, e o prêmio voa até a Loja, as Fichas ou o Perfil. O número de lá muda quando ele chega',
                 ],
             },
             {
@@ -59,6 +60,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'No painel de química, tocar numa carta da coleção abre a ficha dela',
                     'No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta abre a ficha, e o Escolher da ficha já fica com a carta',
                     'Na primeira vez, o botão Abrir pacotes abre os pacotes na hora e emenda no Seu primeiro craque; no fim, o time está pronto pra jogar',
+                    'Na primeira vez, o Início mostra só a quadra com o pacote no meio e o botão Abrir (tocar no pacote também abre). Depois da abertura, o time cai nas vagas e o botão vira o Jogar',
                     'Quadra do Clube com o mesmo toque da escalação da Copa: toque em dois pra trocar de vaga, até com o banco. Tocar duas vezes no mesmo mostra a química dele',
                     'Capitão, tática, formação e bola parada logo embaixo da quadra do Clube',
                     'A lista de Trocar mostra como fica a química do time com cada carta',
@@ -84,6 +86,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time',
                     'Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta',
                     'A primeira Copa Relâmpago começa direto no capitão, no Losango. A formação pode ser trocada na escalação',
+                    'Copa e Rota: quem evoluiu e a carta Destaque aparecem entre o apito final e o Resultado. A carta vira, pisca e volta como a forma nova com os atributos subindo, e o craque leva o selo MVP. Tocar adianta. No Resultado fica uma linha só com os nomes',
                 ],
             },
             {
@@ -3396,6 +3399,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'The art on Christmas Event cards also has a Santa hat, on all 151 Pokémon and on Shinies',
                     'The Market pack is Ice type during the event',
                     'The Christmas Event card shows its red gift wrap in the lineup too',
+                    'New reward: the gift drops, shakes and opens, and the reward flies to the Store, your Coins or your Profile. The number there changes when it lands',
                 ],
             },
             {
@@ -3434,6 +3438,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'In the chemistry panel, tapping a card from your collection opens its sheet',
                     'In Your first star and the other pick 1 of 5 choices, tapping a card opens its sheet, and Choose there keeps the card',
                     'The first time, the Open packs button opens the packs right away and goes on to Your first star; at the end, the team is ready to play',
+                    'The first time, Home shows just the court with the pack in the middle and the Open button (tapping the pack opens it too). After the opening, the team drops into their spots and the button becomes Play',
                     'The Club court swaps like the Cup lineup: tap two to swap their spots, bench included. Tap the same one twice to see their chemistry',
                     'Captain, tactic, formation and set pieces right under the Club court',
                     'The Swap list shows what the team chemistry becomes with each card',
@@ -3459,6 +3464,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'In the draft, the next empty slot is already picked, with the 3 cards on screen. To switch slots, tap your team',
                     'Under each draft card, the type synergy it forms with your team (e.g. +Flying ×2 +3%). On small phones it sits above the card',
                     'The first Lightning Cup starts straight at the captain, in the Diamond. You can change the formation in the lineup',
+                    'Cup and Road: whoever evolved and the Star Player card show up between the final whistle and the Result. The card flips, flashes and comes back as the new form with the stats going up, and the star of the match gets the MVP stamp. Tap to speed it up. The Result keeps a single line with the names',
                 ],
             },
             {

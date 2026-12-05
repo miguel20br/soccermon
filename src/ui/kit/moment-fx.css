@@ -1,0 +1,105 @@
+/* Peças dos momentos que se mexem (moment-fx.tsx, ADR 0010). Reduzir movimento: a regra geral do motion.css acaba
+   tudo na hora, e quem usa nasce no fim. */
+
+/* a explosão (clarão, anel duplo, faíscas): a do Transformar do Ditto, em dourado */
+.mfx-burst {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 5;
+    pointer-events: none;
+}
+.mfx-flash {
+    position: absolute;
+    left: -70px;
+    top: -70px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #fffbe6 30%, rgb(255 236 150 / 60%) 60%, transparent);
+    animation: mfx-flash 0.34s ease-out both;
+}
+@keyframes mfx-flash {
+    from {
+        transform: scale(0.5);
+        opacity: 0.95;
+    }
+    to {
+        transform: scale(2.6);
+        opacity: 0;
+    }
+}
+.mfx-ring {
+    position: absolute;
+    left: -30px;
+    top: -30px;
+    width: 60px;
+    height: 60px;
+    border: 7px solid var(--ring);
+    border-radius: 50%;
+    animation: mfx-ring 0.6s ease-out both;
+}
+.mfx-ring2 {
+    border-width: 3px;
+    border-color: #fff;
+    animation-delay: 0.09s;
+}
+@keyframes mfx-ring {
+    from {
+        transform: scale(0.3);
+        opacity: 1;
+    }
+    to {
+        transform: scale(4.2);
+        opacity: 0;
+    }
+}
+.mfx-shard {
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    animation: mfx-shard 0.85s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+@keyframes mfx-shard {
+    from {
+        transform: rotate(var(--a)) translateY(0) rotate(0);
+        opacity: 1;
+    }
+    to {
+        transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) rotate(260deg);
+        opacity: 0;
+    }
+}
+
+/* o brilho que corre por cima (pacote no chão) */
+.mfx-shine {
+    position: absolute;
+    top: -10%;
+    left: -60%;
+    width: 30%;
+    height: 120%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 70%), transparent);
+    transform: skewX(-20deg);
+    animation: mfx-shine 2.2s 0.4s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes mfx-shine {
+    0% {
+        left: -60%;
+    }
+    45%,
+    100% {
+        left: 130%;
+    }
+}
+
+/* o lugar que recebeu o prêmio pula (a aba, as Fichas) */
+.mfx-hit {
+    animation: mfx-hit 0.42s var(--ease-pop) both;
+}
+@keyframes mfx-hit {
+    40% {
+        transform: scale(1.35);
+        filter: brightness(1.6);
+    }
+}

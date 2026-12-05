@@ -142,9 +142,14 @@ describe('menu de modos no celular deitado (740x360, 844x390, 915x412)', () => {
 });
 
 describe('balão do 1º acesso ao Time Ultimate', () => {
-    it('sem time, um balão só, no verdão do 1º pacote', () => {
+    // E-05 (ADR 0010, 04/12): sem time quem ensina é o pacote tremendo na quadra (sem balão); os balões do modo
+    // (Objetivos e Loja) vêm quando o time cai nas vagas
+    it('sem time, nenhum balão no pacote; os do modo só com o time na quadra', () => {
         expect(src('./ultimate/Home.tsx')).toContain(
-            `<Coach id="ut" targets={versus ? ['#ut-tab-shop', '#ut-tab-goals'] : ['.ut-home-go .es-play']} />`,
+            `<Coach id="ut" when={!!versus} targets={['#ut-tab-goals', '#ut-tab-shop']} />`,
+        );
+        expect(src('./ultimate/FirstCourt.tsx')).toContain(
+            `<Coach id="ut" when={stage === 'ready'} targets={['#ut-tab-goals', '#ut-tab-shop']} />`,
         );
     });
 });

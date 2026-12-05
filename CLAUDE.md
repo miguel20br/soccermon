@@ -51,7 +51,7 @@ você é o Claude e `git log` mostrar commits com `miguelcunhabr@`, avise o Migu
 - **Cartas:** minimalistas, bronze/prata/ouro pela nota (≤64 / 65–74 / 75+, padrão FIFA), nota e atributos
   grandes, raridade só como acabamento. Edições especiais (Shiny, Destaque, Ícone, Evento) têm visual próprio.
   Mudança visual de carta: mostrar na galeria `?cards=1` antes de espalhar.
-- **Nada teleporta:** toda troca de tela e mudança de estado nos menus tem transição de 200–300 ms; tela nova já nasce assim ([ADR 0004](docs/adr/0004-nada-teleporta.md), `npm run teleporte`).
+- **Nada teleporta, nada sobra:** transição de 200–300 ms ([ADR 0004](docs/adr/0004-nada-teleporta.md)); uma ação por tela, momento que se mexe, movimento que guia ([ADR 0010](docs/adr/0010-tela-limpa-movimento-que-guia.md)).
 - **Sem emoji na interface do jogo** (golpes, menus, gráficos): use ícones desenhados (SVG ou Phaser). O texto
   de Compartilhar pode ter emoji.
 - **Carta = campo:** `src/engine/modifiers.ts` é a regra única de bônus; carta, painel e motor usam a mesma (carta para em 99).

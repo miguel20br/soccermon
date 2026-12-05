@@ -16,6 +16,7 @@ import {
     momentGoal,
     natalGiftDays,
     nextPackIn,
+    packsOf,
     packsReady,
     stackCount,
     teamAverage,
@@ -42,9 +43,11 @@ import { useClubColor } from '../profile/club';
 import { reduceMotionOn } from '../reduce-motion';
 import { hms, useNow } from './clock';
 import { DittoGift } from './DittoGift';
+import { FirstCourt } from './FirstCourt';
 import { useReward } from './Goals';
 import { usePickName } from './PickMoment';
 import { useBattle } from './Play';
+import { packArt } from './pack-art';
 
 /** Celular baixo em pé (SE): a quadra do prêmio encolhe (ultimate.css). */
 const SHORT = '(max-height: 640px) and (orientation: portrait)';
@@ -63,24 +66,44 @@ export function Home({
     onPending,
     onSquad,
     onOpenPacks,
+    busy = false,
 }: {
     onTab: (t: UtTab) => void;
     onPending: () => void;
     onSquad: () => void;
     /** O verdão sem time: abre os pacotes ali mesmo e emenda no craque (Ultimate.tsx, `openFirst`). */
     onOpenPacks: () => void;
+    /** A abertura de pacote ou de Pick está por cima (o 1º acesso espera ela fechar pro time cair nas vagas). */
+    busy?: boolean;
 }) {
     const { t, tn, d, lang } = useT();
     const now = useNow();
     const name = usePickName();
     const { u, home, ready, rival, level, paid, today, pays } = useBattle();
     const scale = sceneScale(useMq(SMALL), useMq(BIG));
+    // entrou sem time: o 1º acesso (a quadra com o pacote) até sair da aba, mesmo depois que o time cai nas vagas
+    const [first] = useState(() => !ready);
 
     const last = u.last && !u.last.seen ? u.last : null;
     if (last) return <PostGame last={last} onGoals={() => onTab('goals')} onPacks={() => onTab('shop')} />;
 
     const byUid = new Map(u.cards.map((c) => [c.uid, c]));
     const lineup = u.team.order.slice(0, STARTERS).flatMap((x) => byUid.get(x) ?? []);
+    if (first) {
+        // o pacote no chão é o que o "Abrir" abre primeiro (a ordem do Abrir todos), senão o Pick guardado
+        const kind = (['evbig', 'big', 'evmini', 'mini'] as const).find((k) => packsOf(u, now, k) > 0);
+        return (
+            <FirstCourt
+                lineup={lineup}
+                ready={ready}
+                busy={busy}
+                pack={kind ? packArt(kind) : u.picks[0] ? packArt(u.picks[0]) : null}
+                scale={scale}
+                onOpen={onOpenPacks}
+                onPlay={() => onTab('play')}
+            />
+        );
+    }
     const roles = FORMATIONS[u.team.formation].slots;
     const avg = ready ? teamAverage(home) : 0;
     const chem = ready
@@ -184,9 +207,9 @@ export function Home({
                 </button>
             )}
             <Highlights onTab={onTab} />
-            {/* 1ª vez (sem time): um balão só, no verdão do 1º pacote (Fichas e Objetivos ficam pra depois); com time
-                (a Ajuda repete a dica), a Loja e os Objetivos */}
-            <Coach id="ut" targets={versus ? ['#ut-tab-shop', '#ut-tab-goals'] : ['.ut-home-go .es-play']} />
+            {/* com time (a Ajuda repete a dica): os Objetivos e a Loja; sem time quem ensina é o pacote na quadra
+                (FirstCourt), sem balão */}
+            <Coach id="ut" when={!!versus} targets={['#ut-tab-goals', '#ut-tab-shop']} />
             {/* o JOGAR do Estádio (PlayBar), fixo embaixo; sem time, o convite pro pacote no lugar dele */}
             <div className="ut-home-go">
                 {versus ? (
@@ -224,7 +247,7 @@ export function Home({
  * na cor do clube com a faixa, o letreiro e o piso em perspectiva. `team` anda nela como os Pokémon ambiente;
  * `children` fica no meio da quadra (o craque do prêmio).
  */
-function UtCourt({
+export function UtCourt({
     team = [],
     led,
     scale,

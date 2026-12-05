@@ -3533,3 +3533,309 @@
 [data-reduce-motion="true"] :is(.ut-draft-step, .ut-draft-team .ut-sbc-slot.is-next) {
     animation: none;
 }
+
+/* ---------- E-05 (04/12, ADR 0010): o 1º acesso, só a quadra com o pacote em pé e o Abrir (FirstCourt.tsx) ---------- */
+.ut-home.ut-first {
+    grid-template-areas:
+        "court court court"
+        "go go go";
+}
+.ut-first .ut-court.amb-bd {
+    height: auto;
+    min-height: clamp(260px, calc(100dvh - 330px), 560px);
+}
+@media (orientation: landscape) and (max-height: 520px), (min-width: 900px) {
+    .ut-home.ut-first {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "court"
+            "go";
+    }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+    .ut-first .ut-court.amb-bd {
+        min-height: calc(100dvh - 190px);
+    }
+}
+@media (min-width: 900px) {
+    .ut-home.ut-first {
+        width: min(100%, 680px);
+        margin-inline: auto;
+    }
+    /* o PC tem o zoom do palco: a quadra em px fixos cabe com o Abrir embaixo */
+    .ut-first .ut-court.amb-bd {
+        height: 360px;
+        min-height: 0;
+    }
+    .ut-first .ut-home-go {
+        justify-self: center;
+        width: min(100%, 420px);
+    }
+}
+/* as 5 vagas riscadas no piso (o "faltam 5" sem texto); acendem quando o time cai */
+.ut-spot {
+    position: absolute;
+    z-index: 1;
+    width: 15%;
+    aspect-ratio: 3;
+    translate: -50% -50%;
+    border: 2px dashed rgb(255 255 255 / 55%);
+    border-radius: 50%;
+    animation: ut-spot 2.6s calc(var(--i) * 0.12s) ease-in-out infinite;
+}
+@keyframes ut-spot {
+    0%,
+    100% {
+        opacity: 0.5;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+.ut-spot.is-on {
+    border-style: solid;
+    border-color: var(--green);
+    background: rgb(76 200 110 / 22%);
+    animation: none;
+}
+.st-fill .ut-spot {
+    animation: ut-spot-on 0.4s calc(var(--i) * 0.16s + 0.28s) var(--ease-pop) both;
+}
+@keyframes ut-spot-on {
+    from {
+        border-color: rgb(255 255 255 / 55%);
+        border-style: dashed;
+        background: transparent;
+        scale: 1;
+    }
+    50% {
+        scale: 1.35;
+    }
+}
+/* quem já está no time fica em pé na vaga; na volta do pacote, cai do alto, um por um */
+.ut-spot-mon {
+    position: absolute;
+    z-index: 2;
+    width: 0;
+    height: 0;
+}
+.ut-spot-mon.is-landing {
+    animation: ut-land 0.5s calc(var(--i) * 0.16s) cubic-bezier(0.5, 0, 0.75, 0) backwards;
+}
+@keyframes ut-land {
+    from {
+        transform: translateY(-230px);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+}
+.ut-dust {
+    display: none;
+}
+.ut-spot-mon.is-landing .ut-dust {
+    position: absolute;
+    left: -26px;
+    top: -9px;
+    display: block;
+    width: 52px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 75%), transparent);
+    animation: ut-dust 0.45s calc(var(--i) * 0.16s + 0.48s) ease-out both;
+}
+@keyframes ut-dust {
+    from {
+        transform: scale(0.3);
+        opacity: 1;
+    }
+    to {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+}
+/* o pacote em pé no círculo do meio, tremendo de tempos em tempos com luz embaixo */
+.ut-floorpack {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    z-index: 3;
+    height: clamp(72px, 30%, 116px);
+    aspect-ratio: 126 / 174;
+    padding: 0;
+    translate: -50% -100%;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.ut-floorpack-art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 6px;
+    transform-origin: 50% 100%;
+    animation: ut-tremble 2.6s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgb(255 216 74 / 55%));
+}
+.ut-floorpack .ut-packimg {
+    width: 100%;
+    height: 100%;
+}
+@keyframes ut-tremble {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    30% {
+        transform: translateY(-4px);
+    }
+    58% {
+        transform: translateY(0);
+    }
+    62% {
+        transform: translateY(-8px) rotate(-7deg);
+    }
+    66% {
+        transform: translateY(-8px) rotate(7deg);
+    }
+    70% {
+        transform: translateY(-10px) rotate(-9deg);
+    }
+    74% {
+        transform: translateY(-10px) rotate(9deg);
+    }
+    78% {
+        transform: translateY(-6px) rotate(-5deg);
+    }
+    82% {
+        transform: translateY(0) rotate(0) scale(1.04, 0.95);
+    }
+    86% {
+        transform: translateY(0) scale(1);
+    }
+}
+.ut-floorpack-beam {
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    width: 180px;
+    height: 200px;
+    translate: -50% 0;
+    background: radial-gradient(50% 60% at 50% 90%, rgb(255 216 74 / 55%), transparent 70%);
+    animation: ut-beam 2.6s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes ut-beam {
+    0%,
+    100% {
+        opacity: 0.55;
+    }
+    70% {
+        opacity: 1;
+        scale: 1.12;
+    }
+}
+.ut-floorpack-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    z-index: -1;
+    width: 76px;
+    height: 14px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 45%);
+}
+.ut-floorpack-sparks i {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #fff6c8;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: ut-twinkle 1.3s ease-in-out infinite;
+}
+.ut-floorpack-sparks i:nth-child(1) {
+    left: -14px;
+    top: 18px;
+}
+.ut-floorpack-sparks i:nth-child(2) {
+    right: -16px;
+    top: 46px;
+    animation-delay: 0.45s;
+}
+.ut-floorpack-sparks i:nth-child(3) {
+    left: 6px;
+    top: -12px;
+    animation-delay: 0.9s;
+}
+@keyframes ut-twinkle {
+    0%,
+    100% {
+        transform: scale(0) rotate(0);
+    }
+    50% {
+        transform: scale(1.3) rotate(45deg);
+    }
+}
+.st-lift .ut-floorpack {
+    visibility: hidden;
+}
+.ut-first-wait {
+    min-height: 76px;
+}
+.ut-home-go .ut-first-open .es-play-verb {
+    font-size: var(--gfs, 34px);
+}
+/* o pacote pula pra câmera, com clarão, e entra a abertura de sempre */
+.ut-lift {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+}
+.ut-lift-pack {
+    position: absolute;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    width: var(--w, 84px);
+    translate: -50% -50%;
+    animation: ut-lift 0.52s cubic-bezier(0.5, 0, 0.6, 1) both;
+}
+.ut-lift-pack .ut-packimg {
+    width: 100%;
+    height: auto;
+}
+@keyframes ut-lift {
+    0% {
+        transform: none;
+    }
+    25% {
+        transform: translateY(-24px) scale(1.1, 0.92) rotate(-4deg);
+    }
+    100% {
+        left: 50%;
+        top: 46%;
+        transform: scale(2.6) rotate(0);
+        opacity: 0.2;
+    }
+}
+.ut-lift-flash {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    animation: ut-whiteout 0.52s ease-in both;
+}
+@keyframes ut-whiteout {
+    0%,
+    45% {
+        opacity: 0;
+    }
+    85% {
+        opacity: 0.9;
+    }
+    100% {
+        opacity: 0;
+    }
+}

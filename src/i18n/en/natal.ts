@@ -59,5 +59,9 @@ export const natal: typeof pt = {
         whereFichas: 'Already in your Coins',
         whereProfile: 'Already on your Profile',
         whereTitle: 'Already in your titles, on your Profile',
+        open: 'Open the gift',
+        toShop: 'Keep in the Store',
+        toFichas: 'Add to my Coins',
+        toProfile: 'Keep in my Profile',
     },
 };

@@ -8,6 +8,7 @@
 - A arte das cartas Evento de Natal também tem gorro, nos 151 Pokémon e nos Shiny
 - O pacote do Mercado é de tipo Gelo durante o evento
 - A carta Evento de Natal aparece com o papel de presente vermelho também na escalação
+- Prêmio novo: o presente cai, treme e abre, e o prêmio voa até a Loja, as Fichas ou o Perfil. O número de lá muda quando ele chega
 
 ### Cartas e pacotes
 - O Ditto sai do pacote disfarçado de outro Pokémon do mesmo metal, com os olhinhos de ponto do Ditto, e fica disfarçado até você tocar nele
@@ -37,6 +38,7 @@
 - No painel de química, tocar numa carta da coleção abre a ficha dela
 - No Seu primeiro craque e nas outras escolhas de 1 de 5, tocar na carta abre a ficha, e o Escolher da ficha já fica com a carta
 - Na primeira vez, o botão Abrir pacotes abre os pacotes na hora e emenda no Seu primeiro craque; no fim, o time está pronto pra jogar
+- Na primeira vez, o Início mostra só a quadra com o pacote no meio e o botão Abrir (tocar no pacote também abre). Depois da abertura, o time cai nas vagas e o botão vira o Jogar
 - Quadra do Clube com o mesmo toque da escalação da Copa: toque em dois pra trocar de vaga, até com o banco. Tocar duas vezes no mesmo mostra a química dele
 - Capitão, tática, formação e bola parada logo embaixo da quadra do Clube
 - A lista de Trocar mostra como fica a química do time com cada carta
@@ -59,6 +61,7 @@
 - No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time
 - Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta
 - A primeira Copa Relâmpago começa direto no capitão, no Losango. A formação pode ser trocada na escalação
+- Copa e Rota: quem evoluiu e a carta Destaque aparecem entre o apito final e o Resultado. A carta vira, pisca e volta como a forma nova com os atributos subindo, e o craque leva o selo MVP. Tocar adianta. No Resultado fica uma linha só com os nomes
 
 ### Partida
 - Bicuda do goleiro: a bola entra no gol sem desacelerar na frente da rede (antes ficava quase parada por 1 s)
