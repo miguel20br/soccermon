@@ -78,6 +78,8 @@ describe('onda 1: os 15 que todo jogador vê', () => {
             /setShown\(\(s\) => s && \{ \.\.\.s, leaving: true \}\);\s*window\.setTimeout\(showNote, LEAVE_MS\)/,
         ],
         ['src/ui/duel/Emotes.tsx', /setTheirs\(\(s\) => s && \{ \.\.\.s, leaving: true \}\)/],
+        // e a saída é uma animação nova (com o mesmo nome da entrada o navegador a dava por acabada)
+        ['src/ui/duel/emotes.css', /\.emote-pop\.leaving \{\s*animation: emote-leave /],
         // 12. aviso de cansaço: entra e troca de nome com k-swap
         ['src/ui/components/MatchHud.tsx', /<span key=\{tired\.name\} className="bc-warn k-swap">/],
         // 13. contadores do Time Ultimate contam

@@ -64,8 +64,16 @@
         emote-in 0.32s var(--ease-pop) both,
         emote-out 0.22s ease-in 2.35s forwards;
 }
+/* sair antes da hora (silenciar, outro aviso pediu o lugar): nome próprio de animação. Com o mesmo `emote-out` o
+   navegador reaproveitava a que já corria desde a entrada, já passada dos 0,2 s, e o balão sumia seco */
 .emote-pop.leaving {
-    animation: emote-out 0.2s ease-in forwards;
+    animation: emote-leave 0.2s ease-in forwards;
+}
+@keyframes emote-leave {
+    to {
+        transform: scale(0.6);
+        opacity: 0;
+    }
 }
 .emote-pop.left {
     left: 10px;
