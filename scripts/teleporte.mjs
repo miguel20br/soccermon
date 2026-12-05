@@ -225,6 +225,20 @@ async function runFlow(fluxo, fn) {
         isMobile: mobile,
     });
     await ctx.addInitScript(watch);
+    // balões do tutorial (Coach.tsx) cobrem os botões: o 1º aparece (e é vigiado), o Pular fecha o resto, como na fumaça
+    await ctx.addInitScript(() => setInterval(() => document.querySelector('.coach-skip')?.click(), 700));
+    /** O 1º que está na largura da tela: abas e painéis lado a lado deixam cópias fora dela (o Playwright não alcança). */
+    const inView = async (loc) => {
+        const k = Math.min(await loc.count().catch(() => 0), 20);
+        for (let i = 0; i < k; i++) {
+            const b = await loc
+                .nth(i)
+                .boundingBox()
+                .catch(() => null);
+            if (b && b.width > 0 && b.x < W - 1 && b.x + b.width > 1) return loc.nth(i);
+        }
+        return null;
+    };
     const page = await ctx.newPage();
     const found = new Map(); // chave -> { passo, detalhe, print }
     let n = 0;
@@ -257,6 +271,23 @@ async function runFlow(fluxo, fn) {
                 window.__tpArm = true;
             });
         },
+        /** Diagnóstico: as animações finitas rodando agora (uma que nunca acaba esconde todos os cortes). */
+        async diag(tag) {
+            const a = await page
+                .evaluate(() =>
+                    document
+                        .getAnimations()
+                        .filter((x) => x.playState === 'running')
+                        .map((x) => {
+                            const t = x.effect?.getComputedTiming();
+                            const el = x.effect?.target;
+                            return `${x.animationName ?? x.transitionProperty ?? x.id ?? '?'}@${el?.className?.baseVal ?? el?.className ?? el?.tagName}(${t?.iterations}x${Math.round(t?.duration)})`;
+                        })
+                        .slice(0, 25),
+                )
+                .catch(() => []);
+            log(`diag ${tag}: ${a.join(' | ')}`);
+        },
         screen: () => page.evaluate(() => document.querySelector('.app')?.dataset.screen ?? '?').catch(() => '?'),
         vis: (sel) =>
             page
@@ -276,11 +307,11 @@ async function runFlow(fluxo, fn) {
         },
         /** Toca no 1º visível que casa (seletor ou texto do botão). */
         async click(what, timeout = 4000) {
-            const loc =
+            const all =
                 what instanceof RegExp
-                    ? page.locator('button:visible, [role=button]:visible', { hasText: what }).first()
-                    : page.locator(`${what} >> visible=true`).first();
-            await F.press(loc, timeout);
+                    ? page.locator('button:visible, [role=button]:visible', { hasText: what })
+                    : page.locator(`${what} >> visible=true`);
+            await F.press((await inView(all)) ?? all.first(), timeout);
         },
         /** Clique; o botão com enfeite em laço nunca fica "estável" pro Playwright: depois de 2 s, à força. */
         async press(loc, timeout = 4000) {
@@ -295,7 +326,7 @@ async function runFlow(fluxo, fn) {
                 const k = Math.min(max, await page.locator(sel).count());
                 for (let i = 0; i < k; i++) {
                     const el = page.locator(sel).nth(i);
-                    if (!(await el.isVisible().catch(() => false))) continue;
+                    if (!(await el.isVisible().catch(() => false)) || !(await inView(el))) continue;
                     if (await el.evaluate(behind).catch(() => true)) continue;
                     if (NEVER.test((await el.innerText().catch(() => '')) ?? '')) continue;
                     await F.step(
@@ -344,8 +375,8 @@ async function runFlow(fluxo, fn) {
                         sel instanceof RegExp
                             ? page.locator('button:visible', { hasText: sel })
                             : page.locator(`${sel} >> visible=true`);
-                    const el = loc.first();
-                    if (!(await el.isVisible().catch(() => false))) continue;
+                    const el = await inView(loc);
+                    if (!el || !(await el.isVisible().catch(() => false))) continue;
                     if (await el.isDisabled().catch(() => true)) continue;
                     if (await el.evaluate(behind).catch(() => true)) continue;
                     if (NEVER.test((await el.innerText().catch(() => '')) ?? '')) continue;
@@ -394,7 +425,7 @@ const PILOT = {
     reward: ['.k-sheet .slot.target', '.slot.target', '.fut-action:not(:has-text("Escolhido"))', '.reward-skip'],
     shop: ['.shop-pack-skip', '.btn.confirm:not(.shop-buy)'],
     map: ['.btn.confirm.wide', '.btn.primary.wide', '.cm-node.open'],
-    event: ['.k-sheet .target-btn', '.ev-opt'],
+    event: ['.target-btn', '.ev-opt'],
     treino: ['.tr-mon.bench', '.btn.confirm', '.btn.primary'],
     group: ['.btn.primary', '.btn.confirm'],
     // Time Ultimate: rasgar o pacote, virar o Pick, guardar, abrir todos, o próximo
@@ -567,6 +598,7 @@ const FLUXOS = {
         await F.step('menu de modos: Time Ultimate', () => F.click('.mm-s-ultimate'), 900);
         await F.step('JOGAR', () => F.click('.mm-play:not(.off)'), 2500);
         await F.pilot({ until: () => F.vis('.ut-tab'), ms: 60000 });
+        await F.diag('Time Ultimate');
         // a Loja: abrir os pacotes que o 1º acesso deu (rasgar, Pick, guardar) e voltar
         await F.step('Abrir pacotes', () => F.click(/Abrir pacotes/), 2500);
         await F.pilot({ until: () => F.vis('.ut-tab'), ms: 60000 });
