@@ -177,7 +177,10 @@ function watch() {
                     const seen = last.get(n);
                     if (ghost || tab || !n.matches(SOME) || !seen?.[4] || seen[5] || vt()) continue;
                     // trocado no mesmo lugar por um novo que entra animado (key nova + k-swap): é passagem, não sumiço
-                    const novo = [...m.addedNodes].filter((a) => a instanceof HTMLElement && !leaving(a));
+                    // (o React tira o velho e põe o novo em registros separados: vale um irmão de mesma tag)
+                    const novo = [...m.addedNodes, ...m.target.children].filter(
+                        (a) => a instanceof HTMLElement && !leaving(a) && a.tagName === n.tagName,
+                    );
                     if (!novo.length) push('sumiu', n);
                     else requestAnimationFrame(() => novo.some((a) => a.isConnected && moving(a)) || push('sumiu', n));
                 }
@@ -345,6 +348,21 @@ function audit(mobile) {
             pairs.add(pair);
             push('sobreposto', pair, `${Math.round(w)}x${Math.round(h)}px`);
         }
+
+    // 2b. folha, menu ou diálogo por cima da quadra (prancheta): esconder a quadra que o jogador está mexendo
+    for (const board of document.querySelectorAll('.formation-board')) {
+        const br = board.getBoundingClientRect();
+        if (!seen(board, br)) continue;
+        for (const d of document.querySelectorAll('.k-sheet, [role=dialog], [role=menu]')) {
+            if (d.contains(board) || d.closest('.is-leaving')) continue;
+            const dr = d.getBoundingClientRect();
+            const w = Math.min(br.right, dr.right) - Math.max(br.left, dr.left);
+            const h = Math.min(br.bottom, dr.bottom) - Math.max(br.top, dr.top);
+            const full = dr.width * dr.height > vw * vh * 0.8;
+            if (w > 0 && h > 0 && (w * h) / (br.width * br.height) > 0.5 && !full && seen(d, dr))
+                push('cobre a quadra', d, `${Math.round(((w * h) / (br.width * br.height)) * 100)}% da quadra`);
+        }
+    }
 
     // 6. palavras fixas (ADR 0010: ~12 por tela): o texto que não é dado (sem número, fora de carta, vaga, lista e feed)
     const dado = '.slot, .card, .fut-card2, li, table, .feed-line, .count-up, [data-dado], canvas';
@@ -793,6 +811,9 @@ const FLUXOS = {
         await F.poke(['.slot', '.ut-captain-box .k-sheetrow', '.bc-seg button', '.ut-grp-head'], 8);
         // a faixa do Elenco: segurar uma carta (o menu dela, a quadra apagando, a vaga marcada)
         await F.poke(['.ut-strip .slot'], 3);
+        // Cartas (a lista): o menu de cada carta
+        await F.step('Cartas', () => F.click('.ut-club-seg button:nth-child(2)'), 900);
+        await F.poke(['.ut-cards .fut-card2', '.ut-cards button'], 3);
     },
 };
 
