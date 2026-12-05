@@ -3310,9 +3310,15 @@
     text-align: left;
     cursor: pointer;
 }
-.ut-menu > button:is(:hover, :focus-visible) {
+.ut-menu > button:focus-visible {
     background: color-mix(in srgb, var(--yellow), transparent 82%);
     outline: none;
+}
+/* no toque o :hover gruda no item que o dedo largou */
+@media (hover: hover) {
+    .ut-menu > button:hover {
+        background: color-mix(in srgb, var(--yellow), transparent 82%);
+    }
 }
 .ut-menu > button:disabled {
     color: var(--muted);
