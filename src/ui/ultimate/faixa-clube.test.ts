@@ -262,7 +262,9 @@ describe('revisão do Elenco', () => {
             /\.ut-panel \.formation-board \.slot\.sc:is\(\.proj-good, \.proj-bad\) \{[^}]*background: var\(--metal-base\);/,
         );
         // o número da projeção no meio do lado (em cima encostava no GOLEIRO, embaixo nos losangos)
-        expect(css).toMatch(/\.ut-panel \.formation-board \.proj-badge \{\s+top: 50%;\s+left: auto;\s+right: calc\(100% - 6px\);/);
+        expect(css).toMatch(
+            /\.ut-panel \.formation-board \.proj-badge \{\s+top: 50%;\s+left: auto;\s+right: calc\(100% - 6px\);/,
+        );
     });
 
     it('sem as dicas fixas em volta da quadra no Elenco (a regra mora no balão e no "?")', () => {
