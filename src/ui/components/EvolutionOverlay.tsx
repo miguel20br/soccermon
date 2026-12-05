@@ -160,7 +160,7 @@ export function EvolutionOverlay() {
             )}
             {/* as falas trocam com passagem (k-swap): "O quê?" sai e "Parabéns!" entra com fade */}
             <div className="evo-text">
-                <span key={phase === 'done' ? 'done' : 'run'} className="k-swap">
+                <span key={phase === 'done' ? 'said' : 'saying'} className="k-swap">
                     {phase === 'done'
                         ? rich(t('team.evolution.evolved'), {
                               name: <b>{evo.name}</b>,

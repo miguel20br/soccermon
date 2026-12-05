@@ -55,7 +55,7 @@ describe('onda 1: os 15 que todo jogador vê', () => {
         // 7. evolução: falas com k-swap, a saída com fade de 300 ms
         [
             'src/ui/components/EvolutionOverlay.tsx',
-            /<span key=\{phase === 'done' \? 'done' : 'run'\} className="k-swap">/,
+            /<span key=\{phase === 'done' \? 'said' : 'saying'\} className="k-swap">/,
         ],
         [
             'src/ui/components/EvolutionOverlay.tsx',
