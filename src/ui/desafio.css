@@ -695,7 +695,8 @@
 .rr-name {
     margin: 0;
     font-family: "Galmuri14", ui-monospace, monospace;
-    font-size: 28px;
+    --gs: 27px;
+    font-size: var(--gfs, 27px);
     font-weight: 400;
     line-height: 1.15;
     color: var(--yellow);
