@@ -264,7 +264,7 @@ export function Reward() {
                                             aria-pressed={chosen === i}
                                             onClick={() => pick(i)}
                                         >
-                                            {/* Escolher ↔ Escolhido: a palavra nova entra com fade (k-swap) */}
+                                            {/* Escolher e Escolhido: a palavra nova entra com fade (k-swap) */}
                                             <span key={chosen === i ? 'chosen' : 'pick'} className="k-swap">
                                                 {t(chosen === i ? 'reward.chosen' : 'reward.pick')}
                                             </span>

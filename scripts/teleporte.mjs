@@ -307,14 +307,31 @@ function audit(mobile) {
         .slice(0, 500)
         .map((el) => ({ el, r: el.getBoundingClientRect() }));
     const pairs = new Set();
+    // camada: o 1º pai fixo/grudado ou diálogo (barra de abas, momento por cima, folha). Conteúdo que rola por baixo da
+    // barra fixa ou fica atrás de um momento em tela cheia não é colisão: só compara quem está na mesma camada
+    const layers = new Map();
+    const layer = (el) => {
+        if (layers.has(el)) return layers.get(el);
+        let l = document.body;
+        for (let e = el; e && e !== document.body; e = e.parentElement) {
+            const pos = getComputedStyle(e).position;
+            if (pos === 'fixed' || pos === 'sticky' || e.matches('[role=dialog], [aria-modal="true"]')) {
+                l = e;
+                break;
+            }
+        }
+        layers.set(el, l);
+        return l;
+    };
     for (let i = 0; i < boxes.length; i++)
         for (let j = i + 1; j < boxes.length; j++) {
             const a = boxes[i];
             const b = boxes[j];
-            if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+            if (a.el.contains(b.el) || b.el.contains(a.el) || layer(a.el) !== layer(b.el)) continue;
             const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
             const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-            if (w < 3 || h < 3) continue;
+            // encostar já conta (o "61" em cima do rótulo GOLEIRO): 1 px de cruzamento nas duas direções
+            if (w < 1 || h < 1) continue;
             if (!still(a.el) || !still(b.el)) continue;
             const pair = [name(a.el), name(b.el)].sort().join(' × ');
             if (pairs.has(pair)) continue;
@@ -356,7 +373,10 @@ function audit(mobile) {
         }
         if (lum < 0.8) push('marcado apagado', el, `${Math.round(lum * 100)}%`);
         const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        if (top && !el.contains(top) && !top.contains(el)) push('marcado coberto', el, `por ${name(top)}`);
+        // coberto por um momento em tela cheia (pacote, walkout) é de propósito; por um pedaço da tela, não
+        const cover = top?.closest('[role=dialog], [aria-modal="true"], .k-moment')?.getBoundingClientRect();
+        const full = cover && cover.width * cover.height > vw * vh * 0.8;
+        if (top && !el.contains(top) && !top.contains(el) && !full) push('marcado coberto', el, `por ${name(top)}`);
     }
 }
 
@@ -595,6 +615,7 @@ const PILOT = {
     group: ['.btn.primary', '.btn.confirm'],
     // Time Ultimate: rasgar o pacote, virar o Pick, guardar, abrir todos, o próximo
     ultimate: [
+        '.wk-ph-go',
         '.ut-go',
         '.cpack-btn',
         '.ut-pick-all',
@@ -604,6 +625,7 @@ const PILOT = {
         '.ut-pack-acts .btn.confirm',
         '.ut-b-cta',
         '.es-play',
+        'button.btn.confirm',
     ],
 };
 // a saída de cada tela quando o piloto anda em círculo
@@ -764,18 +786,21 @@ const FLUXOS = {
     // Time Ultimate inteiro pela porta da frente: menu de modos → 1º acesso → pacotes → Pick → Clube/Elenco → Loja,
     // Objetivos, Evolução → partida e pós-jogo
     async ut(F) {
+        // 1º acesso pela porta da frente: menu de modos → Time Ultimate → o JOGAR do Início abre o 1º pacote (rasgar,
+        // walkout, Pick, guardar), a Loja e as abas
         await F.go('/?lab=ultimate', { wait: 3000 });
         await F.step('menu de modos: Time Ultimate', () => F.click('.mm-s-ultimate'), 900);
         await F.step('JOGAR', () => F.click('.mm-play:not(.off)'), 2500);
-        // 1º acesso: o JOGAR do Início abre o 1º pacote (rasgar, walkout, Pick, guardar); depois o JOGAR vai pra partida
-        await F.pilot({ until: (s) => s === 'ultimate-match', ms: 90000, skip: false });
-        await partida(F, { ms: 120000 });
-        // pós-jogo: prêmios, Evolução, objetivos, até voltar pras abas
-        await F.pilot({ until: async (s) => s === 'ultimate' && (await F.vis('.ut-tab')), ms: 45000, skip: false });
-        // as abas (Clube/Elenco com a faixa, Loja, Objetivos), os blocos do Início e o que abre folha
+        await F.pilot({ until: (s) => s === 'ultimate-match', ms: 60000, skip: false });
         await F.poke(['.ut-tab', '.ut-block', '.bc-seg button', '.ut-grp-head', '.k-sheetrow', '.k-info'], 6);
+        // a partida e o pós-jogo (objetivo de gols, Evolução): ?demo=ut-meta começa na partida
+        await F.go('/?demo=ut-meta', { wait: 2500 });
+        await partida(F, { ms: 120000 });
+        await F.pilot({ until: async (s) => s === 'ultimate' && (await F.vis('.ut-tab')), ms: 45000, skip: false });
+        // Clube/Elenco com 20 cartas e a faixa: cada vaga (o menu da carta), as listas e os segmentos
+        await F.go('/?demo=ut-meta&clube=1', { wait: 2500 });
         await F.step('Clube', () => F.click('#ut-tab-club'), 900);
-        await F.poke(['.slot', '.ut-captain-box .k-sheetrow', '.bc-seg button'], 6);
+        await F.poke(['.slot', '.ut-captain-box .k-sheetrow', '.bc-seg button', '.ut-grp-head'], 8);
     },
 };
 
