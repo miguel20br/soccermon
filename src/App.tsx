@@ -385,7 +385,8 @@ export default function App() {
     }
 
     return (
-        <div className="app">
+        // data-screen: o `npm run teleporte` diz em que tela cada corte seco aconteceu
+        <div className="app" data-screen={screen}>
             {neonOn && screen === 'home' && (
                 <Suspense fallback={null}>
                     <NeonCover />
