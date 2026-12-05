@@ -1,20 +1,29 @@
 /*
  * "Reduzir movimento" (Configurações > Acessibilidade): src/ui/settings-sync.ts marca o <html> com
- * data-reduce-motion="true". Animações e transições acabam na hora (os elementos já aparecem no lugar
- * final) e os clarões de tela somem. A barra do VERSUS conta o tempo do apito: essa continua.
+ * data-reduce-motion="true". O movimento vira um fade curto, nunca corte (ADR 0011, regra 4): toda animação e transição
+ * dura 120 ms, sem atraso e uma volta só, e src/ui/reduce-motion-fade.ts tira dela o que desloca, gira ou escala (fica
+ * só a opacidade). Os clarões de tela somem. A barra do VERSUS conta o tempo do apito: essa continua.
  */
 /* biome-ignore-start lint/complexity/noImportantStyles: precisa vencer as animações de cada tela */
 [data-reduce-motion="true"] *:not(.vs-progress),
 [data-reduce-motion="true"] *:not(.vs-progress)::before,
 [data-reduce-motion="true"] *:not(.vs-progress)::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 120ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 120ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: precisa vencer as animações de cada tela */
+/* troca de tela com Reduzir movimento: o fade das duas telas, sem nada voando (view-transition.ts) */
+:root[data-reduce-motion="true"]::view-transition-group(*) {
+    animation-duration: 0s;
+}
+:root[data-reduce-motion="true"]::view-transition-old(*),
+:root[data-reduce-motion="true"]::view-transition-new(*) {
+    animation-duration: 120ms;
+}
 [data-reduce-motion="true"] .evo-flash,
 [data-reduce-motion="true"] .vsp-flash {
     display: none;
@@ -65,13 +74,30 @@
 }
 /* Mercado: o pacote comprado e a prancheta de "quem recebe" entram com fade em vez de aparecer do nada */
 .shop-pack,
-.reward-pick {
+.reward-pick,
+.reward-pass-actions.is-on,
+.ut-pack-acts,
+.ut-stack-clock {
     animation: row-in var(--dur-ui) var(--ease-out) both;
+}
+/* recompensa: o lugar das ações do 2º passo do item fica guardado, sem nada à vista, até elas entrarem */
+.reward-pass-actions:not(.is-on) {
+    visibility: hidden;
 }
 @keyframes row-in {
     from {
         opacity: 0;
         translate: 0 6px;
+    }
+}
+/* `data-exit="shrink"`: a cópia sai do fluxo (exit-motion.ts, os vizinhos deslizam) e encolhe enquanto apaga */
+.is-leaving.is-leaving[data-exit="shrink"] {
+    animation-name: leave-shrink;
+}
+@keyframes leave-shrink {
+    to {
+        opacity: 0;
+        scale: 0.85;
     }
 }
 .is-leaving[data-exit="collapse"] {
@@ -124,4 +150,11 @@
 .app.fx-leave-fade > * {
     pointer-events: none;
     animation: leave-fade 200ms ease both;
+}
+/* a camada das cópias que voam até o destino (exit-motion.ts, flyInto): por cima de tudo, sem clique */
+.fly-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
 }

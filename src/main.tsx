@@ -19,6 +19,7 @@ import { startExitMotion } from './ui/exit-motion';
 import { startTapFeedback } from './ui/feedback';
 import { startInstall } from './ui/install';
 import { startMusicSync } from './ui/music-sync';
+import { startReduceMotionFade } from './ui/reduce-motion-fade';
 import { startSettingsSync } from './ui/settings-sync';
 import { startTabSlide } from './ui/tab-slide';
 import { startTema } from './ui/tema';
@@ -53,6 +54,7 @@ startTema();
 startTabSlide();
 startThumbbarSpace();
 startExitMotion();
+startReduceMotionFade();
 startTapFeedback();
 startInstall();
 

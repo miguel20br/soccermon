@@ -6,7 +6,8 @@ import { tvCut } from './tv';
 /**
  * Nada teleporta (docs/planos/nada-teleporta.md) com View Transitions: a tela velha some enquanto a nova entra
  * (250 ms, `--ease-out`, em src/ui/motion.css), e o que existe nas duas (a carta escolhida no draft e a vaga dela)
- * voa de um lugar pro outro. Navegador sem View Transitions, Reduzir movimento ou aba escondida: troca direto.
+ * voa de um lugar pro outro. Navegador sem View Transitions ou aba escondida: troca direto. Reduzir movimento: só o
+ * fade curto da tela (motion.css), sem a carta voando.
  * Uma por vez: o que muda durante uma transição (a última contratação do draft também troca de tela) entra nela.
  */
 type Step = { apply: () => void; after?: () => void };
@@ -16,10 +17,7 @@ let queue: Step[] | null = null;
 let animating = false;
 
 const can = () =>
-    typeof document !== 'undefined' &&
-    !!document.startViewTransition &&
-    !reduceMotionOn() &&
-    document.visibilityState === 'visible';
+    typeof document !== 'undefined' && !!document.startViewTransition && document.visibilityState === 'visible';
 
 /** Aplica `apply` dentro de uma View Transition (ou direto), sempre na ordem em que as trocas chegaram. */
 export function run(apply: () => void, after?: () => void) {
@@ -63,7 +61,7 @@ export function startScreenTransitions() {
 
 /** A carta `[data-fly=uid]` voa até onde ela aparece depois de `apply` (a vaga com `data-uid=uid`). */
 export function flyCard(uid: string, apply: () => void) {
-    const from = document.querySelector<HTMLElement>(`[data-fly="${CSS.escape(uid)}"]`);
+    const from = reduceMotionOn() ? null : document.querySelector<HTMLElement>(`[data-fly="${CSS.escape(uid)}"]`);
     if (from) from.style.viewTransitionName = 'fly-card';
     let to: HTMLElement | null = null;
     const vt = run(apply, () => {
