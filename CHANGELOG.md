@@ -61,6 +61,7 @@
 - No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time
 - Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta
 - A primeira Copa Relâmpago começa direto no capitão, no Losango. A formação pode ser trocada na escalação
+- Copa e Rota: quem evoluiu e a carta Destaque aparecem entre o apito final e o Resultado. A carta vira, pisca e volta como a forma nova com os atributos subindo, e o craque leva o selo MVP. Tocar adianta. No Resultado fica uma linha só com os nomes
 
 ### Partida
 - Bicuda do goleiro: a bola entra no gol sem desacelerar na frente da rede (antes ficava quase parada por 1 s)

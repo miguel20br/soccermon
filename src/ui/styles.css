@@ -957,9 +957,6 @@ img.ce-mini,
     gap: 4px;
     font-size: 12px;
 }
-.scorers + .destaque-box {
-    margin-top: 14px;
-}
 
 /* ---------- créditos / config ---------- */
 .prose {
@@ -3325,26 +3322,6 @@ button,
     background: repeating-conic-gradient(#ff8a1c 0 20deg, #ffd29a 20deg 40deg);
 }
 
-/* ---------- faixa do evento da semana / Destaque no resultado ---------- */
-.destaque-box {
-    display: grid;
-    justify-items: center;
-    gap: 6px;
-    padding: 10px;
-    margin-bottom: 12px;
-    border-radius: 12px;
-    background: linear-gradient(
-        135deg,
-        rgba(255, 90, 90, 0.2),
-        rgba(61, 220, 106, 0.2),
-        rgba(58, 141, 255, 0.2),
-        rgba(164, 92, 255, 0.2)
-    );
-}
-.destaque-box h2 {
-    margin: 0;
-}
-
 /* ---------------------------------------------------------------- faixa de gol / defesa */
 .pitch-wrap {
     position: relative;
@@ -3893,11 +3870,6 @@ button,
 }
 .ht-undo:hover {
     color: var(--text);
-}
-.evolved-card {
-    display: grid;
-    justify-items: center;
-    gap: 4px;
 }
 
 /* ---------- conta (login Google) ---------- */

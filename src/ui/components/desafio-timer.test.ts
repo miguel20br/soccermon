@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 // a tela de prêmio (RewardReveal, de onde vem o PrizeArt) toca som
 vi.mock('zzfx', () => ({ zzfx: () => undefined, ZZFX: {} }));
+
 import { DESAFIO_FROM } from '../../store/desafio-natal';
 import { dhms } from './DesafioNatal';
 

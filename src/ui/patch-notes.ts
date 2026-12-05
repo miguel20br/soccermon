@@ -86,6 +86,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time',
                     'Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta',
                     'A primeira Copa Relâmpago começa direto no capitão, no Losango. A formação pode ser trocada na escalação',
+                    'Copa e Rota: quem evoluiu e a carta Destaque aparecem entre o apito final e o Resultado. A carta vira, pisca e volta como a forma nova com os atributos subindo, e o craque leva o selo MVP. Tocar adianta. No Resultado fica uma linha só com os nomes',
                 ],
             },
             {
@@ -3463,6 +3464,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'In the draft, the next empty slot is already picked, with the 3 cards on screen. To switch slots, tap your team',
                     'Under each draft card, the type synergy it forms with your team (e.g. +Flying ×2 +3%). On small phones it sits above the card',
                     'The first Lightning Cup starts straight at the captain, in the Diamond. You can change the formation in the lineup',
+                    'Cup and Road: whoever evolved and the Star Player card show up between the final whistle and the Result. The card flips, flashes and comes back as the new form with the stats going up, and the star of the match gets the MVP stamp. Tap to speed it up. The Result keeps a single line with the names',
                 ],
             },
             {
