@@ -48,6 +48,8 @@ export function startExitMotion() {
 function lift(ghost: HTMLElement) {
     const pos = getComputedStyle(ghost).position;
     if (pos === 'absolute' || pos === 'fixed' || !ghost.parentElement) return;
+    // a fileira inteira saindo junta (outras cópias ao lado): fica no fluxo, ninguém precisa deslizar
+    if ([...ghost.parentElement.children].some((c) => c !== ghost && c.classList.contains('is-leaving'))) return;
     const sibs = [...ghost.parentElement.children].filter(
         (c): c is HTMLElement => c instanceof HTMLElement && c !== ghost && !c.classList.contains('is-leaving'),
     );
