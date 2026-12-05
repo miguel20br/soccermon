@@ -427,6 +427,15 @@ async function runFlow(fluxo, fn) {
         hasTouch: mobile,
         isMobile: mobile,
     });
+    // sorteio fixo (semente da copa, opções do draft, recompensas, salt do Time Ultimate): a mesma rodada sempre vê as
+    // mesmas telas, e a lista de conhecidos não muda com a sorte
+    await ctx.addInitScript(() => {
+        let x = 0x50cce4;
+        Math.random = () => {
+            x = (x * 1664525 + 1013904223) >>> 0;
+            return x / 2 ** 32;
+        };
+    });
     await ctx.addInitScript(watch);
     // balões do tutorial (Coach.tsx) cobrem os botões: o 1º aparece (e é vigiado), o Pular fecha o resto, como na fumaça
     await ctx.addInitScript(() => setInterval(() => document.querySelector('.coach-skip')?.click(), 700));
@@ -862,21 +871,21 @@ for (const [f, list] of Object.entries(byFlow)) {
             `${x.novo ? 'NOVO ' : ''}${x.achado}  (${x.passo}${x.detalhe ? `; ${x.detalhe}` : ''}; ${x.print})`,
         );
 }
+// exitCode em vez de process.exit: com a saída num pipe (| tee no CI) o exit cortava a lista no meio
 if (update) {
     const keep = known.filter((k) => !ran.has(k.split(' · ')[0]));
     const next = [...new Set([...keep, ...found.keys()])].sort();
     fs.writeFileSync(KNOWN, `${JSON.stringify(next, null, 4)}\n`);
     console.log(`\nlista de conhecidos regravada: ${known.length} → ${next.length}`);
-    process.exit(0);
+} else {
+    if (stale.length)
+        console.log(
+            `\n${stale.length} conhecido(s) não apareceram (consertados? rode com --atualizar):\n${stale.join('\n')}`,
+        );
+    if (novos.length) {
+        console.log(
+            `\n${novos.length} achado(s) NOVO(S) (fora de scripts/teleporte-conhecidos.json):\n${novos.join('\n')}`,
+        );
+        process.exitCode = 1;
+    } else console.log(`\nok: nada novo (${found.size} achado(s) conhecidos em ${names.length} fluxo(s))`);
 }
-if (stale.length)
-    console.log(
-        `\n${stale.length} conhecido(s) não apareceram (consertados? rode com --atualizar):\n${stale.join('\n')}`,
-    );
-if (novos.length) {
-    console.log(
-        `\n${novos.length} teleporte(s) NOVO(S) (fora de scripts/teleporte-conhecidos.json):\n${novos.join('\n')}`,
-    );
-    process.exit(1);
-}
-console.log(`\nok: nada novo teleporta (${found.size} conhecido(s) em ${names.length} fluxo(s))`);
