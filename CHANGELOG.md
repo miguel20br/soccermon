@@ -52,6 +52,7 @@
 - A carta de abertura do passe já vem trancada, então não vai mais para a venda rápida nem para a Faxina de Bronze
 - O texto do passe agora diz que a carta de abertura sobe +1 em tudo (dizia +2)
 - Folha do nível: a faixa amarela não cobre mais o nome do rival, e a campanha embaixo dele diz que é a sua
+- Início: o bloco de Objetivos mostra o Primeiro passo que falta (depois da 1ª partida dizia "Jogue a 1ª partida" se você não tinha mexido na escalação)
 - Celular deitado: Objetivos aparece inteiro na barra da esquerda
 
 ### Copa

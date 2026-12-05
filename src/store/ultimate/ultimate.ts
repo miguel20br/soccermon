@@ -1517,9 +1517,13 @@ export function firstStep(u: UltimateSave, id: FirstStepId): UltimateSave {
 }
 
 /** O objetivo do momento (o que o botão JOGAR mostra): os Primeiros passos até acabarem; depois, o mais perto de fechar. */
-export type MomentGoal = { kind: 'first'; n: number; of: number } | { kind: 'objective'; o: Objective; n: number };
+export type MomentGoal =
+    | { kind: 'first'; n: number; of: number; id: FirstStepId }
+    | { kind: 'objective'; o: Objective; n: number };
 export function momentGoal(u: Pick<UltimateSave, 'firsts' | 'objectives'>, now: number): MomentGoal | null {
-    if (u.firsts.length < FIRST_STEPS.length) return { kind: 'first', n: u.firsts.length, of: FIRST_STEPS.length };
+    // o primeiro passo que falta (fora de ordem também: quem joga sem mexer na escalação fica com o "Mexa na escalação")
+    const open = FIRST_STEPS.find((f) => !u.firsts.includes(f.id));
+    if (open) return { kind: 'first', n: u.firsts.length, of: FIRST_STEPS.length, id: open.id };
     const g = objectivesAt(u.objectives, now);
     let best: MomentGoal | null = null;
     let frac = -1;

@@ -121,7 +121,7 @@ export function Home({
     const goal = momentGoal(u, now);
     const goalText =
         goal?.kind === 'first'
-            ? d.ultimate.first.steps[FIRST_STEPS[goal.n]?.id ?? 'pack']
+            ? d.ultimate.first.steps[goal.id]
             : goal
               ? tn(`ultimate.goals.text.${goal.o.kind}`, goal.o.goal)
               : null;
