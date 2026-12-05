@@ -36,6 +36,16 @@
 - Ver todas abre o Clube inteiro em grade, no lugar da faixa, com filtro por posição e metal; escolheu a carta, ela entra e a grade fecha
 - Toque ou clique marca a carta pra troca; botão direito no PC (ou Shift+F10) e segurar o dedo no celular abrem o menu dela: Ver carta, Química, Evoluir, Comparar e o resto
 
+### Animações
+- O VERSUS sai abrindo pros lados e mostra a quadra, sem sumir de uma vez
+- A narração, o aviso de cansaço, o pedido de tempo e as falas da evolução trocam com animação
+- O botão de pular pro fim e o pedido de tempo saem encolhendo; o anel do golpe máximo nasce do botão
+- Fim de jogo: o placar final sai com fade e a barra da copa desce no Resultado
+- Pular a abertura do pacote faz o pacote estourar por cima das cartas
+- Time Ultimate: os números das abas, a química e a nota da vaga contam até o valor novo, e as cartas guardadas voam até a aba Clube
+- Walkout: a carta sobe girando e acende, sem aparecer de uma vez
+- Reduzir movimento: as animações viram um fade curto, sem cortes
+
 ### Outros
 - A neve de Natal passa atrás das cartas e dos botões
 - O tradutor automático do navegador fica desligado no jogo (ele quebrava a tela do draft)

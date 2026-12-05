@@ -63,6 +63,19 @@ export const PATCH_NOTES: PatchNotes[] = [
                 ],
             },
             {
+                title: 'Animações',
+                lines: [
+                    'O VERSUS sai abrindo pros lados e mostra a quadra, sem sumir de uma vez',
+                    'A narração, o aviso de cansaço, o pedido de tempo e as falas da evolução trocam com animação',
+                    'O botão de pular pro fim e o pedido de tempo saem encolhendo; o anel do golpe máximo nasce do botão',
+                    'Fim de jogo: o placar final sai com fade e a barra da copa desce no Resultado',
+                    'Pular a abertura do pacote faz o pacote estourar por cima das cartas',
+                    'Time Ultimate: os números das abas, a química e a nota da vaga contam até o valor novo, e as cartas guardadas voam até a aba Clube',
+                    'Walkout: a carta sobe girando e acende, sem aparecer de uma vez',
+                    'Reduzir movimento: as animações viram um fade curto, sem cortes',
+                ],
+            },
+            {
                 title: 'Outros',
                 lines: [
                     'A neve de Natal passa atrás das cartas e dos botões',
@@ -3492,6 +3505,19 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'With a spot selected, the strip shows players of that position first and how much team chemistry goes up or down with each card',
                     'See all opens your whole Club as a grid, right where the strip is, with position and metal filters; pick a card and it joins, then the grid closes',
                     'Tap or click selects a card to swap; right-click on PC (or Shift+F10) and holding on mobile open its menu: See card, Chemistry, Evolve, Compare and the rest',
+                ],
+            },
+            {
+                title: 'Animations',
+                lines: [
+                    'The VERSUS screen opens to the sides and reveals the court instead of vanishing at once',
+                    'Commentary, the tired warning, the timeout and the evolution lines change with an animation',
+                    'The skip button and the used timeout shrink away; the max move ring grows out of the button',
+                    'Full time: the final score fades out and the cup bar slides down on the Result screen',
+                    'Skipping the pack opening makes the pack burst over the cards',
+                    'Team Ultimate: tab numbers, chemistry and slot ratings count up to the new value, and kept cards fly to the Club tab',
+                    'Walkout: the card rises spinning and lights up instead of popping in',
+                    'Reduce motion: animations become a short fade, with no cuts',
                 ],
             },
             {
