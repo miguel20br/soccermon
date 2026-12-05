@@ -58,8 +58,9 @@ export const PATCH_NOTES: PatchNotes[] = [
                 lines: [
                     'Elenco: as cartas do Clube ficam numa faixa embaixo da quadra. Toque na vaga e depois na carta (ou arraste a carta até a vaga) e ela entra no time, sem abrir a lista de Trocar',
                     'Com uma vaga marcada, a faixa mostra primeiro quem joga naquela posição e quanto a química do time sobe ou desce com cada carta',
-                    'Ver todas abre o Clube inteiro em grade, no lugar da faixa, com filtro por posição e metal; escolheu a carta, ela entra e a grade fecha',
-                    'Toque ou clique marca a carta pra troca; botão direito no PC (ou Shift+F10) e segurar o dedo no celular abrem o menu dela: Ver carta, Química, Evoluir, Comparar e o resto',
+                    'Ver todas: a faixa sobe pela metade de baixo da tela e vira a grade do Clube, com filtro por posição e metal, e a quadra continua à vista em cima; escolheu a carta, ela voa pra vaga e a grade desce de volta',
+                    'Toque ou clique marca a carta pra troca, e a carta marcada brilha; botão direito no PC (ou Shift+F10) e segurar o dedo no celular abrem um anel de ações em volta dela: Ver carta, Química, Capitão, Evoluir, Comparar, Trancar e Vender',
+                    'Saíram as dicas fixas em volta da quadra do Elenco (a explicação fica no balão de ajuda)',
                 ],
             },
             {
@@ -3490,8 +3491,9 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 lines: [
                     'Squad: your Club cards sit in a strip below the court. Tap a spot and then a card (or drag the card onto the spot) and it joins the team, no Swap list',
                     'With a spot selected, the strip shows players of that position first and how much team chemistry goes up or down with each card',
-                    'See all opens your whole Club as a grid, right where the strip is, with position and metal filters; pick a card and it joins, then the grid closes',
-                    'Tap or click selects a card to swap; right-click on PC (or Shift+F10) and holding on mobile open its menu: See card, Chemistry, Evolve, Compare and the rest',
+                    'See all: the strip rises over the bottom half of the screen and becomes your Club grid, with position and metal filters, while the court stays in view above; pick a card, it flies to the spot and the grid slides back down',
+                    'Tap or click selects a card to swap, and the selected card glows; right-click on PC (or Shift+F10) and holding on mobile open a ring of actions around it: See card, Chemistry, Captain, Evolve, Compare, Lock and Sell',
+                    'The fixed tips around the Squad court are gone (the help bubble still explains it)',
                 ],
             },
             {

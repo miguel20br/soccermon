@@ -33,8 +33,9 @@
 ### Time Ultimate
 - Elenco: as cartas do Clube ficam numa faixa embaixo da quadra. Toque na vaga e depois na carta (ou arraste a carta até a vaga) e ela entra no time, sem abrir a lista de Trocar
 - Com uma vaga marcada, a faixa mostra primeiro quem joga naquela posição e quanto a química do time sobe ou desce com cada carta
-- Ver todas abre o Clube inteiro em grade, no lugar da faixa, com filtro por posição e metal; escolheu a carta, ela entra e a grade fecha
-- Toque ou clique marca a carta pra troca; botão direito no PC (ou Shift+F10) e segurar o dedo no celular abrem o menu dela: Ver carta, Química, Evoluir, Comparar e o resto
+- Ver todas: a faixa sobe pela metade de baixo da tela e vira a grade do Clube, com filtro por posição e metal, e a quadra continua à vista em cima; escolheu a carta, ela voa pra vaga e a grade desce de volta
+- Toque ou clique marca a carta pra troca, e a carta marcada brilha; botão direito no PC (ou Shift+F10) e segurar o dedo no celular abrem um anel de ações em volta dela: Ver carta, Química, Capitão, Evoluir, Comparar, Trancar e Vender
+- Saíram as dicas fixas em volta da quadra do Elenco (a explicação fica no balão de ajuda)
 
 ### Outros
 - A neve de Natal passa atrás das cartas e dos botões
