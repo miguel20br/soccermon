@@ -91,10 +91,10 @@ export type EventName = (typeof EVENT_NAMES)[number];
 export const COACH_EVENTS = true;
 
 /**
- * Time Ultimate (`ut_*`, revisão do UT A1): desligados até a migração `20261204120000_eventos_ut.sql` entrar em produção
- * (só com o ok do Miguel). Aplicou: `true` e publicar.
+ * Time Ultimate (`ut_*`, revisão do UT A1): ligados na 0.10.1. A migração `20261204120000_eventos_ut.sql` (ok do Miguel
+ * em 05/12) é aplicada pelo lançamento antes do push na main: sem ela, um nome fora da lista derruba o lote inteiro.
  */
-export const UT_EVENTS = false;
+export const UT_EVENTS = true;
 
 /** Vai pro banco: está na lista e, se é do tutorial ou do Time Ultimate, a migração já entrou. */
 export const sendable = (name: string) =>
