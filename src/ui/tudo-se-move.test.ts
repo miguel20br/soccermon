@@ -32,17 +32,17 @@ describe('k-swap: troca de texto com passagem', () => {
 describe('onda 1: os 15 que todo jogador vê', () => {
     it.each([
         // 1. VERSUS: sai como cortina (as metades vão pros lados)
-        ['src/ui/components/VersusIntro.tsx', /className=\{`vs-overlay vsp[^\n]*\n[^]*?data-exit\n/],
+        ['src/ui/components/VersusIntro.tsx', /className=\{`vs-overlay vsp[^\n]*\n[\s\S]*?data-exit\n/],
         ['src/ui/components/versus.css', /\.vsp\.is-leaving \.vsp-side \{\s*animation: vsp-side-out/],
         // 2. narração: a linha entra descendo; a de gol com pop
         ['src/ui/styles.css', /\.feed-line \{[^}]*animation: feed-in/],
         ['src/ui/styles.css', /\.feed-line\.goal \{[^}]*animation: feed-goal/],
         // 3. apito → Resultado: o momento final sai com fade, a barra da copa desce, o desmaio entra com fade
-        ['src/ui/kit/MomentStage.tsx', /className=\{`k-moment \$\{className\}`\}[^]*?data-exit\n/],
+        ['src/ui/kit/MomentStage.tsx', /className=\{`k-moment \$\{className\}`\}[\s\S]*?data-exit\n/],
         ['src/ui/kit/kit.css', /\.k-cupbar \{[^}]*animation: cupbar-in/],
         ['src/ui/styles.css', /\.rh-faint \{\s*animation: row-in/],
         // 4. pular pro fim: sai encolhendo
-        ['src/ui/screens/Match.tsx', /className="bc-skip"[^]{0,240}data-exit="shrink"/],
+        ['src/ui/screens/Match.tsx', /className="bc-skip"[\s\S]{0,240}data-exit="shrink"/],
         // 5. o anel do golpe máximo nasce do botão
         ['src/ui/components/sideline.css', /\.sl-ring \{\s*animation: sl-ring-in/],
         ['src/ui/components/sideline.css', /\.sl-ring-target \{\s*animation: sl-target-in/],
@@ -50,7 +50,7 @@ describe('onda 1: os 15 que todo jogador vê', () => {
         ['src/ui/components/Sideline.tsx', /<small key=\{children\} className="k-swap">/],
         [
             'src/ui/components/Sideline.tsx',
-            /className="sl-btn"[^]{0,160}data-exit="shrink"[^]{0,80}title=\{a\.timeoutHint\}/,
+            /className="sl-btn"[\s\S]{0,160}data-exit="shrink"[\s\S]{0,80}title=\{a\.timeoutHint\}/,
         ],
         // 7. evolução: falas com k-swap, a saída com fade de 300 ms
         [
@@ -65,7 +65,7 @@ describe('onda 1: os 15 que todo jogador vê', () => {
         // 8. o Escalar golpes da escalação sai encolhendo
         ['src/ui/components/FutCard.tsx', /className="fut-full fut-pick"[^\n]*data-exit="shrink"/],
         // 9. o pacote: pular no meio do rasgo estoura e apaga; a prévia da carta entra com fade
-        ['src/ui/components/CardPack.tsx', /className="cpack-btn"[^]{0,200}data-exit\n/],
+        ['src/ui/components/CardPack.tsx', /className="cpack-btn"[\s\S]{0,200}data-exit\n/],
         ['src/ui/styles.css', /\.cpack-btn\.is-leaving \.cpack \{\s*animation: cpack-pop-out/],
         ['src/ui/styles.css', /\.is-played > \.cpack-btn\.is-leaving \{\s*visibility: hidden/],
         ['src/ui/styles.css', /\.fut-peek \{[^}]*animation: row-in/],
@@ -88,7 +88,7 @@ describe('onda 1: os 15 que todo jogador vê', () => {
             'src/ui/ultimate/Ultimate.tsx',
             /flyInto\(\s*\[\.\.\.document\.querySelectorAll\('\.ut-pack-moment \.fut-card2'\)\],\s*document\.querySelector\('#ut-tab-club/,
         ],
-        ['src/ui/ultimate/Ultimate.tsx', /className="btn confirm big ut-open-all"[^]{0,240}data-exit="shrink"/],
+        ['src/ui/ultimate/Ultimate.tsx', /className="btn confirm big ut-open-all"[\s\S]{0,240}data-exit="shrink"/],
         // 15. walkout: a carta acende nos primeiros 160 ms (nunca nasce acesa) e a cena se declara no relógio
         ['src/ui/kit/WalkoutStage.tsx', /rotateY[^\n]*\n\s*cardOp = ramp\(t, plan\.card, plan\.card \+ 160\);/],
         ['src/ui/kit/WalkoutStage.tsx', /data-motion="relogio"/],
