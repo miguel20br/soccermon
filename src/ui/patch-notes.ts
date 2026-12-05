@@ -54,6 +54,14 @@ export const PATCH_NOTES: PatchNotes[] = [
                 ],
             },
             {
+                title: 'Time Ultimate',
+                lines: [
+                    'Elenco: as cartas do Clube ficam numa faixa embaixo da quadra. Toque na vaga e depois na carta (ou arraste a carta até a vaga) e ela entra no time, sem abrir a lista de Trocar',
+                    'Com uma vaga marcada, a faixa mostra primeiro quem joga naquela posição e quanto a química do time sobe ou desce com cada carta',
+                    'No celular, a química de um titular abre ao segurar o dedo nele; tocar duas vezes no mesmo abre a carta',
+                ],
+            },
+            {
                 title: 'Outros',
                 lines: [
                     'A neve de Natal passa atrás das cartas e dos botões',
@@ -3474,6 +3482,14 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 lines: [
                     'Market on portrait phones: signings, pack and item, and sponsors stacked, scrolling down',
                     'Win with double ₽: the result shows the full gain, with the double added',
+                ],
+            },
+            {
+                title: 'Team Ultimate',
+                lines: [
+                    'Squad: your Club cards sit in a strip below the court. Tap a spot and then a card (or drag the card onto the spot) and it joins the team, no Swap list',
+                    'With a spot selected, the strip shows players of that position first and how much team chemistry goes up or down with each card',
+                    'On mobile, hold a starter to see their chemistry; tap the same one twice to open their card',
                 ],
             },
             {

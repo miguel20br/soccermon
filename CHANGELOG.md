@@ -30,6 +30,11 @@
 - Mercado no celular em pé: contratações, pacote e item, e patrocínios um embaixo do outro, com rolagem pra baixo
 - Vitória com ₽ em dobro: o resultado mostra o ganho total, com o dobro somado
 
+### Time Ultimate
+- Elenco: as cartas do Clube ficam numa faixa embaixo da quadra. Toque na vaga e depois na carta (ou arraste a carta até a vaga) e ela entra no time, sem abrir a lista de Trocar
+- Com uma vaga marcada, a faixa mostra primeiro quem joga naquela posição e quanto a química do time sobe ou desce com cada carta
+- No celular, a química de um titular abre ao segurar o dedo nele; tocar duas vezes no mesmo abre a carta
+
 ### Outros
 - A neve de Natal passa atrás das cartas e dos botões
 - O tradutor automático do navegador fica desligado no jogo (ele quebrava a tela do draft)

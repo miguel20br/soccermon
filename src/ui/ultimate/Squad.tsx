@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FORMATIONS } from '../../engine/formations';
 import { type PokemonInstance, viewInstance } from '../../engine/instance';
 import { useT } from '../../i18n/react';
@@ -15,19 +15,25 @@ import {
     setMember as teamWith,
     type UltimateSave,
 } from '../../store/ultimate/ultimate';
+import { usePixelFit } from '../ambientes/sprite-scale';
 import { useCardModal } from '../card-modal';
 import { Coach } from '../coach/Coach';
 import { CountUp } from '../components/CountUp';
+import { cardLook } from '../components/FormationBoard';
 import { FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
 import { MonIcon } from '../components/MonIcon';
+import { cardArt } from '../components/PokeCard';
 import { useMedia, WIDE } from '../components/Prancheta';
 import { SheetRow } from '../kit/controls';
 import { Sheet } from '../kit/Sheet';
 import { ratingAt } from '../rating';
+import { reduceMotionOn } from '../reduce-motion';
 import { LineupEditor } from '../screens/Lineup';
+import { useSwapMotion } from '../swap-motion';
+import { uiZoom } from '../ui-zoom';
 import { Chemistry, ChemWhyPanel, chemOf, Diamonds } from './Chemistry';
-import { clubPos, Diff, fitOf, ratingAtSlot, useCardActions } from './Club';
+import { useCardActions } from './Club';
 
 /** Cartão do time em cima da prancheta (como o do FC): a nota do time grande, a química e a força. */
 function TeamCard({ u }: { u: UltimateSave }) {
@@ -57,25 +63,310 @@ function TeamCard({ u }: { u: UltimateSave }) {
     );
 }
 
+/** Segurar o dedo num titular (celular) abre o porquê da química dele. */
+const LONG_MS = 450;
+/** Quanto o dedo anda antes de virar arrasto (ou de cancelar o segurar). */
+const DRAG_PX = 8;
+const FIT_RANK = { main: 0, alt: 1, off: 2 } as const;
+
+/**
+ * A faixa do Clube embaixo da quadra: as cartas fora do time. Com uma vaga marcada (`i`, na ordem do time), primeiro
+ * quem tem a posição dela, depois pela nota na vaga, e `chem` = quanto a química do time muda com ela lá (a mesma troca
+ * do store e a mesma conta da quadra). Sem vaga, pela nota da carta.
+ */
+export function stripCards(u: UltimateSave, i: number | null) {
+    const role = i === null || i >= STARTERS ? 'ANY' : FORMATIONS[u.team.formation].slots[i];
+    const now = chemTotal(chemOf(u).ch);
+    return u.cards
+        .filter((c) => !u.team.order.includes(c.uid))
+        .map((c) => ({
+            c,
+            r: ratingAt(c, role),
+            chem: i === null ? 0 : chemTotal(chemOf({ ...u, team: teamWith(u.team, i, c.uid) }).ch) - now,
+        }))
+        .sort((a, b) => FIT_RANK[a.r.fit] - FIT_RANK[b.r.fit] || b.r.rating - a.r.rating);
+}
+
+export type StripTap = { slot: number } | { uid: string };
+/**
+ * Toque em dois, como na quadra: vaga marcada + carta da faixa = a carta entra na vaga; carta da faixa primeiro, ela
+ * fica marcada e entra na próxima vaga tocada. `place` = a troca do store (vaga, carta), uma vez.
+ */
+export function stripTap(
+    slot: number | null,
+    held: string | null,
+    tap: StripTap,
+): { place?: [number, string]; held: string | null } {
+    if ('uid' in tap)
+        return slot === null ? { held: held === tap.uid ? null : tap.uid } : { place: [slot, tap.uid], held: null };
+    return held ? { place: [tap.slot, held], held: null } : { held: null };
+}
+
+/** Nada teleporta: cada carta da troca sai de onde estava (`from`, a tela de antes) e desliza até o lugar novo. */
+function flyFrom(room: HTMLElement, from: Map<string, DOMRect>) {
+    for (const [uid, r] of from) {
+        const el = room.querySelector<HTMLElement>(`[data-uid="${CSS.escape(uid)}"]`);
+        if (!el) continue;
+        // a que voltou pra faixa aparece nela (podia cair fora da rolagem)
+        const sc = el.closest<HTMLElement>('.ut-strip-scroll');
+        if (sc) sc.scrollLeft = el.offsetLeft - (sc.clientWidth - el.offsetWidth) / 2;
+        if (!el.animate || reduceMotionOn()) continue;
+        const b = el.getBoundingClientRect();
+        const z = uiZoom(el);
+        el.animate(
+            [
+                { translate: `${(r.left - b.left) / z}px ${(r.top - b.top) / z}px`, zIndex: 5 },
+                { translate: '0 0', zIndex: 5 },
+            ],
+            { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        );
+    }
+}
+
+/** A vaga da quadra (ou do banco) do Elenco debaixo do ponto, e a posição dela no time. */
+function slotAt(x: number, y: number): HTMLElement | null {
+    return document.elementFromPoint(x, y)?.closest<HTMLElement>('.ut-panel .formation-board .slot[data-uid]') ?? null;
+}
+
+/**
+ * Segurar o dedo num titular da quadra (celular): `onLong(uid)`, e o toque que viria ao soltar não conta (senão
+ * marcava a vaga).
+ */
+function useLongPress(enabled: boolean, onLong: (uid: string) => void) {
+    const cb = useRef(onLong);
+    cb.current = onLong;
+    useEffect(() => {
+        if (!enabled) return;
+        let timer = 0;
+        let fired = false;
+        let x = 0;
+        let y = 0;
+        const down = (e: PointerEvent) => {
+            fired = false;
+            clearTimeout(timer);
+            const el = (e.target as Element).closest?.<HTMLElement>('.ut-panel .court .slot[data-uid]');
+            if (!el) return;
+            x = e.clientX;
+            y = e.clientY;
+            timer = window.setTimeout(() => {
+                fired = true;
+                cb.current(el.dataset.uid ?? '');
+            }, LONG_MS);
+        };
+        const move = (e: PointerEvent) => {
+            if (Math.hypot(e.clientX - x, e.clientY - y) > DRAG_PX) clearTimeout(timer);
+        };
+        const stop = () => clearTimeout(timer);
+        const click = (e: MouseEvent) => {
+            if (!fired) return;
+            fired = false;
+            e.stopPropagation();
+            e.preventDefault();
+        };
+        // o menu do aparelho (copiar imagem) no segurar
+        const menu = (e: Event) => {
+            if ((e.target as Element).closest?.('.ut-panel .court .slot')) e.preventDefault();
+        };
+        document.addEventListener('pointerdown', down);
+        document.addEventListener('pointermove', move);
+        document.addEventListener('pointerup', stop);
+        document.addEventListener('pointercancel', stop);
+        document.addEventListener('click', click, true);
+        document.addEventListener('contextmenu', menu);
+        return () => {
+            clearTimeout(timer);
+            document.removeEventListener('pointerdown', down);
+            document.removeEventListener('pointermove', move);
+            document.removeEventListener('pointerup', stop);
+            document.removeEventListener('pointercancel', stop);
+            document.removeEventListener('click', click, true);
+            document.removeEventListener('contextmenu', menu);
+        };
+    }, [enabled]);
+}
+
+/**
+ * A faixa do Clube embaixo da quadra (rola de lado), com o visual das vagas da prancheta. Com uma vaga marcada, as
+ * cartas se ordenam por ela e cada uma mostra quanto a química do time muda. Tocar numa carta (ou arrastar até uma
+ * vaga) chama `onTap`/`onDrop`; quem decide a troca é o Elenco.
+ */
+function ClubStrip({
+    u,
+    slot,
+    held,
+    locked,
+    onTap,
+    onDrop,
+}: {
+    u: UltimateSave;
+    slot: number | null;
+    held: string | null;
+    locked: boolean;
+    onTap: (uid: string) => void;
+    onDrop: (i: number, uid: string, from: DOMRect) => void;
+}) {
+    const { t } = useT();
+    const list = useMemo(() => stripCards(u, slot), [u, slot]);
+    const scroller = useRef<HTMLDivElement>(null);
+    const track = useRef<HTMLDivElement>(null);
+    usePixelFit(track);
+    // marcou outra vaga: as cartas deslizam pra ordem nova (medidas na trilha, que rola junto) e a faixa volta pro começo
+    useSwapMotion(track, list.map((x) => x.c.uid).join());
+    useEffect(() => {
+        if (slot !== null) scroller.current?.scrollTo({ left: 0, behavior: reduceMotionOn() ? 'auto' : 'smooth' });
+    }, [slot]);
+    // arrastar uma carta até a vaga: um fantasma segue o dedo; no toque, só o arrasto pra cima/baixo (de lado rola a faixa)
+    const drag = useRef<{
+        uid: string;
+        id: number;
+        x: number;
+        y: number;
+        el: HTMLElement;
+        ghost?: HTMLElement;
+        over?: HTMLElement | null;
+    } | null>(null);
+    const dragged = useRef(false);
+    const drop = useRef(onDrop);
+    drop.current = onDrop;
+    useEffect(() => {
+        const end = (e: PointerEvent, ok: boolean) => {
+            const d = drag.current;
+            if (!d || e.pointerId !== d.id) return;
+            drag.current = null;
+            if (!d.ghost) return;
+            dragged.current = true;
+            d.over?.classList.remove('drop');
+            d.el.classList.remove('lifted');
+            const at = ok ? slotAt(e.clientX, e.clientY) : null;
+            const i = at ? useGame.getState().ultimate.team.order.indexOf(at.dataset.uid ?? '') : -1;
+            const r = d.ghost.getBoundingClientRect();
+            d.ghost.remove();
+            if (i >= 0) drop.current(i, d.uid, r);
+        };
+        const move = (e: PointerEvent) => {
+            const d = drag.current;
+            if (!d || e.pointerId !== d.id) return;
+            const dx = e.clientX - d.x;
+            const dy = e.clientY - d.y;
+            if (!d.ghost) {
+                if (Math.hypot(dx, dy) < DRAG_PX) return;
+                if (e.pointerType !== 'mouse' && Math.abs(dy) < Math.abs(dx)) {
+                    drag.current = null;
+                    return;
+                }
+                // o fantasma fica fora da rolagem (senão sumia ao sair da faixa), no mesmo lugar da carta
+                const box = d.el.closest<HTMLElement>('.ut-strip');
+                if (!box) return;
+                const g = d.el.cloneNode(true) as HTMLElement;
+                g.removeAttribute('data-uid');
+                g.classList.add('ut-strip-ghost');
+                const z = uiZoom(box);
+                const a = d.el.getBoundingClientRect();
+                const o = box.getBoundingClientRect();
+                g.style.left = `${(a.left - o.left) / z}px`;
+                g.style.top = `${(a.top - o.top) / z}px`;
+                box.append(g);
+                d.el.classList.add('lifted');
+                d.ghost = g;
+            }
+            const z = uiZoom(d.ghost);
+            d.ghost.style.translate = `${dx / z}px ${dy / z}px`;
+            const over = slotAt(e.clientX, e.clientY);
+            if (over !== d.over) {
+                d.over?.classList.remove('drop');
+                over?.classList.add('drop');
+                d.over = over;
+            }
+        };
+        const up = (e: PointerEvent) => end(e, true);
+        const cancel = (e: PointerEvent) => end(e, false);
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', cancel);
+        return () => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+            window.removeEventListener('pointercancel', cancel);
+            drag.current?.ghost?.remove();
+        };
+    }, []);
+    const down = (e: ReactPointerEvent<HTMLButtonElement>, uid: string) => {
+        dragged.current = false;
+        if (locked || e.button !== 0) return;
+        drag.current = { uid, id: e.pointerId, x: e.clientX, y: e.clientY, el: e.currentTarget };
+    };
+    if (!list.length) return null;
+    return (
+        <section className="panel ut-strip" aria-label={t('ultimate.tabs.club')}>
+            <div className="ut-strip-scroll" ref={scroller}>
+                <div className="ut-strip-track" ref={track}>
+                    {list.map(({ c, r, chem }) => {
+                        const look = cardLook(c);
+                        const art = cardArt(c);
+                        const name = viewInstance(c).displayName;
+                        return (
+                            <button
+                                key={c.uid}
+                                type="button"
+                                data-uid={c.uid}
+                                className={`slot filled ${held === c.uid ? 'selected' : 'idle'} ${look.className}`}
+                                style={look.style}
+                                disabled={locked}
+                                aria-pressed={held === c.uid}
+                                aria-label={`${name} ${r.display}${chem ? ` · ${t('ultimate.strip.chem', { n: chem > 0 ? `+${chem}` : chem })}` : ''}`}
+                                onPointerDown={(e) => down(e, c.uid)}
+                                onClick={() => {
+                                    if (!dragged.current) onTap(c.uid);
+                                    dragged.current = false;
+                                }}
+                            >
+                                <img
+                                    className="pixel slot-pop"
+                                    src={art.src}
+                                    alt=""
+                                    draggable={false}
+                                    data-px="box"
+                                    data-pad={art.pad || undefined}
+                                />
+                                <span className="slot-name">{name}</span>
+                                <span className={`slot-rating ${r.fit}`}>
+                                    {r.display}
+                                    {r.fit === 'off' && <span className="slot-off">{t('team.board.off')}</span>}
+                                </span>
+                                {chem !== 0 && (
+                                    <span className={`ut-strip-chem ${chem > 0 ? 'up' : 'down'}`} aria-hidden>
+                                        <i />
+                                        {chem > 0 ? `+${chem}` : `−${-chem}`}
+                                    </span>
+                                )}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
+    );
+}
+
 /**
  * Elenco: a prancheta da Copa com a química à vista (como no FC), com o mesmo toque da Copa: toque em dois pra trocar de
- * vaga, até com o banco. O 1º toque num titular destaca os parceiros dele (os outros apagam); no PC o "por que" da
- * química dele (Trocar, Banco, Ver carta) fica à direita, no celular sobe numa folha ao tocar de novo nele. Tocar de
- * novo num do banco abre a troca dele. O plano (capitão, tática, formação, bola parada) fica logo embaixo da quadra.
+ * vaga, até com o banco. Embaixo da quadra, a faixa do Clube: vaga marcada + carta da faixa (ou arrastar a carta até a
+ * vaga) e ela entra, sem lista nem folha. O 1º toque num titular destaca os parceiros dele (os outros apagam); no PC o
+ * "por que" da química dele fica à direita, no celular sobe numa folha ao segurar o dedo nele. Tocar de novo no mesmo
+ * abre a carta. O plano (capitão, tática, formação, bola parada) fica logo embaixo.
  */
-export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => void }) {
+export function Squad({ onPacks }: { onPacks: () => void }) {
     const { t, tn, d } = useT();
     const u = useGame((s) => s.ultimate);
     const setTeam = useGame((s) => s.ultimateTeam);
     const setMember = useGame((s) => s.ultimateSetMember);
     const clubName = useGame((s) => s.profile.clubName);
     const byUid = useMemo(() => new Map(u.cards.map((c) => [c.uid, c])), [u.cards]);
-    const [slot, setSlot] = useState<number | null>(null);
-    // a vaga marcada pelo 1º toque (a troca é o 2º toque noutra, como na Copa), a folha do porquê aberta no celular
-    // (toque de novo no mesmo) e o Banco do titular (a folha com os 2 do banco)
+    // a vaga marcada pelo 1º toque (a troca é o 2º toque noutra, como na Copa), a carta da faixa marcada antes da vaga
+    // e a folha do porquê aberta no celular (segurar o dedo no titular)
     const [sel, setSel] = useState<SlotRef | null>(null);
+    const [held, setHeld] = useState<string | null>(null);
     const [why, setWhy] = useState<number | null>(null);
-    const [benchFor, setBenchFor] = useState<number | null>(null);
     const wide = useMedia(WIDE);
     const openCard = useCardModal((s) => s.open);
     // a ficha aberta pela quadra tem as mesmas ações da grade de Cartas (Evoluir, Comparar, Trancar…)
@@ -83,6 +374,42 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
     const order = u.team.order;
     const capUid = fieldCaptain(u.team);
     const cap = capUid ? byUid.get(capUid) : undefined;
+    // a troca com a faixa: guarda onde as duas cartas estavam e, já com o time novo na tela, elas deslizam
+    const fly = useRef<Map<string, DOMRect> | null>(null);
+    const place = (i: number, uid: string, from?: DOMRect) => {
+        const room = document.querySelector<HTMLElement>('.ut-panel .vt-room');
+        const rects = new Map<string, DOMRect>();
+        const a = from ?? room?.querySelector(`.ut-strip [data-uid="${CSS.escape(uid)}"]`)?.getBoundingClientRect();
+        if (a) rects.set(uid, a);
+        const out = order[i];
+        const b = out && room?.querySelector(`.formation-board [data-uid="${CSS.escape(out)}"]`);
+        if (b) rects.set(out, b.getBoundingClientRect());
+        fly.current = rects;
+        setMember(i, uid);
+    };
+    const orderKey = order.join();
+    // biome-ignore lint/correctness/useExhaustiveDependencies: o time novo na tela é o gatilho
+    useLayoutEffect(() => {
+        const rects = fly.current;
+        fly.current = null;
+        const room = document.querySelector<HTMLElement>('.ut-panel .vt-room');
+        if (rects && room) flyFrom(room, rects);
+    }, [orderKey]);
+    const slotIdx = sel ? orderIndex(sel.zone, sel.index) : null;
+    const tap = (x: StripTap) => {
+        if (u.live) return;
+        const r = stripTap(slotIdx, held, x);
+        setHeld(r.held);
+        if (r.place) place(...r.place);
+    };
+    const lineupNow = order.slice(0, STARTERS);
+    useLongPress(!wide, (uid) => {
+        const i = lineupNow.indexOf(uid);
+        if (i < 0) return;
+        setWhy(i);
+        // a folha sobe embaixo; a quadra vai pro topo da tela pra ver quem acende
+        document.querySelector('.ut-panel .vt-board')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
     if (order.length < STARTERS)
         return (
             <section className="panel ut-empty">
@@ -103,23 +430,22 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
     );
     const focus = why ?? (sel?.zone === 'lineup' ? sel.index : null);
     const shown = focus ?? (wide && !sel ? capIndex : null);
-    // a ficha de um titular aberta pela quadra: Trocar no lugar do Escalar (ele já joga; 01/12)
-    const actionsOf = (c: PokemonInstance) => {
-        const i = lineup.findIndex((p) => p.uid === c.uid);
-        return card.actions(c, i >= 0 ? () => setSlot(i) : undefined);
-    };
+    // a ficha de um titular aberta pela quadra: sem o Escalar (ele já joga; a troca é na quadra)
+    const actionsOf = (c: PokemonInstance) =>
+        card.actions(
+            c,
+            lineup.some((p) => p.uid === c.uid),
+        );
     const focusUid = focus === null ? null : (lineup[focus]?.uid ?? null);
     // a vaga em destaque é a do titular do painel (no PC, o capitão até tocar noutro)
     const lit = new Set(focus === null || !lineup[focus] ? [] : [focusUid!, ...chemWhy(ch, lineup, focus).partners]);
+    // tocar de novo no mesmo (ou no chip Carta): a carta dele; no PC o titular já está à direita
     const open = (ref: SlotRef) => {
-        if (ref.zone === 'bench') return setSlot(orderIndex(ref.zone, ref.index));
-        if (wide) return; // no PC o porquê já está à direita
-        setWhy(ref.index);
-        // a folha sobe embaixo; a quadra vai pro topo da tela pra ver quem acende
-        document.querySelector('.ut-panel .vt-board')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        if (wide && ref.zone === 'lineup') return;
+        const c = byUid.get(order[orderIndex(ref.zone, ref.index)] ?? '');
+        if (c) openCard(c, { position: roles[ref.index], captain: c.uid === capUid, actions: actionsOf(c) });
     };
-    // celular: Trocar, Banco e Ver carta fecham a folha do titular antes de abrir a sua (folha em cima de folha
-    // deixava a de baixo aberta, já com o Pokémon que entrou)
+    // celular: Ver carta fecha a folha do titular antes de abrir a sua (nada de folha em cima de folha)
     const fromWhy = (go: () => void) => () => {
         if (!wide) setWhy(null);
         go();
@@ -127,31 +453,16 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
     const whyActions = (i: number) => {
         const p = lineup[i];
         return (
-            <>
-                <button type="button" className="btn small" disabled={!!u.live} onClick={fromWhy(() => setSlot(i))}>
-                    <HudIcon kind="reroll" />
-                    {t('ultimate.why.swap')}
-                </button>
-                <button
-                    type="button"
-                    className="btn small"
-                    disabled={!!u.live || order.length <= STARTERS}
-                    onClick={fromWhy(() => setBenchFor(i))}
-                >
-                    <HudIcon kind="prev" />
-                    {t('ultimate.why.bench')}
-                </button>
-                <button
-                    type="button"
-                    className="btn small"
-                    onClick={fromWhy(() =>
-                        openCard(p, { position: roles[i], captain: p.uid === capUid, actions: actionsOf(p) }),
-                    )}
-                >
-                    <HudIcon kind="cards" />
-                    {t('ultimate.why.card')}
-                </button>
-            </>
+            <button
+                type="button"
+                className="btn small"
+                onClick={fromWhy(() =>
+                    openCard(p, { position: roles[i], captain: p.uid === capUid, actions: actionsOf(p) }),
+                )}
+            >
+                <HudIcon kind="cards" />
+                {t('ultimate.why.card')}
+            </button>
         );
     };
     return (
@@ -208,8 +519,22 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 }
                 onFormation={(formation) => setTeam({ formation })}
                 onSwap={(a, b) => setMember(orderIndex(a.zone, a.index), order[orderIndex(b.zone, b.index)])}
-                onSelect={setSel}
+                // com uma carta da faixa marcada, o toque na vaga já é a troca
+                onSelect={(ref) => (ref && held ? tap({ slot: orderIndex(ref.zone, ref.index) }) : setSel(ref))}
                 onOpen={open}
+                belowBoard={
+                    <ClubStrip
+                        u={u}
+                        slot={slotIdx}
+                        held={held}
+                        locked={!!u.live}
+                        onTap={(uid) => tap({ uid })}
+                        onDrop={(i, uid, from) => {
+                            setHeld(null);
+                            if (!u.live) place(i, uid, from);
+                        }}
+                    />
+                }
                 onTactic={(tactic) => setTeam({ tactic })}
                 onCorner={(p) =>
                     setTeam({
@@ -275,156 +600,6 @@ export function Squad({ onPacks, onClub }: { onPacks: () => void; onClub: () => 
                 </Sheet>
             )}
             {card.sheets}
-            <SlotSheet
-                i={benchFor}
-                benchOnly
-                onClose={() => setBenchFor(null)}
-                onClub={() => {}}
-                pos={d.common.posShort}
-            />
-            <SlotSheet
-                i={slot}
-                onClose={() => setSlot(null)}
-                onClub={(pos) => {
-                    setSlot(null);
-                    clubPos(pos);
-                    onClub();
-                }}
-                pos={d.common.posShort}
-            />
         </>
     );
 }
-
-/**
- * "Trocar o ALA": as cartas do Clube (e as do time, que trocam de lugar) pela nota na vaga; primeiro quem tem a posição
- * como principal, depois a alternativa (até 98%), e fora de posição em cinza. "Todas" tira o filtro.
- */
-function SlotSheet({
-    i,
-    onClose,
-    onClub,
-    pos,
-    benchOnly,
-}: {
-    i: number | null;
-    /** "Banco" do titular tocado: só os do banco, e quem é escolhido entra no lugar dele. */
-    benchOnly?: boolean;
-    onClose: () => void;
-    onClub: (pos: ReturnType<typeof roleOf>) => void;
-    pos: Record<string, string>;
-}) {
-    const { t } = useT();
-    const u = useGame((s) => s.ultimate);
-    const setMember = useGame((s) => s.ultimateSetMember);
-    const [all, setAll] = useState(false);
-    const role = i === null ? null : roleOf(u.team.formation, i);
-    const cur = i === null ? undefined : u.cards.find((c) => c.uid === u.team.order[i]);
-    const curN = cur && i !== null ? ratingAtSlot(cur, i, u) : 0;
-    // a química do time se trocar por esta carta: a mesma troca do store (setMember) e a mesma conta da quadra (chemOf)
-    const chemNow = chemTotal(chemOf(u).ch);
-    const chemIf = (uid: string) => (i === null ? 0 : chemTotal(chemOf({ ...u, team: teamWith(u.team, i, uid) }).ch));
-    const list =
-        i === null
-            ? []
-            : u.cards
-                  .filter((c) =>
-                      benchOnly
-                          ? u.team.order.indexOf(c.uid) >= STARTERS
-                          : c.uid !== cur?.uid && (all || !role || fitOf(c, role) !== 'off'),
-                  )
-                  .map((c) => ({
-                      c,
-                      n: ratingAtSlot(c, i, u),
-                      fit: role ? fitOf(c, role) : 'main',
-                      chem: chemIf(c.uid),
-                  }))
-                  .sort((a, b) => b.n - a.n);
-    const title =
-        i === null || !cur
-            ? ''
-            : benchOnly
-              ? t('ultimate.why.benchTitle', { name: viewInstance(cur).displayName })
-              : role
-                ? t('ultimate.club.slotTitle', { pos: pos[role], name: viewInstance(cur).displayName, n: curN })
-                : t('ultimate.club.benchTitle', { name: viewInstance(cur).displayName, n: curN });
-    return (
-        <Sheet
-            open={i !== null}
-            onClose={() => {
-                setAll(false);
-                onClose();
-            }}
-            title={title}
-            className="ut-slot-sheet"
-        >
-            {role && !benchOnly && (
-                <div className="bc-seg">
-                    <button
-                        type="button"
-                        aria-pressed={!all}
-                        className={all ? undefined : 'on'}
-                        onClick={() => setAll(false)}
-                    >
-                        {pos[role]}
-                    </button>
-                    <button
-                        type="button"
-                        aria-pressed={all}
-                        className={all ? 'on' : undefined}
-                        onClick={() => setAll(true)}
-                    >
-                        {t('ultimate.club.all')}
-                    </button>
-                </div>
-            )}
-            <ul className="ut-slot-list" key={String(all)}>
-                {list.map(({ c, n, fit, chem }) => {
-                    const v = viewInstance(c);
-                    const k = u.team.order.indexOf(c.uid);
-                    return (
-                        <li key={c.uid}>
-                            <button
-                                type="button"
-                                className={`ut-slot-row fit-${fit}`}
-                                disabled={!!u.live}
-                                onClick={() => {
-                                    if (i !== null) setMember(i, c.uid);
-                                    setAll(false);
-                                    onClose();
-                                }}
-                            >
-                                <MonIcon id={c.speciesId} shiny={c.shiny} />
-                                <span>
-                                    {v.displayName}
-                                    {k >= 0 && !benchOnly && (
-                                        <small className="muted"> · {t('ultimate.club.inTeam')}</small>
-                                    )}
-                                    <small className="ut-slot-chem">
-                                        {t('ultimate.home.chem', { n: chem, max: STARTERS * 3 })}{' '}
-                                        {chem !== chemNow && <Diff n={chem - chemNow} />}
-                                    </small>
-                                </span>
-                                <small className="ut-slot-pos">
-                                    {fit === 'off'
-                                        ? t('ultimate.club.off')
-                                        : `${pos[v.naturalPosition]}${fit === 'alt' ? ` ${t('ultimate.club.alt')}` : ''}`}
-                                </small>
-                                <b className="cb-num">{n}</b>
-                                <Diff n={cur ? n - curN : null} />
-                            </button>
-                        </li>
-                    );
-                })}
-            </ul>
-            {!benchOnly && (
-                <button type="button" className="btn ghost small" onClick={() => onClub(role)}>
-                    {t('ultimate.club.seeClub')}
-                </button>
-            )}
-        </Sheet>
-    );
-}
-
-const roleOf = (formation: keyof typeof FORMATIONS, i: number) =>
-    i < STARTERS ? FORMATIONS[formation].slots[i] : null;

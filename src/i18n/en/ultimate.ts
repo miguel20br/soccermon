@@ -329,14 +329,10 @@ export const ultimate: typeof pt = {
         compareTitle: '{a} vs {b}',
         compareSlot: 'At {pos}: {a} vs {b}',
         compareNone: 'Nobody on the team plays there',
-        slotTitle: 'Swap the {pos} · {name} {n}',
-        benchTitle: 'Bench · {name} {n}',
         benchEmpty: 'Bench spot',
         bench: 'Bench',
         alt: 'alt.',
         off: 'off',
-        inTeam: 'on team',
-        seeClub: 'See in Club',
     },
     pending: {
         hint: "Duplicates can't join the Club: sell it or swap it for the Club one.",
@@ -459,6 +455,10 @@ export const ultimate: typeof pt = {
         nextType: 'One more of the type: +{p}% (×{n})',
         nextLink: 'With all {n}: +{p}%',
     },
+    /** A faixa do Clube embaixo da quadra do Elenco. */
+    strip: {
+        chem: 'chemistry {n}',
+    },
     why: {
         total: 'Its chemistry',
         type: 'Type',
@@ -470,10 +470,7 @@ export const ultimate: typeof pt = {
         alt: 'Alternate slot (plays {nat})',
         off: 'Out of position (plays {nat})',
         posNote: 'No diamond lost, only attributes',
-        swap: 'Swap',
-        bench: 'Bench',
         card: 'See card',
-        benchTitle: 'Who comes in for {name}?',
         hint: 'Tap a card on the court to see its links',
     },
     goals: {

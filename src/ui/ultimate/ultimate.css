@@ -1777,15 +1777,6 @@
 .ut-types > button.on {
     border-color: var(--yellow);
 }
-/* a química que o time teria com a carta (Trocar): embaixo do nome */
-.ut-slot-chem {
-    display: block;
-    font-size: 11px;
-    color: var(--muted);
-}
-.ut-slot-chem .ut-diff {
-    font-size: 11px;
-}
 .ut-slot-row.fit-off {
     color: var(--muted);
 }
@@ -3120,11 +3111,11 @@
     color: var(--red);
 }
 .ut-why-acts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
     gap: 6px;
 }
 .ut-why-acts .btn {
+    flex: 1;
     justify-content: center;
     gap: 4px;
     padding-inline: 4px;
@@ -3136,6 +3127,98 @@
 .k-sheet-back:has(> .ut-why-sheet) {
     background: rgba(8, 10, 24, 0.28);
     backdrop-filter: none;
+}
+
+/* Elenco: a faixa do Clube embaixo da quadra (rola de lado), com o visual das vagas da prancheta. Vaga marcada + carta
+   (ou arrastar a carta até a vaga) = ela entra; o selo no canto é quanto a química do time muda */
+.ut-strip {
+    position: relative;
+    margin-top: var(--gap);
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.ut-strip-scroll {
+    position: relative;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    padding: 10px 10px 8px;
+}
+.ut-strip-track {
+    display: flex;
+    gap: 8px;
+    width: max-content;
+}
+.ut-strip .slot {
+    position: relative;
+    transform: none;
+    flex: none;
+    width: 74px;
+    padding: 4px 3px 5px;
+    gap: 0;
+    /* de lado rola a faixa; pra cima é o arrasto até a vaga */
+    touch-action: pan-x;
+    -webkit-touch-callout: none;
+}
+.ut-strip .slot img {
+    height: 30px;
+}
+.ut-strip .slot .slot-name {
+    font-size: 10px;
+}
+.ut-strip .slot.lifted {
+    opacity: 0.35;
+}
+.ut-strip .slot.ut-strip-ghost {
+    position: absolute;
+    z-index: 30;
+    margin: 0;
+    pointer-events: none;
+    box-shadow:
+        inset 0 0 0 2px var(--edge, var(--rar, transparent)),
+        0 10px 22px rgb(0 0 0 / 45%);
+}
+.ut-strip-chem {
+    position: absolute;
+    top: -8px;
+    right: -5px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 5px;
+    border: 2px solid var(--cb-ink, #0e1430);
+    border-radius: 999px;
+    font-family: "Galmuri14", "Galmuri11", monospace;
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+.ut-strip-chem i {
+    width: 5px;
+    height: 5px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+.ut-strip-chem.up {
+    background: var(--green);
+    color: #0b2412;
+}
+.ut-strip-chem.down {
+    background: var(--red);
+    color: #fff;
+}
+/* a vaga debaixo da carta arrastada */
+.ut-panel .formation-board .slot.drop {
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px rgb(255 203 5 / 45%);
+}
+/* segurar o dedo no titular abre a química: sem o menu de copiar a imagem */
+.ut-panel .court .slot {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 /* PC: química à esquerda, a quadra grande no meio e o titular tocado à direita. As três colunas passam da largura das
@@ -3188,12 +3271,6 @@
     }
     .ut-focus .fut-wrap {
         --fut-w: 150px;
-    }
-    .ut-focus .ut-why-acts {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .ut-focus .ut-why-acts > :last-child {
-        grid-column: 1 / -1;
     }
     /* coluna estreita: o rótulo e o número em cima, o porquê embaixo */
     .ut-focus .ut-why-list li {

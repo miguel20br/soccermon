@@ -31,8 +31,10 @@ import { earnedKeys, medalViewOf } from '../store/news';
 import { EDITION_BIT, editionBits } from '../store/profile';
 import { type House, houseOf } from '../store/rota-map';
 import { matchSecrets } from '../store/secret-links';
+import { utNow } from '../store/ultimate/clock';
 import { evoPaths, newEvo } from '../store/ultimate/evolutions';
 import { objectivesAt } from '../store/ultimate/objectives';
+import { seasonN } from '../store/ultimate/season';
 import { fillTeam, homeTeam, newUltimate, teamStrength, ultimateRival, ultimateSeed } from '../store/ultimate/ultimate';
 import { namedDribblesOf } from './match-view';
 import { isTrailerScene, trailerPicks } from './trailer-scenes';
@@ -183,9 +185,9 @@ export function runDevDemo() {
         return;
     }
     // ?demo=ut-meta: partida do Time Ultimate com o objetivo de gols do dia em 1/4 e Evolução nos 2 primeiros de linha
-    // (o aviso do canto a cada gol seu; use com &vel=16)
+    // (o aviso do canto a cada gol seu; use com &vel=16). `&clube=1`: o Clube com 20 cartas, sem partida (a faixa do Elenco)
     if (demo === 'ut-meta') {
-        demoUtGoals();
+        demoUtGoals(q0Of().get('clube') === '1');
         return;
     }
     if (demo === 'colecao') {
@@ -2083,12 +2085,19 @@ function demoDuelEnd(played: boolean) {
     });
 }
 
-function demoUtGoals() {
+function demoUtGoals(clube: boolean) {
     const now = Date.now();
     const rng = new Rng('ut-meta', 'demo');
     const cards = [25, 6, 9, 68, 94, 65, 130].map((id) => createInstance(id, rng));
     let u = newUltimate('ut-meta', now);
     u = { ...u, cards, team: fillTeam(u.team, cards) };
+    if (clube) {
+        const more = [1, 4, 7, 26, 59, 62, 76, 95, 106, 107, 115, 131, 143].map((id) => createInstance(id, rng));
+        // a temporada de agora (senão a virada zera o modo ao abrir)
+        useGame.setState({ ultimate: { ...u, cards: [...cards, ...more], season: seasonN(utNow()) } });
+        useGame.getState().go('ultimate');
+        return;
+    }
     const g0 = objectivesAt(u.objectives, now);
     const lineup = homeTeam(u, 'Pallet FC', 0x3a7bd5).lineup;
     const evos = lineup

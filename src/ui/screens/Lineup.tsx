@@ -348,6 +348,7 @@ export function LineupEditor({
     badgeOf,
     plan,
     planBelow,
+    belowBoard,
     lead,
     aside,
     focusUid,
@@ -394,6 +395,8 @@ export function LineupEditor({
     plan?: ReactNode;
     /** O plano (tática, formação, bola parada) numa faixa logo embaixo da quadra, não na coluna do lado. */
     planBelow?: boolean;
+    /** Logo embaixo da quadra, antes do plano: a faixa do Clube no Time Ultimate. */
+    belowBoard?: ReactNode;
     /** Selo a mais na vaga (os losangos de química do Time Ultimate). */
     badgeOf?: (inst: PokemonInstance) => ReactNode;
     /** Coluna da esquerda no PC (no celular, embaixo da quadra): o painel de química do Time Ultimate. */
@@ -781,6 +784,7 @@ export function LineupEditor({
                         }
                     />
                 </section>
+                {belowBoard}
                 {planBelow && planPanel}
             </div>
 

@@ -16,11 +16,9 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(src('./Club.tsx')).toMatch(/captain=\{c\.uid === capUid\}/);
     });
 
-    it('Trocar, Banco e Ver carta fecham a folha do titular antes de abrir a sua (nada de folha em cima de folha)', () => {
+    it('Ver carta fecha a folha do titular antes de abrir a sua (nada de folha em cima de folha)', () => {
         const squad = src('./Squad.tsx');
         expect(squad).toMatch(/const fromWhy = \(go: \(\) => void\) => \(\) => \{\s+if \(!wide\) setWhy\(null\);/);
-        expect(squad).toContain('onClick={fromWhy(() => setSlot(i))}');
-        expect(squad).toContain('onClick={fromWhy(() => setBenchFor(i))}');
         expect(squad).toMatch(/onClick=\{fromWhy\(\(\) =>\s+openCard\(/);
     });
 
@@ -55,7 +53,7 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(lineup).toMatch(/onFormation\(id\);\s+if \(quickPick\) close\(\);/);
     });
 
-    it('PC: Trocar, Banco e Ver carta logo embaixo da carta do titular, antes do porquê', () => {
+    it('PC: Ver carta logo embaixo da carta do titular, antes do porquê', () => {
         const chem = src('./Chemistry.tsx');
         expect(chem).toMatch(/\{head\}\s+\{\/\*[^*]*\*\/\}\s+\{head && acts\}/);
         expect(chem).toContain('{!head && acts}');
@@ -72,14 +70,16 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(src('./Squad.tsx')).toContain('onCard={(c) => openCard(c, { actions: actionsOf(c) })}');
     });
 
-    it('quadra do Clube com o toque da Copa: toque em dois troca (até com o banco), de novo no mesmo abre a química', () => {
+    it('quadra do Clube com o toque da Copa: toque em dois troca (até com o banco), de novo no mesmo abre a carta', () => {
         const squad = src('./Squad.tsx');
         expect(squad).not.toContain('onSlotTap');
-        expect(squad).toContain('onSelect={setSel}');
+        expect(squad).toContain(
+            'onSelect={(ref) => (ref && held ? tap({ slot: orderIndex(ref.zone, ref.index) }) : setSel(ref))}',
+        );
         expect(squad).toContain('onOpen={open}');
         const lineup = src('../screens/Lineup.tsx');
         expect(lineup).not.toContain('onSlotTap');
-        // trocou pela folha (Trocar, Banco): a vaga marcada pelo 1º toque cai, senão o próximo toque trocaria quem entrou
+        // trocou pela faixa do Clube: a vaga marcada pelo 1º toque cai, senão o próximo toque trocaria quem entrou
         expect(lineup).toMatch(/lastTeam\.current = teamKey;\s+setSelected\(null\);\s+onSelect\?\.\(null\);/);
         // o mesmo onSlot da Copa: 1º toque marca, 2º noutra troca, 2º na mesma abre (onOpen no Time Ultimate)
         expect(lineup).toMatch(
@@ -92,20 +92,17 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(squad).toMatch(/\n\s+planBelow\n/);
         expect(squad).toMatch(/plan=\{\s+<SheetRow\s+className="vt-row"\s+icon="armband"/);
         const lineup = src('../screens/Lineup.tsx');
-        expect(lineup).toMatch(/<\/section>\s+\{planBelow && planPanel\}\s+<\/div>/);
+        expect(lineup).toMatch(/<\/section>\s+\{belowBoard\}\s+\{planBelow && planPanel\}\s+<\/div>/);
         expect(lineup).toContain('{!planBelow && planPanel}');
         expect(src('../vestiario.css')).toMatch(
             /\.vt-room > \.vt-band \{\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/,
         );
     });
 
-    it('lista de Trocar mostra a química que o time teria, com a troca do store e a conta da quadra', () => {
+    it('faixa do Clube mostra a química que o time teria, com a troca do store e a conta da quadra', () => {
         const squad = src('./Squad.tsx');
-        expect(squad).toContain('chemTotal(chemOf({ ...u, team: teamWith(u.team, i, uid) }).ch)');
+        expect(squad).toContain('chemTotal(chemOf({ ...u, team: teamWith(u.team, i, c.uid) }).ch) - now');
         expect(squad).toMatch(/setMember as teamWith,/);
-        expect(squad).toMatch(
-            /<small className="ut-slot-chem">[\s\S]{0,200}\{chem !== chemNow && <Diff n=\{chem - chemNow\} \/>\}/,
-        );
     });
 
     it('Capitão na ficha de um titular: o mesmo botão no Time Ultimate e na Copa', () => {

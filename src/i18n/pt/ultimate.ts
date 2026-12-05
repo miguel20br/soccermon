@@ -332,14 +332,10 @@ export const ultimate = {
         compareTitle: '{a} x {b}',
         compareSlot: 'Na vaga de {pos}: {a} x {b}',
         compareNone: 'Ninguém do time nessa posição',
-        slotTitle: 'Trocar o {pos} · {name} {n}',
-        benchTitle: 'Banco · {name} {n}',
         benchEmpty: 'Vaga do banco',
         bench: 'Banco',
         alt: 'alt.',
         off: 'fora',
-        inTeam: 'no time',
-        seeClub: 'Ver no Clube',
     },
     pending: {
         hint: 'Repetida não entra no Clube: venda ou troque pela do Clube.',
@@ -463,6 +459,10 @@ export const ultimate = {
         nextType: 'Mais 1 do tipo: +{p}% (×{n})',
         nextLink: 'Com os {n}: +{p}%',
     },
+    /** A faixa do Clube embaixo da quadra do Elenco. */
+    strip: {
+        chem: 'química {n}',
+    },
     why: {
         total: 'Química dela',
         type: 'Tipo',
@@ -474,10 +474,7 @@ export const ultimate = {
         alt: 'Vaga alternativa (é {nat})',
         off: 'Fora da vaga (é {nat})',
         posNote: 'Não tira losango, só atributo',
-        swap: 'Trocar',
-        bench: 'Banco',
         card: 'Ver carta',
-        benchTitle: 'Quem entra no lugar de {name}?',
         hint: 'Toque numa carta da quadra pra ver as ligações dela',
     },
     goals: {

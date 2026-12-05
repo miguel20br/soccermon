@@ -54,10 +54,6 @@ interface Filters {
 }
 /** Os filtros do Clube ficam lembrados enquanto o jogo está aberto (conveniência, não save). */
 let mem: Filters = { q: '', pos: null, metal: null, edition: null, type: null, status: null, sort: 'rating' };
-/** Abre o Clube filtrado pela posição (o "Ver no Clube" do Elenco). */
-export const clubPos = (pos: Position | null) => {
-    mem = { ...mem, pos };
-};
 
 /** Onde a carta joga na vaga `role`: posição principal, alternativa (até 98%) ou fora de posição. */
 export function fitOf(c: PokemonInstance, role: Position): 'main' | 'alt' | 'off' {
@@ -96,7 +92,7 @@ export function Club({ seg, onSeg, onPacks }: { seg: ClubSeg; onSeg: (s: ClubSeg
             <UndoBar />
             <div key={seg} className="ut-panel">
                 {seg === 'squad' ? (
-                    <Squad onPacks={onPacks} onClub={() => onSeg('cards')} />
+                    <Squad onPacks={onPacks} />
                 ) : seg === 'cards' ? (
                     <Cards onSquad={() => onSeg('squad')} />
                 ) : (
@@ -391,11 +387,9 @@ export function useCardActions(onPlaced: () => void) {
             onClick: () => setEvo(c),
         };
     };
-    /** `swap`: a carta é titular e a ficha abriu pela quadra; o principal vira Trocar (a lista de troca da vaga dele). */
-    const actions = (c: PokemonInstance, swap?: () => void): CardAction[] => [
-        swap
-            ? { label: t('ultimate.why.swap'), primary: true, disabled: !!u.live, onClick: swap }
-            : { label: t('ultimate.club.place'), primary: true, onClick: () => setPlace(c) },
+    /** `onCourt`: a carta é titular e a ficha abriu pela quadra; sem o Escalar (a troca é na quadra, com a faixa do Clube). */
+    const actions = (c: PokemonInstance, onCourt?: boolean): CardAction[] => [
+        ...(onCourt ? [] : [{ label: t('ultimate.club.place'), primary: true, onClick: () => setPlace(c) }]),
         // titular: o Capitão da ficha (o mesmo da Copa); no banco a braçadeira não vale
         ...(u.team.order.slice(0, STARTERS).includes(c.uid)
             ? [captainAction(t, c.uid === fieldCaptain(u.team), () => setTeam({ captainUid: c.uid }), !!u.live)]

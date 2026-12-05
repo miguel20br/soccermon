@@ -23,10 +23,12 @@ describe('polimento da 0.10.1', () => {
         expect(src('./screens/Settings.tsx')).toMatch(/getElementById\('set-more'\)[\s\S]{0,40}scrollIntoView/);
     });
 
-    it('Clube do UT: a ficha de um titular aberta pela quadra tem Trocar (a troca da vaga dele), não Escalar', () => {
-        expect(src('./ultimate/Club.tsx')).toMatch(/swap\s*\?\s*\{ label: t\('ultimate\.why\.swap'\), primary: true/);
+    it('Clube do UT: a ficha de um titular aberta pela quadra não tem Escalar (a troca é na quadra, com a faixa)', () => {
+        expect(src('./ultimate/Club.tsx')).toMatch(
+            /\.\.\.\(onCourt \? \[\] : \[\{ label: t\('ultimate\.club\.place'\), primary: true/,
+        );
         const squad = src('./ultimate/Squad.tsx');
-        expect(squad).toMatch(/card\.actions\(c, i >= 0 \? \(\) => setSlot\(i\) : undefined\)/);
+        expect(squad).toMatch(/card\.actions\(\s*c,\s*lineup\.some\(\(p\) => p\.uid === c\.uid\),?\s*\)/);
         expect(squad).not.toMatch(/actions: card\.actions\(|modalActions=\{card\.actions\(/);
     });
 
