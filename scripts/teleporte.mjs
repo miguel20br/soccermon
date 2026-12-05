@@ -239,7 +239,12 @@ function audit(mobile) {
     const vw = innerWidth;
     const vh = innerHeight;
     const inView = (r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw;
-    const seen = (el, r) => inView(r) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    // r > 2 px: o texto só pra leitor de tela (.pf-sr, 1x1 recortado) não é texto na tela
+    const seen = (el, r) =>
+        inView(r) &&
+        r.width > 2 &&
+        r.height > 2 &&
+        el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     const own = (el) =>
         [...el.childNodes]
             .filter((n) => n.nodeType === 3)
@@ -281,7 +286,9 @@ function audit(mobile) {
         if (fs < 12) push('letra pequena', el, `${fs}px "${t.slice(0, 24)}"`);
         // 1. texto cortado: o próprio texto passa da caixa (reticências do text-overflow), uma caixa de cima que corta
         // (overflow hidden) o esconde, ou a reticência veio escrita no texto
-        let cut = cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
+        let cut =
+            (cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) ||
+            (cs.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 2 && el.clientHeight > 0);
         for (let a = el.parentElement, k = 0; a && k < 4 && !cut; a = a.parentElement, k++) {
             const as = getComputedStyle(a);
             if (as.overflowX !== 'hidden' && as.overflowX !== 'clip' && as.overflowY !== 'hidden') continue;
@@ -449,23 +456,6 @@ async function runFlow(fluxo, fn) {
             await page.evaluate(() => {
                 window.__tpArm = true;
             });
-        },
-        /** Diagnóstico: as animações finitas rodando agora (uma que nunca acaba esconde todos os cortes). */
-        async diag(tag) {
-            const a = await page
-                .evaluate(() =>
-                    document
-                        .getAnimations()
-                        .filter((x) => x.playState === 'running')
-                        .map((x) => {
-                            const t = x.effect?.getComputedTiming();
-                            const el = x.effect?.target;
-                            return `${x.animationName ?? x.transitionProperty ?? x.id ?? '?'}@${el?.className?.baseVal ?? el?.className ?? el?.tagName}(${t?.iterations}x${Math.round(t?.duration)})`;
-                        })
-                        .slice(0, 25),
-                )
-                .catch(() => []);
-            log(`diag ${tag}: ${a.join(' | ')}`);
         },
         screen: () => page.evaluate(() => document.querySelector('.app')?.dataset.screen ?? '?').catch(() => '?'),
         vis: (sel) =>
@@ -801,6 +791,8 @@ const FLUXOS = {
         await F.go('/?demo=ut-meta&clube=1', { wait: 2500 });
         await F.step('Clube', () => F.click('#ut-tab-club'), 900);
         await F.poke(['.slot', '.ut-captain-box .k-sheetrow', '.bc-seg button', '.ut-grp-head'], 8);
+        // a faixa do Elenco: segurar uma carta (o menu dela, a quadra apagando, a vaga marcada)
+        await F.poke(['.ut-strip .slot'], 3);
     },
 };
 
