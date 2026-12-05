@@ -13,6 +13,7 @@ import { ITEMS, RIVAL_ITEM_IDS, TYPE_ITEM_FOR } from '../../src/engine/items';
 import { ratePlayer } from '../../src/engine/match-stats';
 import { everyoneIn, mvpScore } from '../../src/engine/mvp';
 import { rewardOptions } from '../../src/engine/rewards';
+import type { LeaderId } from '../../src/engine/rival-coach';
 import { packCards, shopOffers, winEarnings } from '../../src/engine/shop';
 import {
     DESTAQUE_LEVEL_UP_RATING,
@@ -21,7 +22,6 @@ import {
     rollSpecial,
     weeklyEventType,
 } from '../../src/engine/specials';
-import type { LeaderId } from '../../src/engine/rival-coach';
 import { MAX_SPONSORS, SPONSOR_FAMILY } from '../../src/engine/sponsors';
 import { equipRivalTms, RIVAL_GYM_TM_MAX } from '../../src/engine/tm';
 import {
