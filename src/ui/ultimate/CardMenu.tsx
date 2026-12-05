@@ -1,14 +1,18 @@
-import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { HudIcon, type HudIconKind } from '../components/MatchHud';
 import { TIP_PRESS_MS } from '../components/Tip';
 import { uiZoom } from '../ui-zoom';
+import { ringLayout } from './elenco-layout';
 
 /** As cartas do Elenco que têm menu: vagas da quadra e do banco, faixa e grade do Clube. */
 export const MENU_CARDS = '.ut-panel .formation-board .slot[data-uid], .ut-panel .ut-strip .slot[data-uid]';
 /** O dedo andou isto: é rolagem ou arrasto, não segurar. */
 const MOVE_PX = 8;
-/** Saída do menu (o mesmo tempo da animação `ut-menu-out`). */
-const OUT_MS = 140;
+/** Saída do anel (o mesmo tempo da animação `ut-ring-out`). */
+const OUT_MS = 160;
+/** O botão do anel (px do CSS): alvo de toque de 44. */
+const BTN = 44;
 
 export interface MenuAt {
     uid: string;
@@ -16,6 +20,7 @@ export interface MenuAt {
 }
 export interface MenuItem {
     label: string;
+    icon?: HudIconKind;
     disabled?: boolean;
     onClick: () => void;
 }
@@ -93,8 +98,9 @@ export function useCardMenuTrigger(onMenu: (at: MenuAt) => void) {
 }
 
 /**
- * O menu em cima da carta (nasce dela e volta pra ela): título e as ações. Setas, Home/End, Esc e Tab andam e fecham
- * como num menu do sistema; tocar fora fecha. Mora na `.vt-room` (rola junto com a quadra).
+ * O anel de ações em volta da carta: os botões (ícone do kit) nascem dela e voltam pra ela, o nome pequeno em cima (o
+ * item com o foco ou o mouse aparece no lugar dele) e a quadra continua à vista. Na beirada da tela o anel inteiro
+ * entra pra dentro. Setas andam, Esc e Tab fecham, tocar fora fecha. Mora na `.vt-room` (rola junto com a quadra).
  */
 export function CardMenu({
     at,
@@ -108,9 +114,13 @@ export function CardMenu({
     // o último aberto fica na tela durante a saída
     const [view, setView] = useState(at);
     const [out, setOut] = useState(false);
+    const [hot, setHot] = useState<string | null>(null);
     const box = useRef<HTMLDivElement>(null);
-    const [pos, setPos] = useState<{ left: number; top: number; origin: string } | null>(null);
+    const [pos, setPos] = useState<{ left: number; top: number; spots: { x: number; y: number }[]; r: number } | null>(
+        null,
+    );
     useEffect(() => {
+        setHot(null);
         if (at) {
             setView(at);
             setOut(false);
@@ -121,27 +131,31 @@ export function CardMenu({
         return () => clearTimeout(id);
     }, [at]);
     const room = view?.el.closest<HTMLElement>('.vt-room') ?? null;
-    // embaixo da carta se couber na tela, senão em cima; centrado nela, sem sair da sala
+    const content = view ? render(view.uid) : null;
+    const n = content?.items.length ?? 0;
     useLayoutEffect(() => {
-        const m = box.current;
-        if (!view || !room || !m || out) return;
+        if (!view || !room || out || !n) return;
         const z = uiZoom(room);
         const r = view.el.getBoundingClientRect();
         const o = room.getBoundingClientRect();
-        const w = m.offsetWidth;
-        const h = m.offsetHeight;
+        // a tela que sobra: embaixo, a barra de abas (no celular deitado ela fica do lado esquerdo)
         const tabs = document.querySelector('.ut-tabs')?.getBoundingClientRect();
-        const floor = tabs && tabs.top > window.innerHeight / 2 ? tabs.top : window.innerHeight;
-        // embaixo se couber, senão em cima; sem caber em nenhum, no lado com mais espaço, sem sair da tela
-        const hz = (h + 6) * z;
-        const below = r.bottom + hz <= floor || (r.top - hz < 0 && floor - r.bottom >= r.top);
-        const screenTop = Math.max(8, Math.min(floor - h * z - 8, below ? r.bottom + 6 * z : r.top - hz));
-        const center = (r.left + r.width / 2 - o.left) / z;
-        const left = Math.max(4, Math.min(room.clientWidth - w - 4, center - w / 2));
-        const top = (screenTop - o.top) / z;
-        setPos({ left, top, origin: `${center - left}px ${below ? 0 : h}px` });
-    }, [view, room, out]);
-    // abriu: o foco vai pro 1º item; Esc devolve pra carta
+        const bottom = tabs && tabs.top > window.innerHeight / 2 ? tabs.top : window.innerHeight;
+        const left = tabs && tabs.right < window.innerWidth / 2 ? tabs.right : 0;
+        const ring = ringLayout(
+            r,
+            n,
+            { left: left + 4, top: 4, right: window.innerWidth - 4, bottom: bottom - 4 },
+            BTN * z,
+        );
+        setPos({
+            left: (ring.cx - o.left) / z,
+            top: (ring.cy - o.top) / z,
+            r: ring.r / z,
+            spots: ring.spots.map((p) => ({ x: p.x / z, y: p.y / z })),
+        });
+    }, [view, room, out, n]);
+    // abriu: o foco vai pro 1º botão; Esc devolve pra carta
     useEffect(() => {
         if (at && pos) box.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
     }, [at, pos]);
@@ -158,15 +172,13 @@ export function CardMenu({
             window.removeEventListener('resize', resize);
         };
     }, [at, onClose]);
-    if (!view || !room) return null;
-    const content = render(view.uid);
-    if (!content) return null;
+    if (!view || !room || !content) return null;
     const keys = (e: KeyboardEvent<HTMLDivElement>) => {
         const items = [...(box.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])];
         const i = items.indexOf(document.activeElement as HTMLElement);
         const go = (k: number) => items[(k + items.length) % items.length]?.focus();
-        if (e.key === 'ArrowDown') go(i + 1);
-        else if (e.key === 'ArrowUp') go(i - 1);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') go(i + 1);
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') go(i - 1);
         else if (e.key === 'Home') go(0);
         else if (e.key === 'End') go(items.length - 1);
         else if (e.key === 'Escape') {
@@ -179,30 +191,46 @@ export function CardMenu({
     return createPortal(
         <div
             ref={box}
-            className={`ut-menu${out ? ' out' : ''}`}
+            className={`ut-ring${out ? ' out' : ''}`}
             role="menu"
             aria-label={content.title}
-            tabIndex={-1}
             onKeyDown={keys}
             style={
                 pos
-                    ? { left: pos.left, top: pos.top, transformOrigin: pos.origin }
+                    ? ({ left: pos.left, top: pos.top, '--r': `${pos.r}px` } as CSSProperties)
                     : { left: 0, top: 0, visibility: 'hidden' }
             }
         >
-            <b className="ut-menu-title">{content.title}</b>
-            {content.items.map((it) => (
+            <b className="ut-ring-name" aria-hidden>
+                {hot ?? content.title}
+            </b>
+            {content.items.map((it, k) => (
                 <button
                     key={it.label}
                     type="button"
                     role="menuitem"
+                    className="ut-ring-btn"
+                    aria-label={it.label}
+                    title={it.label}
                     disabled={it.disabled}
+                    style={
+                        {
+                            '--x': `${pos?.spots[k]?.x ?? 0}px`,
+                            '--y': `${pos?.spots[k]?.y ?? 0}px`,
+                            '--i': k,
+                        } as CSSProperties
+                    }
+                    onPointerEnter={() => setHot(it.label)}
+                    onPointerLeave={() => setHot(null)}
+                    // só o foco do teclado troca o nome (o foco que o anel põe sozinho ao abrir não)
+                    onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHot(it.label)}
+                    onBlur={() => setHot(null)}
                     onClick={() => {
                         onClose();
                         it.onClick();
                     }}
                 >
-                    {it.label}
+                    <HudIcon kind={it.icon ?? 'more'} />
                 </button>
             ))}
         </div>,
