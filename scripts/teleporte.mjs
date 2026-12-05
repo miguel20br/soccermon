@@ -155,7 +155,7 @@ function watch() {
                     // a aba nova entra com fade no lugar da velha (decidido): troca de conteúdo de aba não conta
                     const tab = m.target.closest?.('[role=tabpanel]');
                     const seen = last.get(n);
-                    if (!ghost && !tab && n.matches(SOME) && seen?.[4] && !vt()) push('sumiu', n);
+                    if (!ghost && !tab && n.matches(SOME) && seen?.[4] && !seen[5] && !vt()) push('sumiu', n);
                 }
             }
         }).observe(document.body, { childList: true, subtree: true, characterData: true, characterDataOldValue: true });
@@ -170,12 +170,20 @@ function watch() {
                 if (el.isConnected && Math.hypot(r.left - p[0], r.top - p[1]) <= 2) push('pulou de lugar', el);
             }
             suspects = [];
-            const busy = document.getAnimations().some(finite);
+            const anims = document.getAnimations().filter(finite);
+            const busy = anims.length > 0;
+            const targets = new Set(anims.map((a) => a.effect?.target).filter(Boolean));
+            const animating = (el) => {
+                for (let e = el; e; e = e.parentElement) if (targets.has(e)) return true;
+                return false;
+            };
             for (const el of document.querySelectorAll(TRACK)) {
                 const r = el.getBoundingClientRect();
-                const vis = big(r) && onScreen(r);
-                // posição na tela e na página: pulo é mudar nas duas (a rolagem mexe só numa; o fixo, só na outra)
-                const p = [r.left, r.top, scrollX, scrollY, vis];
+                const vis =
+                    big(r) && onScreen(r) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+                // posição na tela e na página: pulo é mudar nas duas (a rolagem mexe só numa; o fixo, só na outra);
+                // [5]: estava animando (quem sai com fade e depois é tirado do DOM não sumiu seco)
+                const p = [r.left, r.top, scrollX, scrollY, vis, vis && animating(el)];
                 const old = last.get(el);
                 const d = (dx, dy) => Math.hypot(dx, dy) > 6;
                 const jumped =
