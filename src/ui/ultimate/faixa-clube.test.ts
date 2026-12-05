@@ -57,22 +57,21 @@ describe('faixa do Clube no Elenco', () => {
         expect(stripTap(null, null, { slot: 1 })).toEqual({ held: null });
     });
 
-    it('a faixa ordena pela vaga tocada: quem tem a posição primeiro, depois a nota na vaga, com a química do time', () => {
+    it('a faixa ordena pela vaga tocada: quem joga na posição primeiro, pela nota na vaga, com a química do time', () => {
         const u = club();
         const slots = FORMATIONS[u.team.formation].slots;
         const now = chemTotal(chemOf(u).ch);
         for (let i = 0; i < STARTERS; i++) {
             const list = stripCards(u, i);
             expect(list).toHaveLength(u.cards.length - u.team.order.length);
-            const rank = { main: 0, alt: 1, off: 2 };
+            const rank = { main: 0, alt: 0, off: 1 };
             for (let k = 1; k < list.length; k++) {
                 const a = list[k - 1].r;
                 const b = list[k].r;
-                expect(rank[a.fit] < rank[b.fit] || (a.fit === b.fit && a.rating >= b.rating)).toBe(true);
+                expect(rank[a.fit] < rank[b.fit] || (rank[a.fit] === rank[b.fit] && a.rating >= b.rating)).toBe(true);
             }
             // tem alguém da posição no Clube: ele abre a faixa
-            const main = list.filter((x) => x.r.fit === 'main');
-            if (main.length) expect(list[0].r.fit).toBe('main');
+            if (list.some((x) => x.r.fit !== 'off')) expect(list[0].r.fit).not.toBe('off');
             for (const x of list.slice(0, 3))
                 expect(x.chem).toBe(chemTotal(chemOf({ ...u, team: setMember(u.team, i, x.c.uid) }).ch) - now);
             expect(slots[i]).toBeTruthy();

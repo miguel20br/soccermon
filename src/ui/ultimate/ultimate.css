@@ -3131,8 +3131,11 @@
 
 /* Elenco: a faixa do Clube embaixo da quadra (rola de lado), com o visual das vagas da prancheta. Vaga marcada + carta
    (ou arrastar a carta até a vaga) = ela entra; o selo no canto é quanto a química do time muda */
-.ut-strip {
+.panel.ut-strip {
     position: relative;
+    /* a trilha é larga (todas as cartas): sem isto ela alargava a coluna da quadra e a página rolava de lado */
+    contain: inline-size;
+    min-width: 0;
     margin-top: var(--gap);
     padding: 0;
     user-select: none;
@@ -3143,7 +3146,7 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: thin;
-    padding: 10px 10px 8px;
+    padding: 12px 10px 10px;
 }
 .ut-strip-track {
     display: flex;
@@ -3191,7 +3194,8 @@
     border: 2px solid var(--cb-ink, #0e1430);
     border-radius: 999px;
     font-family: "Galmuri14", "Galmuri11", monospace;
-    font-size: 10px;
+    --gs: 10px;
+    font-size: var(--gfs, 10px);
     line-height: 1.2;
     font-weight: 700;
 }

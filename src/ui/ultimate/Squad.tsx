@@ -67,11 +67,12 @@ function TeamCard({ u }: { u: UltimateSave }) {
 const LONG_MS = 450;
 /** Quanto o dedo anda antes de virar arrasto (ou de cancelar o segurar). */
 const DRAG_PX = 8;
-const FIT_RANK = { main: 0, alt: 1, off: 2 } as const;
+/** Na posição (principal ou alternativa) primeiro, fora dela depois. */
+const FIT_RANK = { main: 0, alt: 0, off: 1 } as const;
 
 /**
  * A faixa do Clube embaixo da quadra: as cartas fora do time. Com uma vaga marcada (`i`, na ordem do time), primeiro
- * quem tem a posição dela, depois pela nota na vaga, e `chem` = quanto a química do time muda com ela lá (a mesma troca
+ * quem joga na posição dela (principal ou alternativa, como a lista de Trocar), pela nota na vaga, e `chem` = quanto a química do time muda com ela lá (a mesma troca
  * do store e a mesma conta da quadra). Sem vaga, pela nota da carta.
  */
 export function stripCards(u: UltimateSave, i: number | null) {
@@ -213,7 +214,17 @@ function ClubStrip({
     // marcou outra vaga: as cartas deslizam pra ordem nova (medidas na trilha, que rola junto) e a faixa volta pro começo
     useSwapMotion(track, list.map((x) => x.c.uid).join());
     useEffect(() => {
-        if (slot !== null) scroller.current?.scrollTo({ left: 0, behavior: reduceMotionOn() ? 'auto' : 'smooth' });
+        if (slot === null) return;
+        const behavior = reduceMotionOn() ? 'auto' : 'smooth';
+        scroller.current?.scrollTo({ left: 0, behavior });
+        // celular: a faixa sobe até a tela (ficava embaixo da dobra), se a vaga marcada continuar à vista
+        const box = scroller.current?.getBoundingClientRect();
+        const at = document.querySelector('.ut-panel .formation-board .slot.selected')?.getBoundingClientRect();
+        // a barra de abas embaixo (no celular deitado ela fica do lado)
+        const tabs = document.querySelector('.ut-tabs')?.getBoundingClientRect();
+        const floor = tabs && tabs.top > window.innerHeight / 2 ? tabs.top : window.innerHeight;
+        const need = box ? box.bottom - (floor - 8) : 0;
+        if (box && at && need > 0 && at.top - need >= 0) window.scrollBy({ top: need, behavior });
     }, [slot]);
     // arrastar uma carta até a vaga: um fantasma segue o dedo; no toque, só o arrasto pra cima/baixo (de lado rola a faixa)
     const drag = useRef<{
