@@ -180,3 +180,50 @@ export function dumpAgg() {
         roleAgg: Object.fromEntries(roleAgg),
     };
 }
+
+// ---------- alavancas do motor só na memória (dificuldade.ts, cup.ts): nada muda no repo ----------
+import { AGENCY } from '../../src/engine/agency';
+import { FINAL_PRESSURE } from '../../src/engine/effective';
+
+/**
+ * Lê do ambiente: MAX_BEHIND=1,1,1 (barra do golpe máximo de quem perde), N3_SAVE=0.5 (fator da defesa no N3; o jogo
+ * usa 0.15), PRESSAO=0 (minutos da Pressão final; 0 desliga). Devolve o rótulo das que mudaram.
+ */
+export function applyKnobs(): string {
+    const on: string[] = [];
+    // AGENCY é `as const` no tipo, mas um objeto comum em tempo de execução
+    const ag = AGENCY as unknown as { maxBehind: number[]; maxLevelShot: ({ save: number; block: number } | null)[] };
+    if (process.env.MAX_BEHIND) {
+        ag.maxBehind = process.env.MAX_BEHIND.split(',').map(Number);
+        on.push(`maxBehind=${process.env.MAX_BEHIND}`);
+    }
+    if (process.env.N3_SAVE) {
+        const n3 = ag.maxLevelShot[3]!;
+        n3.save = n3.block = Number(process.env.N3_SAVE);
+        on.push(`n3save=${process.env.N3_SAVE}`);
+    }
+    if (process.env.PRESSAO) {
+        FINAL_PRESSURE.lastMinutes = Number(process.env.PRESSAO);
+        on.push(`pressao=${process.env.PRESSAO}`);
+    }
+    return on.join(' ') || 'jogo';
+}
+
+/** De onde saiu cada gol do time: golpe máximo, contra, chute de longe (xG < 0,08: chute de ~15 m ou mais, no ângulo), golpe (MT/ataque) ou o resto. */
+export function goalKinds(r: MatchResult, team: 0 | 1) {
+    const k = { max: 0, contra: 0, longe: 0, golpe: 0, outro: 0 };
+    let shot: { by: number; xg: number; moveId: string | null; tick: number } | null = null;
+    let maxBy: { by: number; tick: number } | null = null;
+    for (const e of r.events) {
+        if (e.type === 'shot') shot = { by: e.by, xg: e.xg, moveId: e.moveId, tick: e.tick };
+        else if (e.type === 'max' && e.phase === 'hit') maxBy = { by: e.by, tick: e.tick };
+        else if (e.type === 'goal' && e.team === team) {
+            if (e.ownGoal) k.contra++;
+            else if (maxBy && maxBy.by === e.by && e.tick - maxBy.tick < 80) k.max++;
+            else if (shot && shot.by === e.by && shot.xg < 0.08) k.longe++;
+            else if (shot && shot.by === e.by && shot.moveId) k.golpe++;
+            else k.outro++;
+        }
+    }
+    return k;
+}
