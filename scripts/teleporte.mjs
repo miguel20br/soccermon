@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Conferência do "tudo se move" (ADR 0004 e 0011, docs/planos/nada-teleporta.md). Headless: percorre os FLUXOS do jogo
 // (copa do 1º acesso ao título, partida, Mercado, Rota, Copa do Dia, Duelo, Time Ultimate, menus) e acusa o que
-// APARECE, SOME, TROCA de conteúdo, PULA de posição ou de número sem animação.
+// APARECE, SOME, TROCA de conteúdo, PULA de posição ou de número sem animação. Junto, a cada passo, a auditoria visual
+// (função `audit`): texto cortado, sobreposição, letra < 12 px, toque < 44 px no celular, rolagem pro lado, palavras
+// fixas demais (ADR 0010) e o item marcado apagado ou coberto. Tamanhos do CI: 390x844, 320x568, 844x390 e 1440x900.
 //   node scripts/teleporte.mjs <base> [LxA] [--fluxos copa,ut] [--out pasta] [--paralelo N] [--atualizar]
 //   (npm run teleporte -- http://localhost:8080)
 // Sai com 1 quando acha algo NOVO: o que já se sabe está em scripts/teleporte-conhecidos.json (um achado por linha,
@@ -42,7 +44,8 @@ function watch() {
     const events = [];
     window.__teleporte = events;
     const label = (el) =>
-        `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${[...el.classList]
+        // id do useId do React (_r_1t_) muda a cada render: não serve de nome
+        `${el.tagName.toLowerCase()}${el.id && !/\d/.test(el.id) ? `#${el.id}` : ''}${[...el.classList]
             .filter((c) => !/\d/.test(c))
             .slice(0, 3)
             .map((c) => `.${c}`)
@@ -50,14 +53,21 @@ function watch() {
     // elemento sem id nem classe: o pai com nome na frente (um "div" sozinho não diz nada)
     const name = (el) => {
         const own = label(el);
-        if (el.id || el.classList.length) return own;
+        if ((el.id && !/\d/.test(el.id)) || el.classList.length) return own;
         const up = el.parentElement?.closest('[id], [class]');
         return up ? `${label(up)} ${own}` : own;
     };
     const push = (kind, el, detail = '') => {
         if (!window.__tpArm) return;
-        events.push({ kind, el: name(el), detail, screen: document.querySelector('.app')?.dataset.screen ?? '?' });
+        events.push({
+            kind,
+            el: typeof el === 'string' ? el : name(el),
+            detail,
+            screen: document.querySelector('.app')?.dataset.screen ?? '?',
+        });
     };
+    // a auditoria visual (audit, abaixo) usa os mesmos nomes e a mesma fila
+    window.__tp = { push, name: (el) => name(el), dirty: true };
     // View Transition ou o corte de TV (src/ui/tv.ts) na tela: a troca acontece por baixo da faixa, não teleporta
     // a troca dentro do startViewTransition acontece antes das animações dele existirem: marca a janela da troca
     let vtUntil = 0;
@@ -136,6 +146,7 @@ function watch() {
 
     const start = () => {
         new MutationObserver((list) => {
+            window.__tp.dirty = true;
             for (const m of list) {
                 if (m.type === 'characterData') {
                     textChanged(m.target.parentElement, m.oldValue ?? '', m.target.data);
@@ -215,6 +226,140 @@ function watch() {
     else document.addEventListener('DOMContentLoaded', start);
 }
 
+/**
+ * Roda dentro da página a cada passo (quando o DOM mudou): os problemas visuais que passavam batido (pedido do Miguel,
+ * 05/12/2026). Texto cortado (reticências ou overflow), sobreposição de texto/botão, letra < 12 px, alvo de toque < 44 px
+ * no celular, rolagem pro lado, mais de 12 palavras fixas na tela (ADR 0010) e o item marcado apagado ou coberto.
+ */
+function audit(mobile) {
+    const tp = window.__tp;
+    if (!tp?.dirty || !window.__tpArm) return;
+    tp.dirty = false;
+    const { push, name } = tp;
+    const vw = innerWidth;
+    const vh = innerHeight;
+    const inView = (r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw;
+    const seen = (el, r) => inView(r) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    const own = (el) =>
+        [...el.childNodes]
+            .filter((n) => n.nodeType === 3)
+            .map((n) => n.data)
+            .join('')
+            .replace(/\s+/g, ' ')
+            .trim();
+    // no meio de uma animação tudo se cruza: só olha o que está parado
+    const still = (el) => {
+        for (let e = el; e; e = e.parentElement)
+            if (
+                e
+                    .getAnimations()
+                    .some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity)
+            )
+                return false;
+        return true;
+    };
+    // atrás de uma folha com fundo escuro (Sheet, modal): a folha cobre de propósito
+    const scrim = [...document.querySelectorAll('.modal-backdrop:not(.is-leaving)')];
+    const behindScrim = (el) => scrim.some((m) => !m.contains(el));
+    const skip = (el) => !!el.closest('.is-leaving, [aria-hidden="true"], [inert]') || behindScrim(el);
+
+    // 5. rolagem pro lado
+    const ov = document.documentElement.scrollWidth - vw;
+    if (ov > 1) push('rolagem pro lado', 'página', `+${ov}px`);
+
+    const texts = [];
+    for (const el of document.body.querySelectorAll('*')) {
+        if (el instanceof SVGElement || skip(el)) continue;
+        const t = own(el);
+        if (!t || !/[\p{L}\d]/u.test(t)) continue;
+        const r = el.getBoundingClientRect();
+        if (!seen(el, r)) continue;
+        const cs = getComputedStyle(el);
+        texts.push({ el, r, t });
+        // 3. letra pequena
+        const fs = Number.parseFloat(cs.fontSize);
+        if (fs < 12) push('letra pequena', el, `${fs}px "${t.slice(0, 24)}"`);
+        // 1. texto cortado: o próprio texto passa da caixa (reticências do text-overflow), uma caixa de cima que corta
+        // (overflow hidden) o esconde, ou a reticência veio escrita no texto
+        let cut = cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
+        for (let a = el.parentElement, k = 0; a && k < 4 && !cut; a = a.parentElement, k++) {
+            const as = getComputedStyle(a);
+            if (as.overflowX !== 'hidden' && as.overflowX !== 'clip' && as.overflowY !== 'hidden') continue;
+            const ar = a.getBoundingClientRect();
+            cut = r.right > ar.right + 2 || r.left < ar.left - 2 || r.bottom > ar.bottom + 2 || r.top < ar.top - 2;
+        }
+        if (cut || /\p{L}…$/u.test(t)) push('texto cortado', el, `"${t.slice(0, 30)}"`);
+    }
+
+    // 4. alvo de toque pequeno (celular)
+    const hits = [
+        ...document.querySelectorAll('button, a[href], [role=button], [role=tab], input, select, .slot'),
+    ].filter((el) => !skip(el) && seen(el, el.getBoundingClientRect()));
+    if (mobile)
+        for (const el of hits) {
+            const r = el.getBoundingClientRect();
+            if ((r.width < 44 || r.height < 44) && !el.disabled)
+                push('alvo pequeno', el, `${Math.round(r.width)}x${Math.round(r.height)}`);
+        }
+
+    // 2. sobreposição: dois textos/botões visíveis (nenhum dentro do outro) se cruzando, parados
+    const boxes = [...new Set([...texts.map((x) => x.el), ...hits])]
+        .slice(0, 500)
+        .map((el) => ({ el, r: el.getBoundingClientRect() }));
+    const pairs = new Set();
+    for (let i = 0; i < boxes.length; i++)
+        for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i];
+            const b = boxes[j];
+            if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+            const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+            const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+            if (w < 3 || h < 3) continue;
+            if (!still(a.el) || !still(b.el)) continue;
+            const pair = [name(a.el), name(b.el)].sort().join(' × ');
+            if (pairs.has(pair)) continue;
+            pairs.add(pair);
+            push('sobreposto', pair, `${Math.round(w)}x${Math.round(h)}px`);
+        }
+
+    // 6. palavras fixas (ADR 0010: ~12 por tela): o texto que não é dado (sem número, fora de carta, vaga, lista e feed)
+    const dado = '.slot, .card, .fut-card2, li, table, .feed-line, .count-up, [data-dado], canvas';
+    const fixed = texts.filter((x) => !/\d/.test(x.t) && !x.el.closest(dado));
+    const words = fixed.reduce((n, x) => n + x.t.split(' ').filter((w) => /\p{L}{2,}/u.test(w)).length, 0);
+    if (words > 12) {
+        const where = document.querySelector('[aria-modal="true"]:not(.is-leaving)');
+        push(
+            'palavras demais',
+            where ? where : 'tela',
+            `${words} palavras: "${fixed
+                .map((x) => x.t)
+                .join(' / ')
+                .slice(0, 80)}"`,
+        );
+    }
+
+    // 7. o marcado tem que ser o mais destacado: apagado (opacidade/filtro de um pai) ou coberto por outra camada
+    for (const el of document.querySelectorAll(
+        '[aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"]), .selected',
+    )) {
+        if (skip(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (!inView(r) || r.width < 8 || !still(el)) continue;
+        let lum = 1;
+        for (let e = el; e && e !== document.body; e = e.parentElement) {
+            const cs = getComputedStyle(e);
+            lum *= Number(cs.opacity);
+            for (const m of cs.filter.matchAll(/(brightness|opacity)\(([\d.]+)(%?)\)/g))
+                lum *= Number(m[2]) / (m[3] ? 100 : 1);
+            const g = cs.filter.match(/grayscale\(([\d.]+)(%?)\)/);
+            if (g) lum *= 1 - (Number(g[1]) / (g[2] ? 100 : 1)) * 0.4;
+        }
+        if (lum < 0.8) push('marcado apagado', el, `${Math.round(lum * 100)}%`);
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (top && !el.contains(top) && !top.contains(el)) push('marcado coberto', el, `por ${name(top)}`);
+    }
+}
+
 // ---------- o motorista: abre, toca e anda pelos fluxos ----------
 
 const browser = await pw.chromium.launch({
@@ -258,6 +403,7 @@ async function runFlow(fluxo, fn) {
     const T0 = Date.now();
     const log = (...a) => console.log(`[${fluxo} ${size} ${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
     const collect = async (passo) => {
+        await page.evaluate(audit, mobile).catch(() => {});
         const ev = await page.evaluate(() => window.__teleporte.splice(0)).catch(() => []);
         let shot = '';
         for (const e of ev) {
@@ -351,6 +497,8 @@ async function runFlow(fluxo, fn) {
                         async () => {
                             await el.click({ timeout: 2000 }).catch(() => {});
                             await page.waitForTimeout(450);
+                            // o que abriu (folha, menu da carta) é auditado aberto, antes do Esc
+                            await collect(`tocar ${sel}[${i}] (aberto)`);
                             await page.keyboard.press('Escape');
                         },
                         350,

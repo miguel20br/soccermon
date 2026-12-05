@@ -21,7 +21,7 @@ describe('k-swap: troca de texto com passagem', () => {
         ['src/ui/screens/Reward.tsx', /<h2 key=\{passing \? 'pass' : 'pick'\} className="k-swap">/],
         ['src/ui/screens/Reward.tsx', /<span key=\{chosen === i \? 'chosen' : 'pick'\} className="k-swap">/],
         ['src/ui/components/HallParade.tsx', /<span key=\{i < total \? 'skip' : 'close'\} className="k-swap">/],
-        ['src/ui/components/MatchHud.tsx', /<span key=\{clock\.main\} className="k-swap">/],
+        ['src/ui/components/MatchHud.tsx', /<span key=\{clock\.text \? clock\.main : 'minuto'\} className="k-swap">/],
     ])('%s troca com k-swap (%s)', (file, re) => {
         expect(read(file)).toMatch(re);
     });

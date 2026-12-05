@@ -91,18 +91,15 @@ jobs:
 
   # Tudo se move (ADR 0011): o teleporte percorre os fluxos contra o build do modo fumaça e derruba a rodada com corte
   # seco NOVO. O que já se sabe fica em scripts/teleporte-conhecidos.json, que só pode diminuir em relação à main.
-  # Celular (todos os fluxos) e desktop (os principais) em paralelo; prints no artefato teleporte-<tamanho>.
+  # Também a auditoria visual (texto cortado, sobreposição, letra < 12 px, toque < 44 px, rolagem pro lado, palavras
+  # demais, marcado apagado). Os 4 tamanhos em paralelo; prints no artefato teleporte-<tamanho>.
   teleporte:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - size: 390x844
-            fluxos: ''
-          - size: 1440x900
-            fluxos: '--fluxos copa,ut,menus'
+        size: [390x844, 320x568, 844x390, 1440x900]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -128,7 +125,7 @@ jobs:
           for i in $(seq 30); do curl -fs http://localhost:4173/ > /dev/null && break; sleep 1; done
           set -o pipefail
           mkdir -p teleporte
-          node scripts/teleporte.mjs http://localhost:4173 ${{ matrix.size }} ${{ matrix.fluxos }} --out teleporte --paralelo 3 | tee teleporte/log.txt
+          node scripts/teleporte.mjs http://localhost:4173 ${{ matrix.size }} --out teleporte --paralelo 3 | tee teleporte/log.txt
       - if: always()
         name: Resumo
         run: tail -n 40 teleporte/log.txt >> "$GITHUB_STEP_SUMMARY" || true
