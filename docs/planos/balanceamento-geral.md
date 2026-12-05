@@ -412,3 +412,21 @@ Rota por política, com o ₽ do Jogo em 0, 3 e 6 (título pareado contra antes)
   fica mais difícil e quem planeja o caminho pelo Mercado é premiado). Se o Miguel achar fácil pro comprador, ₽2.
 - Ressalvas: o robô joga na equilibrada, escolhe pela nota e sempre pega o Patrocínio quando ele aparece; ninguém viu a
   olho. A frequência de 40% e o ₽3 são os primeiros números pra jogar na prévia.
+
+## Motor 36: força pesa mais, pênaltis com peso e UT mais leve (aprovado pelo Miguel em 05/12/2026, 0.10.2)
+
+Medição em `Vídeos/soccermon-postar/dificuldade/` (RELATORIO.md e DEPOIS.md); scripts `dificuldade.ts`, `cup.ts`,
+`niveis-ut.ts`. Mudanças: `COMPRESS` 0,42 ⇒ 0,50 (`effective.ts`); pênalti `0,70 + 0,5·chute/99 − 0,5·goleiro/99`
+(`PENALTY` em `match.ts`; era 0,72 + 0,22 − 0,25: o mais forte ganhava a disputa 56% na copa, agora 66%); UT
+`LEVEL_GAP` Fácil −6 ⇒ −12 e Normal 0 ⇒ −4.
+
+| Medida | Antes | Depois |
+|---|---|---|
+| Copa (robô): cai na 1ª / título | 15% / 20% | 10% / 25% |
+| Copa (casual): cai na 1ª / título | 31% / 11% | 25% / 16% |
+| Rota: título | 20% | 24% |
+| UT Fácil / Normal (vitória) | 41–51% / 33–39% | 61–64% / 42–48% |
+| calibrate: favorito Δ≥3 / gols/jogo | 63% / 7,5 | 69% / 7,8 |
+| calibrate: quem perdia no min 37 empata ou vira | 12% | 6% |
+
+Ressalva: favorito acima da meta antiga (60–65%) é o efeito pedido; as viradas do fim caíram pela metade.
