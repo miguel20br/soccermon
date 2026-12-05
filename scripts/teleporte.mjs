@@ -115,6 +115,8 @@ function watch() {
         if (na !== null && nb !== null) return numberChanged(el, na, nb);
         // só os dígitos mudaram (relógio, "Começa em 2d 03:12"): é contagem, não troca de conteúdo
         if (a.replace(/\d+/g, '0') === b.replace(/\d+/g, '0') || !a.trim() || !b.trim()) return;
+        // máquina de escrever (fala que vai aparecendo): o texto só cresce
+        if (b.startsWith(a) || a.startsWith(b)) return;
         requestAnimationFrame(() => {
             if (!el.isConnected || moving(el)) return;
             const r = el.getBoundingClientRect();
@@ -159,7 +161,15 @@ function watch() {
         }).observe(document.body, { childList: true, subtree: true, characterData: true, characterDataOldValue: true });
         // pulo: o mesmo elemento muda de lugar de um quadro pro outro sem nada animando (nem ele, nem algo da página
         // que mexe no layout, como uma linha abrindo a altura)
+        // pulo suspeito espera um quadro: se o elemento continuar andando, é movimento por JS (bola quicando, logo), não
+        // um pulo de layout (que muda de lugar uma vez e fica)
+        let suspects = [];
         const tick = () => {
+            for (const [el, p] of suspects) {
+                const r = el.getBoundingClientRect();
+                if (el.isConnected && Math.hypot(r.left - p[0], r.top - p[1]) <= 2) push('pulou de lugar', el);
+            }
+            suspects = [];
             const busy = document.getAnimations().some(finite);
             for (const el of document.querySelectorAll(TRACK)) {
                 const r = el.getBoundingClientRect();
@@ -173,7 +183,7 @@ function watch() {
                     vis &&
                     d(p[0] - old[0], p[1] - old[1]) &&
                     d(p[0] + p[2] - old[0] - old[2], p[1] + p[3] - old[1] - old[3]);
-                if (jumped && !busy && !moving(el)) push('pulou de lugar', el);
+                if (jumped && !busy && !moving(el)) suspects.push([el, p]);
                 last.set(el, p);
             }
             requestAnimationFrame(tick);
