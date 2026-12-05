@@ -43,18 +43,27 @@ fs.mkdirSync(out, { recursive: true });
 function watch() {
     const events = [];
     window.__teleporte = events;
+    // classes só de movimento (k-swap, CountUp) não dão nome: o achado de antes continua com a mesma chave depois que o
+    // texto ganha a passagem (senão cada conserto virava achado "novo" na auditoria visual)
+    const MOTION = new Set(['k-swap', 'count-up', 'cu-hl']);
     const label = (el) =>
         // id do useId do React (_r_1t_) muda a cada render: não serve de nome
         `${el.tagName.toLowerCase()}${el.id && !/\d/.test(el.id) ? `#${el.id}` : ''}${[...el.classList]
-            .filter((c) => !/\d/.test(c))
+            .filter((c) => !/\d/.test(c) && !MOTION.has(c))
             .slice(0, 3)
             .map((c) => `.${c}`)
             .join('')}`;
-    // elemento sem id nem classe: o pai com nome na frente (um "div" sozinho não diz nada)
+    const named = (el) =>
+        el.hasAttribute('id') ||
+        (el.hasAttribute('class') && (!el.classList.length || [...el.classList].some((c) => !MOTION.has(c))));
+    // elemento sem id nem classe: o pai com nome na frente (um "div" sozinho não diz nada). O número do CountUp é o
+    // próprio pai (a nota da vaga, o contador)
     const name = (el) => {
+        if (el.classList.contains('count-up') && el.parentElement) return name(el.parentElement);
         const own = label(el);
-        if ((el.id && !/\d/.test(el.id)) || el.classList.length) return own;
-        const up = el.parentElement?.closest('[id], [class]');
+        if ((el.id && !/\d/.test(el.id)) || [...el.classList].some((c) => !MOTION.has(c))) return own;
+        let up = el.parentElement;
+        while (up && !named(up)) up = up.parentElement;
         return up ? `${label(up)} ${own}` : own;
     };
     const push = (kind, el, detail = '') => {
@@ -661,7 +670,7 @@ const explore =
         F.poke([...SECUNDARIOS, ...extra], 6);
 
 /** A partida até o apito: intervalo (2º tempo), pedido de tempo, golpe máximo quando acender; depois Ver resultado. */
-async function partida(F, { pular = false, ms = 150000 } = {}) {
+async function partida(F, { pular = false, ms = 150000, pularApos = 8000 } = {}) {
     const { page } = F;
     await F.step(
         'versus',
@@ -694,7 +703,7 @@ async function partida(F, { pular = false, ms = 150000 } = {}) {
         const max = page.locator('.bc-maxthumb.ready, .sl-max.ready').first();
         if (await max.isVisible().catch(() => false)) await F.step('golpe máximo', () => F.press(max), 2500);
         if (await F.vis('button:has-text("Ver resultado")')) break;
-        if (pular && Date.now() - t0 > 8000 && (await F.vis('.bc-skip:not([disabled])')))
+        if (pular && Date.now() - t0 > pularApos && (await F.vis('.bc-skip:not([disabled])')))
             await F.step('pular pro fim', () => F.click('.bc-skip:not([disabled])'), 500);
         await F.step('partida', () => page.waitForTimeout(700), 0);
     }
@@ -733,7 +742,9 @@ const FLUXOS = {
         for (let jogo = 1; jogo <= 5; jogo++) {
             if ((await F.screen()) !== 'lineup') break;
             await F.step(`jogo ${jogo}: Jogar`, () => F.click('.btn.primary.wide'), 1500);
-            await partida(F, { pular: jogo > 1 });
+            // o 1º jogo anda ~75 s (VERSUS, intervalo, pedido de tempo, golpe máximo) e pula: inteiro ele passava dos
+            // 150 s do limite no CI e segurava o job da copa acima de 5 min
+            await partida(F, { pular: true, pularApos: jogo > 1 ? 8000 : 75000 });
             await F.pilot({
                 until: (s) => s === 'lineup' || s === 'home',
                 onScreen: { result: explore(['.res-more']), reward: explore() },
