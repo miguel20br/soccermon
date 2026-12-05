@@ -133,6 +133,7 @@ vi.mock('../../src/engine/cup-map', async (orig) => {
 });
 
 import { FUTSAL_5 } from '../../src/engine/config';
+import { cupRival } from '../../src/engine/cup';
 import { nextNodes } from '../../src/engine/cup-map';
 import { SPECIES } from '../../src/engine/data';
 import { bestFit, canPlay, captainOptions, playerDraftOptions } from '../../src/engine/draft';
@@ -173,9 +174,10 @@ function takeReward() {
                 at = k;
             }
         });
-        const weakest = [...run.bench].sort(
-            (a, b) => slotRating(byUid.get(a)!, 'ANY') - slotRating(byUid.get(b)!, 'ANY'),
-        )[0];
+        // vaga de banco vazia ('') fica de fora (04/12: quebrava no viewInstance)
+        const weakest = [...run.bench]
+            .filter((u) => byUid.has(u))
+            .sort((a, b) => slotRating(byUid.get(a)!, 'ANY') - slotRating(byUid.get(b)!, 'ANY'))[0];
         if (at >= 0 && weakest) {
             g().claimReward(i, weakest);
             const benchAt = g().run!.bench.indexOf(mon.inst.uid);
@@ -331,7 +333,9 @@ function play(seed: string) {
             }
             const cur = g().run!;
             const opp = cur.opponents[cur.stage];
-            g().recordResult(runMatch(FUTSAL_5, cur.lockedTeam!, opp, `${cur.seed}-stage-${cur.stage}`));
+            // como a tela (Match.tsx): o treinador do clube reage (SEM_TECNICO=1 tira, o número de antes de 04/12)
+            const rival = process.env.SEM_TECNICO ? opp : cupRival(opp, true);
+            g().recordResult(runMatch(FUTSAL_5, cur.lockedTeam!, rival, `${cur.seed}-stage-${cur.stage}`));
             const won = g().run!.results.at(-1)!.won;
             stages.push({ stage: cur.stage, me: avg(cur.lockedTeam!), rival: avg(opp), won });
             if (OP === 'vagas' && won && cur.stage < 3) openSlot(seed, rookie, cur.stage);

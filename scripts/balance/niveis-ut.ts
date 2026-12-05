@@ -3,7 +3,7 @@
  * nada. Fases do time: saves de verdade (`openPack`), com os 7 melhores pela nota. Monotipo: 7 de Água, Prata se tiver,
  * pra ver o bônus do elenco (+22%) contra um rival escolhido só pela nota. `--torcida` compara com o rival a −4%.
  *
- * Uso: scripts/pesado.sh npx tsx scripts/balance/niveis-ut.ts --n 200 [--torcida]
+ * Uso: scripts/pesado.sh npx tsx scripts/balance/niveis-ut.ts --n 200 [--torcida] [--pacotes 4,30,110] [--gap facil=-12]
  * Ressalva: os dois lados jogam com o técnico IA, sem o toque do jogador no golpe máximo.
  */
 
@@ -16,7 +16,7 @@ import { Rng } from '../../src/engine/rng';
 import { runMatch } from '../../src/engine/runners/batch-runner';
 import type { TeamSetup } from '../../src/engine/state';
 import { chemistry } from '../../src/store/ultimate/chemistry';
-import { LEVELS, type Level } from '../../src/store/ultimate/rules';
+import { LEVEL_GAP, LEVELS, type Level } from '../../src/store/ultimate/rules';
 import {
     fichasFor,
     fillTeam,
@@ -70,12 +70,22 @@ function monoWater(salt: string): UltimateSave {
     return { ...u, cards, team: fillTeam({ ...u.team, order: [] }, cards) };
 }
 
-const STAGES: { label: string; make: (salt: string) => UltimateSave }[] = [
-    { label: 'Início (2 pacotes)', make: (s) => saveAfter(s, 2) },
-    { label: '1ª semana (15 pacotes)', make: (s) => saveAfter(s, 15) },
-    { label: '1º mês (60 pacotes)', make: (s) => saveAfter(s, 60) },
-    { label: '7 de Água (monotipo)', make: monoWater },
-];
+// --gap facil=-12,normal=-3: a distância do rival por nível só na memória (dificuldade.ts, 04/12; o jogo usa LEVEL_GAP)
+if (args.includes('--gap'))
+    for (const kv of args[args.indexOf('--gap') + 1].split(',')) {
+        const [k, v] = kv.split('=');
+        LEVEL_GAP[k as Level] = Number(v);
+    }
+// --pacotes 4,30,110: só essas fases do time (dificuldade.ts, 04/12: ~dia 1, 7 e 30 do jogador casual em sim-economia)
+const PACKS = args.includes('--pacotes') ? args[args.indexOf('--pacotes') + 1].split(',').map(Number) : null;
+const STAGES: { label: string; make: (salt: string) => UltimateSave }[] = PACKS
+    ? PACKS.map((p) => ({ label: `${p} pacotes`, make: (s: string) => saveAfter(s, p) }))
+    : [
+          { label: 'Início (2 pacotes)', make: (s) => saveAfter(s, 2) },
+          { label: '1ª semana (15 pacotes)', make: (s) => saveAfter(s, 15) },
+          { label: '1º mês (60 pacotes)', make: (s) => saveAfter(s, 60) },
+          { label: '7 de Água (monotipo)', make: monoWater },
+      ];
 
 function play(u: UltimateSave, level: Level, n: number, salt: string, crowd?: number) {
     const home: TeamSetup = homeTeam(u, 'Eu', 0);
