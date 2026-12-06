@@ -402,3 +402,188 @@
         margin-bottom: 0;
     }
 }
+
+/* ---------- a contagem do fim (MatchCount.tsx): um número por vez, conta, estoura e voa pro bolso ---------- */
+.mc-pocket {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: 340px;
+    min-height: 30px;
+    margin: 0 auto 6px;
+}
+.mc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border: 2px solid var(--bc-edge);
+    border-radius: 6px;
+    background: var(--bc-ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+}
+.mc-chip.is-on {
+    opacity: 1;
+    animation: mc-land 0.34s var(--ease-pop) both;
+}
+.mc-chip .hud-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--yellow);
+}
+.mc-chip img {
+    width: 22px;
+    height: 22px;
+    image-rendering: pixelated;
+}
+.mc-medal-sm {
+    --ms: 20px;
+}
+@keyframes mc-land {
+    from {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+    55% {
+        transform: scale(0.9);
+        opacity: 1;
+    }
+}
+.mc-hero {
+    position: absolute;
+    left: 50%;
+    top: 66px;
+    width: 320px;
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    animation: mr-drop-in 0.3s var(--ease-out) both;
+}
+.mc-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 160px;
+    height: 160px;
+    animation: mc-drop 0.45s var(--ease-pop) both;
+}
+.mc-icon {
+    width: 112px;
+    height: 112px;
+    color: var(--yellow);
+    filter: drop-shadow(0 5px 0 #000);
+}
+.mc-mon {
+    width: 132px;
+    height: 132px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 5px 0 rgb(0 0 0 / 50%));
+}
+.mc-trophy {
+    width: 116px;
+    height: auto;
+    filter: drop-shadow(0 5px 0 rgb(0 0 0 / 50%));
+}
+.mc-medal {
+    --ms: 124px;
+}
+/* recorde e medalha chegam como carimbo: caem grandes e batem no lugar */
+:is(.is-record, .is-medal) .mc-art {
+    animation: mc-stamp 0.42s cubic-bezier(0.55, 0, 1, 0.5) both;
+}
+.b-pop .mc-art {
+    animation: mc-thump 0.36s var(--ease-out) both;
+}
+@keyframes mc-drop {
+    from {
+        transform: translateY(-50px) scale(0.4);
+        opacity: 0;
+    }
+}
+@keyframes mc-stamp {
+    from {
+        transform: scale(3) rotate(-24deg);
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+@keyframes mc-thump {
+    0% {
+        transform: scale(0.9);
+    }
+    40% {
+        transform: scale(1.14) rotate(-2deg);
+    }
+}
+.mc-num {
+    min-height: 54px;
+    --gs: 46px;
+    font-size: var(--gfs, 46px);
+    line-height: 1.15;
+    color: var(--yellow);
+    text-shadow: 0 3px 0 #000;
+}
+.mc-label {
+    max-width: 300px;
+    font-size: 15px;
+    text-align: center;
+    color: #fff;
+}
+.mc-bar {
+    width: 220px;
+    height: 16px;
+    overflow: hidden;
+    border: 3px solid var(--bc-edge);
+    border-radius: 8px;
+    background: var(--bc-ink);
+}
+.mc-bar i {
+    display: block;
+    height: 100%;
+    background: var(--green);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+    transition: transform 0.8s var(--ease-out);
+}
+.mc-mark {
+    padding: 3px 10px;
+    border: 2px solid var(--bc-edge);
+    border-radius: 6px;
+    background: var(--yellow);
+    color: var(--bc-ink);
+    font-size: 15px;
+    font-weight: 700;
+}
+/* o voo pro bolso: encolhe e vai até o chip dele (--fx/--fy medidos no TSX) */
+.mc-hero.is-fly {
+    animation: mc-fly 0.36s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+@keyframes mc-fly {
+    to {
+        transform: translate(var(--fx, 0), var(--fy, -200px)) scale(0.2);
+        opacity: 0;
+    }
+}
+.mc-near {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+.mr-stage.is-leaving .mc-pocket {
+    animation: mr-leave-score 0.3s ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mr-stage.is-leaving .mc-pocket {
+        animation: none;
+    }
+}
