@@ -31,6 +31,14 @@ const FLY = [
     ['fly', 760],
     ['done', 1000],
 ] as const satisfies readonly (readonly [Beat, number])[];
+/** Título novo (raro: 5 na vida toda): a placa fica uns 2 s no palco antes de voar. */
+const RANK_FLY = [
+    ['in', 0],
+    ['count', 120],
+    ['pop', 560],
+    ['fly', 2600],
+    ['done', 2840],
+] as const satisfies readonly (readonly [Beat, number])[];
 const STAY = [
     ['in', 0],
     ['count', 120],
@@ -166,7 +174,9 @@ export function CountStep({
     const reduce = reduceMotionOn();
     // o último (e com Reduzir movimento, todos) fica no palco: não voa
     const flies = !last && !reduce;
-    const { beat, past, to } = useBeats(flies ? FLY : STAY);
+    /** Título novo (10, 20, 30, 40, 50): a placa do metal carimba depois do estouro do nível. */
+    const rank = item.kind === 'level' && levelRank(item.to) > levelRank(item.from) ? levelRank(item.to) : 0;
+    const { beat, past, to } = useBeats(flies ? (rank ? RANK_FLY : FLY) : STAY);
     const hero = useRef<HTMLDivElement>(null);
     const btn = useRef<HTMLButtonElement>(null);
     const [fly, setFly] = useState<CSSProperties | null>(null);
@@ -210,8 +220,6 @@ export function CountStep({
     let bar: [number, number] | null = null;
     let chip = '';
     let dots: ReactNode = null;
-    /** Título novo (10, 20, 30, 40, 50): a placa do metal carimba depois do estouro do nível. */
-    let rank = 0;
     if (item.kind === 'xp') {
         const x = item.xp;
         title = t('result.count.xp');
@@ -237,7 +245,6 @@ export function CountStep({
             </LevelStar>
         );
         label = prizeLine(item.prize);
-        if (levelRank(item.to) > levelRank(item.from)) rank = levelRank(item.to);
     } else if (item.kind === 'chest') {
         title = t('result.count.chest');
         art = (

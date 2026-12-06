@@ -36,7 +36,7 @@ import { evoPaths, newEvo } from '../store/ultimate/evolutions';
 import { objectivesAt } from '../store/ultimate/objectives';
 import { seasonN } from '../store/ultimate/season';
 import { fillTeam, homeTeam, newUltimate, teamStrength, ultimateRival, ultimateSeed } from '../store/ultimate/ultimate';
-import { dayNo, xpOn, xpToLevel } from '../store/xp';
+import { dayNo, missionsXp, xpOn, xpToLevel } from '../store/xp';
 import { namedDribblesOf } from './match-view';
 import { isTrailerScene, trailerPicks } from './trailer-scenes';
 
@@ -178,16 +178,17 @@ export function runDevDemo() {
             career: { matches: 9, wins: 4, losses: 5, shootoutWins: 0, goalsFor: 85, goalsAgainst: 30 },
         });
     }
-    // &xpdia=N (com qualquer demo de partida): XP na beira do nível 5 e N bolinhas acesas até ontem (6 = a partida
-    // abre o baú do 7º dia), pra contagem mostrar o baú, a barra com o 2x e o nível novo (xp.ts, atrás da bandeira)
+    // &xpdia=N (com qualquer demo de partida): XP na beira do nível 5 (`&xpnivel=10`: do 10, o título novo) e N bolinhas
+    // acesas até ontem (6 = a partida abre o baú do 7º dia), pra contagem mostrar o baú, a barra com o 2x e o nível novo
     const xpdia = q0Of().get('xpdia');
     if (xpOn() && xpdia !== null) {
         const today = dayNo(dailyDay(new Date(utNow())));
+        const lv = Math.max(2, Number(q0Of().get('xpnivel')) || 5);
         useGame.setState({
             records: {
                 ...useGame.getState().records,
-                xp: xpToLevel(5) - 60,
-                xpPaid: 4,
+                xp: xpToLevel(lv) - 60 - missionsXp(useGame.getState().profile.missionsDone),
+                xpPaid: lv - 1,
                 xpDay: today - 1,
                 xpLit: Math.max(0, Math.min(6, Number(xpdia) || 0)),
                 xpBase: 0,
