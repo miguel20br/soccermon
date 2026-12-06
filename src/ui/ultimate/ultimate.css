@@ -3494,8 +3494,8 @@
 /* o número da projeção do lado de fora, no meio da altura (em cima encostava no rótulo GOLEIRO, embaixo nos losangos,
    e dentro cobria o nome no 320) */
 .ut-panel .formation-board .proj-badge {
-    top: 50%;
-    /* só 8 px pra fora: mais que isso entrava na vaga vizinha (1440, 05/12) */
+    /* na altura do Pokémon (no meio encostava no nome) e só 8 px pra fora (mais que isso entrava na vaga vizinha) */
+    top: 36%;
     left: -8px;
     right: auto;
     translate: 0 -50%;

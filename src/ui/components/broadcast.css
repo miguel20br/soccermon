@@ -149,6 +149,7 @@
     text-transform: uppercase;
     /* "Fim de jogo" no placar de 320 passava da caixa do meio e encostava no número: quebra em duas linhas */
     white-space: normal;
+    max-width: 72px;
     text-align: center;
     line-height: 1.1;
 }
