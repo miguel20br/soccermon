@@ -637,7 +637,7 @@
     animation: mc-stamp 0.34s cubic-bezier(0.55, 0, 1, 0.5) 0.12s both;
 }
 .mc-rank small {
-    font-size: max(11px, calc(10px / var(--mr-z, 1)));
+    font-size: max(12px, calc(12px / var(--mr-z, 1)));
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }

@@ -631,12 +631,12 @@ export function TacticControls({
                             }}
                         >
                             {inForce === tc && (
-                                <span className="tac-on k-pop" data-exit="fade">
+                                <span className="tac-on" data-exit="fade">
                                     {t('match.coach.active')}
                                 </span>
                             )}
                             {tactic === tc && inForce !== tc && (
-                                <span className="tac-on is-next k-pop" data-exit="fade">
+                                <span className="tac-on" data-next data-exit="fade">
                                     {t('match.coach.next')}
                                 </span>
                             )}

@@ -2345,19 +2345,15 @@
     right: calc(50% + 16px);
 }
 /* o item que o Jogo de prêmio dá: o sprite no rótulo, antes do nome (em cima do círculo cobria o nome da casa de
-   cima; dos lados ficam o capitão do rival e a pedra). Ele cabe inteiro no rótulo (o rótulo cresce pra ele e desce
-   2 px): passando do rótulo, encostava no círculo da casa (QA 0.11.0, 1440). ADR 0011: entra animado e balança de
-   leve no lugar (subir e descer também passava do rótulo) */
-.cm-node .cm-label:has(.cm-node-gift) {
-    display: inline-flex;
-    align-items: center;
-    margin-top: 2px;
-}
+   cima; dos lados ficam o capitão do rival e a pedra). Do tamanho do rótulo (15 px, metade do sprite de 30): o de 22 px passava uns 5 px pra cima e
+   encostava no círculo (QA 0.11.0, 1440); o rótulo não cresce (a casa é centrada, crescer subia o círculo e encostava no
+   nome da região). ADR 0011: entra animado e balança de leve no lugar (subir e descer também passava do rótulo) */
 .cm-node .cm-node-gift {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    margin: 0 2px 0 -3px;
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    margin: -1px 2px -2px -3px;
+    vertical-align: middle;
     image-rendering: pixelated;
     pointer-events: none;
     animation:
