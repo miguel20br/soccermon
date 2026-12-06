@@ -128,60 +128,65 @@ export function ChampionView({
                         const best = r.stats?.players.reduce((a, b) => (b.rating > a.rating ? b : a));
                         return (
                             <li key={r.stage} className="champ-step">
-                                <span className="champ-stage">{cupStageName(run, r.stage)}</span>
-                                <b className="champ-score">
-                                    {r.score[0]} x {r.score[1]}
-                                </b>
-                                {r.shootout && (
-                                    <small>{t('result.champ.pens', { score: r.shootout.join(' x ') })}</small>
-                                )}
-                                <span className="muted">{t('result.champ.vs', { team: clubName(r.opponent) })}</span>
-                                {r.stats && (
-                                    <>
-                                        <div className="champ-opp champ-mine">
-                                            {played(r.stats.players).map((p) => (
+                                {/* o passo inteiro é o toque (abre a escalação daquele jogo): o botão contém o conteúdo, não
+                                    fica por cima dele */}
+                                <StepBody
+                                    open={
+                                        r.stats
+                                            ? {
+                                                  label: t('result.champ.lineupOf', {
+                                                      stage: cupStageName(run, r.stage),
+                                                  }),
+                                                  onClick: () => setOpenStage(r.stage),
+                                              }
+                                            : undefined
+                                    }
+                                >
+                                    <span className="champ-stage">{cupStageName(run, r.stage)}</span>
+                                    <b className="champ-score">
+                                        {r.score[0]} x {r.score[1]}
+                                    </b>
+                                    {r.shootout && (
+                                        <small>{t('result.champ.pens', { score: r.shootout.join(' x ') })}</small>
+                                    )}
+                                    <span className="muted">
+                                        {t('result.champ.vs', { team: clubName(r.opponent) })}
+                                    </span>
+                                    {r.stats && (
+                                        <>
+                                            <div className="champ-opp champ-mine">
+                                                {played(r.stats.players).map((p) => (
+                                                    <img
+                                                        key={p.uid}
+                                                        className="pixel"
+                                                        src={cardSprite({ speciesId: p.speciesId, shiny: !!p.shiny })}
+                                                        alt={p.name}
+                                                    />
+                                                ))}
+                                            </div>
+                                            <span className="champ-x" aria-hidden>
+                                                x
+                                            </span>
+                                        </>
+                                    )}
+                                    {opp && (
+                                        <div className="champ-opp">
+                                            {opp.lineup.map((p) => (
                                                 <img
                                                     key={p.uid}
                                                     className="pixel"
-                                                    src={cardSprite({ speciesId: p.speciesId, shiny: !!p.shiny })}
-                                                    alt={p.name}
+                                                    src={cardSprite(p)}
+                                                    alt={viewInstance(p).displayName}
                                                 />
                                             ))}
                                         </div>
-                                        <span className="champ-x" aria-hidden>
-                                            x
+                                    )}
+                                    {best && (
+                                        <span className="champ-best">
+                                            <HudIcon kind="max" /> {best.name} ({best.rating.toFixed(1)})
                                         </span>
-                                    </>
-                                )}
-                                {opp && (
-                                    <div className="champ-opp">
-                                        {opp.lineup.map((p) => (
-                                            <img
-                                                key={p.uid}
-                                                className="pixel"
-                                                src={cardSprite(p)}
-                                                alt={viewInstance(p).displayName}
-                                            />
-                                        ))}
-                                    </div>
-                                )}
-                                {best && (
-                                    <span className="champ-best">
-                                        <HudIcon kind="max" /> {best.name} ({best.rating.toFixed(1)})
-                                    </span>
-                                )}
-                                {r.stats && (
-                                    <button
-                                        type="button"
-                                        className="champ-step-open"
-                                        aria-haspopup="dialog"
-                                        aria-label={t('result.champ.lineupOf', { stage: cupStageName(run, r.stage) })}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setOpenStage(r.stage);
-                                        }}
-                                    />
-                                )}
+                                    )}
+                                </StepBody>
                             </li>
                         );
                     })}
@@ -469,5 +474,24 @@ function ChampBoard({ run, players, ready }: { run: RunState; players: Agg[]; re
                 </SeeAll>
             )}
         </div>
+    );
+}
+
+/** O corpo do passo no caminho do campeão: um botão com o conteúdo dentro quando dá pra abrir a escalação. */
+function StepBody({ open, children }: { open?: { label: string; onClick: () => void }; children: ReactNode }) {
+    if (!open) return <div className="champ-step-body">{children}</div>;
+    return (
+        <button
+            type="button"
+            className="champ-step-body champ-step-open"
+            aria-haspopup="dialog"
+            aria-label={open.label}
+            onClick={(e) => {
+                e.stopPropagation();
+                open.onClick();
+            }}
+        >
+            {children}
+        </button>
     );
 }

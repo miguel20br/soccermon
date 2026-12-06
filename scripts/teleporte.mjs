@@ -286,6 +286,9 @@ function audit(mobile) {
     const ov = document.documentElement.scrollWidth - vw;
     if (ov > 1) push('rolagem pro lado', 'página', `+${ov}px`);
 
+    // quem pode cortar o elemento: o pai, menos quando ele é fixo na tela (a evolução e os momentos moram dentro da
+    // quadra, que corta, mas são fixos: a caixa da quadra não corta eles)
+    const clipParent = (el) => (getComputedStyle(el).position === 'fixed' ? null : el.parentElement);
     const texts = [];
     for (const el of document.body.querySelectorAll('*')) {
         if (el instanceof SVGElement || skip(el)) continue;
@@ -303,7 +306,7 @@ function audit(mobile) {
         let cut =
             (cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) ||
             (cs.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 2 && el.clientHeight > 0);
-        for (let a = el.parentElement, k = 0; a && k < 4 && !cut; a = a.parentElement, k++) {
+        for (let a = clipParent(el), k = 0; a && k < 4 && !cut; a = clipParent(a), k++) {
             const as = getComputedStyle(a);
             if (as.overflowX !== 'hidden' && as.overflowX !== 'clip' && as.overflowY !== 'hidden') continue;
             const ar = a.getBoundingClientRect();
@@ -329,7 +332,7 @@ function audit(mobile) {
     const visible = (el) => {
         const r = el.getBoundingClientRect();
         let [l, t, rr, b] = [r.left, r.top, r.right, r.bottom];
-        for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        for (let a = clipParent(el); a && a !== document.body; a = clipParent(a)) {
             const as = getComputedStyle(a);
             if (as.overflowX === 'visible' && as.overflowY === 'visible') continue;
             const ar = a.getBoundingClientRect();
@@ -391,7 +394,12 @@ function audit(mobile) {
 
     // 6. palavras fixas (ADR 0010: ~12 por tela): o texto que não é dado (sem número, fora de carta, vaga, lista e feed)
     const dado = '.slot, .card, .fut-card2, li, table, .feed-line, .count-up, [data-dado], canvas';
-    const fixed = texts.filter((x) => !/\d/.test(x.t) && !x.el.closest(dado));
+    // momento em tela cheia por cima (cartela do fim, pacote): a tela é ele; o que está atrás não se lê
+    const top = [...document.querySelectorAll('[aria-modal="true"]:not(.is-leaving)')].find((m) => {
+        const r = m.getBoundingClientRect();
+        return r.width * r.height > vw * vh * 0.8;
+    });
+    const fixed = texts.filter((x) => !/\d/.test(x.t) && !x.el.closest(dado) && (!top || top.contains(x.el)));
     const words = fixed.reduce((n, x) => n + x.t.split(' ').filter((w) => /\p{L}{2,}/u.test(w)).length, 0);
     if (words > 12) {
         const where = document.querySelector('[aria-modal="true"]:not(.is-leaving)');

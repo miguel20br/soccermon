@@ -3495,8 +3495,9 @@
    e dentro cobria o nome no 320) */
 .ut-panel .formation-board .proj-badge {
     top: 50%;
-    left: auto;
-    right: calc(100% - 6px);
+    /* só 8 px pra fora: mais que isso entrava na vaga vizinha (1440, 05/12) */
+    left: -8px;
+    right: auto;
     translate: 0 -50%;
     z-index: 2;
 }

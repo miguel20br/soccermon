@@ -147,6 +147,10 @@
     font-size: var(--gfs, 12px);
     font-weight: 700;
     text-transform: uppercase;
+    /* "Fim de jogo" no placar de 320 passava da caixa do meio e encostava no número: quebra em duas linhas */
+    white-space: normal;
+    text-align: center;
+    line-height: 1.1;
 }
 .bc-half {
     margin-top: 3px;
@@ -209,10 +213,11 @@
     background: var(--red);
     box-shadow: inset 0 -2px 0 var(--tc);
     color: #fff;
-    font-size: 10px;
+    /* 12 px no mínimo (decisão do Miguel, 05/12) */
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 1px;
-    line-height: 14px;
+    letter-spacing: 0.5px;
+    line-height: 15px;
     text-transform: uppercase;
     white-space: nowrap;
     pointer-events: none;
@@ -237,6 +242,18 @@
 }
 :root[data-reduce-motion="true"] .bc-fp {
     transform: translateY(-100%);
+}
+/* placar estreito: o selo perde o ícone e o espaçamento pra não encostar na plaquinha da fase no meio */
+@media (max-width: 400px) {
+    .bc-fp,
+    .bc-fp.away {
+        gap: 0;
+        padding-inline: 5px;
+        letter-spacing: 0;
+    }
+    .bc-fp .hud-icon {
+        display: none;
+    }
 }
 
 /* ---------- barra de pressão ---------- */

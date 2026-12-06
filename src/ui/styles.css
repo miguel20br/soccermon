@@ -5871,10 +5871,6 @@ button,
 .champ-step {
     position: relative;
     display: grid;
-    justify-items: center;
-    align-content: start;
-    gap: 4px;
-    padding: 12px 8px 10px;
     border-radius: 12px;
     background: color-mix(in srgb, var(--bg-2) 85%, transparent);
     border: 2px solid rgb(255 212 71 / 35%);
@@ -5904,6 +5900,7 @@ button,
     line-height: 1.1;
 }
 .champ-step small {
+    font-size: 12px;
     color: var(--muted);
 }
 .champ-opp {
@@ -7802,22 +7799,20 @@ body {
 .pr-status,
 .pr-evo {
     position: absolute;
-    top: -8px;
+    top: -10px;
     left: -6px;
-    max-width: 64px;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
     padding: 0 4px;
     border-radius: 4px;
-    font-size: 8px;
-    line-height: 13px;
+    /* 12 px no mínimo (decisão do Miguel, 05/12): inteiro, sem reticências */
+    font-size: 12px;
+    line-height: 15px;
     background: #7a4fd6;
     color: #fff;
 }
 .pr-evo {
     top: auto;
-    bottom: -7px;
+    bottom: -9px;
     left: auto;
     right: -6px;
     background: #a48bff;
@@ -8458,12 +8453,22 @@ body {
     line-height: 1;
     color: var(--muted);
 }
-.champ-step-open {
-    position: absolute;
-    inset: 0;
+/* o corpo do passo (ChampionView.tsx, StepBody): com escalação pra abrir, é o próprio botão, com o conteúdo dentro */
+.champ-step-body {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 4px;
+    width: 100%;
+    padding: 12px 8px 10px;
     border: 0;
     border-radius: inherit;
     background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+}
+.champ-step-open {
     cursor: pointer;
 }
 .champ-step-open:hover,

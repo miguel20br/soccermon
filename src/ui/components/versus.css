@@ -242,7 +242,7 @@
     color: var(--tier);
 }
 .vsp-avg small {
-    font-size: clamp(9px, 2.2vmin, 12px);
+    font-size: 12px;
     color: rgba(255, 255, 255, 0.7);
     text-transform: uppercase;
     letter-spacing: 0.08em;
