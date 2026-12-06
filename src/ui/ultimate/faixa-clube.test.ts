@@ -263,9 +263,7 @@ describe('revisão do Elenco', () => {
         );
         // o número da projeção no meio do lado (em cima encostava no GOLEIRO, embaixo nos losangos), só 8 px pra fora
         // (mais que isso entrava na vaga vizinha)
-        expect(css).toMatch(
-            /\.ut-panel \.formation-board \.proj-badge \{\s+top: 50%;[^}]*left: -8px;\s+right: auto;/,
-        );
+        expect(css).toMatch(/\.ut-panel \.formation-board \.proj-badge \{\s+top: 50%;[^}]*left: -8px;\s+right: auto;/);
     });
 
     it('sem as dicas fixas em volta da quadra no Elenco (a regra mora no balão e no "?")', () => {
