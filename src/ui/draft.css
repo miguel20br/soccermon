@@ -487,6 +487,15 @@
         order: -1;
         margin: 0 0 4px;
     }
+    /* a carta tem ~80 px e o golpe máximo fica numa linha: com o ícone do tipo do lado, "Transform" e "Flamethrower"
+       passavam por baixo da carta vizinha. Só o nome, centrado e inteiro (passa uns 2 px de cada lado, no vão). O
+       `.option` a mais ganha do `min-width: 0` da regra geral, que vem depois */
+    .draft-pick3 .option-max .type-icon {
+        display: none;
+    }
+    .draft-pick3 .option .option-max span {
+        min-width: max-content;
+    }
     /* uma linha só em cima da carta: a sinergia, senão a 1ª dupla, senão o NOVO (cada um numa linha de 9 px) */
     .draft-pick3 .option:has(.option-syn) .option-links:not(.option-syn),
     .draft-pick3 .option-links:has(.link-chip) .novo-seal,
@@ -573,17 +582,6 @@
     .draft-pick3 .option-max {
         flex-direction: row;
         margin-top: 2px;
-    }
-}
-/* tela baixa (320x568 em pé e o celular deitado): a carta tem ~80 px e o golpe máximo fica numa linha; com o ícone do
-   tipo do lado, "Transform" e "Flamethrower" passavam por baixo da carta vizinha. Só o nome, centrado e inteiro (passa
-   uns 2 px de cada lado, no vão entre as cartas) */
-@media (max-height: 600px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px) {
-    .draft-pick3 .option-max .type-icon {
-        display: none;
-    }
-    .draft-pick3 .option-max span {
-        min-width: max-content;
     }
 }
 .draft-team-sheet .formation-board {
