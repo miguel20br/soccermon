@@ -8506,8 +8506,9 @@ body {
     gap: 4px;
     padding: 4px 0;
 }
-/* a linha quebra: as sinergias do time cabem com a letra mínima (12 px) */
-.syn-row .link-chip {
+/* a linha quebra: as sinergias do time (painel do time e escalação) cabem com a letra mínima (12 px) */
+.syn-row .link-chip,
+.vt-syn .link-chip {
     font-size: 12px;
 }
 .syn-chip {
