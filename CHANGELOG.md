@@ -51,6 +51,7 @@
 - A neve de Natal passa atrás das cartas e dos botões
 - O tradutor automático do navegador fica desligado no jogo (ele quebrava a tela do draft)
 - Erro raro ao terminar o clipe da partida depois de sair dela
+- Liga: a ordem dada na partida (tática, troca, pedido de tempo, golpe máximo, escanteio) vale a partir do próximo trecho de 2 minutos; um selo mostra o minuto em que ela entra, e dá pra desfazer até lá
 
 ## 0.10.1 · Evento de Natal, Ditto disfarçado e loja no Duelo (2026-12-07)
 

@@ -3645,6 +3645,33 @@ button,
     color: #c9ffd0;
     font-size: 13px;
 }
+/* Liga: ordem dada que só vale no próximo trecho (selo pequeno com o minuto em que entra e o desfazer) */
+.liga-pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 0 4px 0 10px;
+    border-radius: 999px;
+    border: 2px dashed var(--yellow);
+    color: var(--yellow);
+    font-size: 12px;
+    animation: row-in var(--dur-ui) var(--ease-out) backwards;
+}
+.liga-pending button {
+    min-height: 32px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.liga-pending button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
 /* intervalo: o técnico decide antes do 2º tempo */
 .ht-panel {
     display: grid;

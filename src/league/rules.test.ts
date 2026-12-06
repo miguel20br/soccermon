@@ -4,18 +4,19 @@ import { FUTSAL_5 } from '../engine/config';
 import { buildCupOpponents } from '../engine/cup';
 import { teamRecipe } from '../engine/duel-validate';
 import {
+    LIGA_PEN_TICK,
     LIGA_SEGMENTS,
-    LIGA_SKIP_TICK,
     type LigaTrecho,
+    ligaLockTick,
     ligaMatchSeed,
     ligaOrders,
-    ligaSamePast,
-    ligaSegmentDue,
+    ligaResultado,
     ligaTeams,
-    ligaTrechosOk,
+    ligaTrechoOk,
     simulateLiga,
 } from '../engine/league';
-import { runMatch } from '../engine/runners/batch-runner';
+import { type MatchResult, runMatch } from '../engine/runners/batch-runner';
+import type { MatchOrder } from '../engine/state';
 import {
     divisionOf,
     ELO_START,
@@ -152,58 +153,102 @@ describe('partida da Liga (mesma no navegador e no servidor)', () => {
         expect(a.events.map((e) => `${e.type}${e.tick}`)).not.toEqual(b.events.map((e) => `${e.type}${e.tick}`));
     });
 
-    it('servidor: ordem nova não mexe em nada antes do último pedido de seed, e o pedido tem que ser no minuto certo', () => {
-        const before = [{ tick: 300, team: 0 as const, tactic: 'offensive' as const }];
-        // depois de abrir a seed no tick 700, uma troca de tática no tick 650 (antes dele) é recusada
-        expect(ligaSamePast(before, [...before, { tick: 650, team: 0, tactic: 'defensive' }], 700)).toBe(false);
-        expect(ligaSamePast(before, [...before, { tick: 760, team: 0, tactic: 'defensive' }], 700)).toBe(true);
-        // tirar uma ordem do passado também
-        expect(ligaSamePast(before, [], 700)).toBe(false);
-        // trecho 3 abre no minuto 5; pedir no minuto 4 é cliente mexido
-        expect(ligaSegmentDue(5)).toBe(3);
-        expect(ligaTrechosOk([{ k: 3, tick: 1000 }], [5.2])).toBe(true);
-        expect(ligaTrechosOk([{ k: 3, tick: 1000 }], [4.9])).toBe(false);
-        // fora de ordem
-        expect(
-            ligaTrechosOk(
-                [
-                    { k: 3, tick: 1000 },
-                    { k: 2, tick: 1100 },
-                ],
-                [5.2, 6],
-            ),
-        ).toBe(false);
-        // "Pular": tick que a partida nunca alcança vale 40' (abre tudo, mas congela todas as ordens)
-        const r = simulateLiga(mine, ghost, 's1', seeds, [], [0, LIGA_SKIP_TICK]);
-        expect(r.minutes).toEqual([0, 40]);
+    /**
+     * Cliente honesto, como a tela (Match.tsx): com os trechos 0..k−1 abertos, a ordem nova vai na trava (o começo do
+     * trecho k, nos snapshots da partida da tela) e sai junto com o pedido do trecho k. `plan(k, lock)`: as ordens
+     * novas desse pedido.
+     */
+    const honest = (name: string, plan: (k: number, lock: number, shown: MatchResult) => MatchOrder[]) => {
+        const [home, away] = ligaTeams(mine, ghost);
+        const sim = (orders: MatchOrder[], n: number) =>
+            runMatch(FUTSAL_5, home, away, ligaMatchSeed(name), { orders, segmentSeeds: seeds.slice(0, n) });
+        const trechos: LigaTrecho[] = [];
+        let orders: MatchOrder[] = [];
+        let shown = sim(orders, 1);
+        for (let k = 1; k < LIGA_SEGMENTS; k++) {
+            const lock = ligaLockTick(shown.snapshots, k);
+            const next = [...orders, ...plan(k, lock, shown)];
+            expect(ligaTrechoOk(trechos, orders, k, lock, next)).toBe(true);
+            trechos.push({ k, tick: lock });
+            orders = next;
+            shown = sim(orders, k + 1);
+        }
+        return { shown, trechos, orders, server: ligaResultado(mine, ghost, name, seeds, trechos, orders, orders) };
+    };
+
+    it('cliente honesto com ordens no trecho seguinte: o servidor aceita e o placar é o da tela', () => {
+        const [home] = ligaTeams(mine, ghost);
+        const at = (o: Record<string, unknown>, tick: number) => ({ ...o, tick, team: 0 }) as MatchOrder;
+        const { shown, server, orders } = honest('s2', (k, lock) =>
+            k === 3
+                ? [at({ tactic: 'offensive' }, lock)]
+                : k === 6
+                  ? [at({ kind: 'timeout' }, lock)]
+                  : k === 8
+                    ? [at({ kind: 'sub', outUid: home.lineup[1].uid, inUid: home.bench[0].uid }, lock)]
+                    : k === 12
+                      ? [at({ kind: 'flyGk', on: true }, lock), at({ kind: 'corner', corner: 'short' }, lock + 1)]
+                      : k === 20
+                        ? [at({ tactic: 'defensive' }, lock)]
+                        : [],
+        );
+        expect(orders).toHaveLength(6);
+        expect(shown.events.some((e) => e.type === 'sub' && e.team === 0)).toBe(true);
+        expect(server).toEqual({ score: shown.score, shootout: shown.shootout, winner: shown.winner });
     });
 
-    it('cliente honesto: pede cada trecho no minuto dele e a partida da tela é a do servidor', () => {
-        const [home, away] = ligaTeams(mine, ghost);
-        const orders = [{ tick: 500, team: 0 as const, tactic: 'offensive' as const }];
-        const trechos: LigaTrecho[] = [];
-        let shown = runMatch(FUTSAL_5, home, away, ligaMatchSeed('s2'), { orders, segmentSeeds: seeds.slice(0, 1) });
-        // como a tela (Match.tsx): o pedido do trecho k sai no 1º snapshot com o relógio no minuto dele
-        for (let k = 1; k < LIGA_SEGMENTS; k++) {
-            const at = shown.snapshots.find((x) => ligaSegmentDue(x.minute) >= k)!.tick;
-            trechos.push({ k, tick: at });
-            shown = runMatch(FUTSAL_5, home, away, ligaMatchSeed('s2'), {
-                orders,
-                segmentSeeds: seeds.slice(0, k + 1),
-                snapshots: true,
-            });
-        }
-        const server = simulateLiga(
-            mine,
-            ghost,
-            's2',
-            seeds,
-            orders,
-            trechos.map((x) => x.tick),
+    it('servidor recusa ordem que mexe num trecho já aberto (o ganancioso trecho a trecho)', () => {
+        const { trechos, orders } = honest('s3', () => []);
+        const lock5 = trechos.find((t) => t.k === 5)!.tick;
+        const known = trechos.slice(0, 4); // abertos 0–4: a trava é o começo do trecho 5
+        // ordem dada com o trecho 4 aberto, dentro dele (o ganancioso testava em casa e mandava a melhor): recusa
+        const inside = [{ tick: lock5 - 30, team: 0 as const, tactic: 'offensive' as const }];
+        expect(ligaTrechoOk(known, orders, 5, lock5, inside)).toBe(false);
+        // mentir a trava (dizer que o trecho 5 começa antes) passa no pedido, mas o resultado confere com a partida
+        expect(ligaTrechoOk(known, orders, 5, lock5 - 60, inside)).toBe(true);
+        const lie = [...known, { k: 5, tick: lock5 - 60 }];
+        expect(ligaResultado(mine, ghost, 's3', seeds, lie, inside, inside)).toBeNull();
+        // a mesma ordem na trava certa vale
+        const ok = [{ tick: lock5, team: 0 as const, tactic: 'offensive' as const }];
+        expect(ligaTrechoOk(known, orders, 5, lock5, ok)).toBe(true);
+        // e depois de tudo aberto, nada muda no fim
+        expect(ligaResultado(mine, ghost, 's3', seeds, trechos, orders, ok)).toBeNull();
+        // trecho fora de ordem e trava que volta
+        expect(ligaTrechoOk(known, orders, 4, lock5, orders)).toBe(false);
+        expect(ligaTrechoOk(known, orders, 5, known.at(-1)!.tick - 1, orders)).toBe(false);
+    });
+
+    it('pênaltis com seed própria (21): a ordem deles muda até a seed da disputa abrir, depois não', () => {
+        // uma partida que empata (a disputa sai da seed 21; o Duelo, com 21 seeds, segue igual)
+        const name = Array.from({ length: 40 }, (_, i) => `pen${i}`).find(
+            (n) => simulateLiga(mine, ghost, n, seeds, []).shootout,
+        )!;
+        const base = simulateLiga(mine, ghost, name, seeds, []);
+        const otherPens = Array.from({ length: 8 }, (_, i) =>
+            simulateLiga(mine, ghost, name, [...seeds.slice(0, 21), `outra-${i}`], []),
         );
-        expect(ligaTrechosOk(trechos, server.minutes)).toBe(true);
-        expect(server.score).toEqual(shown.score);
-        expect(server.winner).toBe(shown.winner);
+        expect(otherPens.every((r) => r.score.join() === base.score.join())).toBe(true);
+        expect(new Set(otherPens.map((r) => r.shootout?.join())).size).toBeGreaterThan(1);
+
+        const [home] = ligaTeams(mine, ghost);
+        const ft = runMatch(FUTSAL_5, ...ligaTeams(mine, ghost), ligaMatchSeed(name), {
+            segmentSeeds: seeds,
+        }).events.find((e) => e.type === 'fulltime')!.tick;
+        const pens = (order: string[]): MatchOrder => ({ tick: ft - 1, team: 0, kind: 'penalties', order });
+        const { trechos, orders } = honest(name, () => []);
+        const upTo20 = trechos.filter((t) => t.k <= 20);
+        const order = [...home.lineup].reverse().map((p) => p.uid);
+        // painel da ordem no apito final (20 aberto, 21 fechado): a trava é a disputa, a ordem entra
+        expect(ligaLockTick([], 21)).toBe(LIGA_PEN_TICK);
+        expect(ligaTrechoOk(upTo20, orders, 21, LIGA_PEN_TICK, [pens(order)])).toBe(true);
+        const withPens = [...upTo20, { k: 21, tick: LIGA_PEN_TICK }];
+        expect(ligaResultado(mine, ghost, name, seeds, withPens, [pens(order)], [pens(order)])).not.toBeNull();
+        // depois de a seed da disputa sair, trocar a ordem é recusado
+        expect(ligaResultado(mine, ghost, name, seeds, withPens, [pens(order)], [pens(order.slice(1))])).toBeNull();
+        // ordem de jogo com o 20 aberto (acréscimos) não entra
+        expect(
+            ligaTrechoOk(upTo20, orders, 21, LIGA_PEN_TICK, [{ tick: ft - 5, team: 0, kind: 'flyGk', on: true }]),
+        ).toBe(false);
     });
 
     it('ordens: só do seu time, válidas e poucas', () => {

@@ -60,22 +60,33 @@ por pedido, 500 mil chamadas/mês, 20 MB de pacote. **Cabe uma partida por pedid
 **Liga (feito, forte):** o navegador nunca manda placar.
 1. `proxima`: o servidor sorteia o fantasma e cria a partida aberta (1 por vez; recarregar devolve a mesma, sem prazo).
 2. `jogar`: a partida começa valendo e sai só a **seed do trecho 0**. Começou e largou por mais de 2 h = derrota.
-3. `trecho` (0.10.2, achados M-01/U-04): a seed de cada trecho de 2 minutos (`segmentSeeds` do motor, como no Duelo) é
-   um HMAC da seed da partida com a chave de serviço (a coluna `seed` o navegador lê pelo RLS, a chave não). A tela pede
-   o trecho k no minuto 2k − 1 mandando as ordens até ali; o servidor guarda `{k, tick}` em `trechos` e as ordens em
-   `orders`. Ordem nova não pode mexer em nada antes do tick do pedido anterior (`ligaSamePast`). "Pular" pede o trecho
-   20 com o tick `LIGA_SKIP_TICK`: abre tudo e congela todas as ordens.
-4. `resultado`: o navegador manda **só as ordens**; a Edge Function refaz a partida com as 21 seeds, confere que cada
-   pedido de trecho foi feito no minuto certo (`ligaTrechosOk`) e grava placar e Elo. Versão do motor diferente =
-   recusa ("recarregue a página"). Teto de 100 partidas por dia.
-   - Medido (scripts da revisão geral, times das quartas x semi, 10 partidas): o ataque antigo (até 25 pedidos de
-     tempo, fica com o que ganha) foi de 0/10 → 4/10 com a seed inteira pra 1/10 → 1/10 com seed por trecho.
-   - **Limite que continua:** quem sabe a seed do trecho aberto ainda escolhe, em casa, a ordem de enfeite que dá o
-     melhor saldo até o fim dele (ganancioso trecho a trecho, 10 variações por trecho): 1/10 → 10/10. O Duelo tem o
-     mesmo buraco. Fechar de verdade pede uma regra de jogo (decisão do Miguel): ordem decidida só vale a partir do
-     primeiro trecho ainda fechado (atraso de até 2 min de jogo; mexe no intervalo, no pedido de tempo, no golpe máximo
-     e na ordem dos pênaltis), ou Liga sem ordens ao vivo.
-5. O time inscrito é "qualquer time que as regras permitem" (validador): ainda não é "time que o servidor viu nascer".
+3. `trecho` (0.10.2, achados M-01/U-04): a seed de cada trecho de 2 minutos (`segmentSeeds` do motor, como no Duelo)
+   é um HMAC da seed da partida com a chave de serviço (a coluna `seed` o navegador lê pelo RLS, a chave não). São 22:
+   os trechos 0–19 do relógio, o 20 (acréscimos do 2º tempo) e o **21, só dos pênaltis** (`SHOOTOUT_SEGMENT`: com
+   `segmentSeeds[21]` a disputa sorteia com ela; o Duelo manda 21 seeds e segue igual). A tela pede o trecho k no
+   minuto 2k − 1 mandando as ordens até ali; o servidor guarda `{k, tick}` em `trechos` e as ordens em `orders`.
+4. **Ordem com atraso** (Opção 1 do Miguel, 05/12/2026; `src/engine/league.ts`): toda ordem dada ao vivo (tática,
+   troca, pedido de tempo, goleiro-linha, golpe máximo, escanteio, prancheta) só vale a partir do começo do **primeiro
+   trecho ainda fechado** (a trava, `ligaLockTick`), cuja seed ninguém sabe quando ela é dada: de 1 a 3 minutos de jogo
+   depois (o trecho k+1 abre no meio do k). O intervalo fica dentro do trecho 10 (acréscimos do 1º tempo até o 22'):
+   a troca do vestiário entra aos 22'. Ordem que cairia depois do apito final não vale (e não gasta troca); do 39' em
+   diante (tempo normal todo aberto) a tela não aceita ordem.
+   - `tick` do pedido = a trava das ordens mandadas nele (o começo do trecho que estava fechado quando elas foram
+     dadas). O servidor recusa ordem que mexa em algo antes dela (`ligaTrechoOk`) e, no `resultado`, refaz a partida e
+     confere que nenhuma trava ficou antes do começo do trecho que ela diz (`ligaResultado`; a partida refeita é igual
+     às antigas até cada trava, então os começos dela valem). Pedir seed antes da hora só congela as próprias ordens.
+   - **Pênaltis:** a ordem pesa só na disputa, então conta como do trecho 21 (`LIGA_PEN_TICK`): ela muda até a seed 21
+     sair, e a tela só pede a 21 depois do painel da ordem (no apito final, a quadra para nele). Sem empate a 21 nem é
+     pedida. "Pular" pede a 21 direto: congela tudo, inclusive a ordem dos pênaltis.
+   - Na tela: selo "Vale no próximo trecho · 22'" (minuto em que entra) com Desfazer, que tira a última ordem ainda
+     não mandada; enquanto um pedido de trecho está no ar, ordem nova espera.
+   - O Duelo continua sem atraso (o mesmo buraco: quem tem a seed do trecho aberto pode testar ordens em casa).
+   - Medido (`ganancioso.ts` da revisão, times das quartas x semi, 10 variações por trecho): ver a tabela abaixo.
+5. `resultado`: o navegador manda **só as ordens**; a Edge Function refaz a partida com as 22 seeds, confere as travas e
+   grava placar e Elo. Versão do motor diferente = recusa ("recarregue a página"). Teto de 100 partidas por dia.
+   - O ataque antigo (até 25 pedidos de tempo, fica com o que ganha) foi de 0/10 → 4/10 com a seed inteira pra 1/10 →
+     1/10 com seed por trecho.
+6. O time inscrito é "qualquer time que as regras permitem" (validador): ainda não é "time que o servidor viu nascer".
 
 **Copa do Dia (feito: plausibilidade no banco; re-simulação descrita):** as funções `copa_dia_comecar` e
 `copa_dia_partida` só deixam: conta Google, 1 tentativa por dia (registrada no começo), partidas na ordem, placar de 0

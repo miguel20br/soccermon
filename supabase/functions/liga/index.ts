@@ -245,9 +245,11 @@ async function jogar(db: SupabaseClient, uid: string, body: Json) {
 }
 
 /**
- * A tela chegou no minuto em que o trecho `k` abre (`ligaSegmentDue`): guarda o tick do pedido e as ordens até ali e
- * devolve as seeds até o trecho k. As ordens novas não mexem em nada antes do tick do pedido anterior (foram decididas
- * já sabendo a seed que ele abriu). O minuto do pedido é conferido no `resultado`, com a partida inteira.
+ * A tela chegou no minuto em que o trecho `k` abre: guarda o pedido e as ordens até ali e devolve as seeds até o
+ * trecho k. `tick` é a trava das ordens novas (o começo do 1º trecho que estava fechado quando elas foram dadas): elas
+ * não mexem em nada antes dela, e o `resultado` confere, com a partida inteira, que a trava não ficou antes do começo
+ * daquele trecho (Opção 1, 05/12/2026: ordem só vale num trecho cuja seed ninguém sabia). Pedir antes da hora só
+ * congela as próprias ordens mais cedo.
  */
 async function trecho(db: SupabaseClient, uid: string, body: Json) {
     if (body.engine !== L.ENGINE_VERSION) throw new Recusa('versao');
@@ -261,15 +263,12 @@ async function trecho(db: SupabaseClient, uid: string, body: Json) {
     if (!m || !m.started_at) throw new Recusa('sem_partida');
     const k = Number(body.k);
     const tick = Number(body.tick);
-    if (!Number.isInteger(k) || k < 1 || k >= L.LIGA_SEGMENTS) throw new Recusa('trecho');
     const list = trechosOf(m);
     const opened = openedOf(m);
     // pedido repetido (outra aba, rede que caiu): devolve o que já abriu
-    if (k <= opened) return { seeds: await segmentSeeds(m, opened) };
+    if (Number.isInteger(k) && k >= 1 && k <= opened) return { seeds: await segmentSeeds(m, opened) };
     const orders = L.ligaOrders(body.orders);
-    const last = list.at(-1)?.tick ?? 0;
-    if (!orders || !Number.isInteger(tick) || tick < last || tick > L.LIGA_SKIP_TICK) throw new Recusa('ordens');
-    if (!L.ligaSamePast(m.orders ?? [], orders, last)) throw new Recusa('ordens');
+    if (!orders || !L.ligaTrechoOk(list, m.orders ?? [], k, tick, orders)) throw new Recusa('ordens');
     const { data: done, error } = await db
         .from('league_matches')
         .update({ trechos: [...list, { k, tick }], orders })
@@ -293,19 +292,10 @@ async function resultado(db: SupabaseClient, uid: string, body: Json) {
         .eq('status', 'open')
         .maybeSingle();
     if (!m || !m.started_at) throw new Recusa('sem_partida');
-    const list = trechosOf(m);
-    if (!L.ligaSamePast(m.orders ?? [], orders, list.at(-1)?.tick ?? 0)) throw new Recusa('ordens');
     const seeds = await segmentSeeds(m, L.LIGA_SEGMENTS - 1);
-    const r = L.simulateLiga(
-        m.my_team,
-        m.ghost_team,
-        String(m.id),
-        seeds,
-        orders,
-        list.map((t) => t.tick),
-    );
-    // pediu seed antes do minuto dela: a tela não estava lá (cliente mexido)
-    if (!L.ligaTrechosOk(list, r.minutes)) throw new Recusa('ordens');
+    // ordem que mexeu num trecho cuja seed já tinha saído (ou trava mentida): cliente mexido
+    const r = L.ligaResultado(m.my_team, m.ghost_team, String(m.id), seeds, trechosOf(m), m.orders ?? [], orders);
+    if (!r) throw new Recusa('ordens');
     const won = r.winner === 0;
     const elo = await close(db, uid, m, won, {
         status: 'done',
