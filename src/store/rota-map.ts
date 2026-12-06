@@ -10,7 +10,7 @@ import {
     ROTA_RULES,
     regionOfRow,
 } from '../engine/cup-map';
-import { ITEMS, rotaItemIds, TYPE_ITEM_FOR } from '../engine/items';
+import { ITEMS, ROTA_ITEM_IDS, TYPE_ITEM_FOR } from '../engine/items';
 import { Rng } from '../engine/rng';
 
 /**
@@ -166,6 +166,6 @@ export function prizeItem(seed: string, n: MapNode | undefined): string | undefi
     if (!n || n.kind !== 'jogo' || n.prize !== 'item') return undefined;
     const rng = new Rng(seed, `rota-map-item-${n.id}`);
     const typed = (n.types ?? []).map((t) => TYPE_ITEM_FOR[t]).filter(Boolean);
-    const general = rotaItemIds().filter((id) => ITEMS[id].kind !== 'type');
+    const general = ROTA_ITEM_IDS.filter((id) => ITEMS[id].kind !== 'type');
     return [...rng.shuffle(typed), ...rng.shuffle(general)][0];
 }

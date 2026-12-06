@@ -20,7 +20,6 @@ import { startExitMotion } from './ui/exit-motion';
 import { startTapFeedback } from './ui/feedback';
 import { startInstall } from './ui/install';
 import { startMusicSync } from './ui/music-sync';
-import { startPedra } from './ui/pedra-flag';
 import { startReduceMotionFade } from './ui/reduce-motion-fade';
 import { startSettingsSync } from './ui/settings-sync';
 import { startTabSlide } from './ui/tab-slide';
@@ -50,8 +49,6 @@ installTexIdFix();
 void moveToNewDomain();
 void importFromOldDomain();
 
-// Pedra Eterna (atrás de bandeira): `?pedra=1` só no dev e nas prévias
-startPedra();
 startScreenTransitions();
 // Semana Fora da Lei (16 a 22/11, ui/tema.ts): o tema do <html> antes da 1ª tela
 startTema();

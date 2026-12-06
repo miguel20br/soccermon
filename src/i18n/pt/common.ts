@@ -404,7 +404,7 @@ export const common = {
         lumberry: 'Bloqueia o 1º status vindo do rival na partida.',
         kingsrock: 'Golpes de dano que acertam têm 30% de chance de atordoar o rival por 0,7 s.',
         eviolite: 'Quem ainda pode evoluir ganha +30% em todos os atributos.',
-        everstone: 'Não evolui e ganha +10%. Guarda +1 por partida.',
+        everstone: 'Não evolui e ganha +20%. Guarda +1 por partida.',
     } as Record<string, string>,
     /** Itens com nome traduzido (os outros seguem com o nome oficial em inglês). */
     itemName: { everstone: 'Pedra Eterna' } as Record<string, string>,

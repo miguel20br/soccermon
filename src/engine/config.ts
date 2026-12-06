@@ -104,7 +104,8 @@ export const STOPPAGE = { min: 1, max: 3 };
  *     e da Liga com o uid da carta (Eevee vira a forma da carta) e o golpe escolhido, e Ditto com Eviolite sem os +30%.
  *     Junto (equilíbrio, Miguel 05/12): `COMPRESS` 0,42 ⇒ 0,46 (o time mais forte pesa mais em campo), pênaltis com
  *     peso de quem bate e do goleiro (`PENALTY`, match.ts; o mais forte ganhava a disputa 53%) e a Pressão final
- *     sobe mais o time de trás (`FINAL_PRESSURE`, effective.ts), pra manter as viradas do fim.
+ *     sobe mais o time de trás (`FINAL_PRESSURE`, effective.ts), pra manter as viradas do fim. E a Pedra Eterna
+ *     (Everstone, items.ts) sem bandeira, com +20% (Miguel 06/12): entra no sorteio de item da Rota e segura evolução.
  */
 export const ENGINE_VERSION = 36;
 

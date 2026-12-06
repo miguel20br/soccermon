@@ -1,13 +1,13 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { FUTSAL_5 } from './config';
 import { EVO_THRESHOLD, evolveInstance, holdCharge, holdsEvolution } from './evolution';
 import { createInstance, type PokemonInstance, viewInstance } from './instance';
-import { EVERSTONE, ITEM_IDS, RIVAL_ITEM_IDS, rotaItemIds } from './items';
+import { ITEM_IDS, RIVAL_ITEM_IDS, ROTA_ITEM_IDS } from './items';
 import { applyModifiers, attributeModifiers, cardAttributes } from './modifiers';
 import { Rng } from './rng';
 import { runMatch } from './runners/batch-runner';
 
-/** Pedra Eterna (atrás de bandeira): segura a evolução, acumula carga e solta a carga ao evoluir. */
+/** Pedra Eterna: segura a evolução, acumula carga e solta a carga ao evoluir. */
 const rng = new Rng('pedra-eterna');
 const mon = (id: number, extra: Partial<PokemonInstance> = {}): PokemonInstance => ({
     ...createInstance(id, rng),
@@ -27,10 +27,6 @@ const team = (ps: PokemonInstance[]) => ({
 // barra cheia em todo mundo do seu time (Kadabra, Haunter, Graveler, Machoke e um Bulbasaur no gol)
 const full = (item: string | null) => [64, 93, 75, 67, 1].map((id) => mon(id, { evo: EVO_THRESHOLD, item }));
 const rival = () => [95, 111, 27, 50, 66].map((id) => ({ ...mon(id), uid: `rival-${id}` }));
-
-afterEach(() => {
-    EVERSTONE.live = false;
-});
 
 describe('Pedra Eterna', () => {
     it('segura a evolução: com a barra cheia ninguém evolui e o momento da pedra sai uma vez por Pokémon', () => {
@@ -83,15 +79,16 @@ describe('Pedra Eterna', () => {
         for (const k of Object.keys(b) as (keyof typeof b)[]) expect(a[k]).toBe(Math.min(99, b[k] + 2));
     });
 
-    it('+10% em tudo enquanto segura (só em quem ainda evolui), menos que a Eviolite', () => {
-        const kadabra = mon(64);
-        const pedra = cardAttributes({ ...kadabra, item: 'everstone' }).field;
-        const nada = cardAttributes(kadabra).field;
-        const evio = cardAttributes({ ...kadabra, item: 'eviolite' }).field;
+    it('+20% em tudo enquanto segura (só em quem ainda evolui), menos que a Eviolite', () => {
+        // Bulbasaur: com +30% o passe ainda fica abaixo do teto de 99 (o do Kadabra batia no teto com as duas)
+        const bulba = mon(1);
+        const pedra = cardAttributes({ ...bulba, item: 'everstone' }).field;
+        const nada = cardAttributes(bulba).field;
+        const evio = cardAttributes({ ...bulba, item: 'eviolite' }).field;
         expect(pedra.passing).toBeGreaterThan(nada.passing);
         expect(pedra.passing).toBeLessThan(evio.passing);
-        expect(attributeModifiers({ ...kadabra, item: 'everstone' }).find((m) => m.ref === 'everstone')?.factor).toBe(
-            1.1,
+        expect(attributeModifiers({ ...bulba, item: 'everstone' }).find((m) => m.ref === 'everstone')?.factor).toBe(
+            1.2,
         );
         // Alakazam não evolui: a pedra não faz nada e não segura nada
         const alakazam = mon(65, { item: 'everstone' });
@@ -109,12 +106,9 @@ describe('Pedra Eterna', () => {
         expect(JSON.parse(JSON.stringify(gengar))).toEqual(gengar);
     });
 
-    it('bandeira: desligada, a pedra não entra em sorteio nenhum; ligada, só nos itens da Rota', () => {
+    it('só a Rota sorteia a pedra: fora do 1 de 3 da copa, do Mercado comum e dos rivais', () => {
         expect(ITEM_IDS).not.toContain('everstone');
         expect(RIVAL_ITEM_IDS).not.toContain('everstone');
-        expect(rotaItemIds()).toEqual(ITEM_IDS);
-        EVERSTONE.live = true;
-        expect(rotaItemIds()).toContain('everstone');
-        expect(ITEM_IDS).not.toContain('everstone');
+        expect(ROTA_ITEM_IDS).toEqual([...ITEM_IDS, 'everstone']);
     });
 });
