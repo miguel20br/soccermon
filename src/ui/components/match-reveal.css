@@ -405,6 +405,10 @@
     .mr-score {
         margin-bottom: 0;
     }
+    /* deitado o palco não tem altura pro "faltam N" embaixo do botão (passava do fundo e cortava): fica só no em pé */
+    .mr-reveal .mc-near {
+        display: none;
+    }
 }
 
 /* ---------- a contagem do fim (MatchCount.tsx): um número por vez, conta, estoura e voa pro bolso ---------- */
