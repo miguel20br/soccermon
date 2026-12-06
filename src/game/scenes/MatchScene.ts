@@ -5539,7 +5539,7 @@ export class MatchScene extends Phaser.Scene {
         if (captain) view.label.setText(`C·${newName}`).setColor('#ffd447');
         this.refreshTint(view);
         if (view.heldPop) {
-            this.popText(this.players.indexOf(view), `+${view.heldPop}`, '#c7a6ff', 24, 1500);
+            this.popText(this.players.indexOf(view), `+${view.heldPop}`, '#ffd54a', 24, 1800);
             view.heldPop = undefined;
         }
     }
