@@ -5,6 +5,8 @@ import { currentNode, isLong } from '../store/long-cup';
 import { skipTagOf } from '../store/long-events';
 import { seenCount } from '../store/profile';
 import { casaOf, houseOf } from '../store/rota-map';
+import { FICHAS_PACK_PRICE } from '../store/ultimate/rules';
+import { fichasFor, type UltimateSave } from '../store/ultimate/ultimate';
 import { standalone } from '../ui/install';
 import { lineupAverage } from '../ui/rating';
 import { deviceVisit, forgetDevice, localDay, localStore } from './device-id';
@@ -75,6 +77,10 @@ export const EVENT_NAMES = [
     'duel_match_end',
     'first_leave',
     'nav',
+    'ut_match_end',
+    'ut_pack',
+    'ut_buy',
+    'ut_evo',
 ] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
@@ -84,9 +90,17 @@ export type EventName = (typeof EVENT_NAMES)[number];
  */
 export const COACH_EVENTS = true;
 
-/** Vai pro banco: está na lista e, se é do tutorial, a migração já entrou. */
+/**
+ * Time Ultimate (`ut_*`, revisão do UT A1): ligados na 0.10.1. A migração `20261204120000_eventos_ut.sql` (ok do Miguel
+ * em 05/12) é aplicada pelo lançamento antes do push na main: sem ela, um nome fora da lista derruba o lote inteiro.
+ */
+export const UT_EVENTS = true;
+
+/** Vai pro banco: está na lista e, se é do tutorial ou do Time Ultimate, a migração já entrou. */
 export const sendable = (name: string) =>
-    (EVENT_NAMES as readonly string[]).includes(name) && (COACH_EVENTS || !name.startsWith('coach_'));
+    (EVENT_NAMES as readonly string[]).includes(name) &&
+    (COACH_EVENTS || !name.startsWith('coach_')) &&
+    (UT_EVENTS || !name.startsWith('ut_'));
 const MAX_QUEUE = 50;
 
 const session = (() => {
@@ -252,6 +266,88 @@ function referrer(): string | null {
 }
 
 let dailyFrom: string | null = null;
+/**
+ * Os eventos do Time Ultimate (revisão do UT, A1) pela diferença do save, como os da copa: `ut_match_end` (Batalha ou
+ * jogo do Draft: nível pago, resultado, Fichas, se o teto do dia cortou), `ut_pack` (tipo, quantos, repetidas), `ut_buy`
+ * (carta, Pick ou pacote, e o preço) e `ut_evo` (começou, deu um passo, desistiu). Sem dado pessoal. A virada da
+ * temporada zera o save: não conta nada.
+ */
+export function utEvents(u: UltimateSave, prev: UltimateSave): [EventName, Props][] {
+    const out: [EventName, Props][] = [];
+    if (u.season !== prev.season || u === prev) return out;
+    if (prev.live && !prev.live.draft && u.played > prev.played && u.last) {
+        const l = u.last;
+        out.push([
+            'ut_match_end',
+            {
+                draft: false,
+                level: l.level,
+                outcome: l.outcome,
+                gf: l.score[0],
+                ga: l.score[1],
+                fichas: l.fichas,
+                capped: l.fichas < fichasFor(l.level, l.outcome, !!l.gym),
+                gym: l.gym ?? null,
+                played: u.played,
+            },
+        ]);
+    }
+    const games = u.draft.run?.games ?? [];
+    if (prev.live?.draft && games.length > (prev.draft.run?.games.length ?? 0)) {
+        const g = games.at(-1)!;
+        out.push([
+            'ut_match_end',
+            { draft: true, outcome: g.won ? 'win' : 'loss', gf: g.score[0], ga: g.score[1], game: games.length },
+        ]);
+    }
+    if (u.opened > prev.opened) {
+        const repeats = (x: UltimateSave) => x.pending.filter((p) => p.kind === 'card').length;
+        out.push([
+            'ut_pack',
+            {
+                kind:
+                    u.bigPacks < prev.bigPacks
+                        ? 'big'
+                        : u.evBig < prev.evBig
+                          ? 'evbig'
+                          : u.evMini < prev.evMini
+                            ? 'evmini'
+                            : 'mini',
+                n: u.opened - prev.opened,
+                repeats: Math.max(0, repeats(u) - repeats(prev)),
+            },
+        ]);
+    }
+    const price = prev.fichas - u.fichas;
+    if (u.bought > prev.bought) {
+        const pick = u.picks.length > prev.picks.length ? u.picks.at(-1)! : null;
+        const card = u.cards.find((c) => c.uid.startsWith(`utb${prev.bought}-`));
+        out.push([
+            'ut_buy',
+            { what: pick ? 'pick' : 'card', price, metal: pick?.min ?? null, species: card?.speciesId ?? null },
+        ]);
+    } else if (u.extraPacks > prev.extraPacks && u.opened === prev.opened && price === FICHAS_PACK_PRICE)
+        out.push(['ut_buy', { what: 'pack', price, metal: null, species: null }]);
+    const species = (uid: string) => u.cards.find((c) => c.uid === uid)?.speciesId ?? null;
+    for (const e of u.evos) {
+        const was = prev.evos.find((x) => x.uid === e.uid);
+        if (!was)
+            out.push([
+                'ut_evo',
+                { action: 'start', kind: e.path.length ? 'evolve' : 'train', species: species(e.uid) },
+            ]);
+        else if (e.step > was.step) out.push(['ut_evo', { action: 'step', end: false, species: species(e.uid) }]);
+    }
+    for (const e of prev.evos)
+        if (!u.evos.some((x) => x.uid === e.uid))
+            out.push(
+                u.evoDone.includes(e.uid) && !prev.evoDone.includes(e.uid)
+                    ? ['ut_evo', { action: 'step', end: true, species: species(e.uid) }]
+                    : ['ut_evo', { action: 'drop', species: species(e.uid) }],
+            );
+    return out;
+}
+
 /** De onde a Copa do Dia foi começada ('jogar' = botão JOGAR do Estádio, 'tela' = tela da Copa do Dia): vai no `run_start`. */
 export const noteDailyOrigin = (from: string) => {
     dailyFrom = from;
@@ -365,6 +461,8 @@ function onChange(s: GameState, prev: GameState) {
         if (reward) track('reward', reward);
     }
     if (old && !run) track('run_abandon', { stage: old.stage, status: old.status });
+
+    for (const [name, props] of utEvents(s.ultimate, prev.ultimate)) track(name, props);
 
     if (s.profile.clubColor !== prev.profile.clubColor) track('club_color', { color: s.profile.clubColor });
     for (const k of Object.keys(s.settings) as (keyof GameState['settings'])[]) {

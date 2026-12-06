@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import { useT } from '../../i18n/react';
 import { dailyDay } from '../../store/daily';
 import { useGame } from '../../store/game-store';
+import { heldFichas, heldPacks, useReveal } from '../../store/reveal';
 import { utNow } from '../../store/ultimate/clock';
 import { evoReady } from '../../store/ultimate/evolutions';
 import { eventAhead } from '../../store/ultimate/objectives';
@@ -76,13 +77,7 @@ export function Ultimate() {
     const live = !!u.live;
     // biome-ignore lint/correctness/useExhaustiveDependencies: `n` e `live` são o gatilho da virada
     useEffect(() => roll(), [n, live, roll]);
-    // 25/12 (Brasília): presente de Natal, uma vez por save, na tela de prêmio (RewardReveal)
-    const gift = useGame((s) => s.ultimateGift);
-    const today0 = dailyDay(new Date(now));
-    // biome-ignore lint/correctness/useExhaustiveDependencies: o dia é o gatilho
-    useEffect(() => {
-        gift();
-    }, [today0, gift]);
+    // presente de Natal: não chega mais sozinho; abre no toque no presente do Ditto (DittoGift, no Início e nos Objetivos)
     // troca de aba volta pro topo (a barra embaixo é fixa; a página nova nasce do começo)
     // biome-ignore lint/correctness/useExhaustiveDependencies: `tab` é o gatilho
     useEffect(() => {
@@ -160,6 +155,10 @@ export function Ultimate() {
         }
         setWarn(true);
     }, [warned, today]);
+    // a tela de prêmio (RewardReveal) leva o prêmio voando até as Fichas e a Loja: o número de lá muda quando ele chega
+    const heldF = useReveal((s) => heldFichas(s.queue));
+    const heldP = useReveal((s) => heldPacks(s.queue));
+    const fichas = Math.max(0, u.fichas - heldF);
     // o número em cima da aba: o que espera você ali (como no FC)
     // guardar o pacote: as cartas voam até a aba Clube (onde elas ficam) e ela pula; o momento sai com fade por baixo
     const flyToClub = () =>
@@ -170,7 +169,7 @@ export function Ultimate() {
     const count: Partial<Record<UtTab, number>> = {
         club: u.pending.length,
         home: lastDay,
-        shop: stackCount(u, now),
+        shop: Math.max(0, stackCount(u, now) - heldP),
         goals: u.evos.filter(evoReady).length,
     };
     const at = TABS.indexOf(tab);
@@ -185,10 +184,10 @@ export function Ultimate() {
                 side={
                     // a carteira no canto de cima, em toda aba (como as moedas do FC)
                     <span className="ut-wallet" aria-live="polite">
-                        <span className="k-res" role="img" aria-label={`${u.fichas} ${t('ultimate.fichas')}`}>
+                        <span className="k-res" role="img" aria-label={`${fichas} ${t('ultimate.fichas')}`}>
                             <HudIcon kind="coin" />
                             <b className="cb-num">
-                                <CountUp to={u.fichas} />
+                                <CountUp to={fichas} />
                             </b>
                         </span>
                     </span>
@@ -207,6 +206,7 @@ export function Ultimate() {
                         onPending={toPending}
                         onSquad={() => toClub('squad')}
                         onOpenPacks={openFirst}
+                        busy={!!pack || !!pick}
                     />
                 ) : tab === 'play' ? (
                     <Play onPacks={() => setTab('shop')} />

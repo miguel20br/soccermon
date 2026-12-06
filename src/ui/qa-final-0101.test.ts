@@ -66,3 +66,28 @@ describe('QA final da 0.10.1', () => {
         expect(tp).toMatch(/'\.shop-sponsor-rail \.shop-buy',\s*'\.shop-rack \.shop-buy',/);
     });
 });
+
+describe('consertos do QA de 05/12 (o coordenador decidiu)', () => {
+    it('844x390: o JOGAR do 1º acesso cabe embaixo da quadra sem rolar e o fixo embaixo não desconta a barra da esquerda', () => {
+        const css = src('./ultimate/ultimate.css');
+        // com 100dvh - 190 o JOGAR (79 px) saía 13 px pra fora da tela em 844x390
+        expect(css).toMatch(/\.ut-first \.ut-court\.amb-bd \{\s*min-height: calc\(100dvh - 226px\);/);
+        const at = css.indexOf('@media (orientation: landscape) and (max-height: 520px) {\n    .ut-hub {');
+        expect(at).toBeGreaterThan(0);
+        expect(css.slice(at, css.indexOf('}', at))).toContain('--ut-nav-h: 0px;');
+    });
+
+    it('o bloco Loja do Início segura o número até o prêmio chegar, como a aba', () => {
+        const home = src('./ultimate/Home.tsx');
+        expect(home).toContain('const held = useReveal((q) => heldPacks(q.queue));');
+        expect(home).toContain('const packs = Math.max(0, stackCount(u, now) - held);');
+        // o hook antes do `return` da tela pós-jogo (regra dos hooks)
+        expect(home.indexOf('const held = useReveal')).toBeLessThan(home.indexOf('if (last) return <PostGame'));
+    });
+
+    it('Reduzir movimento: o pacote não espera ficar à vista, então o botão invisível de pular não cobre o Escolher', () => {
+        const pack = src('./components/CardPack.tsx');
+        expect(pack).toContain('if (!inView && !reduce) return;');
+        expect(pack).not.toMatch(/\n\s*if \(!inView\) return;\n\s*const stage = stageRef\.current;/);
+    });
+});

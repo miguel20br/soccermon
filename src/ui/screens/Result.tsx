@@ -13,7 +13,6 @@ import {
 } from '../../engine/match-stats';
 import { matchMvp } from '../../engine/mvp';
 import type { MatchResult } from '../../engine/runners/batch-runner';
-import { specialBonus } from '../../engine/specials';
 import { clubName, secretText } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { dailyNumber } from '../../store/daily';
@@ -26,9 +25,9 @@ import { ChampionView } from '../components/ChampionView';
 import { CupGains } from '../components/CupGains';
 import { foldOpenByDefault } from '../components/Fold';
 import { FoulCard } from '../components/FoulCard';
-import { FutCard } from '../components/FutCard';
 import { LeaderQuote } from '../components/LeaderQuote';
 import { HudIcon, type HudIconKind } from '../components/MatchHud';
+import { MatchReveal, type MatchRevealItem, matchReveals } from '../components/MatchReveal';
 import { CupGoalCard, MomentsButton } from '../components/Moments';
 import { cardSprite } from '../components/PokeCard';
 import { type HeroStat, ResultHero } from '../components/ResultHero';
@@ -39,7 +38,6 @@ import { Stage } from '../kit/Stage';
 import { Toast } from '../kit/Toast';
 import { FEEDBACK_URL } from '../links';
 import { useClubColor } from '../profile/club';
-import { editionLabel } from '../rarity';
 import { shareDaily, shareRun } from '../share';
 import { type CardFormat, downloadBlob, shareCardBlob } from '../share-card';
 import { CupStats } from '../stats/CupStats';
@@ -84,6 +82,8 @@ export function SecretFound() {
 
 /** Copa em que o som de eliminado já tocou (voltar pro resultado não toca de novo). */
 let sadSeed: string | null = null;
+/** A partida cujas evoluções e Destaque já passaram (voltar pro resultado não mostra de novo). */
+let revealSeen: string | null = null;
 
 export function Result() {
     const { run: liveRun, match: liveMatch, advance, newRun, go } = useGame();
@@ -97,6 +97,8 @@ export function Result() {
     const clubColor = useClubColor();
     // card do título pronto antes do toque: o menu de compartilhar exige o gesto recente do jogador
     const [card, setCard] = useState<Blob | null>(null);
+    // as evoluções e o Destaque da partida passaram (E-02): o Resultado entra
+    const [revealed, setRevealed] = useState(0);
     useEffect(() => {
         setCard(null);
         if (run?.status !== 'champion') return;
@@ -124,13 +126,21 @@ export function Result() {
     // o craque do seu time é o mesmo critério da carta Destaque (matchMvp), não só a maior nota
     const ourStar = matchMvp(match, 0);
     const stageResult = run.results.find((r) => r.stage === run.stage);
-    const destaque = stageResult?.destaqueUid ? run.picks.find((p) => p.uid === stageResult.destaqueUid) : null;
-    // quem evoluiu no meio da partida (o run já guarda a forma nova)
-    const evolutions = match.events.flatMap((e) => {
-        if (e.type !== 'evolve' || e.team !== 0) return [];
-        const inst = run.picks.find((p) => p.uid === e.uid);
-        return inst ? [{ inst, from: e.from }] : [];
-    });
+    // entre o apito e o Resultado (E-02): cada evolução e a carta Destaque, uma vez por partida; no Resultado fica o chip
+    const reveals = matchReveals(match, run.picks, stageResult?.destaqueUid, (uid) => lineupPosition(run, uid));
+    const revealKey = `${run.seed}:${run.stage}:${run.results.length}`;
+    if (reveals.length && revealSeen !== revealKey)
+        return (
+            <MatchReveal
+                items={reveals}
+                score={match.score}
+                names={names}
+                onDone={() => {
+                    revealSeen = revealKey;
+                    setRevealed((n) => n + 1);
+                }}
+            />
+        );
 
     const champion = run.status === 'champion';
     const eliminated = run.status === 'eliminated';
@@ -141,7 +151,6 @@ export function Result() {
             names={names}
             initialTab={tab}
             cupTab={<CupStats results={run.results} mode={run.mode} />}
-            goalsExtra={<GoalsExtra run={run} evolutions={evolutions} destaque={destaque} />}
             openPart
         />
     );
@@ -319,6 +328,7 @@ export function Result() {
     const actions = (
         <>
             <SecretFound />
+            <RevealChip items={reveals} fresh={revealed > 0} />
             {eliminated && <NearMiss run={run} />}
             {thumb}
         </>
@@ -336,6 +346,7 @@ export function Result() {
                     extra={
                         <>
                             <SecretFound />
+                            <RevealChip items={reveals} fresh={revealed > 0} />
                             {run.champ?.utBridge && (
                                 <p className="res-ut-bridge">
                                     <HudIcon kind="bag" />
@@ -405,76 +416,24 @@ export function Result() {
     );
 }
 
-/** Evoluções e a carta Destaque da partida (embaixo dos gols, nos detalhes). */
-function GoalsExtra({
-    run,
-    evolutions,
-    destaque,
-}: {
-    run: NonNullable<ReturnType<typeof useGame.getState>['run']>;
-    evolutions: { inst: NonNullable<ReturnType<typeof useGame.getState>['run']>['picks'][number]; from: number }[];
-    destaque: NonNullable<ReturnType<typeof useGame.getState>['run']>['picks'][number] | null | undefined;
-}) {
+/** O que a partida revelou (evolução, Destaque) num chip só, embaixo do placar: as cartas já passaram antes. */
+function RevealChip({ items, fresh }: { items: readonly MatchRevealItem[]; fresh: boolean }) {
     const { t } = useT();
-    // quem evoluiu e virou Destaque aparece uma vez só: na caixa do Destaque, com a linha da evolução
-    const destaqueEvo = destaque ? evolutions.find((e) => e.inst.uid === destaque.uid) : undefined;
-    const evolved = destaqueEvo ? evolutions.filter((e) => e !== destaqueEvo) : evolutions;
+    if (!items.length) return null;
+    const name = (x: MatchRevealItem['after']) => x.nickname ?? species(x.speciesId).name;
     return (
-        <>
-            {evolved.length > 0 && (
-                <div className="destaque-box">
-                    <h2>{evolved.length > 1 ? t('result.evolvedMany') : t('result.evolvedOne')}</h2>
-                    <p className="tactic-desc">{t('result.evolvedNote')}</p>
-                    <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
-                        {evolved.map(({ inst, from }) => (
-                            <div key={inst.uid} className="evolved-card">
-                                <span className="muted">
-                                    {species(from).name} → {species(inst.speciesId).name}
-                                </span>
-                                <FutCard inst={inst} size="sm" position={lineupPosition(run, inst.uid)} />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
-            {destaque && (
-                <div className="destaque-box">
-                    <h2>
-                        {destaque.special?.kind === 'icone' || destaque.special?.kind === 'evento'
-                            ? t('result.mvpTitle', {
-                                  ed: editionLabel(destaque.special.kind),
-                                  n: destaque.special.level ?? 1,
-                              })
-                            : (destaque.special?.level ?? 1) > 1
-                              ? t('result.destaqueLevelTitle', { n: destaque.special?.level ?? 1 })
-                              : t('result.destaqueTitle')}
-                    </h2>
-                    <p className="tactic-desc">
-                        {destaque.special?.kind === 'icone' || destaque.special?.kind === 'evento'
-                            ? t('result.mvpText', {
-                                  name: destaque.nickname ?? species(destaque.speciesId).name,
-                                  bonus: specialBonus(destaque),
-                              })
-                            : (destaque.special?.level ?? 1) > 1
-                              ? t('result.destaqueLevelText', {
-                                    name: destaque.nickname ?? species(destaque.speciesId).name,
-                                    bonus: specialBonus(destaque),
-                                })
-                              : t('result.destaqueText', {
-                                    name: destaque.nickname ?? species(destaque.speciesId).name,
-                                    bonus: specialBonus(destaque),
-                                })}
-                    </p>
-                    {destaqueEvo && (
-                        <span className="muted">
-                            {species(destaqueEvo.from).name} → {species(destaque.speciesId).name} ·{' '}
-                            {t('result.evolvedNote')}
-                        </span>
-                    )}
-                    <FutCard inst={destaque} size="sm" position={lineupPosition(run, destaque.uid)} />
-                </div>
-            )}
-        </>
+        <div className="res-secret">
+            <span className={`link-chip res-reveal-chip${fresh ? ' is-fresh' : ''}`}>
+                <HudIcon kind={items.some((x) => x.kind === 'destaque') ? 'max' : 'up'} />{' '}
+                {items
+                    .map((x) =>
+                        x.kind === 'evo'
+                            ? t('result.reveal.chipEvo', { name: name(x.after) })
+                            : t('result.reveal.chipStar', { name: name(x.after) }),
+                    )
+                    .join(' · ')}
+            </span>
+        </div>
     );
 }
 

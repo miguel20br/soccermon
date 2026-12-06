@@ -79,7 +79,20 @@ describe('Primeiros passos', () => {
 describe('objetivo do JOGAR', () => {
     it('mostra os Primeiros passos até acabarem; depois, o objetivo mais perto de fechar', () => {
         const u = newUltimate('mg', MON);
-        expect(momentGoal({ ...u, firsts: ['pack', 'lineup'] }, MON)).toEqual({ kind: 'first', n: 2, of: 5 });
+        expect(momentGoal({ ...u, firsts: ['pack', 'lineup'] }, MON)).toEqual({
+            kind: 'first',
+            n: 2,
+            of: 5,
+            id: 'play',
+        });
+        // fora de ordem (QA 05/12: o 1º acesso emenda no JOGAR sem mexer na escalação): o Início dizia "Jogue a 1ª
+        // partida" logo depois dela; agora diz o passo que falta
+        expect(momentGoal({ ...u, firsts: ['pack', 'play'] }, MON)).toEqual({
+            kind: 'first',
+            n: 2,
+            of: 5,
+            id: 'lineup',
+        });
         const all = { ...u, firsts: FIRST_STEPS.map((f) => f.id) };
         // nada andou: o primeiro da lista
         expect(momentGoal(all, MON)).toMatchObject({ kind: 'objective', o: { id: 'd-play' }, n: 0 });

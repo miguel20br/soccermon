@@ -47,6 +47,8 @@ export function TopBar() {
             <button
                 type="button"
                 className="res-me"
+                // a tela de prêmio manda título e enfeite voando pra cá (RewardReveal)
+                data-reveal-dest="profile"
                 style={{ '--club': hexCss(lookOfProfile(profile).color) } as CSSProperties}
                 onClick={() => go('profile')}
                 aria-label={`${t('profile.title')}: ${name} · ${t('home.amb.resLevel', { n: lv.level, x: lv.n, y: lv.goal })}`}

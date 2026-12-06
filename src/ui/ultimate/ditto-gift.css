@@ -1,0 +1,2159 @@
+/* O presente de Natal que é o Ditto (DittoGift.tsx): o slide do evento no Início e a versão menor nos Objetivos
+   (button.dg-slide vence o display: grid do .ut-block, qualquer que seja a ordem dos CSS no pedaço do UT) */
+button.dg-slide {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 140px;
+    overflow: hidden;
+    font: inherit;
+    cursor: pointer;
+}
+.dg-slide:disabled {
+    cursor: default;
+}
+.dg-slide.is-open:active {
+    transform: none;
+}
+.dg-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+.dg-big {
+    font-size: 20px;
+    line-height: 1.1;
+    color: var(--text);
+}
+.dg-text small {
+    font-size: 12px;
+    line-height: 1.3;
+}
+.dg-big em {
+    font-style: normal;
+    color: #ffd84a;
+    font-size: 30px;
+}
+.dg-gold {
+    color: #ffd84a;
+}
+.dg-popin {
+    animation: dg-popin 0.35s cubic-bezier(0.2, 1.4, 0.5, 1) both;
+}
+@keyframes dg-popin {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+}
+
+.dg-stage {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 140px;
+    height: 128px;
+}
+.dg-boxwrap {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    width: 80px;
+    height: 110px;
+    margin-left: -40px;
+    transform-origin: 50% 100%;
+}
+.dg-box {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    margin-bottom: -10px;
+}
+.dg-box g {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+/* Antes do dia 25: parado ele respira; a cada poucos segundos faz uma gracinha sorteada (DittoGift.tsx, GAGS). Cada
+   gracinha roda uma vez, com a duração dela (--dur), pela classe gag-<nome> no slide. */
+/* quanto mais perto do dia 25 (--hype de 0 a 1), mais rápido e mais fundo ele respira */
+.gag-none .dg-boxwrap {
+    animation: dg-breathe calc(2.4s - 1.2s * var(--hype, 0)) ease-in-out infinite;
+}
+@keyframes dg-breathe {
+    0%,
+    100% {
+        transform: scale(1, 1);
+    }
+    50% {
+        transform: scale(calc(1.025 + 0.035 * var(--hype, 0)), calc(0.975 - 0.035 * var(--hype, 0)));
+    }
+}
+.dg-slide[class*="gag-"] .dg-boxwrap,
+.dg-slide[class*="gag-"] .dg-lid,
+.dg-slide[class*="gag-"] .dg-peek,
+.dg-slide[class*="gag-"] .dg-goo,
+.dg-slide[class*="gag-"] .dg-ears,
+.dg-slide[class*="gag-"] .dg-tail,
+.dg-slide[class*="gag-"] .dg-box,
+.dg-slide[class*="gag-"] .dg-tree,
+.dg-slide[class*="gag-"] .dg-bow,
+.dg-slide[class*="gag-"] .dg-ant,
+.dg-slide[class*="gag-"] .dg-antL,
+.dg-slide[class*="gag-"] .dg-antR,
+.dg-slide[class*="gag-"] .dg-arm,
+.dg-slide[class*="gag-"] .dg-candy,
+.dg-slide[class*="gag-"] .dg-chew,
+.dg-slide[class*="gag-"] .dg-snow,
+.dg-slide[class*="gag-"] .dg-sweat {
+    animation-duration: var(--dur);
+    animation-fill-mode: both;
+    animation-timing-function: ease-in-out;
+}
+.gag-none .dg-boxwrap {
+    animation-duration: calc(2.4s - 1.2s * var(--hype, 0));
+}
+
+/* Espiada: a tampa levanta, os olhinhos olham pros lados (e piscam), a tampa bate com um pulinho */
+.gag-espiada .dg-lid {
+    animation-name: dg-peek-lid;
+}
+.gag-espiada .dg-peek {
+    animation-name: dg-peek-eyes;
+}
+.gag-espiada .dg-boxwrap {
+    animation-name: dg-peek-box;
+}
+@keyframes dg-peek-lid {
+    0%,
+    86%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    12%,
+    80% {
+        transform: translateY(-2.6px) rotate(-4deg);
+    }
+    83% {
+        transform: translateY(-3.2px) rotate(-4deg);
+    }
+}
+@keyframes dg-peek-eyes {
+    0%,
+    14% {
+        transform: translateX(0);
+    }
+    20%,
+    36% {
+        transform: translateX(-1px);
+    }
+    42%,
+    62% {
+        transform: translateX(1px);
+    }
+    52% {
+        transform: translateX(1px) scaleY(0.2);
+    }
+    68%,
+    100% {
+        transform: translateX(0);
+    }
+}
+@keyframes dg-peek-box {
+    0%,
+    84%,
+    100% {
+        transform: translateY(0) scale(1, 1);
+    }
+    87% {
+        transform: translateY(0) scale(1.08, 0.9);
+    }
+    91% {
+        transform: translateY(-10px) scale(0.94, 1.08);
+    }
+    95% {
+        transform: translateY(0) scale(1.1, 0.88);
+    }
+}
+
+/* Gota: escorre uma gota roxa por baixo e é puxada de volta */
+.dg-goo {
+    transform: scale(0, 0);
+    transform-origin: 50% 0;
+}
+.gag-gota .dg-goo {
+    animation-name: dg-goo;
+}
+.gag-gota .dg-boxwrap {
+    animation-name: dg-goo-box;
+}
+@keyframes dg-goo {
+    0%,
+    100% {
+        transform: scale(0, 0);
+    }
+    20% {
+        transform: scale(1, 1);
+    }
+    55% {
+        transform: scale(1.6, 2.6);
+    }
+    72% {
+        transform: scale(1, 1);
+    }
+    86% {
+        transform: scale(0, 0);
+    }
+}
+@keyframes dg-goo-box {
+    0%,
+    80%,
+    100% {
+        transform: translateX(0);
+    }
+    84% {
+        transform: translateX(-2px) scale(1.04, 0.97);
+    }
+    90% {
+        transform: translateX(2px);
+    }
+}
+
+/* Espirro: puxa o ar, ATCHIM (a tampa voa com uma nuvem de neve), a tampa cai e ele fica tonto */
+.gag-espirro .dg-boxwrap {
+    animation-name: dg-sneeze-box;
+}
+.gag-espirro .dg-lid {
+    animation-name: dg-sneeze-lid;
+}
+@keyframes dg-sneeze-box {
+    0% {
+        transform: scale(1, 1) rotate(0);
+    }
+    40% {
+        transform: scale(0.93, 1.12) rotate(0);
+    }
+    46% {
+        transform: scale(1.22, 0.78) rotate(0);
+    }
+    54% {
+        transform: scale(0.96, 1.05) rotate(0);
+    }
+    62% {
+        transform: scale(1, 1) rotate(0);
+    }
+    74% {
+        transform: rotate(-7deg);
+    }
+    82% {
+        transform: rotate(6deg);
+    }
+    90% {
+        transform: rotate(-3deg);
+    }
+    100% {
+        transform: rotate(0);
+    }
+}
+@keyframes dg-sneeze-lid {
+    0%,
+    30% {
+        transform: translateY(0) rotate(0);
+    }
+    42% {
+        transform: translateY(-0.8px) rotate(0);
+    }
+    48% {
+        transform: translateY(-8px) rotate(22deg);
+    }
+    60% {
+        transform: translateY(-10px) rotate(38deg);
+    }
+    72% {
+        transform: translateY(0) rotate(0);
+    }
+    76% {
+        transform: translateY(-1.4px) rotate(-4deg);
+    }
+    80%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+}
+.dg-puff {
+    position: absolute;
+    left: 50%;
+    bottom: 88px;
+}
+.dg-puff i {
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    background: #f4f8ff;
+    animation: dg-puff 0.9s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+    animation-delay: calc(var(--dur) * var(--at, 0.46));
+}
+@keyframes dg-puff {
+    from {
+        transform: rotate(var(--a)) translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: rotate(var(--a)) translateY(calc(var(--d) * -1));
+        opacity: 0;
+    }
+}
+
+/* Árvore: pisca em branco e vira uma arvorezinha de Natal (com os olhinhos do Ditto), depois volta a ser presente */
+.dg-tree {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    opacity: 0;
+}
+.gag-arvore .dg-box {
+    animation-name: dg-tree-box;
+    animation-timing-function: steps(1, end);
+}
+.gag-arvore .dg-tree {
+    animation-name: dg-tree;
+    animation-timing-function: steps(1, end);
+}
+.gag-arvore .dg-boxwrap {
+    animation-name: dg-tree-wrap;
+}
+@keyframes dg-tree-box {
+    0% {
+        filter: none;
+        opacity: 1;
+    }
+    6%,
+    16%,
+    24% {
+        filter: brightness(0) invert(1);
+        opacity: 1;
+    }
+    11%,
+    20% {
+        filter: none;
+        opacity: 1;
+    }
+    28%,
+    70% {
+        opacity: 0;
+    }
+    74% {
+        filter: brightness(0) invert(1);
+        opacity: 1;
+    }
+    78%,
+    100% {
+        filter: none;
+        opacity: 1;
+    }
+}
+@keyframes dg-tree {
+    0%,
+    27% {
+        opacity: 0;
+    }
+    28% {
+        opacity: 1;
+        filter: brightness(0) invert(1);
+    }
+    31%,
+    62% {
+        opacity: 1;
+        filter: none;
+    }
+    65% {
+        opacity: 1;
+        filter: brightness(0) invert(1);
+    }
+    68% {
+        opacity: 1;
+        filter: none;
+    }
+    71%,
+    100% {
+        opacity: 0;
+    }
+}
+@keyframes dg-tree-wrap {
+    0%,
+    26%,
+    100% {
+        transform: scale(1, 1);
+    }
+    30% {
+        transform: scale(1.15, 0.85);
+    }
+    36% {
+        transform: scale(0.95, 1.06);
+    }
+    42%,
+    68% {
+        transform: scale(1, 1);
+    }
+    72% {
+        transform: scale(1.12, 0.88);
+    }
+    80% {
+        transform: scale(1, 1);
+    }
+}
+
+/* Disfarce que falha: orelhas e rabo de raio do Pikachu saem do presente, mexem e somem rápido */
+.dg-ears,
+.dg-tail {
+    transform: scale(0, 0);
+}
+.dg-ears {
+    transform-origin: 50% 100%;
+}
+.dg-tail {
+    transform-origin: 0 100%;
+}
+.gag-pikachu .dg-ears {
+    animation-name: dg-ears;
+}
+.gag-pikachu .dg-tail {
+    animation-name: dg-tail;
+}
+.gag-pikachu .dg-boxwrap {
+    animation-name: dg-pika-box;
+}
+@keyframes dg-ears {
+    0%,
+    10% {
+        transform: scale(1, 0);
+    }
+    20% {
+        transform: scale(1, 1.15);
+    }
+    26% {
+        transform: scale(1, 1) rotate(0);
+    }
+    34% {
+        transform: rotate(-10deg);
+    }
+    42% {
+        transform: rotate(8deg);
+    }
+    50% {
+        transform: rotate(-6deg);
+    }
+    60% {
+        transform: scale(1, 1) rotate(0);
+    }
+    66%,
+    100% {
+        transform: scale(1, 0);
+    }
+}
+@keyframes dg-tail {
+    0%,
+    18% {
+        transform: scale(0, 1);
+    }
+    28% {
+        transform: scale(1.1, 1) rotate(0);
+    }
+    38% {
+        transform: scale(1, 1) rotate(-12deg);
+    }
+    48% {
+        transform: scale(1, 1) rotate(8deg);
+    }
+    60% {
+        transform: scale(1, 1) rotate(0);
+    }
+    64%,
+    100% {
+        transform: scale(0, 1);
+    }
+}
+@keyframes dg-pika-box {
+    0%,
+    10%,
+    100% {
+        transform: scale(1, 1) rotate(0);
+    }
+    18% {
+        transform: scale(0.95, 1.08);
+    }
+    26%,
+    62% {
+        transform: scale(1, 1);
+    }
+    67% {
+        transform: scale(1.1, 0.9);
+    }
+    72% {
+        transform: rotate(-4deg);
+    }
+    77% {
+        transform: rotate(4deg);
+    }
+    82% {
+        transform: rotate(-2deg);
+    }
+    88% {
+        transform: rotate(0);
+    }
+}
+
+/* Meowth ladrão: entra de fininho pela esquerda, a caixa espia, dá o bote e ele foge */
+.gag-meowth .dg-boxwrap {
+    animation-name: dg-meowth-box;
+}
+.gag-meowth .dg-lid {
+    animation-name: dg-meowth-lid;
+}
+.gag-meowth .dg-peek {
+    animation-name: dg-meowth-eyes;
+}
+@keyframes dg-meowth-box {
+    0%,
+    48% {
+        transform: translateX(0) scale(1, 1);
+    }
+    52% {
+        transform: translateX(4px) scale(1.1, 0.9);
+    }
+    56% {
+        transform: translateX(-18px) scale(1.12, 0.92) rotate(-6deg);
+    }
+    62% {
+        transform: translateX(-16px) scale(1, 1) rotate(0);
+    }
+    80% {
+        transform: translateX(-16px);
+    }
+    92% {
+        transform: translateX(0) scale(1.04, 0.97);
+    }
+    100% {
+        transform: translateX(0);
+    }
+}
+@keyframes dg-meowth-lid {
+    0%,
+    28%,
+    74%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    34%,
+    50% {
+        transform: translateY(-2.4px) rotate(4deg);
+    }
+    56% {
+        transform: translateY(-5px) rotate(-14deg);
+    }
+    64% {
+        transform: translateY(-1px) rotate(0);
+    }
+}
+@keyframes dg-meowth-eyes {
+    0%,
+    30% {
+        transform: translateX(0);
+    }
+    36%,
+    52% {
+        transform: translateX(-1px);
+    }
+    100% {
+        transform: translateX(-1px);
+    }
+}
+.dg-visitor {
+    position: absolute;
+    left: 14px;
+    bottom: 10px;
+    width: 0;
+    height: 0;
+}
+.dg-visitor.is-in {
+    animation: dg-visit-in 1.2s linear both;
+}
+.dg-visitor.is-flee {
+    animation: dg-visit-out 0.6s ease-in both;
+}
+@keyframes dg-visit-in {
+    from {
+        transform: translateX(-70px);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+@keyframes dg-visit-out {
+    0% {
+        transform: translate(var(--x0, 0), 0);
+    }
+    20% {
+        transform: translate(var(--x0, 0), -10px);
+    }
+    100% {
+        transform: translate(-110px, 0);
+    }
+}
+.dg-bang {
+    position: absolute;
+    left: -6px;
+    bottom: 52px;
+    width: 12px;
+    height: 20px;
+    animation: dg-popin 0.2s ease-out both;
+}
+
+/* Toque antes do dia 25: ele reage (sorteado) */
+.gag-risada .dg-boxwrap {
+    animation-name: dg-giggle;
+}
+@keyframes dg-giggle {
+    0%,
+    100% {
+        transform: scale(1, 1);
+    }
+    10%,
+    30%,
+    50%,
+    70% {
+        transform: scale(1.1, 0.9) translateY(0);
+    }
+    20%,
+    40%,
+    60%,
+    80% {
+        transform: scale(0.95, 1.06) translateY(-4px);
+    }
+}
+.gag-esconde .dg-boxwrap {
+    animation-name: dg-hide;
+}
+.gag-esconde .dg-lid {
+    animation-name: dg-hide-lid;
+}
+@keyframes dg-hide {
+    0%,
+    100% {
+        transform: scale(1, 1);
+    }
+    12% {
+        transform: scale(1.18, 0.56);
+    }
+    20%,
+    74% {
+        transform: scale(1.14, 0.6) translateX(0);
+    }
+    30%,
+    50% {
+        transform: scale(1.14, 0.6) translateX(-1px);
+    }
+    40%,
+    60% {
+        transform: scale(1.14, 0.6) translateX(1px);
+    }
+    86% {
+        transform: scale(0.95, 1.08);
+    }
+}
+@keyframes dg-hide-lid {
+    0%,
+    54%,
+    76%,
+    100% {
+        transform: translateY(0);
+    }
+    60%,
+    70% {
+        transform: translateY(-2.4px);
+    }
+}
+.gag-bravo .dg-boxwrap {
+    animation-name: dg-angry;
+}
+@keyframes dg-angry {
+    0%,
+    100% {
+        transform: rotate(0);
+    }
+    8% {
+        transform: scale(1.06, 0.94);
+    }
+    20%,
+    52% {
+        transform: rotate(-9deg);
+    }
+    36%,
+    68% {
+        transform: rotate(9deg);
+    }
+    84% {
+        transform: rotate(-3deg);
+    }
+}
+
+/* Dia 25: pula de ansiedade, a cara do Ditto na frente, luz roxa e dourada atrás e pelas frestas da tampa */
+.dg-glow {
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 150px;
+    height: 150px;
+    margin-left: -75px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(195, 155, 211, 0.6), rgba(255, 216, 74, 0.18) 45%, transparent 68%);
+    opacity: 0;
+}
+.is-day .dg-glow {
+    animation: dg-glow 1s ease-in-out infinite alternate;
+}
+@keyframes dg-glow {
+    from {
+        opacity: 0.45;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+}
+.is-day .dg-boxwrap {
+    animation: dg-day-hop 0.9s infinite;
+}
+.is-day .dg-lid {
+    animation: dg-day-lid 0.9s infinite;
+}
+@keyframes dg-day-hop {
+    0%,
+    100% {
+        transform: translateY(0) scale(1.08, 0.92);
+    }
+    40% {
+        transform: translateY(-14px) scale(0.95, 1.06);
+    }
+    80% {
+        transform: translateY(0) scale(1.12, 0.88);
+    }
+}
+@keyframes dg-day-lid {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-1.6px) rotate(3deg);
+    }
+}
+
+/* Toque: amassa e estica (o Transformar), pisca em branco acelerando */
+.is-open .dg-glow {
+    opacity: 1;
+    transform: scale(1.1);
+    transition: transform 0.4s;
+}
+.beat-squash .dg-boxwrap {
+    animation: dg-squash 0.42s ease-in-out both;
+}
+@keyframes dg-squash {
+    0% {
+        transform: scale(1, 1);
+    }
+    35% {
+        transform: scale(1.3, 0.72);
+    }
+    70% {
+        transform: scale(0.78, 1.28);
+    }
+    100% {
+        transform: scale(1.05, 0.95);
+    }
+}
+.beat-blink .dg-boxwrap {
+    animation: dg-shiver 0.08s linear infinite;
+}
+.beat-blink .dg-box {
+    animation: dg-blink 0.73s linear both;
+}
+@keyframes dg-shiver {
+    0%,
+    100% {
+        transform: translateX(-1.5px) scale(1.05, 0.95);
+    }
+    50% {
+        transform: translateX(1.5px) scale(1.05, 0.95);
+    }
+}
+@keyframes dg-blink {
+    0%,
+    20%,
+    33%,
+    46%,
+    56%,
+    65%,
+    72%,
+    78%,
+    84%,
+    89%,
+    94% {
+        filter: brightness(0) invert(1);
+    }
+    10%,
+    27%,
+    40%,
+    51%,
+    61%,
+    69%,
+    75%,
+    81%,
+    87%,
+    92% {
+        filter: none;
+    }
+    100% {
+        filter: brightness(0) invert(1);
+    }
+}
+
+/* A explosão e o Ditto */
+.dg-pop {
+    position: absolute;
+    left: 50%;
+    bottom: 50px;
+}
+.dg-flash {
+    position: absolute;
+    left: -40px;
+    top: -40px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #f3e6ff;
+    animation: dg-flash 0.3s ease-out both;
+}
+@keyframes dg-flash {
+    from {
+        transform: scale(0.6);
+        opacity: 0.95;
+    }
+    to {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+.dg-ring {
+    position: absolute;
+    left: -20px;
+    top: -20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 6px solid #b06ee0;
+    animation: dg-ring 0.55s ease-out both;
+}
+.dg-ring2 {
+    border-width: 3px;
+    border-color: #e2c4ff;
+    animation-delay: 0.09s;
+}
+@keyframes dg-ring {
+    from {
+        transform: scale(0.3);
+        opacity: 1;
+    }
+    to {
+        transform: scale(3.6);
+        opacity: 0;
+    }
+}
+.dg-shard {
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    animation: dg-shard 0.8s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+@keyframes dg-shard {
+    from {
+        transform: rotate(var(--a)) translateY(0) rotate(0);
+        opacity: 1;
+    }
+    to {
+        transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) rotate(260deg);
+        opacity: 0;
+    }
+}
+.dg-ditto {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+.dg-ditto.on {
+    opacity: 1;
+    animation:
+        dg-appear 0.42s cubic-bezier(0.2, 1.4, 0.5, 1) both,
+        dg-happy 0.7s 0.5s ease-in-out infinite;
+}
+.beat-pack .dg-ditto {
+    left: 34%;
+    transition: left 0.35s ease-out;
+}
+@keyframes dg-appear {
+    from {
+        transform: scale(0.2);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+@keyframes dg-happy {
+    0%,
+    100% {
+        transform: translateY(0) scale(1.06, 0.94);
+    }
+    45% {
+        transform: translateY(-8px) scale(0.96, 1.05);
+    }
+}
+
+/* O Pick de Natal sobe atrás do Ditto, com um brilho passando */
+.dg-pack {
+    position: absolute;
+    right: 4px;
+    bottom: 14px;
+    width: 63px;
+    overflow: hidden;
+    animation:
+        dg-packup 0.5s cubic-bezier(0.2, 1.4, 0.5, 1) both,
+        dg-float 1.6s 0.6s ease-in-out infinite alternate;
+}
+.dg-pack .ut-packimg {
+    display: block;
+    width: 63px;
+    height: auto;
+    image-rendering: pixelated;
+}
+.dg-shine {
+    position: absolute;
+    top: -10%;
+    left: -60%;
+    width: 30%;
+    height: 120%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+    transform: skewX(-20deg);
+    animation: dg-shine 1.4s 0.5s ease-in-out infinite;
+}
+@keyframes dg-packup {
+    from {
+        transform: translateY(40px) rotate(-14deg) scale(0.4);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) rotate(6deg) scale(1);
+        opacity: 1;
+    }
+}
+@keyframes dg-float {
+    from {
+        transform: translateY(0) rotate(6deg);
+    }
+    to {
+        transform: translateY(-5px) rotate(3deg);
+    }
+}
+@keyframes dg-shine {
+    0% {
+        left: -60%;
+    }
+    55%,
+    100% {
+        left: 130%;
+    }
+}
+
+/* ---------- Gracinhas novas (0.10.1: o Miguel pediu "MAIS") ---------- */
+.dg-arm {
+    transform: scale(0, 1);
+}
+.dg-box .dg-arm {
+    transform-origin: 100% 50%;
+}
+.dg-candy,
+.dg-snowA,
+.dg-snowB,
+.dg-sweat,
+.dg-flakes rect {
+    opacity: 0;
+}
+.dg-chew,
+.dg-ant {
+    transform: scale(1, 0);
+}
+.dg-box .dg-chew {
+    transform-origin: 50% 50%;
+}
+
+/* Doce: um bastão de doce no chão; os olhinhos espiam, o bracinho roxo sai de lado, pega e puxa pra dentro, e a
+   caixa mastiga com a boca de gelatina (com pedacinhos do doce) e dá um pulinho */
+.gag-doce .dg-candy {
+    animation-name: dg-candy;
+}
+.gag-doce .dg-arm {
+    animation-name: dg-arm;
+}
+.gag-doce .dg-chew {
+    animation-name: dg-chew;
+}
+.gag-doce .dg-boxwrap {
+    animation-name: dg-candy-box;
+}
+.gag-doce .dg-lid {
+    animation-name: dg-candy-lid;
+}
+.gag-doce .dg-peek {
+    animation-name: dg-candy-eyes;
+}
+@keyframes dg-candy {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0);
+    }
+    5%,
+    38% {
+        opacity: 1;
+        transform: translate(0, 0);
+    }
+    42% {
+        opacity: 1;
+        transform: translate(0, -1px);
+    }
+    58% {
+        opacity: 1;
+        transform: translate(7px, -1px);
+    }
+    60%,
+    100% {
+        opacity: 0;
+        transform: translate(7px, -1px);
+    }
+}
+@keyframes dg-arm {
+    0%,
+    16% {
+        transform: scale(0, 1);
+    }
+    28% {
+        transform: scale(1.1, 1);
+    }
+    33%,
+    38% {
+        transform: scale(1, 1);
+    }
+    42% {
+        transform: scale(1, 1.15);
+    }
+    58%,
+    100% {
+        transform: scale(0, 1);
+    }
+}
+@keyframes dg-chew {
+    0%,
+    60% {
+        transform: scale(1, 0);
+    }
+    63%,
+    71%,
+    79%,
+    87% {
+        transform: scale(1, 1);
+    }
+    67%,
+    75%,
+    83% {
+        transform: scale(1, 0.3);
+    }
+    90%,
+    100% {
+        transform: scale(1, 0);
+    }
+}
+@keyframes dg-candy-box {
+    0%,
+    56% {
+        transform: translateY(0) scale(1, 1);
+    }
+    60% {
+        transform: translateY(0) scale(1.08, 0.92);
+    }
+    63%,
+    71%,
+    79% {
+        transform: translateY(0) scale(0.98, 1.03);
+    }
+    67%,
+    75%,
+    83% {
+        transform: translateY(0) scale(1.05, 0.95);
+    }
+    88% {
+        transform: translateY(0) scale(1, 1);
+    }
+    93% {
+        transform: translateY(-9px) scale(0.95, 1.06);
+    }
+    97% {
+        transform: translateY(0) scale(1.08, 0.92);
+    }
+    100% {
+        transform: translateY(0) scale(1, 1);
+    }
+}
+@keyframes dg-candy-lid {
+    0%,
+    4%,
+    32%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    9%,
+    27% {
+        transform: translateY(-2.2px) rotate(4deg);
+    }
+}
+@keyframes dg-candy-eyes {
+    0%,
+    10% {
+        transform: translateX(0);
+    }
+    14%,
+    30% {
+        transform: translateX(-1px);
+    }
+    20% {
+        transform: translateX(-1px) scaleY(0.2);
+    }
+    34%,
+    100% {
+        transform: translateX(0);
+    }
+}
+
+/* Neve: flocos caem e a neve junta na tampa em duas camadas; os olhinhos olham, ele sacode e a neve voa */
+.gag-neve .dg-flakes rect {
+    animation: dg-flake calc(var(--dur) * 0.3) linear both;
+    animation-delay: calc(var(--dur) * 0.07 * var(--k));
+}
+.gag-neve .dg-snowA {
+    animation-name: dg-snow-a;
+}
+.gag-neve .dg-snowB {
+    animation-name: dg-snow-b;
+}
+.gag-neve .dg-snow {
+    animation-name: dg-snow-off;
+}
+.gag-neve .dg-boxwrap {
+    animation-name: dg-snow-box;
+}
+.gag-neve .dg-lid {
+    animation-name: dg-snow-lid;
+}
+.gag-neve .dg-peek {
+    animation-name: dg-snow-eyes;
+}
+.dg-slide[class*="gag-"] .dg-snowA,
+.dg-slide[class*="gag-"] .dg-snowB {
+    animation-duration: var(--dur);
+    animation-fill-mode: both;
+    animation-timing-function: steps(1, end);
+}
+@keyframes dg-flake {
+    0% {
+        opacity: 0;
+        transform: translateY(0);
+    }
+    12%,
+    88% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(13px);
+    }
+}
+@keyframes dg-snow-a {
+    0%,
+    20% {
+        opacity: 0;
+    }
+    21%,
+    100% {
+        opacity: 1;
+    }
+}
+@keyframes dg-snow-b {
+    0%,
+    40% {
+        opacity: 0;
+    }
+    41%,
+    100% {
+        opacity: 1;
+    }
+}
+@keyframes dg-snow-off {
+    0%,
+    64% {
+        opacity: 1;
+        transform: translateY(0) scale(1, 1);
+    }
+    72%,
+    100% {
+        opacity: 0;
+        transform: translateY(-4px) scale(1.3, 1);
+    }
+}
+@keyframes dg-snow-box {
+    0%,
+    44% {
+        transform: rotate(0) scale(1, 1);
+    }
+    50% {
+        transform: rotate(0) scale(1.03, 0.97);
+    }
+    56%,
+    60% {
+        transform: rotate(0) scale(1, 1);
+    }
+    63% {
+        transform: rotate(-8deg);
+    }
+    66% {
+        transform: rotate(8deg);
+    }
+    69% {
+        transform: rotate(-7deg);
+    }
+    72% {
+        transform: rotate(6deg);
+    }
+    75% {
+        transform: rotate(-4deg);
+    }
+    78% {
+        transform: rotate(2deg);
+    }
+    82%,
+    100% {
+        transform: rotate(0);
+    }
+}
+@keyframes dg-snow-lid {
+    0%,
+    44%,
+    60%,
+    100% {
+        transform: translateY(0);
+    }
+    49%,
+    57% {
+        transform: translateY(-1.6px);
+    }
+    64%,
+    70%,
+    76% {
+        transform: translateY(-1.2px);
+    }
+    67%,
+    73%,
+    80% {
+        transform: translateY(0);
+    }
+}
+@keyframes dg-snow-eyes {
+    0%,
+    49% {
+        transform: translateX(0);
+    }
+    51% {
+        transform: translateX(-1px);
+    }
+    54% {
+        transform: translateX(1px);
+    }
+    57%,
+    100% {
+        transform: translateX(0);
+    }
+}
+
+/* Soninho (de noite em Brasília, no lugar das outras): a tampa entreaberta, os olhinhos meio fechados na fresta, a
+   caixa respira fundo e os "z" sobem */
+.gag-soninho .dg-lid {
+    animation-name: dg-sleep-lid;
+}
+.gag-soninho .dg-peek,
+.gag-jiggly .dg-peek {
+    transform-origin: 50% 100%;
+}
+.gag-soninho .dg-peek {
+    animation-name: dg-sleep-eyes;
+}
+.gag-soninho .dg-boxwrap {
+    animation-name: dg-sleep-box;
+}
+@keyframes dg-sleep-lid {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    12%,
+    88% {
+        transform: translateY(-1.5px) rotate(-2deg);
+    }
+    50% {
+        transform: translateY(-1.8px) rotate(-2deg);
+    }
+}
+@keyframes dg-sleep-eyes {
+    0%,
+    100% {
+        transform: scale(1, 0.35);
+    }
+    58% {
+        transform: scale(1, 0.35);
+    }
+    62% {
+        transform: scale(1, 0.1);
+    }
+    66% {
+        transform: scale(1, 0.35);
+    }
+}
+@keyframes dg-sleep-box {
+    0%,
+    50%,
+    100% {
+        transform: scale(1, 1);
+    }
+    25%,
+    75% {
+        transform: scale(1.05, 0.95);
+    }
+}
+.dg-zz {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+.dg-zz svg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    animation: dg-z 1.5s ease-out infinite;
+    animation-delay: calc(var(--k) * 0.5s);
+}
+.dg-zz-box {
+    left: 96px;
+    bottom: 84px;
+}
+.gag-jiggly .dg-zz-box {
+    animation: dg-zz-window var(--dur) linear both;
+}
+@keyframes dg-zz-window {
+    0%,
+    44% {
+        opacity: 0;
+    }
+    48%,
+    76% {
+        opacity: 1;
+    }
+    80%,
+    100% {
+        opacity: 0;
+    }
+}
+@keyframes dg-z {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.6);
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(18px, -40px) scale(1.25);
+    }
+}
+
+/* Fuga: agacha, pula pra fora por cima, volta pulando pelo outro lado (da esquerda) e fica sem graça: olha pros lados
+   com a gotinha de suor */
+.gag-fuga .dg-boxwrap {
+    animation-name: dg-flee-box;
+}
+.gag-fuga .dg-lid {
+    animation-name: dg-flee-lid;
+}
+.gag-fuga .dg-peek {
+    animation-name: dg-flee-eyes;
+}
+.gag-fuga .dg-sweat {
+    animation-name: dg-sweat;
+}
+@keyframes dg-flee-box {
+    0% {
+        transform: translate(0, 0) scale(1, 1);
+    }
+    8% {
+        transform: translate(0, 0) scale(1.15, 0.82);
+    }
+    12% {
+        transform: translate(0, -20%) scale(0.9, 1.15);
+    }
+    24% {
+        transform: translate(0, -170%) scale(0.95, 1.08);
+    }
+    25%,
+    33% {
+        transform: translate(-230%, 0) scale(1, 1);
+    }
+    40% {
+        transform: translate(-160%, -14%) scale(0.96, 1.05);
+    }
+    45% {
+        transform: translate(-115%, 0) scale(1.06, 0.94);
+    }
+    52% {
+        transform: translate(-60%, -14%) scale(0.96, 1.05);
+    }
+    57% {
+        transform: translate(-25%, 0) scale(1.06, 0.94);
+    }
+    62% {
+        transform: translate(0, 0) scale(1.12, 0.88);
+    }
+    68%,
+    100% {
+        transform: translate(0, 0) scale(1, 1);
+    }
+}
+@keyframes dg-flee-lid {
+    0%,
+    10%,
+    30%,
+    66%,
+    96%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    20% {
+        transform: translateY(-2px) rotate(-6deg);
+    }
+    71%,
+    92% {
+        transform: translateY(-1.8px) rotate(3deg);
+    }
+}
+@keyframes dg-flee-eyes {
+    0%,
+    72% {
+        transform: translateX(0);
+    }
+    76%,
+    86% {
+        transform: translateX(-1px);
+    }
+    81% {
+        transform: translateX(1px);
+    }
+    90%,
+    100% {
+        transform: translateX(0);
+    }
+}
+@keyframes dg-sweat {
+    0%,
+    69% {
+        opacity: 0;
+        transform: translateY(0);
+    }
+    72% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    93% {
+        opacity: 1;
+        transform: translateY(2px);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(2px);
+    }
+}
+
+/* Antenas: as abas do laço viram duas anteninhas de fita que mexem (cada uma no seu tempo), a tampa levanta um
+   tiquinho com os olhinhos e o laço volta */
+.gag-antenas .dg-bow {
+    animation-name: dg-ant-bow;
+}
+.gag-antenas .dg-ant {
+    animation-name: dg-ant-grow;
+}
+.gag-antenas .dg-antL {
+    animation-name: dg-ant-l;
+}
+.gag-antenas .dg-antR {
+    animation-name: dg-ant-r;
+}
+.gag-antenas .dg-lid {
+    animation-name: dg-ant-lid;
+}
+.gag-antenas .dg-peek {
+    animation-name: dg-ant-eyes;
+}
+.gag-antenas .dg-boxwrap {
+    animation-name: dg-ant-box;
+}
+@keyframes dg-ant-bow {
+    0%,
+    8% {
+        transform: scale(1, 1);
+    }
+    16%,
+    80% {
+        transform: scale(1, 0);
+    }
+    90%,
+    100% {
+        transform: scale(1, 1);
+    }
+}
+@keyframes dg-ant-grow {
+    0%,
+    12% {
+        transform: scale(1, 0);
+    }
+    22% {
+        transform: scale(1, 1.2);
+    }
+    28%,
+    78% {
+        transform: scale(1, 1);
+    }
+    86%,
+    100% {
+        transform: scale(1, 0);
+    }
+}
+@keyframes dg-ant-l {
+    0%,
+    26%,
+    72%,
+    100% {
+        transform: rotate(0);
+    }
+    34% {
+        transform: rotate(-18deg);
+    }
+    42% {
+        transform: rotate(10deg);
+    }
+    50% {
+        transform: rotate(-14deg);
+    }
+    58% {
+        transform: rotate(6deg);
+    }
+    65% {
+        transform: rotate(-20deg);
+    }
+}
+@keyframes dg-ant-r {
+    0%,
+    30%,
+    76%,
+    100% {
+        transform: rotate(0);
+    }
+    38% {
+        transform: rotate(18deg);
+    }
+    46% {
+        transform: rotate(-10deg);
+    }
+    54% {
+        transform: rotate(14deg);
+    }
+    62% {
+        transform: rotate(-6deg);
+    }
+    69% {
+        transform: rotate(20deg);
+    }
+}
+@keyframes dg-ant-lid {
+    0%,
+    22%,
+    84%,
+    100% {
+        transform: translateY(0);
+    }
+    30%,
+    76% {
+        transform: translateY(-1.6px);
+    }
+}
+@keyframes dg-ant-eyes {
+    0%,
+    40% {
+        transform: translateX(0);
+    }
+    46%,
+    56% {
+        transform: translateX(-1px);
+    }
+    60%,
+    70% {
+        transform: translateX(1px);
+    }
+    76%,
+    100% {
+        transform: translateX(0);
+    }
+}
+@keyframes dg-ant-box {
+    0%,
+    10%,
+    100% {
+        transform: scale(1, 1);
+    }
+    16% {
+        transform: scale(0.95, 1.07);
+    }
+    24% {
+        transform: scale(1.04, 0.97);
+    }
+    30%,
+    84% {
+        transform: scale(1, 1);
+    }
+    90% {
+        transform: scale(1.06, 0.94);
+    }
+}
+
+/* Tremedeira (faltando até 3 dias): não se aguenta, chacoalha, a tampa bate e dá dois pulos */
+.gag-tremedeira .dg-boxwrap {
+    animation-name: dg-itch;
+    animation-timing-function: linear;
+}
+.gag-tremedeira .dg-lid {
+    animation-name: dg-itch-lid;
+    animation-timing-function: linear;
+}
+@keyframes dg-itch {
+    0%,
+    100% {
+        transform: translate(0, 0) rotate(0) scale(1, 1);
+    }
+    5%,
+    15%,
+    46%,
+    56% {
+        transform: translate(-2px, 0) rotate(-2deg);
+    }
+    10%,
+    20%,
+    51%,
+    61% {
+        transform: translate(2px, 0) rotate(2deg);
+    }
+    25%,
+    66% {
+        transform: translate(0, 0) scale(1.1, 0.9);
+    }
+    33% {
+        transform: translate(0, -14px) scale(0.94, 1.08);
+    }
+    41%,
+    82% {
+        transform: translate(0, 0) scale(1.12, 0.88);
+    }
+    74% {
+        transform: translate(0, -16px) scale(0.94, 1.08) rotate(6deg);
+    }
+    90% {
+        transform: translate(0, 0) scale(0.97, 1.03);
+    }
+}
+@keyframes dg-itch-lid {
+    0%,
+    13%,
+    23%,
+    41%,
+    55%,
+    82%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    8%,
+    18%,
+    50%,
+    60% {
+        transform: translateY(-1.4px) rotate(0);
+    }
+    33% {
+        transform: translateY(-2.6px) rotate(-6deg);
+    }
+    74% {
+        transform: translateY(-3px) rotate(8deg);
+    }
+}
+
+/* Os visitantes: cada um entra pela esquerda no seu tempo; o "!" em cima da cabeça */
+.dg-v-meowth .dg-bang {
+    bottom: 66px;
+}
+.dg-v-cutucada .dg-bang {
+    bottom: 64px;
+}
+.dg-v-jiggly .dg-bang {
+    left: 8px;
+    bottom: 60px;
+}
+
+/* Pikachu de gorro: cutuca a caixa duas vezes, ela salta com a tampa aberta e ele pula de susto e foge */
+.dg-v-cutucada.is-in {
+    animation-duration: 1.15s;
+}
+.dg-v-cutucada.is-poke {
+    animation: dg-poke 0.9s ease-in-out both;
+}
+.dg-v-cutucada.is-scare {
+    animation: dg-scare 0.45s ease-out both;
+}
+.dg-v-cutucada.is-flee {
+    --x0: -14px;
+}
+.gag-cutucada .dg-boxwrap {
+    animation-name: dg-poke-box;
+}
+.gag-cutucada .dg-lid {
+    animation-name: dg-poke-lid;
+}
+.gag-cutucada .dg-peek {
+    animation-name: dg-poke-eyes;
+}
+@keyframes dg-poke {
+    0%,
+    45%,
+    100% {
+        transform: translateX(0);
+    }
+    20%,
+    28% {
+        transform: translateX(8px);
+    }
+    62%,
+    70% {
+        transform: translateX(8px);
+    }
+    85% {
+        transform: translateX(0);
+    }
+}
+@keyframes dg-scare {
+    0% {
+        transform: translate(0, 0);
+    }
+    40% {
+        transform: translate(-8px, -20px);
+    }
+    100% {
+        transform: translate(-14px, 0);
+    }
+}
+@keyframes dg-poke-box {
+    0%,
+    37% {
+        transform: translate(0, 0) scale(1, 1) rotate(0);
+    }
+    39% {
+        transform: translate(3px, 0) scale(0.97, 1.02) rotate(2deg);
+    }
+    42% {
+        transform: translate(0, 0) scale(1, 1) rotate(0);
+    }
+    49% {
+        transform: translate(3px, 0) scale(0.97, 1.02) rotate(3deg);
+    }
+    52% {
+        transform: translate(0, 0) scale(1, 1) rotate(0);
+    }
+    55% {
+        transform: translate(0, 0) scale(1.14, 0.86);
+    }
+    59% {
+        transform: translate(-6px, -18px) scale(0.92, 1.12);
+    }
+    64% {
+        transform: translate(-4px, 0) scale(1.1, 0.9);
+    }
+    70%,
+    100% {
+        transform: translate(0, 0) scale(1, 1);
+    }
+}
+@keyframes dg-poke-lid {
+    0%,
+    55%,
+    76%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    59% {
+        transform: translateY(-4px) rotate(-18deg);
+    }
+    67% {
+        transform: translateY(-2px) rotate(-8deg);
+    }
+}
+@keyframes dg-poke-eyes {
+    0%,
+    100% {
+        transform: translateX(-1px);
+    }
+}
+
+/* Snorlax: chega devagar, esbarra na caixa e senta do lado pra dormir; a caixa empurra três vezes (cada vez mais forte),
+   bufa, e quando ele levanta ela cai pra frente */
+.dg-v-snorlax {
+    left: 12px;
+}
+.dg-v-snorlax.is-in {
+    animation: dg-visit-in-slow 1.5s linear both;
+}
+.dg-v-snorlax.is-flee {
+    animation: dg-visit-out-slow 0.9s ease-in both;
+}
+.dg-zz-mon {
+    left: 6px;
+    bottom: 58px;
+}
+.gag-snorlax .dg-boxwrap {
+    animation-name: dg-push-box;
+}
+.gag-snorlax .dg-lid {
+    animation-name: dg-push-lid;
+}
+.gag-snorlax .dg-peek {
+    animation-name: dg-push-eyes;
+}
+@keyframes dg-visit-in-slow {
+    from {
+        transform: translateX(-90px);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+@keyframes dg-visit-out-slow {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-100px);
+    }
+}
+@keyframes dg-push-box {
+    0%,
+    24% {
+        transform: translateX(0) rotate(0) scale(1, 1);
+    }
+    27% {
+        transform: translateX(10px) rotate(0) scale(1.08, 0.92);
+    }
+    30%,
+    34% {
+        transform: translateX(10px) rotate(0) scale(1, 1);
+    }
+    37%,
+    41% {
+        transform: translateX(7px) rotate(-6deg) scale(1, 1);
+    }
+    39% {
+        transform: translateX(8px) rotate(-5deg) scale(1, 1);
+    }
+    45% {
+        transform: translateX(10px) rotate(0) scale(1.06, 0.94);
+    }
+    48%,
+    50% {
+        transform: translateX(10px) rotate(0) scale(1, 1);
+    }
+    53%,
+    57% {
+        transform: translateX(6px) rotate(-8deg) scale(1, 1);
+    }
+    55% {
+        transform: translateX(7px) rotate(-7deg) scale(1, 1);
+    }
+    61% {
+        transform: translateX(10px) rotate(0) scale(1.06, 0.94);
+    }
+    64%,
+    66% {
+        transform: translateX(10px) rotate(0) scale(0.97, 1.03);
+    }
+    70%,
+    76% {
+        transform: translateX(5px) rotate(-11deg) scale(1, 1);
+    }
+    73% {
+        transform: translateX(6px) rotate(-10deg) scale(1, 1);
+    }
+    80%,
+    83% {
+        transform: translateX(10px) rotate(0) scale(1.1, 0.9);
+    }
+    87% {
+        transform: translateX(4px) rotate(-16deg) scale(1, 1);
+    }
+    91% {
+        transform: translateX(2px) rotate(4deg) scale(1, 1);
+    }
+    95% {
+        transform: translateX(0) rotate(-2deg) scale(1, 1);
+    }
+    100% {
+        transform: translateX(0) rotate(0) scale(1, 1);
+    }
+}
+@keyframes dg-push-lid {
+    0%,
+    28%,
+    46%,
+    62%,
+    84%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    32%,
+    44% {
+        transform: translateY(-1.6px) rotate(3deg);
+    }
+    80% {
+        transform: translateY(-2.2px) rotate(4deg);
+    }
+}
+@keyframes dg-push-eyes {
+    0%,
+    100% {
+        transform: translateX(-1px);
+    }
+    40% {
+        transform: translateX(-1px) scaleY(0.2);
+    }
+}
+
+/* Jigglypuff: canta (notinhas), a caixa balança no ritmo e cochila; ela fica brava (incha) e vai embora, e a caixa
+   acorda num pulo */
+.dg-v-jiggly.is-in {
+    animation-duration: 1s;
+}
+.dg-v-jiggly.is-sing {
+    animation: dg-sway 0.8s ease-in-out infinite alternate;
+}
+.dg-v-jiggly.is-mad {
+    animation: dg-mad 0.9s ease-in-out both;
+}
+.gag-jiggly .dg-boxwrap {
+    animation-name: dg-jig-box;
+}
+.gag-jiggly .dg-lid {
+    animation-name: dg-jig-lid;
+}
+.gag-jiggly .dg-peek {
+    animation-name: dg-jig-eyes;
+}
+@keyframes dg-sway {
+    from {
+        transform: rotate(-5deg);
+    }
+    to {
+        transform: rotate(5deg);
+    }
+}
+@keyframes dg-mad {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    20%,
+    60% {
+        transform: scale(1.18, 1.14);
+    }
+    40%,
+    80% {
+        transform: scale(1.1, 1.08);
+    }
+}
+@keyframes dg-jig-box {
+    0%,
+    18% {
+        transform: translateY(0) rotate(0) scale(1, 1);
+    }
+    24%,
+    36% {
+        transform: translateY(0) rotate(-4deg) scale(1, 1);
+    }
+    30%,
+    42% {
+        transform: translateY(0) rotate(4deg) scale(1, 1);
+    }
+    48%,
+    64% {
+        transform: translateY(0) rotate(-2deg) scale(1.04, 0.96);
+    }
+    56%,
+    72% {
+        transform: translateY(0) rotate(-2deg) scale(1, 1);
+    }
+    80% {
+        transform: translateY(0) rotate(0) scale(1, 1);
+    }
+    84% {
+        transform: translateY(-12px) rotate(0) scale(0.92, 1.1);
+    }
+    88% {
+        transform: translateY(0) rotate(0) scale(1.1, 0.9);
+    }
+    93%,
+    100% {
+        transform: translateY(0) rotate(0) scale(1, 1);
+    }
+}
+@keyframes dg-jig-lid {
+    0%,
+    40%,
+    82%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    46%,
+    78% {
+        transform: translateY(-1.4px) rotate(-2deg);
+    }
+    85% {
+        transform: translateY(-3.2px) rotate(10deg);
+    }
+}
+@keyframes dg-jig-eyes {
+    0%,
+    40%,
+    84%,
+    100% {
+        transform: scale(1, 1);
+    }
+    46%,
+    78% {
+        transform: scale(1, 0.35);
+    }
+}
+.dg-notes {
+    position: absolute;
+    left: 0;
+    bottom: 54px;
+    width: 0;
+    height: 0;
+}
+.dg-notes svg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 12px;
+    height: 18px;
+    opacity: 0;
+    animation: dg-note 1.2s ease-out infinite;
+    animation-delay: calc(var(--k) * 0.4s);
+}
+@keyframes dg-note {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0);
+    }
+    15% {
+        opacity: 1;
+    }
+    50% {
+        transform: translate(6px, -20px);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(0, -40px);
+    }
+}
+
+/* Versão menor (bloco do evento em Objetivos): o mesmo presente encolhido, sem o painel */
+/* celular estreito: o palco do slide encolhe pro "Abre em N dias" caber numa linha */
+@media (max-width: 360px) {
+    .ut-hl .dg-stage {
+        width: 108px;
+    }
+    .ut-hl .dg-big {
+        font-size: 16px;
+        white-space: nowrap;
+    }
+    .ut-hl .dg-big em {
+        font-size: 24px;
+    }
+}
+button.dg-small {
+    min-height: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0 12px 8px;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    gap: 4px;
+}
+.dg-small .dg-stage {
+    --gz: calc(var(--ui-zoom, 1) * 0.6);
+    zoom: 0.6;
+}
+.dg-small .dg-big {
+    font-size: 16px;
+}
+.dg-small .dg-big em {
+    font-size: 22px;
+}
+
+/* biome-ignore-start lint/complexity/noImportantStyles: precisa vencer as animações das gracinhas (como motion.css) */
+@media (prefers-reduced-motion: reduce) {
+    .dg-slide * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition: none !important;
+    }
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: precisa vencer as animações das gracinhas (como motion.css) */

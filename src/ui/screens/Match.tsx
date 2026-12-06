@@ -110,6 +110,7 @@ import {
     type MaxWait,
     maxOrderTick,
     maxWaitNext,
+    orderFits,
     roleAt,
     snapAt,
     whoAt,
@@ -528,16 +529,18 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     // a troca vale um pouco à frente do que está na tela (mais à frente em velocidades altas)
     const speedMult = typeof settings.speed === 'number' ? settings.speed : HIGHLIGHTS_MULT;
     const leadTicks = CHANGE_LEAD_TICKS * speedMult;
-    // trocas só no tempo normal e com folga antes do apito: a troca tem que cair antes dele, senão
-    // nunca entraria no motor (e gastaria uma troca à toa)
-    const leadMinutes = (leadTicks / (FUTSAL_5.tickRate * FUTSAL_5.halfSeconds)) * FUTSAL_5.displayHalfMinutes;
+    // ordens com folga antes do apito final da partida que está valendo (com os acréscimos): a ordem tem que cair
+    // antes dele, senão nunca entraria no motor (e gastaria uma troca à toa). Antes era "minuto + folga < 39'": em 8x a
+    // folga dá ~1,8 min e tudo travava a partir do 37', e nos acréscimos (Pressão final) nada funcionava (Miguel, 04/12)
     const canChangeTactic =
         !locked &&
         sceneReady &&
         !pending &&
         !ended &&
         !fulltime &&
-        clock.minute + leadMinutes < FUTSAL_5.displayHalfMinutes * 2 - 1;
+        orderFits(clock.tick, leadTicks, match?.events ?? []);
+    // o golpe máximo vale no quadro da tela (`maxOrderTick`, sem folga): vale até o apito, acréscimos incluídos
+    const canMax = !locked && sceneReady && !pending && !ended && !fulltime;
 
     const setSpeed = (speed: PlaybackSpeed) => {
         updateSettings({ speed });
@@ -664,7 +667,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         const at = maxOrderTick(tickRef.current);
         if (maxCueAt(match, setups, 0, at, true)) sendOrder((tick) => ({ tick, team: 0, kind: 'max', q }), at);
     };
-    const lit = canAgency && maxLit(sideline);
+    const lit = canMax && penPick === null && maxLit(sideline);
     const waitMax = () => setMaxWait({ level: sideline.max.level });
     maxKey.current = (key) => {
         if (!lit) return;
@@ -675,6 +678,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         <SidelineControls
             view={sideline}
             canAct={canAgency}
+            canMax={canMax && penPick === null}
             onTimeout={
                 timeoutAt === null && !halftime
                     ? () => sendOrder((tick) => ({ tick, team: 0, kind: 'timeout' }))
@@ -1034,7 +1038,12 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                             plan={capPlan}
                             color={hex(colors[0])}
                         />
-                        <MaxCueButton view={sideline} canAct={canAgency} onMax={sendMax} onWait={waitMax} />
+                        <MaxCueButton
+                            view={sideline}
+                            canAct={canMax && penPick === null}
+                            onMax={sendMax}
+                            onWait={waitMax}
+                        />
                         <MatchHighlight teamNames={teamNames} colors={[hex(colors[0]), hex(colors[1])]} />
                         {/* replay do gol (Copa, Rota, Time Ultimate; a Liga e o Duelo seguem sem) */}
                         {!liga && <GoalReplay match={match} scene={sceneData} offers={goalReplay} />}
@@ -1239,7 +1248,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                 )}
                             </fieldset>
                             {/* celular: o golpe máximo sempre à vista na barra fixa (na aba Tática ficava abaixo da quadra) */}
-                            {!wide && <MaxThumb view={sideline} canAct={canAgency} onMax={sendMax} />}
+                            {!wide && <MaxThumb view={sideline} canAct={canMax && penPick === null} onMax={sendMax} />}
                             {/* Time Ultimate sem Pular: entrar e pular em série farmava Evolução (Miguel, 04/12/2026) */}
                             {!ultimate && (
                                 <button

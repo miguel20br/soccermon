@@ -2,7 +2,7 @@ import { computeAttributes, eligiblePositions } from '../../engine/attributes';
 import { ENGINE_VERSION } from '../../engine/config';
 import { CLUBS, CROWD, clubLeader, cupRival } from '../../engine/cup';
 import { SPECIES, species } from '../../engine/data';
-import { aiDraftTeam, rootOf } from '../../engine/draft';
+import { aiDraftTeam, bestLineup, rootOf } from '../../engine/draft';
 import { DEFAULT_FORMATION, FORMATIONS, type FormationId } from '../../engine/formations';
 import { createInstance, DEFAULT_LEVEL, type PokemonInstance, slotRating, viewInstance } from '../../engine/instance';
 import { mvpScore } from '../../engine/mvp';
@@ -832,10 +832,34 @@ export function choosePick(
     if (!p || !card) return null;
     const repeat = isRepeat(u.cards, card);
     const base = { ...u, picks: u.picks.filter((x) => x !== p), picked: u.picked + 1 };
-    const next = repeat
+    const added = repeat
         ? { ...base, pending: [...base.pending, { kind: 'card' as const, card }] }
         : addCards(base, [card]);
+    // escalação inicial (U-20, aprovado pelo Miguel): enquanto o jogador não mexeu no time, o craque do Pick não fica no
+    // banco; depois que ele mexe, nada automático
+    const next =
+        repeat || u.firsts.includes('lineup') ? added : { ...added, team: seatPick(added.team, card, added.cards) };
     return { u: firstStep(next, 'pack'), card, repeat };
+}
+
+/**
+ * Escalação inicial com o melhor encaixe e o craque `card` em quadra (U-20): os 7 do time vão pras 5 vagas com a maior
+ * soma de nota na vaga (`bestLineup`, o mesmo do "Monta pra mim" da Copa), com o craque garantido; o resto vai pro banco.
+ * O capitão, se saiu de quadra, passa pro melhor titular (a braçadeira ainda é a automática do 1º time).
+ */
+export function seatPick(team: UltimateTeam, card: PokemonInstance, cards: readonly PokemonInstance[]): UltimateTeam {
+    const byUid = new Map(cards.map((c) => [c.uid, c]));
+    const players = team.order.flatMap((uid) => byUid.get(uid) ?? []);
+    const keep = players.findIndex((c) => c.uid === card.uid);
+    if (keep < 0 || players.length < STARTERS) return team;
+    const pick = bestLineup(players, FORMATIONS[team.formation].slots, keep);
+    const starters = pick.map((i) => players[i]);
+    const bench = players.filter((_, i) => !pick.includes(i));
+    const order = [...starters, ...bench].map((c) => c.uid);
+    const top = starters.reduce((b, c) => (viewInstance(c).overall > viewInstance(b).overall ? c : b), starters[0]);
+    const captainUid =
+        team.captainUid && order.slice(0, STARTERS).includes(team.captainUid) ? team.captainUid : top.uid;
+    return { ...team, order, captainUid };
 }
 
 /** Quantas espécies do metal você ainda não tem: menos que as opções do Pick `exact` e sai repetida (aviso na tela). */
@@ -1211,6 +1235,10 @@ export const cappedFichas = (paidToday: number, fichas: number) =>
         ? fichas
         : Math.max(MATCH_FICHAS_DAY_MAX - paidToday, Math.min(fichas, FICHAS_OVER_CAP));
 
+/** Fichas de partida já pagas hoje (Brasília), pro teto do dia: o apito final e as telas leem a mesma conta. */
+export const fichasToday = (u: Pick<UltimateSave, 'matchFichas'>, now: number) =>
+    u.matchFichas.day === dailyDay(new Date(now)) ? u.matchFichas.n : 0;
+
 /** O desafio do líder `id` pode começar com o seu time titular de agora (a regra dele). */
 export function gymReady(u: UltimateSave, id: string): boolean {
     const gym = GYMS.find((g) => g.id === id);
@@ -1238,7 +1266,7 @@ export function finishMatch(u: UltimateSave, m: UltimateMatch, now: number): Ult
     const gym = u.live.gym;
     // teto do dia (Brasília): passou dele, a partida paga FICHAS_OVER_CAP (com o Pular, era Ficha sem fim)
     const day = dailyDay(new Date(now));
-    const paidToday = u.matchFichas.day === day ? u.matchFichas.n : 0;
+    const paidToday = fichasToday(u, now);
     const fichas = cappedFichas(paidToday, fichasFor(u.live.level, outcome, !!gym));
     const noGold = u.live.home.lineup.every((p) => metalOf(viewInstance(p).overall) !== 'ouro');
     const obj = countObjectives(u.objectives, { outcome, level: u.live.level, goals: m.score[0], noGold }, now);
@@ -1314,16 +1342,35 @@ export function finishMatch(u: UltimateSave, m: UltimateMatch, now: number): Ult
 
 const gymOf = (id: string) => GYMS.find((g) => g.id === id);
 
-/** Presente de Natal (25/12, Brasília): na primeira vez que abre o Time Ultimate, um Pick de Natal em Meus pacotes. */
+/**
+ * Presente de Natal (de 25/12 a 05/01, Brasília; era só o dia 25, Miguel aprovou a janela em 04/12): na primeira vez que
+ * abre o Time Ultimate nesses dias, um Pick de Natal em Meus pacotes. Um por save.
+ */
 export const NATAL_GIFT = 'natal-2026';
+const giftDay = (now: number) => dailyDay(new Date(now));
+const NATAL_GIFT_FROM = '2026-12-25';
+const NATAL_GIFT_TO = '2027-01-05';
 export function natalGift(u: UltimateSave, now: number): UltimateSave | null {
     const pick = EVENTS.find((e) => e.id === NATAL_GIFT)?.pick;
-    if (!pick || dailyDay(new Date(now)) !== '2026-12-25' || u.gifts.includes(NATAL_GIFT)) return null;
+    const day = giftDay(now);
+    if (!pick || day < NATAL_GIFT_FROM || day > NATAL_GIFT_TO || u.gifts.includes(NATAL_GIFT)) return null;
     return {
         ...u,
         gifts: [...u.gifts, NATAL_GIFT],
         picks: [...u.picks, { ...pick, uid: `gift-${NATAL_GIFT}`, from: 'event', ref: NATAL_GIFT }],
     };
+}
+
+/**
+ * O presente do Ditto no Início e nos Objetivos (aprovado pelo Miguel na 0.10.1): do começo do evento de Natal até
+ * 24/12, quantos dias faltam pro dia 25 (Brasília); de 25/12 a 05/01, 0 (chegou, toque pra abrir); null fora disso ou
+ * depois de aberto.
+ */
+export function natalGiftDays(u: Pick<UltimateSave, 'gifts'>, now: number): number | null {
+    const ev = EVENTS.find((e) => e.id === NATAL_GIFT);
+    const day = giftDay(now);
+    if (!ev || now < ev.start || day > NATAL_GIFT_TO || u.gifts.includes(NATAL_GIFT)) return null;
+    return Math.max(0, Math.round((Date.parse(NATAL_GIFT_FROM) - Date.parse(day)) / 86_400_000));
 }
 
 /** Prêmio pendente (null = não paga nada). */
@@ -1505,9 +1552,13 @@ export function firstStep(u: UltimateSave, id: FirstStepId): UltimateSave {
 }
 
 /** O objetivo do momento (o que o botão JOGAR mostra): os Primeiros passos até acabarem; depois, o mais perto de fechar. */
-export type MomentGoal = { kind: 'first'; n: number; of: number } | { kind: 'objective'; o: Objective; n: number };
+export type MomentGoal =
+    | { kind: 'first'; n: number; of: number; id: FirstStepId }
+    | { kind: 'objective'; o: Objective; n: number };
 export function momentGoal(u: Pick<UltimateSave, 'firsts' | 'objectives'>, now: number): MomentGoal | null {
-    if (u.firsts.length < FIRST_STEPS.length) return { kind: 'first', n: u.firsts.length, of: FIRST_STEPS.length };
+    // o primeiro passo que falta (fora de ordem também: quem joga sem mexer na escalação fica com o "Mexa na escalação")
+    const open = FIRST_STEPS.find((f) => !u.firsts.includes(f.id));
+    if (open) return { kind: 'first', n: u.firsts.length, of: FIRST_STEPS.length, id: open.id };
     const g = objectivesAt(u.objectives, now);
     let best: MomentGoal | null = null;
     let frac = -1;
@@ -1542,7 +1593,9 @@ export function payPass(u: UltimateSave): UltimateSave {
         const uid = passCardUid(u.season);
         if (r.card === 'card' && !out.cards.some((c) => c.uid === uid)) {
             const inst = createInstance(PASS_CARD, new Rng(u.salt, `ut-pass-${u.season}`));
-            out = addCards(out, [{ ...inst, uid, shiny: false }]);
+            // nasce trancada (revisão do UT, A6): sem ela, os marcos de crescer do passe não têm em quem subir
+            const added = addCards(out, [{ ...inst, uid, shiny: false }]);
+            out = { ...added, locked: [...added.locked, uid] };
         }
         if (r.card === 'grow')
             out = {

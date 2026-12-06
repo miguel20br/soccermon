@@ -54,7 +54,7 @@ export const natal = {
         tap: 'Toque para continuar',
         why: 'A comunidade marcou {total} gols: degrau {n} de {of} do Desafio de Natal',
         from: 'Desafio de Natal · você marcou {n} gol|Desafio de Natal · você marcou {n} gols',
-        giftWhy: 'Presente de Natal: hoje é dia 25',
+        giftWhy: 'Presente de Natal do Time Ultimate',
         giftFrom: 'Time Ultimate',
         cupWhy: 'Você ganhou a Copa de Natal',
         cupFrom: 'Copa do Dia',
@@ -62,5 +62,9 @@ export const natal = {
         whereFichas: 'Já está nas suas Fichas',
         whereProfile: 'Já está no seu Perfil',
         whereTitle: 'Já está nos seus títulos, no Perfil',
+        open: 'Abrir o presente',
+        toShop: 'Guardar na Loja',
+        toFichas: 'Guardar nas Fichas',
+        toProfile: 'Guardar no Perfil',
     },
 };

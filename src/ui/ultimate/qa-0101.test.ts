@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { FICHAS, MATCH_FICHAS_DAY_MAX } from '../../store/ultimate/rules';
+import { cappedFichas, fichasToday } from '../../store/ultimate/ultimate';
 
 /**
  * Consertos da auditoria do Clube do Time Ultimate (01/12/2026, `auditoria-ut-0101`). Como na rodada 2 da 0.10.0, o
@@ -133,5 +135,48 @@ describe('auditoria do Clube (0.10.1)', () => {
         expect(goals).toContain('<FutCard inst={evoStep(card, e)}');
         expect(goals).toContain('evoStep(card, newEvo(card, chosen))');
         expect(goals).not.toContain('evoPreview');
+    });
+});
+
+describe('revisão do Time Ultimate (0.10.1)', () => {
+    const day = (d: string) => Date.parse(`${d}T15:00:00Z`);
+
+    it('A13: Fichas de partida do dia na tela, e com o teto batido a tela promete 0', () => {
+        const u = { matchFichas: { day: '2026-12-10', n: MATCH_FICHAS_DAY_MAX } };
+        expect(fichasToday(u, day('2026-12-10'))).toBe(MATCH_FICHAS_DAY_MAX);
+        expect(fichasToday(u, day('2026-12-11'))).toBe(0);
+        expect(cappedFichas(fichasToday(u, day('2026-12-10')), FICHAS.mestre.win)).toBe(0);
+        const play = src('./Play.tsx');
+        expect(play).toContain('cappedFichas(today, FICHAS[lv][outcome])');
+        expect(play).toContain('n: pays(paid(level)),');
+        expect(play).toMatch(/n: pays\(paid\(level\)\),\s+today,\s+max: MATCH_FICHAS_DAY_MAX,/);
+        expect(play).toContain("<td>{pays(paid(lv), 'win')}</td>");
+        expect(play).not.toMatch(/FICHAS\[paid\(/);
+        expect(src('./Home.tsx')).toContain('n: pays(u.live?.level ?? paid(level)),');
+    });
+
+    // A7 (o aviso do presente) virou o presente do Ditto: ditto-gift.test.ts
+    it('A19: na folha do nível, a faixa do rival não come o nome (ganha do padding-inline: 0 do kit.css)', () => {
+        expect(src('./ultimate.css')).toMatch(
+            /\.k-sheet \.ut-level \.ut-rival\.bc-stripe \{\s+padding: 10px 12px 10px 20px;/,
+        );
+    });
+
+    it('A20: o passe diz +1 (a regra do payPass), não +2', () => {
+        for (const lang of ['pt', 'en']) {
+            const txt = src(`../../i18n/${lang}/ultimate.ts`);
+            expect(txt).toContain("grow: '+1'");
+            expect(txt).not.toMatch(/cardHint: '[^']*\+2/);
+        }
+    });
+
+    it('A23: celular deitado, o rótulo da aba sem espaçamento entre letras (OBJECTIVES inteiro)', () => {
+        const css = src('./ultimate.css');
+        const land = css.slice(css.indexOf('@media (orientation: landscape) and (max-height: 520px) {\n    .ut-hub'));
+        expect(land.slice(0, land.indexOf('\n}\n'))).toMatch(/\.ut-tab-lbl \{\s+letter-spacing: 0;/);
+    });
+
+    it('U-23: o verdão sem time diz Abrir pacotes; "Abra o 1º pacote" fica só no cartão dos Objetivos', () => {
+        expect(src('./Home.tsx')).not.toContain('d.ultimate.first.steps.pack');
     });
 });

@@ -1544,6 +1544,18 @@ export function runDevDemo() {
                 snapshots: false,
             });
             const evo = r.events.find((e) => e.type === 'evolve' && e.team === team);
+            // `&resultado=1`: a partida já jogada, com evolução e vitória (a carta Destaque), direto no apito: a
+            // revelação entre o apito e o Resultado (E-02)
+            if (q0Of().get('resultado') === '1') {
+                if (!evo || r.winner !== 0) continue;
+                useGame.setState({ run: ready });
+                useGame.getState().lockMatch(playerTeam(ready));
+                const m = runMatch(FUTSAL_5, playerTeam(ready), ready.opponents[0], `${ready.seed}-stage-0`);
+                useGame.getState().recordResult(m);
+                useGame.setState({ match: m, screen: 'result' });
+                console.info(`[demo] copa ${ready.seed}: evolução e vitória, no Resultado`);
+                return;
+            }
             if (ids || (evo && evo.tick < 2400)) {
                 useGame.setState({ run: ready, screen: 'lineup' });
                 console.info(`[demo] copa ${ready.seed}: evolução do time ${team} no tick ${evo?.tick}`);

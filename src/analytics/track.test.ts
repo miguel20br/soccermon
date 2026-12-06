@@ -1,5 +1,19 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ENGINE_VERSION } from '../engine/config';
+import { evoPaths } from '../store/ultimate/evolutions';
+import { MATCH_FICHAS_DAY_MAX } from '../store/ultimate/rules';
+import {
+    buyPack,
+    dropEvo,
+    finishMatch,
+    homeTeam,
+    newUltimate,
+    openMany,
+    startEvo,
+    type UltimateSave,
+    ultimateRival,
+} from '../store/ultimate/ultimate';
 import {
     COACH_EVENTS,
     contextProps,
@@ -15,6 +29,8 @@ import {
     rewardEvent,
     screenProps,
     sendable,
+    UT_EVENTS,
+    utEvents,
 } from './track';
 
 describe('nomes dos eventos', () => {
@@ -34,6 +50,45 @@ describe('nomes dos eventos', () => {
         expect(sendable('screen')).toBe(true);
         expect(sendable('nao_existe')).toBe(false);
         expect(sendable('coach_shown')).toBe(COACH_EVENTS);
+        // ut_* só depois da migração 20261204120000_eventos_ut.sql no ar
+        expect(sendable('ut_pack')).toBe(UT_EVENTS);
+    });
+});
+
+describe('utEvents (Time Ultimate, revisão A1)', () => {
+    const MON = Date.UTC(2026, 10, 2, 15);
+    const names = (a: UltimateSave, b: UltimateSave) => utEvents(b, a).map(([n, p]) => [n, p] as const);
+    it('pacote aberto, compra de pacote, partida no teto e Evolução viram um evento cada', () => {
+        let u = newUltimate('ev', MON);
+        const opened = openMany(u, MON, 'mini', 2).u;
+        expect(names(u, opened)).toEqual([['ut_pack', { kind: 'mini', n: 2, repeats: 0 }]]);
+        u = { ...opened, fichas: 1000 };
+        const bought = buyPack(u)!;
+        expect(names(u, bought)).toEqual([['ut_buy', { what: 'pack', price: 150, metal: null, species: null }]]);
+        const live: UltimateSave = {
+            ...u,
+            // o teto do dia já batido: a vitória paga 0
+            matchFichas: { day: '2026-11-02', n: MATCH_FICHAS_DAY_MAX },
+            live: {
+                n: 0,
+                level: 'normal',
+                home: homeTeam(u, 'Eu', 0),
+                rival: ultimateRival(u.salt, 0, 'normal', 60),
+                orders: [],
+                tick: 0,
+                engine: ENGINE_VERSION,
+            },
+        };
+        const [end] = names(live, finishMatch(live, { score: [2, 0], shootout: null }, MON));
+        expect(end).toEqual([
+            'ut_match_end',
+            expect.objectContaining({ draft: false, level: 'normal', outcome: 'win', fichas: 0, capped: true }),
+        ]);
+        const card = u.cards[0];
+        const evo = startEvo(u, card.uid, evoPaths(card)[0])!;
+        expect(names(u, evo)).toEqual([['ut_evo', { action: 'start', kind: 'evolve', species: card.speciesId }]]);
+        expect(names(evo, dropEvo(evo, card.uid))[0][1]).toMatchObject({ action: 'drop' });
+        expect(names(u, u)).toEqual([]);
     });
 });
 

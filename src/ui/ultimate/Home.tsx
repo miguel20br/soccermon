@@ -1,20 +1,23 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { FORMATIONS } from '../../engine/formations';
 import { clubName } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import type { TrainerId } from '../../store/missions';
 import { clubColorHex, rivalColor } from '../../store/profile';
+import { heldPacks, useReveal } from '../../store/reveal';
 import { chemistry, chemTotal } from '../../store/ultimate/chemistry';
 import { utNow } from '../../store/ultimate/clock';
 import { evoReady } from '../../store/ultimate/evolutions';
 import { eventAhead, objectiveById } from '../../store/ultimate/objectives';
-import { FICHAS, FIRST_STEPS, PASS_MARKS, STARTERS } from '../../store/ultimate/rules';
+import { FIRST_STEPS, MATCH_FICHAS_DAY_MAX, PASS_MARKS, STARTERS } from '../../store/ultimate/rules';
 import { lastDayPrizes } from '../../store/ultimate/season';
 import {
     lastPacks,
     momentGoal,
+    natalGiftDays,
     nextPackIn,
+    packsOf,
     packsReady,
     stackCount,
     teamAverage,
@@ -40,9 +43,12 @@ import { Beat, useCascade } from '../kit/Cascade';
 import { useClubColor } from '../profile/club';
 import { reduceMotionOn } from '../reduce-motion';
 import { hms, useNow } from './clock';
+import { DittoGift } from './DittoGift';
+import { FirstCourt } from './FirstCourt';
 import { useReward } from './Goals';
 import { usePickName } from './PickMoment';
 import { useBattle } from './Play';
+import { packArt } from './pack-art';
 
 /** Celular baixo em pé (SE): a quadra do prêmio encolhe (ultimate.css). */
 const SHORT = '(max-height: 640px) and (orientation: portrait)';
@@ -61,24 +67,46 @@ export function Home({
     onPending,
     onSquad,
     onOpenPacks,
+    busy = false,
 }: {
     onTab: (t: UtTab) => void;
     onPending: () => void;
     onSquad: () => void;
     /** O verdão sem time: abre os pacotes ali mesmo e emenda no craque (Ultimate.tsx, `openFirst`). */
     onOpenPacks: () => void;
+    /** A abertura de pacote ou de Pick está por cima (o 1º acesso espera ela fechar pro time cair nas vagas). */
+    busy?: boolean;
 }) {
     const { t, tn, d, lang } = useT();
     const now = useNow();
     const name = usePickName();
-    const { u, home, ready, rival, level, paid } = useBattle();
+    const { u, home, ready, rival, level, paid, today, pays } = useBattle();
     const scale = sceneScale(useMq(SMALL), useMq(BIG));
+    // entrou sem time: o 1º acesso (a quadra com o pacote) até sair da aba, mesmo depois que o time cai nas vagas
+    const [first] = useState(() => !ready);
 
+    // o prêmio que voa pra Loja (RewardReveal) segura o número do bloco também, como o da aba: muda quando ele chega
+    const held = useReveal((q) => heldPacks(q.queue));
     const last = u.last && !u.last.seen ? u.last : null;
     if (last) return <PostGame last={last} onGoals={() => onTab('goals')} onPacks={() => onTab('shop')} />;
 
     const byUid = new Map(u.cards.map((c) => [c.uid, c]));
     const lineup = u.team.order.slice(0, STARTERS).flatMap((x) => byUid.get(x) ?? []);
+    if (first) {
+        // o pacote no chão é o que o "Abrir" abre primeiro (a ordem do Abrir todos), senão o Pick guardado
+        const kind = (['evbig', 'big', 'evmini', 'mini'] as const).find((k) => packsOf(u, now, k) > 0);
+        return (
+            <FirstCourt
+                lineup={lineup}
+                ready={ready}
+                busy={busy}
+                pack={kind ? packArt(kind) : u.picks[0] ? packArt(u.picks[0]) : null}
+                scale={scale}
+                onOpen={onOpenPacks}
+                onPlay={() => onTab('play')}
+            />
+        );
+    }
     const roles = FORMATIONS[u.team.formation].slots;
     const avg = ready ? teamAverage(home) : 0;
     const chem = ready
@@ -91,12 +119,12 @@ export function Home({
               ),
           )
         : 0;
-    const packs = stackCount(u, now);
+    const packs = Math.max(0, stackCount(u, now) - held);
     const next = nextPackIn(u, now);
     const goal = momentGoal(u, now);
     const goalText =
         goal?.kind === 'first'
-            ? d.ultimate.first.steps[FIRST_STEPS[goal.n]?.id ?? 'pack']
+            ? d.ultimate.first.steps[goal.id]
             : goal
               ? tn(`ultimate.goals.text.${goal.o.kind}`, goal.o.goal)
               : null;
@@ -112,7 +140,9 @@ export function Home({
             ? t('ultimate.home.next', {
                   club: clubName(versus.name, lang),
                   level: d.ultimate.play.levels[u.live?.level ?? level],
-                  n: FICHAS[u.live?.level ?? paid(level)].win,
+                  n: pays(u.live?.level ?? paid(level)),
+                  today,
+                  max: MATCH_FICHAS_DAY_MAX,
               })
             : (goalText ?? need)
     ).toUpperCase();
@@ -180,9 +210,9 @@ export function Home({
                 </button>
             )}
             <Highlights onTab={onTab} />
-            {/* 1ª vez (sem time): um balão só, no verdão do 1º pacote (Fichas e Objetivos ficam pra depois); com time
-                (a Ajuda repete a dica), a Loja e os Objetivos */}
-            <Coach id="ut" targets={versus ? ['#ut-tab-shop', '#ut-tab-goals'] : ['.ut-home-go .es-play']} />
+            {/* com time (a Ajuda repete a dica): os Objetivos e a Loja; sem time quem ensina é o pacote na quadra
+                (FirstCourt), sem balão */}
+            <Coach id="ut" when={!!versus} targets={['#ut-tab-goals', '#ut-tab-shop']} />
             {/* o JOGAR do Estádio (PlayBar), fixo embaixo; sem time, o convite pro pacote no lugar dele */}
             <div className="ut-home-go">
                 {versus ? (
@@ -203,7 +233,8 @@ export function Home({
                         <button type="button" className="btn cb cb-green es-play" onClick={onOpenPacks}>
                             <i className="cb-shine" aria-hidden />
                             <b className="es-play-verb">
-                                {u.cards.length ? t('ultimate.play.toPacks') : d.ultimate.first.steps.pack}
+                                {/* um texto por botão (revisão geral U-23): "Abra o 1º pacote" é o cartão dos Objetivos */}
+                                {t('ultimate.play.toPacks')}
                             </b>
                             <small className="es-play-sub">{need}</small>
                         </button>
@@ -219,7 +250,7 @@ export function Home({
  * na cor do clube com a faixa, o letreiro e o piso em perspectiva. `team` anda nela como os Pokémon ambiente;
  * `children` fica no meio da quadra (o craque do prêmio).
  */
-function UtCourt({
+export function UtCourt({
     team = [],
     led,
     scale,
@@ -256,7 +287,7 @@ function UtCourt({
     );
 }
 
-type Slide = { id: string; tab: UtTab; art: ReactNode; title: string; line: string; cta: string };
+type Slide = { id: string; tab: UtTab; art: ReactNode; title: string; line: string; cta: string; node?: ReactNode };
 
 /** Troca o destaque sozinho a cada tanto (pausa quando a pessoa mexe; parado com Reduzir movimento). */
 const SLIDE_MS = 6000;
@@ -273,7 +304,9 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
     const packs = packsReady(u, now) + u.bigPacks + u.evMini + u.evBig;
     const event = eventAhead(now);
     const live = event && now >= event.start;
-    const slides: Slide[] = [
+    // o presente do Ditto (desde o começo do evento de Natal até ser aberto ou 05/01) no lugar do slide do evento
+    const gift = natalGiftDays(u, now);
+    const all: Slide[] = [
         ...(packs
             ? [
                   {
@@ -315,21 +348,36 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
                   },
               ]
             : []),
-        ...(event
+        ...(event && gift !== null
             ? [
                   {
                       id: 'event',
                       tab: 'goals' as const,
-                      art: <HudIcon kind="sparkle" className="ut-hl-ic" />,
-                      title: t('ultimate.event.title', { name: d.ultimate.events[event.id] ?? event.id }),
-                      line: live
-                          ? t('ultimate.event.ends', { time: hms(event.end - now) })
-                          : t('ultimate.hl.eventSoon', { time: hms(event.start - now) }),
-                      cta: t('ultimate.home.goals'),
+                      art: null,
+                      title: t('ultimate.gift.label'),
+                      line: '',
+                      cta: '',
+                      node: <DittoGift days={gift} />,
                   },
               ]
-            : []),
+            : event
+              ? [
+                    {
+                        id: 'event',
+                        tab: 'goals' as const,
+                        art: <HudIcon kind="sparkle" className="ut-hl-ic" />,
+                        title: t('ultimate.event.title', { name: d.ultimate.events[event.id] ?? event.id }),
+                        line: live
+                            ? t('ultimate.event.ends', { time: hms(event.end - now) })
+                            : t('ultimate.hl.eventSoon', { time: hms(event.start - now) }),
+                        cta: t('ultimate.home.goals'),
+                    },
+                ]
+              : []),
     ];
+    // o presente vem no 1º slide (o carrossel não troca sozinho com movimento reduzido)
+    const slides =
+        gift !== null ? [...all.filter((x) => x.id === 'event'), ...all.filter((x) => x.id !== 'event')] : all;
     const box = useRef<HTMLDivElement>(null);
     const [at, setAt] = useState(0);
     const touched = useRef(false);
@@ -363,22 +411,26 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
                     setAt(Math.round(el.scrollLeft / el.clientWidth));
                 }}
             >
-                {slides.map((sl) => (
-                    <button
-                        type="button"
-                        key={sl.id}
-                        className={`panel bc-surface bc-stripe ut-block ut-hl-slide is-${sl.id}`}
-                        onClick={() => onTab(sl.tab)}
-                    >
-                        {sl.art}
-                        <span className="ut-hl-text">
-                            <span className="bc-lbl">{t('ultimate.hl.title')}</span>
-                            <b>{sl.title}</b>
-                            <small>{sl.line}</small>
-                        </span>
-                        <span className="btn small confirm ut-b-cta">{sl.cta}</span>
-                    </button>
-                ))}
+                {slides.map((sl) =>
+                    sl.node ? (
+                        <Fragment key={sl.id}>{sl.node}</Fragment>
+                    ) : (
+                        <button
+                            type="button"
+                            key={sl.id}
+                            className={`panel bc-surface bc-stripe ut-block ut-hl-slide is-${sl.id}`}
+                            onClick={() => onTab(sl.tab)}
+                        >
+                            {sl.art}
+                            <span className="ut-hl-text">
+                                <span className="bc-lbl">{t('ultimate.hl.title')}</span>
+                                <b>{sl.title}</b>
+                                <small>{sl.line}</small>
+                            </span>
+                            <span className="btn small confirm ut-b-cta">{sl.cta}</span>
+                        </button>
+                    ),
+                )}
             </div>
             {n > 1 && (
                 <span className="ut-hl-dots">

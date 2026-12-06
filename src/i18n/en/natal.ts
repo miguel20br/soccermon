@@ -51,7 +51,7 @@ export const natal: typeof pt = {
         tap: 'Tap to continue',
         why: 'The community scored {total} goals: step {n} of {of} of the Christmas Challenge',
         from: 'Christmas Challenge · you scored {n} goal|Christmas Challenge · you scored {n} goals',
-        giftWhy: "Christmas gift: it's the 25th",
+        giftWhy: 'Team Ultimate Christmas gift',
         giftFrom: 'Team Ultimate',
         cupWhy: 'You won the Christmas Cup',
         cupFrom: 'Daily Cup',
@@ -59,5 +59,9 @@ export const natal: typeof pt = {
         whereFichas: 'Already in your Coins',
         whereProfile: 'Already on your Profile',
         whereTitle: 'Already in your titles, on your Profile',
+        open: 'Open the gift',
+        toShop: 'Keep in the Store',
+        toFichas: 'Add to my Coins',
+        toProfile: 'Keep in my Profile',
     },
 };

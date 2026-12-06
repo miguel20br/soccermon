@@ -383,10 +383,7 @@ export const help = {
         golpe: ['Barra no N1: o golpe máximo do capitão liberou.', 'Toque quando o círculo verde fechar.'],
         bicuda: ['Duelo da bicuda: o goleiro dele segurou o seu N3 e devolve.'],
         utRepetida: ['Repetida não entra no Clube: venda ou troque pela que você já tem.'],
-        ut: [
-            'Abra seu 1º pacote: é dele que sai o time.',
-            'Objetivos pagam Fichas. Na Loja, Fichas viram pacotes e cartas.',
-        ],
+        ut: ['Objetivos pagam Fichas.', 'Na Loja, Fichas viram pacotes e cartas.'],
         utClube: [
             'Toque em dois pra trocar, até com o banco e o Clube embaixo. Segure uma carta (no PC, botão direito) pro menu dela.',
             'Química vem do tipo, da história e da posição certa, e sobe os atributos.',

@@ -349,6 +349,7 @@ export function FlyGkControl(props: { view: AgencyView; canAct: boolean; onFlyGk
 export function SidelineControls({
     view,
     canAct,
+    canMax = canAct,
     onTimeout,
     onFlyGk,
     onMax,
@@ -357,6 +358,8 @@ export function SidelineControls({
 }: {
     view: AgencyView;
     canAct: boolean;
+    /** O golpe máximo vale no quadro da tela (sem folga): pode ficar aceso quando as ordens com folga já fecharam. */
+    canMax?: boolean;
     onTimeout?: () => void;
     onFlyGk: (on: boolean) => void;
     /** Goleiro-linha fora daqui (na partida da copa ele mora na aba Time: `FlyGkControl`). */
@@ -367,7 +370,7 @@ export function SidelineControls({
 }) {
     const { d } = useT();
     const a = d.match.agency;
-    const lit = maxLit(view) && canAct;
+    const lit = maxLit(view) && canMax;
     const tap = useMaxTap(onMax, lit);
     const look = levelLook(view);
     const face = maxFace(view, a);

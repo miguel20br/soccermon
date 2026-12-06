@@ -1288,3 +1288,12 @@ export function latestAt<T extends { tick: number }>(list: readonly T[], tick: n
     }
     return list[lo - 1];
 }
+
+/**
+ * Uma ordem com folga (tática, troca, tempo) ainda cabe antes do apito final da partida que está valendo, acréscimos
+ * incluídos. Antes a tela travava tudo em "minuto + folga < 39'": em 8x a partir do 37' e nos acréscimos inteiros.
+ */
+export function orderFits(tick: number, leadTicks: number, events: readonly { type: string; tick: number }[]): boolean {
+    const end = events.find((e) => e.type === 'fulltime')?.tick;
+    return end === undefined || tick + leadTicks < end;
+}

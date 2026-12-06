@@ -5,9 +5,11 @@ import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import type { TrainerId } from '../../store/missions';
 import { clubColorHex } from '../../store/profile';
-import { FICHAS, GYM_LEVEL, GYMS, LEVELS, type Level } from '../../store/ultimate/rules';
+import { FICHAS, GYM_LEVEL, GYMS, LEVELS, type Level, MATCH_FICHAS_DAY_MAX } from '../../store/ultimate/rules';
 import {
     canPlay,
+    cappedFichas,
+    fichasToday,
     gymReady,
     homeTeam,
     matchRival,
@@ -24,6 +26,7 @@ import { Sheet } from '../kit/Sheet';
 import { simulateMatch } from '../sim-client';
 import { trainerSrc } from '../tema';
 import { Challenges } from './Challenges';
+import { useNow } from './clock';
 import { DraftMode, draftBack } from './DraftMode';
 import { utDraftOn } from './flag';
 import { CardBack } from './PickMoment';
@@ -51,7 +54,10 @@ export function useBattle() {
     const rival = ready ? rivalOf(level) : null;
     /** O nível que cada escolha vale de verdade: sem rival à altura, paga como o que ele alcança. */
     const paid = (lv: Level) => (ready ? paidLevel(lv, home, rivalOf(lv)) : lv);
-    return { u, home, ready, strength, rival, level, setLevel, paid };
+    // teto do dia (revisão do UT, A13): a tela promete o que a partida paga de verdade (0 com o teto batido)
+    const today = fichasToday(u, useNow());
+    const pays = (lv: Level, outcome: keyof (typeof FICHAS)[Level] = 'win') => cappedFichas(today, FICHAS[lv][outcome]);
+    return { u, home, ready, strength, rival, level, setLevel, paid, today, pays };
 }
 
 /**
@@ -117,7 +123,7 @@ const SBC_ART = (
  */
 export function Play({ onPacks }: { onPacks: () => void }) {
     const { t, d, lang } = useT();
-    const { u, home, ready, strength, rival, level, setLevel, paid } = useBattle();
+    const { u, home, ready, strength, rival, level, setLevel, paid, today, pays } = useBattle();
     const [sheet, setSheet] = useState<'level' | 'gyms' | null>(null);
     // a volta da partida do Draft abre direto nele
     const [view, setView] = useState<'sbc' | 'draft' | null>(() => (draftBack.on ? 'draft' : null));
@@ -198,7 +204,9 @@ export function Play({ onPacks }: { onPacks: () => void }) {
                             <HudIcon kind="coin" />
                             {t('ultimate.home.levelChip', {
                                 level: d.ultimate.play.levels[level],
-                                n: FICHAS[paid(level)].win,
+                                n: pays(paid(level)),
+                                today,
+                                max: MATCH_FICHAS_DAY_MAX,
                             })}
                             <b>{t('ultimate.home.change')}</b>
                         </button>
@@ -281,7 +289,17 @@ export function Play({ onPacks }: { onPacks: () => void }) {
                 </section>
             ))}
             <Sheet open={sheet === 'level'} onClose={() => setSheet(null)} title={t('ultimate.play.level')}>
-                {rival && <LevelPick level={level} onLevel={setLevel} rival={rival} strength={strength} paid={paid} />}
+                {rival && (
+                    <LevelPick
+                        level={level}
+                        onLevel={setLevel}
+                        rival={rival}
+                        strength={strength}
+                        paid={paid}
+                        today={today}
+                        pays={pays}
+                    />
+                )}
             </Sheet>
             <Sheet
                 open={sheet === 'gyms'}
@@ -302,12 +320,16 @@ function LevelPick({
     rival,
     strength,
     paid,
+    today,
+    pays,
 }: {
     level: Level;
     onLevel: (lv: Level) => void;
     rival: ReturnType<typeof ultimateRival>;
     strength: number;
     paid: (lv: Level) => Level;
+    today: number;
+    pays: ReturnType<typeof useBattle>['pays'];
 }) {
     const { t, d, lang } = useT();
     const u = useGame((s) => s.ultimate);
@@ -340,14 +362,19 @@ function LevelPick({
                     {LEVELS.map((lv) => (
                         <tr key={lv} className={level === lv ? 'on' : undefined}>
                             <th>{d.ultimate.play.levels[lv]}</th>
-                            <td>{FICHAS[paid(lv)].win}</td>
-                            <td>{FICHAS[paid(lv)].draw}</td>
-                            <td>{FICHAS[paid(lv)].loss}</td>
+                            <td>{pays(paid(lv), 'win')}</td>
+                            <td>{pays(paid(lv), 'draw')}</td>
+                            <td>{pays(paid(lv), 'loss')}</td>
                         </tr>
                     ))}
                 </tbody>
             </table>
             <small className="muted">{t('ultimate.play.prizeNote')}</small>
+            <small className="ut-today">
+                {today >= MATCH_FICHAS_DAY_MAX
+                    ? t('ultimate.result.fichasCap')
+                    : t('ultimate.play.today', { n: today, max: MATCH_FICHAS_DAY_MAX })}
+            </small>
             {paid(level) !== level && (
                 <small>{t('ultimate.play.noRival', { level: d.ultimate.play.levels[paid(level)] })}</small>
             )}
