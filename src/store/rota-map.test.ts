@@ -3,12 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('idb-keyval', () => ({ get: async () => undefined, set: async () => {}, del: async () => {} }));
 
 import { buildCupMap, isMatchKind, LONG_ROWS, mapPaths, nextNodes } from '../engine/cup-map';
-import { viewInstance } from '../engine/instance';
+import { createInstance, viewInstance } from '../engine/instance';
+import { ITEMS } from '../engine/items';
+import { rewardOptions } from '../engine/rewards';
 import { Rng } from '../engine/rng';
 import { migrateSave, type RunState, useGame } from './game-store';
 import { nodeOpponent } from './long-cup';
 import { eventChoices, gambleNote, gambleWon, resolveEvent, rollEvent } from './long-events';
-import { buildRotaMap, casaOf, houseOf, MAP_V, ROW_ROLES, roleMatchesLayout } from './rota-map';
+import { buildRotaMap, casaOf, houseOf, MAP_V, prizeItem, ROW_ROLES, roleMatchesLayout } from './rota-map';
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => `largo-${i}`);
 
@@ -260,6 +262,45 @@ describe('Rota guardada antes do mapa largo', () => {
             useGame.getState().train('rest');
             expect(useGame.getState().run!.status).toBe('group');
             expect(useGame.getState().run!.map).toEqual(buildCupMap(fresh.seed));
+        }
+    });
+});
+
+describe('item de destaque do Jogo de prêmio (o mapa mostra o que a recompensa entrega)', () => {
+    const items = (seed: string) =>
+        buildRotaMap(seed)
+            .nodes.map((n) => ({ n, item: prizeItem(seed, n) }))
+            .filter((x) => x.n.kind === 'jogo' && x.n.prize === 'item');
+
+    it('só o Jogo de prêmio item tem, é o mesmo pra mesma seed e não precisa estar no save', () => {
+        let total = 0;
+        for (const seed of SEEDS.slice(0, 100)) {
+            for (const { n, item } of items(seed)) {
+                total++;
+                expect(item).toBeTruthy();
+                expect(ITEMS[item!]).toBeDefined();
+                expect(prizeItem(seed, { ...n })).toBe(item);
+            }
+            for (const n of buildRotaMap(seed).nodes)
+                if (!(n.kind === 'jogo' && n.prize === 'item')) expect(prizeItem(seed, n)).toBeUndefined();
+        }
+        expect(total).toBeGreaterThan(50);
+        expect(new Set(SEEDS.flatMap((s) => items(s).map((x) => x.item))).size).toBeGreaterThan(8);
+    });
+
+    it('a recompensa entrega o item mostrado primeiro, sem repetir, e o 1 de 3 continua com 3', () => {
+        const team = [createInstance(25, new Rng('t', 'x'))];
+        for (const seed of SEEDS.slice(0, 40)) {
+            for (const { n, item } of items(seed)) {
+                const long = { key: n.id, round: 2, prize: 'item' as const, types: n.types, pin: item };
+                const out = rewardOptions(seed, 1, 0, team, undefined, 0, long);
+                expect(out).toHaveLength(3);
+                expect(out[0]).toEqual({ kind: 'item', item });
+                expect(out.filter((r) => r.kind === 'item' && r.item === item)).toHaveLength(1);
+                // sem o item de destaque (trocar a recompensa, save antigo): o sorteio de sempre
+                const plain = rewardOptions(seed, 1, 0, team, undefined, 0, { ...long, pin: undefined });
+                expect(plain).toHaveLength(3);
+            }
         }
     });
 });

@@ -29,6 +29,7 @@
 ### Rota e Mercado
 - Mercado no celular em pé: contratações, pacote e item, e patrocínios um embaixo do outro, com rolagem pra baixo
 - Vitória com ₽ em dobro: o resultado mostra o ganho total, com o dobro somado
+- O mapa da Rota mostra o item exato do Jogo de prêmio "item": o sprite flutua na casa, o nome aparece ao tocar e é esse item que vem primeiro na recompensa
 
 ### Time Ultimate
 - Elenco: as cartas do Clube ficam numa faixa embaixo da quadra. Toque na vaga e depois na carta (ou arraste a carta até a vaga) e ela entra no time, sem abrir a lista de Trocar

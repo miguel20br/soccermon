@@ -43,6 +43,8 @@ export interface LongReward {
     loot?: string | null;
     /** Casa da pedra: um dos 3 do rival evolui com ela. */
     stone?: Stone;
+    /** Item de destaque do Jogo de prêmio "item" (o que o mapa mostrou): vem na 1ª opção da recompensa. */
+    pin?: string;
 }
 
 /** As recompensas de um prêmio à vista: 3 do que ele promete (+ `extra` itens). */
@@ -102,8 +104,14 @@ function prizeOptions(
                   : null;
             if (inst) out[Math.min(out.length, 2)] = { kind: 'pokemon', inst, from: defeated?.name ?? null };
         }
-    } else if (long.prize === 'item') out = items(3, true);
-    else if (long.prize === 'tm') {
+    } else if (long.prize === 'item') {
+        out = items(3, true);
+        if (long.pin)
+            out = [
+                { kind: 'item' as const, item: long.pin },
+                ...out.filter((r) => r.kind !== 'item' || r.item !== long.pin),
+            ].slice(0, 3);
+    } else if (long.prize === 'tm') {
         out = rollTmOffers(tmRng, team, 3, defeated?.name).map((o) => ({ kind: 'tm' as const, ...o }));
         out.push(...items(3 - out.length, true));
     } else {

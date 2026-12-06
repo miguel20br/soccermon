@@ -16,9 +16,10 @@ import {
 import { evolutionTarget, evolveInstance, evoThreshold, type Stone, stoneInto } from '../../engine/evolution';
 import { FORMATIONS } from '../../engine/formations';
 import { type PokemonInstance, viewInstance } from '../../engine/instance';
+import { itemSprite } from '../../engine/items';
 import { EventBus } from '../../game/EventBus';
 import type { MatchEvolution } from '../../game/scenes/MatchScene';
-import { clubName } from '../../i18n';
+import { clubName, itemName } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { lookOfCupClub, lookOfProfile } from '../../store/club-kit';
 import { useGame } from '../../store/game-store';
@@ -31,7 +32,7 @@ import {
     YELLOW_CARDS,
 } from '../../store/long-cup';
 import { CASSINO, choiceTargets, type EventId, eventChoices, gambleWon, stoners } from '../../store/long-events';
-import { type House, houseOf } from '../../store/rota-map';
+import { type House, houseOf, prizeItem } from '../../store/rota-map';
 import { ClockCtx, useSceneClock } from '../ambientes/clock';
 import { FieldSprite } from '../ambientes/FieldSprite';
 import { boardScale, SMALL, useMq } from '../ambientes/sprite-scale';
@@ -456,6 +457,7 @@ export function CupMap() {
                                                   ? ''
                                                   : ' far';
                                     const house = houseOf(n);
+                                    const gift = prizeItem(run.seed, n);
                                     return (
                                         <button
                                             key={n.id}
@@ -473,7 +475,11 @@ export function CupMap() {
                                             aria-label={[
                                                 t(`longCup.kind.${house}`),
                                                 [
-                                                    n.prize && n.prize !== 'pedra' && t(`longCup.prize.${n.prize}`),
+                                                    gift
+                                                        ? itemName(gift)
+                                                        : n.prize &&
+                                                          n.prize !== 'pedra' &&
+                                                          t(`longCup.prize.${n.prize}`),
                                                     n.stone && t(`longCup.stone.${n.stone}`),
                                                 ]
                                                     .filter(Boolean)
@@ -498,6 +504,9 @@ export function CupMap() {
                                             {n.stone && <StoneMark stone={n.stone} className="cm-node-stone" />}
                                             {/* o Jogo mostra o prêmio no lugar do nome; as casas abertas, os tipos do caminho */}
                                             <span className="cm-label">
+                                                {gift && (
+                                                    <img className="pixel cm-node-gift" src={itemSprite(gift)} alt="" />
+                                                )}
                                                 {n.prize === 'pedra' && n.stone
                                                     ? t(`longCup.stoneShort.${n.stone}`)
                                                     : n.prize && house === 'jogo'
@@ -621,6 +630,7 @@ function NodeSheet({
     // a pedra: quem do seu time evolui com ela
     const users = node.stone ? stoners(run, node.stone).map((p) => viewInstance(p).displayName) : [];
     const house = houseOf(node);
+    const gift = prizeItem(run.seed, node);
     const trainer = house === 'as' ? 'acetrainer' : rival ? rivalTrainer(rival.name) : undefined;
     // a mesma conta da escalação e do VERSUS (nota na vaga): a ficha dizia 55 e a escalação 54
     const avg = rival ? lineupAverage(rival.lineup, rival.formation) : 0;
@@ -660,14 +670,17 @@ function NodeSheet({
             )}
             {house === 'jogo' && node.prize && node.prize !== 'pedra' && (
                 <p className="cm-prize">
+                    {gift && <img className="pixel cm-prize-item" src={itemSprite(gift)} alt="" />}
                     <b>
-                        {t('longCup.prizeLabel')}: {t(`longCup.prize.${node.prize}`)}
+                        {t('longCup.prizeLabel')}: {gift ? itemName(gift) : t(`longCup.prize.${node.prize}`)}
                     </b>{' '}
                     <span className="muted">
                         {t(
-                            node.prize === 'money' && ROTA_RULES.rivalEveryJogo
-                                ? 'longCup.prizeDesc.moneyRival'
-                                : `longCup.prizeDesc.${node.prize}`,
+                            gift
+                                ? 'longCup.prizeDesc.itemPin'
+                                : node.prize === 'money' && ROTA_RULES.rivalEveryJogo
+                                  ? 'longCup.prizeDesc.moneyRival'
+                                  : `longCup.prizeDesc.${node.prize}`,
                         )}
                     </span>
                 </p>

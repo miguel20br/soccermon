@@ -377,7 +377,7 @@
 /* o capitão do rival espiando a casa de partida aberta (entra junto com a casa, sem pular) */
 .cm-node-rival {
     position: absolute;
-    top: -12px;
+    top: -11px;
     left: calc(50% + 8px);
     z-index: 1;
     animation: cm-rival-in 240ms var(--ease-out) both;
@@ -2340,6 +2340,51 @@
 .cm-w4 .cm-node .cm-node-stone {
     top: 8px;
     right: calc(50% + 16px);
+}
+/* o item que o Jogo de prêmio dá: o sprite no rótulo, antes do nome (em cima do círculo cobria o nome da casa de
+   cima; dos lados ficam o capitão do rival e a pedra). ADR 0011: entra animado, flutua de leve */
+.cm-node .cm-node-gift {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    margin: -6px 2px -6px -4px;
+    vertical-align: middle;
+    image-rendering: pixelated;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 45%));
+    animation:
+        cm-gift-in 320ms var(--ease-out) backwards,
+        cm-gift-float 2.4s ease-in-out 320ms infinite;
+}
+.cm-node.far .cm-node-gift {
+    animation: cm-gift-in 320ms var(--ease-out) backwards;
+}
+@keyframes cm-gift-in {
+    from {
+        opacity: 0;
+        scale: 0.5;
+    }
+}
+@keyframes cm-gift-float {
+    50% {
+        translate: 0 -3px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cm-node .cm-node-gift {
+        animation: cm-fade-in 240ms var(--ease-out) backwards;
+    }
+}
+:root[data-reduce-motion="true"] .cm-node .cm-node-gift {
+    animation: cm-fade-in 240ms var(--ease-out) backwards;
+}
+/* o mesmo sprite na ficha, ao lado do nome do prêmio */
+.cm-prize-item {
+    width: 24px;
+    height: 24px;
+    vertical-align: middle;
+    margin-right: 4px;
+    image-rendering: pixelated;
 }
 /* as ligações que dá pra tomar agora: no mapa largo as linhas se cruzam em X, então a de agora fica acesa */
 .cm-lines line.live {
