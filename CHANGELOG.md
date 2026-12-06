@@ -10,6 +10,14 @@
 - A carta Evento de Natal aparece com o papel de presente vermelho também na escalação
 - Prêmio novo: o presente cai, treme e abre, e o prêmio voa até a Loja, as Fichas ou o Perfil. O número de lá muda quando ele chega
 
+### XP do treinador e Dias de jogo
+- XP do treinador: as partidas da Copa, da Rota, da Copa do Dia, do Duelo e do Time Ultimate dão XP, com mais XP por vitória, gol e título. Missão cumprida também dá XP
+- O nível do treinador agora vem do XP. Quem já jogava começa com o nível da carreira, sem os prêmios dos níveis de antes
+- Cada nível novo dá 100 Fichas. Os níveis 5, 10, 15… dão Pacote Grande, e os níveis 10, 20, 30, 40 e 50 também dão um Pick
+- Dias de jogo: a 1ª partida do dia vale XP em dobro e acende uma bolinha. No 7º dia abre um baú com Pacote Mini e 150 XP
+- Perdeu um dia: um Descanso guardado segura a sequência. Cada baú dá um Descanso (até 2 guardados)
+- Títulos por nível no Perfil: Treinador Novato, Treinador Ás (10), Líder de Ginásio (20), Elite dos Quatro (30), Campeão (40) e Mestre Pokémon (50). A moldura do nível fica bronze, prata e ouro, com brilho no 40 e no 50
+
 ### Fim da partida
 - Contagem depois do apito: o ₽ da Rota, as Fichas, a barra do passe e a Evolução do Time Ultimate sobem um de cada vez e vão pro lugar deles, antes do resultado
 - Recordes pessoais: maior goleada, mais gols numa partida, mais gols de um Pokémon, vitórias seguidas, maior zebra e maior virada. O recorde batido aparece na contagem e fica em Seus números, no Perfil
@@ -54,7 +62,10 @@
 ### Rota e Mercado
 - Mercado no celular em pé: contratações, pacote e item, e patrocínios um embaixo do outro, com rolagem pra baixo
 - Vitória com ₽ em dobro: o resultado mostra o ganho total, com o dobro somado
-- O mapa da Rota mostra o item exato do Jogo de prêmio "item": o sprite flutua na casa, o nome aparece ao tocar e é esse item que vem primeiro na recompensa
+- O mapa da Rota mostra o item exato do Jogo de prêmio "item": o sprite aparece no nome da casa, o nome do item aparece ao tocar e é esse item que vem primeiro na recompensa
+- Item novo na Rota, a Pedra Eterna (no Mercado e no prêmio de item): quem segura não evolui e ganha +20% em todos os atributos
+- Cada partida com a barra de evolução cheia guarda +1 na Pedra Eterna (até 3). Sem a pedra, ele evolui na partida seguinte e ganha +1 em tudo por partida guardada
+- Liga: a tática escolhida mostra "Próximo trecho" até a ordem entrar, e a de antes continua com "Valendo"
 
 ### Time Ultimate
 - Elenco: as cartas do Clube ficam numa faixa embaixo da quadra. Toque na vaga e depois na carta (ou arraste a carta até a vaga) e ela entra no time, sem abrir a lista de Trocar

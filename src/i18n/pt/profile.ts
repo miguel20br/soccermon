@@ -653,6 +653,15 @@ export const profile = {
         rests: 'Descanso guardado|{n} Descansos guardados',
         next: 'Próximo prêmio',
         aria: 'Nível {n}: ver o Caminho do treinador',
+        /** O título pelo nível (xp.ts `levelRank`): 1 a 9, 10, 20, 30, 40 e 50. */
+        ranks: [
+            'Treinador Novato',
+            'Treinador Ás',
+            'Líder de Ginásio',
+            'Elite dos Quatro',
+            'Campeão',
+            'Mestre Pokémon',
+        ],
     },
     shortcuts: {
         aria: 'Atalhos',

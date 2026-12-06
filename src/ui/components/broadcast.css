@@ -507,6 +507,17 @@
     font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;
+    /* troca de tática (e, na Liga, quando a ordem entra): o selo nasce com pop na peça nova e o antigo sai com fade */
+    animation: k-pop-in var(--dur-pop) var(--ease-pop) both;
+}
+/* Liga: a escolhida esperando o próximo trecho, no tracejado do selo da quadra (.liga-pending). Da altura do
+   "Valendo" (a borda come o respiro): mais alto, cobria o nome da tática no 320 */
+.tac-on[data-next] {
+    padding: 0 4px;
+    line-height: 10px;
+    border: 2px dashed var(--yellow);
+    background: rgba(20, 26, 51, 0.92);
+    color: var(--yellow);
 }
 /* aviso curto depois de tocar numa tática */
 .tac-note {

@@ -58,6 +58,7 @@ export const result: typeof pt = {
         chest: 'Day 7!',
         chestPrize: '{pack} + {n} XP',
         level: 'Level up!',
+        rank: 'New title',
         bigPacks: 'Big Pack|{n} Big Packs',
         days: 'Play days: {n} of 7',
         near: '{medal} {tier}: {n} to go|{medal} {tier}: {n} to go',

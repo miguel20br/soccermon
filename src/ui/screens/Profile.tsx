@@ -10,7 +10,7 @@ import { seenCount } from '../../store/profile';
 import { titleClass } from '../../store/title-codes';
 import { cupCounts, METALS } from '../../store/trophies';
 import { utNow } from '../../store/ultimate/clock';
-import { dayNo, daysView, xpOn } from '../../store/xp';
+import { dayNo, daysView, levelRank, xpOn } from '../../store/xp';
 import { type PathStep, trainerPath } from '../ambientes/metas';
 import { useTrainerLevel } from '../ambientes/trainer-level';
 import { backTarget } from '../back-nav';
@@ -64,6 +64,7 @@ function LevelCard() {
     const days = xpOn() ? daysView(records, dayNo(dailyDay(new Date(utNow())))) : null;
     const { steps, next } = useMemo(() => trainerPath(view, done, wins, titles), [view, done, wins, titles]);
     const prize = steps[next];
+    const rank = levelRank(lv.level);
     const prizeName = (s: PathStep) =>
         s.prize.kind === 'mission'
             ? s.prize.m.trainer
@@ -75,15 +76,18 @@ function LevelCard() {
     return (
         <button
             type="button"
-            className="pf-level bc-tile"
+            className={`pf-level bc-tile lv-rank-${rank}`}
             onClick={openMetas}
             aria-label={t('profile.level.aria', { n: lv.level })}
         >
+            {/* Campeão e Mestre Pokémon: o brilho que passa pela moldura */}
+            {rank >= 4 && <i className="cb-shine" aria-hidden />}
             <span className="pf-level-star res-lv">
                 <b className="cb-num">{lv.level}</b>
             </span>
             <span className="pf-level-main">
                 <b>{t('profile.card.level', { n: lv.level })}</b>
+                <em className="pf-level-rank">{d.profile.level.ranks[rank]}</em>
                 <span className="k-bar pf-level-bar">
                     <i style={{ width: `${(lv.n / lv.goal) * 100}%` }} />
                 </span>

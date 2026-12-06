@@ -7,7 +7,7 @@ import { DEFAULT_FORMATION, type FormationId, formationOf } from '../engine/form
 import type { PokemonInstance } from '../engine/instance';
 import { cardAttributes } from '../engine/modifiers';
 import type { MatchResult } from '../engine/runners/batch-runner';
-import type { MatchEvent, MatchSnapshot, PlayerStats, TeamSetup } from '../engine/state';
+import type { MatchEvent, MatchSnapshot, PlayerStats, Tactic, TeamSetup } from '../engine/state';
 import { Action, SNAP_STRIDE } from '../engine/state';
 import { dir8 } from '../engine/vec';
 
@@ -1309,3 +1309,10 @@ export function orderLead(
     const room = Math.floor(end - ORDER_END_MARGIN - tick);
     return room >= 1 ? Math.min(leadTicks, room) : null;
 }
+
+/**
+ * A tática em campo no quadro `tick`: a da última ordem que já entrou, senão a da escalação. Na Liga a ordem só entra
+ * no próximo trecho, então o "Valendo" fica aqui até lá (QA da 0.11.0: ele pulava pra escolhida na hora).
+ */
+export const tacticInForce = (orders: readonly { tick: number; tactic: Tactic }[], tick: number, start: Tactic) =>
+    orders.filter((o) => o.tick <= tick).at(-1)?.tactic ?? start;

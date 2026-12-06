@@ -16,12 +16,14 @@ import {
     daysView,
     levelCost,
     levelPrize,
+    levelRank,
     matchXp,
     missionsXp,
     retroXp,
     setXpOn,
     storedXp,
     totalXp,
+    XP_LIVE,
     XP_RULES,
     xpLevel,
     xpToLevel,
@@ -34,7 +36,7 @@ const D = 20_000;
 const award = (records: Records, gain: number, today = D, stored = records.xp ?? 0) =>
     awardXp({ records, ultimate: U(), stored, missions: [0, 0], gain, today, now: T0 });
 
-afterEach(() => setXpOn(false));
+afterEach(() => setXpOn(XP_LIVE));
 
 describe('XP do treinador: a curva', () => {
     it('do nível n pro n+1 custa 100 + 40·(n−1)', () => {
@@ -94,11 +96,17 @@ describe('XP por partida', () => {
     });
 });
 
+describe('Título do treinador', () => {
+    it('Novato até o 9, um título novo no 10, 20, 30, 40 e 50, e o 50 é o último', () => {
+        expect([1, 9, 10, 19, 20, 30, 39, 40, 50, 80].map(levelRank)).toEqual([0, 0, 1, 1, 2, 3, 3, 4, 5, 5]);
+    });
+});
+
 describe('Dias de jogo', () => {
     /** Joga um dia por vez a partir de `from`, nos dias `days` (relativos). */
     const play = (r: Records, days: number[]) => days.reduce((acc, d) => dayStep(acc, D + d).records, r);
 
-    it('7 dias seguidos abrem o baú (Pacote Grande + XP) e ganham um Descanso; o ciclo recomeça', () => {
+    it('7 dias seguidos abrem o baú (Pacote Mini + XP) e ganham um Descanso; o ciclo recomeça', () => {
         const six = play(R0, [0, 1, 2, 3, 4, 5]);
         expect(daysView(six, D + 5)).toEqual({ lit: 6, today: true, rests: 0 });
         const a = awardXp({
@@ -112,7 +120,8 @@ describe('Dias de jogo', () => {
         });
         expect(a.count).toMatchObject({ chest: true, lit: 7, rests: 1 });
         expect(a.records.xp).toBe(40 + XP_RULES.chest);
-        expect(a.ultimate.bigPacks).toBe(U().bigPacks + 1);
+        expect(a.ultimate.extraPacks).toBe(U().extraPacks + 1);
+        expect(a.ultimate.bigPacks).toBe(U().bigPacks);
         expect(daysView(a.records, D + 6).lit).toBe(7);
         expect(daysView(a.records, D + 7)).toEqual({ lit: 0, today: false, rests: 1 });
         expect(tallyCounts({ key: 'k', records: [], medals: [], near: null, xp: a.count }).lead[0].kind).toBe('chest');
@@ -207,6 +216,7 @@ describe('no store: bandeira e apito', () => {
     };
 
     it('bandeira desligada: o apito não mexe em XP, nos Dias nem na contagem', () => {
+        setXpOn(false);
         const m = utMatch();
         g().ultimateFinish(m);
         expect(Object.keys(g().records).filter((k) => k.startsWith('xp'))).toEqual([]);

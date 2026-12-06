@@ -211,7 +211,7 @@ const ARROW_CARDS: Step[] = [
     { label: 'Machoke sem item', inst: sample(67) },
 ];
 
-/** Pedra Eterna (atrás de `?pedra=1`): o selo com a carga guardada, e a forma nova com a carga solta. */
+/** Pedra Eterna: o selo com a carga guardada, e a forma nova com a carga solta. */
 const haunter = sample(93);
 const STONE_CARDS: Step[] = [
     { label: 'Haunter sem item', inst: haunter },
@@ -541,7 +541,7 @@ function CurrentCards({ onExit }: { onExit: () => void }) {
                     <Ladder steps={ARROW_CARDS} />
                 </section>
                 <section className="panel" id="pedra-eterna">
-                    <h2>Pedra Eterna (bandeira ?pedra=1)</h2>
+                    <h2>Pedra Eterna</h2>
                     <p className="muted cb-intro">
                         Segura a evolução: +10% em tudo e um gomo por partida guardada (até 3). Tirou, evolui com +1 em
                         tudo por gomo.

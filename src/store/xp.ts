@@ -7,22 +7,15 @@ import { rollSeason, type UltimateSave } from './ultimate/ultimate';
 
 /**
  * XP do treinador e Dias de jogo (engajamento 05/12/2026, tabela 1 e proposta 5; onda 2 do "number go up"). Toda
- * partida de todo modo enche a barra; a 1ª do dia vale 2x e acende a bolinha do dia; o 7º dia abre um baú. Com a
- * bandeira ligada, este nível substitui o nível de missões (as missões passam a valer XP).
- *
- * Os números são a 1ª proposta: o Miguel decide os finais antes de ligar (`scripts/balance/xp-ritmo.ts`).
+ * partida de todo modo enche a barra; a 1ª do dia vale 2x e acende a bolinha do dia; o 7º dia abre um baú. Este nível
+ * substitui o nível de missões (as missões passam a valer XP). Ligado na 0.11.0 (Miguel 06/12; o baú dá Pacote Mini).
  * Tudo puro; o store chama no apito. O estado mora em `Records` (números que só sobem: a nuvem junta pelo maior).
  */
 
-/** Bandeira (ADR 0005): desligada. Ligar = `true` aqui. No dev e nas prévias, `?xp=1` liga na aba. */
-export const XP_LIVE = false;
+/** Bandeira (ADR 0005): ligada na 0.11.0. `false` aqui volta pro nível de missões sem mexer no save. */
+export const XP_LIVE = true;
 
-/** `?xp=1` só vale no dev e nas prévias (`__SMOKE__`); em produção, só a constante. */
-export const xpForced = (search: string, smoke: boolean) => smoke && new URLSearchParams(search).get('xp') === '1';
-
-let on =
-    XP_LIVE ||
-    (typeof window !== 'undefined' && import.meta.env.MODE !== 'test' && xpForced(window.location.search, __SMOKE__));
+let on = XP_LIVE;
 export const xpOn = () => on;
 /** Só pros testes. */
 export const setXpOn = (v: boolean) => {
@@ -38,13 +31,19 @@ export const XP_RULES = {
     rota: 80,
     daily: 30,
     mission: 100,
-    /** O baú do 7º dia: XP além do Pacote Grande. */
+    /** O baú do 7º dia: XP além do Pacote Mini. */
     chest: 150,
     /** Duelo: só as primeiras do dia dão XP (não vira farm entre duas contas). */
     duelsPerDay: 3,
     cycle: 7,
     restMax: 2,
 } as const;
+
+/**
+ * O título do treinador pelo nível (Miguel 06/12): 0 Novato (1 a 9), 1 Ás (10), 2 Líder de Ginásio (20), 3 Elite dos
+ * Quatro (30), 4 Campeão (40), 5 Mestre Pokémon (50). O cartão do nível e a contagem usam o mesmo.
+ */
+export const levelRank = (level: number) => Math.min(5, Math.floor(level / 10));
 
 /** Do nível n pro n+1. */
 export const levelCost = (n: number) => 100 + 40 * (n - 1);
@@ -211,20 +210,21 @@ export function prizesBetween(from: number, to: number): LevelPrize {
     return out;
 }
 
-/** Põe Fichas, Pacotes Grandes e Picks no Time Ultimate (vira a temporada antes, senão a virada apagava). */
+/** Põe Fichas, Pacotes (Mini e Grande) e Picks no Time Ultimate (vira a temporada antes, senão a virada apagava). */
 function payUltimate(
     u: UltimateSave,
     fichas: number,
-    big: number,
+    packs: { mini: number; big: number },
     picks: readonly { metal: Metal; ref: string }[],
     now: number,
 ) {
-    if (!fichas && !big && !picks.length) return u;
+    if (!fichas && !packs.mini && !packs.big && !picks.length) return u;
     const r = rollSeason(u, now).u;
     return {
         ...r,
         fichas: r.fichas + fichas,
-        bigPacks: r.bigPacks + big,
+        extraPacks: r.extraPacks + packs.mini,
+        bigPacks: r.bigPacks + packs.big,
         picks: [
             ...r.picks,
             ...picks.map((p) => ({ n: 3, min: p.metal, exact: true, uid: p.ref, from: 'event' as const, ref: p.ref })),
@@ -275,7 +275,8 @@ export function awardXp(o: {
     const ultimate = payUltimate(
         o.ultimate,
         prize.fichas,
-        prize.big + (d.chest ? 1 : 0),
+        // o baú do 7º dia: um Pacote Mini (o Grande fica pros níveis múltiplos de 5)
+        { mini: d.chest ? 1 : 0, big: prize.big },
         prize.picks.map((metal, i) => ({ metal, ref: `xp-${paid + 1}-${lvTo}-${i}` })),
         o.now,
     );

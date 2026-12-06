@@ -61,6 +61,7 @@ export const result = {
         chest: 'Dia 7!',
         chestPrize: '{pack} + {n} XP',
         level: 'Nível novo!',
+        rank: 'Título novo',
         bigPacks: 'Pacote Grande|{n} Pacotes Grandes',
         days: 'Dias de jogo: {n} de 7',
         near: '{medal} {tier}: falta {n}|{medal} {tier}: faltam {n}',

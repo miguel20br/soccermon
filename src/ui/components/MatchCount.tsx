@@ -3,7 +3,7 @@ import { playSfx } from '../../game/audio';
 import { useT } from '../../i18n/react';
 import { TIER_NAMES } from '../../store/medals';
 import type { CountItem, MedalNear, MedalUp } from '../../store/tally';
-import { type LevelPrize, XP_RULES, xpLevel } from '../../store/xp';
+import { type LevelPrize, levelRank, XP_RULES, xpLevel } from '../../store/xp';
 import { Burst, coinLadder, useBeats } from '../kit/moment-fx';
 import { MEDAL_GLYPH, MedalDisc } from '../profile/Medals';
 import { reduceMotionOn } from '../reduce-motion';
@@ -30,6 +30,14 @@ const FLY = [
     ['pop', 560],
     ['fly', 760],
     ['done', 1000],
+] as const satisfies readonly (readonly [Beat, number])[];
+/** Título novo (raro: 5 na vida toda): a placa fica uns 2 s no palco antes de voar. */
+const RANK_FLY = [
+    ['in', 0],
+    ['count', 120],
+    ['pop', 560],
+    ['fly', 2600],
+    ['done', 2840],
 ] as const satisfies readonly (readonly [Beat, number])[];
 const STAY = [
     ['in', 0],
@@ -68,6 +76,8 @@ function usePrizeLine() {
             ...p.picks.map((m) => t('ultimate.pick.metal', { metal: d.common.metal[m] })),
         ]
             .filter(Boolean)
+            // cada prêmio inteiro numa linha: quebra só entre eles ("Pick / Prata" ficava órfão no 390)
+            .map((s) => s.replace(/ /g, '\u00a0'))
             .join(' · ');
 }
 
@@ -166,7 +176,9 @@ export function CountStep({
     const reduce = reduceMotionOn();
     // o último (e com Reduzir movimento, todos) fica no palco: não voa
     const flies = !last && !reduce;
-    const { beat, past, to } = useBeats(flies ? FLY : STAY);
+    /** Título novo (10, 20, 30, 40, 50): a placa do metal carimba depois do estouro do nível. */
+    const rank = item.kind === 'level' && levelRank(item.to) > levelRank(item.from) ? levelRank(item.to) : 0;
+    const { beat, past, to } = useBeats(flies ? (rank ? RANK_FLY : FLY) : STAY);
     const hero = useRef<HTMLDivElement>(null);
     const btn = useRef<HTMLButtonElement>(null);
     const [fly, setFly] = useState<CSSProperties | null>(null);
@@ -239,10 +251,10 @@ export function CountStep({
         title = t('result.count.chest');
         art = (
             <span className="mc-pack">
-                <PackArt look="gold" />
+                <PackArt look="" />
             </span>
         );
-        label = t('result.count.chestPrize', { pack: t('ultimate.packs.big'), n: XP_RULES.chest });
+        label = t('result.count.chestPrize', { pack: t('ultimate.packs.mini'), n: XP_RULES.chest });
     } else if (item.kind === 'money' || item.kind === 'fichas') {
         title = t(item.kind === 'money' ? 'result.count.money' : 'result.count.fichas');
         art = <HudIcon kind="coin" className="mc-icon" />;
@@ -312,6 +324,13 @@ export function CountStep({
                     </span>
                 )}
                 {chip && shown && <span className="mc-mark k-pop">{chip}</span>}
+                {rank > 0 && shown && (
+                    <span className={`mc-rank lv-rank-${rank}`}>
+                        <small>{t('result.count.rank')}</small>
+                        {d.profile.level.ranks[rank]}
+                        <i className="cb-shine" aria-hidden />
+                    </span>
+                )}
                 {dots}
             </div>
             <div className="mr-foot mc-foot">

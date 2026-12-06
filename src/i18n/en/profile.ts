@@ -646,6 +646,7 @@ export const profile: typeof pt = {
         rests: 'Rest day saved|{n} rest days saved',
         next: 'Next prize',
         aria: 'Level {n}: see the Trainer path',
+        ranks: ['Rookie Trainer', 'Ace Trainer', 'Gym Leader', 'Elite Four', 'Champion', 'Pokémon Master'],
     },
     shortcuts: {
         aria: 'Shortcuts',

@@ -617,6 +617,33 @@
 .mc-pack .cpack {
     --fut-w: 92px;
 }
+/* título novo (10, 20, 30, 40, 50): a placa do metal cai como carimbo depois do estouro e o brilho passa por ela */
+.mc-rank {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    padding: 4px 14px 6px;
+    overflow: hidden;
+    border: 3px solid var(--rank-dark);
+    border-radius: 8px;
+    background: var(--rank);
+    box-shadow: 0 4px 0 #000;
+    color: var(--rank-ink);
+    font-weight: 700;
+    font-size: max(17px, calc(14px / var(--mr-z, 1)));
+    line-height: 1.15;
+    text-align: center;
+    animation: mc-stamp 0.34s cubic-bezier(0.55, 0, 1, 0.5) 0.12s both;
+}
+.mc-rank small {
+    font-size: max(12px, calc(12px / var(--mr-z, 1)));
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.mc-rank .cb-shine {
+    border-radius: 5px;
+}
 .mc-step .dd {
     margin-top: 2px;
 }

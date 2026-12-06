@@ -109,7 +109,7 @@ export const ITEMS: Record<string, ItemData> = {
         name: 'Everstone',
         kind: 'everstone',
         sprite: 'everstone',
-        desc: 'Não evolui e ganha +10%. Guarda +1 por partida.',
+        desc: 'Não evolui e ganha +20%. Guarda +1 por partida.',
     },
     ...Object.fromEntries(
         TYPE_ITEMS.map(([id, name, type]) => [
@@ -133,18 +133,16 @@ export const ITEMS: Record<string, ItemData> = {
 export const EVIOLITE = { factor: 1.3 };
 
 /**
- * Pedra Eterna (Everstone, docs: RELATORIO de estratégia, proposta 1; números são 1ª proposta, o Miguel decide):
- * enquanto ele segura, não evolui e ganha `factor` em tudo (quem ainda pode evoluir); cada partida em que a barra
- * passou do limite vira +1 de carga (até `maxCharge`), e a carga vira +1 em tudo quando ele evoluir.
- * `live` é a bandeira (ADR 0005): desligada, a pedra não entra em sorteio nenhum e nenhuma partida muda. Só a UI liga
- * (`?pedra=1` no dev e nas prévias, src/ui/pedra-flag.ts).
+ * Pedra Eterna (Everstone, docs: RELATORIO de estratégia, proposta 1; +20% aprovado pelo Miguel em 06/12): enquanto ele
+ * segura, não evolui e ganha `factor` em tudo (quem ainda pode evoluir); cada partida em que a barra passou do limite
+ * vira +1 de carga (até `maxCharge`), e a carga vira +1 em tudo quando ele evoluir. Só a Rota sorteia (0.11.0).
  */
-export const EVERSTONE = { live: false, factor: 1.1, maxCharge: 3 };
+export const EVERSTONE = { factor: 1.2, maxCharge: 3 };
 
-/** Itens que o jogador sorteia (recompensa, Mercado, Cassino). A Pedra Eterna fica fora: só a Rota, com a bandeira. */
+/** Itens que o jogador sorteia (recompensa, Mercado, Cassino). A Pedra Eterna fica fora: só a Rota. */
 export const ITEM_IDS = Object.keys(ITEMS).filter((id) => id !== 'everstone');
-/** Itens gerais da Rota (Mercado e prêmio de item): os de sempre e, com a bandeira, a Pedra Eterna no fim. */
-export const rotaItemIds = (): string[] => (EVERSTONE.live ? [...ITEM_IDS, 'everstone'] : ITEM_IDS);
+/** Itens gerais da Rota (Mercado e prêmio de item): os de sempre e a Pedra Eterna no fim. */
+export const ROTA_ITEM_IDS = [...ITEM_IDS, 'everstone'];
 /** Itens dos rivais da copa e da Rota: sem a Eviolite, pra mesma seed dar os mesmos times de antes. */
 export const RIVAL_ITEM_IDS = ITEM_IDS.filter((id) => id !== 'eviolite');
 export const TYPE_ITEM_FOR: Record<string, string> = Object.fromEntries(TYPE_ITEMS.map(([id, , type]) => [type, id]));
