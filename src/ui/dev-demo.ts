@@ -37,6 +37,7 @@ import { objectivesAt } from '../store/ultimate/objectives';
 import { seasonN } from '../store/ultimate/season';
 import { fillTeam, homeTeam, newUltimate, teamStrength, ultimateRival, ultimateSeed } from '../store/ultimate/ultimate';
 import { dayNo, xpOn, xpToLevel } from '../store/xp';
+import { buzzerGoals, COUNT_S, finalClock, leftAt, tight } from './contagem-final';
 import { namedDribblesOf } from './match-view';
 import { isTrailerScene, trailerPicks } from './trailer-scenes';
 
@@ -64,6 +65,10 @@ import { isTrailerScene, trailerPicks } from './trailer-scenes';
  * escalação uma partida que, ao começar, já está a 2 s do intervalo, com 2 no banco e troca do rival no intervalo (o
  * vestiário: várias trocas, desfazer e "O rival trocou"). `?demo=acrescimos` abre na escalação uma partida que você está
  * perdendo no fim: ao começar, já está na Pressão final, a 3 s dos acréscimos do 2º tempo ("+N'" no placar).
+ * `?demo=contagem5` (liga a bandeira da contagem final) abre na escalação uma partida apertada (0 ou 1 gol de diferença)
+ * que, ao começar, está a 8 s de jogo do apito do 2º tempo. `&gol=1`: uma em que você empata ou vira com 4 s ou menos no relógio; `&speed=8`:
+ * já na velocidade 8x (pra ver a variante B, `&finalslow=1`); `&antes=N`: N s de jogo antes do apito em vez de 8;
+ * `&k=N`: começa a busca na semente N.
  * `?demo=fim&res=vitoria|derrota|empate` abre na escalação uma partida a 3 s do apito final (empate: a que vai pros
  * pênaltis): o time reage ao resultado debaixo da faixa FIM DE JOGO.
  * `?demo=maximo` abre na escalação uma partida que, ao começar, está a 2 s do botão do golpe máximo aceso
@@ -150,6 +155,7 @@ export function runDevDemo() {
         demo !== 'vestiario' &&
         demo !== 'dribles' &&
         demo !== 'acrescimos' &&
+        demo !== 'contagem5' &&
         demo !== 'fim' &&
         demo !== 'maximo' &&
         demo !== 'bicuda' &&
@@ -1057,6 +1063,55 @@ export function runDevDemo() {
             const live = { stage: 0, orders: [], tick: stop.tick - 60, engine: ENGINE_VERSION };
             useGame.setState({ run: { ...run, lockedTeam: team, live }, screen: 'lineup' });
             console.info(`[demo] copa ${run.seed}: acréscimos do 2º tempo no tick ${stop.tick}`);
+            return;
+        }
+        return;
+    }
+    if (demo === 'contagem5') {
+        const q = q0Of();
+        const gol = q.get('gol') === '1';
+        const speed = Number(q.get('speed'));
+        if (speed === 2 || speed === 4 || speed === 8) store.updateSettings({ speed });
+        const k0 = Number(q.get('k')) || 0;
+        for (let k = k0; k < k0 + (gol ? 400 : 120); k++) {
+            store.newRun('Demo FC', `fc5${k}`);
+            const base = useGame.getState().run!;
+            const rng = new Rng(`fc5${k}`, 'demo');
+            // time médio (Golem no gol, Machamp, Raichu, Rapidash, Nidoking; banco Arbok e Fearow): jogo parelho
+            const lineup = [76, 68, 26, 78, 34].map((id) => createInstance(id, rng));
+            const bench = [24, 22].map((id) => createInstance(id, rng));
+            const run = {
+                ...base,
+                formation: '1-2-1' as const,
+                picks: [...lineup, ...bench],
+                lineup: lineup.map((p) => p.uid),
+                bench: bench.map((p) => p.uid),
+                captainUid: lineup[4].uid,
+                draftRound: 7,
+                status: 'lineup' as const,
+            };
+            const team = { ...playerTeam(run), manualSubs: true };
+            const r = runMatch(FUTSAL_5, team, cupRival(run.opponents[0], true), `${run.seed}-stage-0`);
+            const fc = finalClock(r.snapshots, r.events, FUTSAL_5.tickRate);
+            if (!fc) continue;
+            const at = (left: number) => r.snapshots.find((x, i) => x.half === 2 && fc.left[i] <= left);
+            const s8 = at(Number(q.get('antes')) || 8);
+            const s5 = at(COUNT_S);
+            if (!s8 || !s5 || !tight(s5.score)) continue;
+            // &gol=1: o gol é seu, com 4 s ou menos no relógio, e empata ou vira (o de ouro)
+            const golden = buzzerGoals(fc, r.events).some(
+                (t) =>
+                    leftAt(fc, t) <= 4 &&
+                    r.events.some(
+                        (e) => e.type === 'goal' && e.tick === t && e.team === 0 && e.score[0] - e.score[1] <= 1,
+                    ),
+            );
+            if (gol ? !golden : !tight(r.score)) continue;
+            const live = { stage: 0, orders: [], tick: s8.tick, engine: ENGINE_VERSION };
+            useGame.setState({ run: { ...run, lockedTeam: team, live }, screen: 'lineup' });
+            console.info(
+                `[demo] copa ${run.seed}: apito no tick ${fc.end}, começa no ${s8.tick}, ${r.score.join(' x ')}`,
+            );
             return;
         }
         return;

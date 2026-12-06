@@ -24,6 +24,9 @@ export const SFX = {
     // drible com nome: o vento da bola passando (ruído que desce)
     whoosh: [0.5, 0.05, 320, 0.04, 0.06, 0.16, 4, 1, -3, 0, 0, 0, 0, 1.2, 0, 0, 0, 0.6, 0.05],
     thud: [0.9, 0, 110, 0, 0.04, 0.22, 3, 1.8, -4, 0, 0, 0, 0, 0.3, 0, 0, 0, 0.6, 0.05],
+    // contagem final (src/ui/components/FinalCountdown.tsx): a batida de coração de cada número e a buzina no 0
+    beat: [1, 0, 130, 0, 0.03, 0.16, 0, 1.6, -5, 0, 0, 0, 0, 0.15, 0, 0, 0.06, 0.7, 0.02],
+    buzzer: [0.9, 0, 196, 0.01, 0.55, 0.25, 2, 1.1, 0, 0, 0, 0, 0, 0.05, 2, 0, 0, 0.85, 0.08],
 } as const;
 
 export type SfxName = keyof typeof SFX;
@@ -66,8 +69,8 @@ const sfxCache = new Map<string, { samples: Float32Array[]; next: number }>();
  * Amostras do efeito: sintetiza as SFX_VARIANTS primeiras vezes e depois reusa (sintetizar a cada lance custava CPU na
  * partida). ponytail: o mapa zera passando de 64 entradas (os tons do gol sobem com o placar); LRU se precisar.
  */
-function sfxSamples(name: SfxName, pitch: number): Float32Array {
-    const key = `${name}:${pitch}`;
+function sfxSamples(name: SfxName, pitch: number, gain = 1): Float32Array {
+    const key = `${name}:${pitch}:${gain}`;
     let e = sfxCache.get(key);
     if (!e) {
         if (sfxCache.size >= 64) sfxCache.clear();
@@ -77,6 +80,7 @@ function sfxSamples(name: SfxName, pitch: number): Float32Array {
     if (e.samples.length < SFX_VARIANTS) {
         const p = [...SFX[name]] as number[];
         p[2] *= pitch;
+        p[0] *= gain;
         const s = Float32Array.from(ZZFX.buildSamples(...p));
         e.samples.push(s);
         return s;
@@ -87,12 +91,13 @@ function sfxSamples(name: SfxName, pitch: number): Float32Array {
 
 /**
  * `pitch` multiplica a frequência (1 = normal; 2^(1/12) ≈ 1,06 = um semitom acima). `at` = hora do AudioContext em
- * que o som sai (no tempo da música: `heardAt` em `music.ts`); sem ela, já. Devolve a fonte (pra calar antes).
+ * que o som sai (no tempo da música: `heardAt` em `music.ts`); sem ela, já. `gain` multiplica o volume do efeito.
+ * Devolve a fonte (pra calar antes).
  */
-export function playSfx(name: SfxName, pitch = 1, at?: number): AudioBufferSourceNode | undefined {
+export function playSfx(name: SfxName, pitch = 1, at?: number, gain = 1): AudioBufferSourceNode | undefined {
     if (vol.master * vol.sfx <= 0) return;
     try {
-        const s = sfxSamples(name, pitch);
+        const s = sfxSamples(name, pitch, gain);
         // o mesmo caminho do zzfx() (panner e ganho do ZZFX), só sem sintetizar de novo
         if (at === undefined) return ZZFX.playSamples([s]);
         const c = ZZFX.audioContext;

@@ -43,6 +43,7 @@ import { Commentator, type CommentLine } from '../commentary';
 import { BattleText } from '../components/BattleText';
 import { EvolutionOverlay } from '../components/EvolutionOverlay';
 import { FinalCard } from '../components/FinalCard';
+import { FinalCountdownCourt, FinalCountdownNumber } from '../components/FinalCountdown';
 import { GoalCue } from '../components/GoalCue';
 import { GoalReplay } from '../components/GoalReplay';
 import { HalftimePanel, htNameAt, rivalHtSubs } from '../components/HalftimePanel';
@@ -93,6 +94,7 @@ import {
 import { sponsorBoards } from '../components/SponsorCard';
 import { TeamPanel } from '../components/TeamPanel';
 import { VersusIntro } from '../components/VersusIntro';
+import { contagemLive, countdownAt, finalClock, finalSlowLive, leftAt, slowNow } from '../contagem-final';
 import { useCourtFollow } from '../court-follow';
 import { RivalEmotes } from '../duel/Emotes';
 import { rivalEmotes } from '../duel/emote-faces';
@@ -477,6 +479,40 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     }, [musicOn, clock.half, clock.minute, pressing, opponent?.name, introDone, ended, fulltime, penaltis]);
     // o capitão do líder rival reage aos gols (emote do Duelo, só na tela)
     const rivalPlan = useMemo(() => (match ? rivalEmotes(match.events, 1) : []), [match]);
+    // contagem final (protótipo atrás de ?contagem5=1; ?finalslow=1 = variante B, desce pra 1x nos últimos 5 s)
+    const [fc5] = useState(() => ({ on: contagemLive(), slow: finalSlowLive() }));
+    const fcClock = useMemo(
+        () => (fc5.on && match ? finalClock(match.snapshots, match.events, FUTSAL_5.tickRate) : null),
+        [fc5.on, match],
+    );
+    const fcLeft = fcClock ? leftAt(fcClock, clock.tick) : Number.POSITIVE_INFINITY;
+    const fcSlow = fc5.slow && !!fcClock && !ended && slowNow(fcLeft, clock.half, clock.score);
+    const fcOn =
+        !!fcClock &&
+        countdownAt(fcLeft, { ...clock, speed: settings.speed, slow: fc5.slow }) !== null &&
+        !ended &&
+        !halftime;
+    const fcProps = fcClock &&
+        match && {
+            fc: fcClock,
+            events: match.events,
+            tick: clock.tick,
+            half: ended || halftime ? 0 : clock.half,
+            phase: clock.phase,
+            score: clock.score,
+            speed: settings.speed,
+            slow: fc5.slow,
+        };
+    const fcSlowed = useRef(false);
+    useEffect(() => {
+        if (fcSlow && settings.speed !== 1) {
+            fcSlowed.current = true;
+            EventBus.emit('match:set-speed', 1);
+        } else if (!fcSlow && fcSlowed.current) {
+            fcSlowed.current = false;
+            EventBus.emit('match:set-speed', useGame.getState().settings.speed);
+        }
+    }, [fcSlow, settings.speed]);
     // fim de jogo: vai sozinho pro resultado; um toque na quadra ou no painel segura
     const auto = useFinalHold(ended);
     // fim de jogo: a quadra volta pra tela (no celular a página pode ter ficado rolada desde o intervalo)
@@ -1024,6 +1060,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         score={clock.score}
                         clock={clockParts}
                         pressure={pressureNow}
+                        className={fcOn ? ' fc5-on' : ''}
                         stage={
                             liga
                                 ? t('liga.stageShort')
@@ -1032,6 +1069,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                   : cupStageShort(run, run.stage, d.match.stageShort) || stage
                         }
                     >
+                        {fcProps && <FinalCountdownNumber {...fcProps} />}
                         <RivalEmotes
                             plan={rivalPlan}
                             tick={clock.tick}
@@ -1079,6 +1117,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         {goalTracks.length > 0 && (
                             <GoalCue match={match} tick={clock.tick} tracks={goalTracks} uidAt={uidAt} />
                         )}
+                        {fcProps && <FinalCountdownCourt {...fcProps} />}
                         {/* Liga: a ordem dada só vale no próximo trecho; o selo fica na quadra (no celular a folha da
                             Tática cobre o painel) com o minuto em que ela entra, e o Desfazer até o trecho dela abrir */}
                         {ligaWaiting.length > 0 && (

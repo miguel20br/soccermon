@@ -1,0 +1,164 @@
+/* Contagem final (FinalCountdown.tsx, protótipo atrás de ?contagem5=1): número na faixa de cima da quadra, vinheta
+   vermelha nas bordas no mesmo pulso e o relógio do placar em vermelho. Nada pega toque. */
+.fc5 {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+.fc5-vig {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 250ms var(--ease-out);
+}
+.fc5-vig.on {
+    opacity: 1;
+}
+.fc5-vig i {
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 64px 12px color-mix(in srgb, var(--red) 70%, transparent);
+    animation: fc5-vig var(--fc5-beat, 1s) var(--ease-out) both;
+}
+/* o número fica pendurado embaixo do relógio do placar, por cima das barras: fora da quadra em toda tela */
+.fc5-num {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    height: 0;
+    pointer-events: none;
+}
+.fc5-n {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: "Galmuri14", "Galmuri11", monospace;
+    --gs: 48px;
+    font-size: var(--gfs, 48px);
+    line-height: 1;
+    color: var(--text);
+    /* contorno duro (sem blur) e a sombra embaixo, como o placar */
+    text-shadow:
+        3px 0 0 var(--bc-ink),
+        -3px 0 0 var(--bc-ink),
+        0 3px 0 var(--bc-ink),
+        0 -3px 0 var(--bc-ink),
+        3px 3px 0 var(--bc-ink),
+        -3px 3px 0 var(--bc-ink),
+        3px -3px 0 var(--bc-ink),
+        -3px -3px 0 var(--bc-ink),
+        0 7px 0 #000;
+    animation: fc5-beat var(--fc5-beat, 1s) var(--ease-out) both;
+}
+.fc5-n[data-n="3"],
+.fc5-n[data-n="2"],
+.fc5-n[data-n="1"] {
+    color: var(--red);
+}
+/* saiu (apito, gol ou velocidade): estoura pra fora em vez de sumir */
+.fc5-n.out {
+    animation: fc5-pop 280ms var(--ease-out) both;
+}
+.fc5-goal {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    translate: -50% 0;
+    margin: 0;
+    padding: 6px 14px;
+    border-bottom: 3px solid var(--yellow);
+    border-radius: 6px;
+    background: var(--bc-ink);
+    box-shadow: 0 3px 0 #000;
+    color: var(--yellow);
+    font-family: "Galmuri14", "Galmuri11", monospace;
+    --gs: 16px;
+    font-size: var(--gfs, 16px);
+    text-transform: uppercase;
+    white-space: nowrap;
+    animation: fc5-goal 2.8s var(--ease-out) both;
+}
+.scoreboard .bc-clock {
+    transition: color 250ms var(--ease-out);
+}
+.scoreboard.fc5-on .bc-clock {
+    color: var(--red);
+}
+
+@keyframes fc5-beat {
+    0% {
+        opacity: 0;
+        transform: scale(1.3);
+    }
+    20% {
+        opacity: 1;
+    }
+    60% {
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0.8;
+        transform: scale(1);
+    }
+}
+@keyframes fc5-vig {
+    0% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.3;
+    }
+}
+@keyframes fc5-pop {
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.7);
+    }
+}
+@keyframes fc5-goal {
+    0% {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+    10% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+    16%,
+    86% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1);
+    }
+}
+
+/* a Galmuri14 só em tamanhos que não quebram o desenho dos números (galmuri14-size.test.ts) */
+@media (min-width: 1051px) {
+    .fc5-n {
+        --gs: 64px;
+        font-size: var(--gfs, 64px);
+    }
+    .fc5-goal {
+        --gs: 21px;
+        font-size: var(--gfs, 21px);
+    }
+}
+/* tela baixa (celular deitado, 320x568): a quadra encosta nas barras; o número menor cabe em cima delas */
+@media (max-height: 700px) {
+    .fc5-n {
+        --gs: 39px;
+        font-size: var(--gfs, 39px);
+    }
+}
