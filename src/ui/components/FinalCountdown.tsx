@@ -34,7 +34,7 @@ function useFinal(p: FinalCountdownProps) {
 /**
  * Contagem final (src/ui/contagem-final.ts), o número: pendurado embaixo do relógio
  * do placar (por cima das barras, fora da quadra), pulsando a cada segundo, com a batida de coração (mais grave e mais
- * alta a cada número) e a buzina no 0. Saiu (apito, gol): estoura em vez de sumir.
+ * alta a cada número) e a buzina no 0. Saiu (apito, gol): a placa estoura em vez de sumir.
  */
 export function FinalCountdownNumber(p: FinalCountdownProps) {
     const { left, n, beat } = useFinal(p);
@@ -51,18 +51,22 @@ export function FinalCountdownNumber(p: FinalCountdownProps) {
         if (n !== null && n !== was) playSfx('beat', 1 + (n - 1) * 0.09, undefined, 0.6 + (5 - n) * 0.15);
         else if (n === null && was !== null && left <= 0) playSfx('buzzer');
     }, [n, left]);
+    // a placa fica a contagem inteira (entra uma vez, estoura no fim); só o número de dentro troca, com o soco do pulso
+    const shown = n ?? out;
     return (
         <span className="fc5-num" aria-hidden="true" style={beat}>
-            {n !== null ? (
-                <b key={`n${n}`} className="fc5-n" data-n={n}>
-                    {n}
+            {shown !== null && (
+                <b
+                    className={`fc5-n${n === null ? ' out' : ''}`}
+                    data-n={shown}
+                    onAnimationEnd={(e) => {
+                        if (e.animationName === 'fc5-pop') setOut(null);
+                    }}
+                >
+                    <i key={shown} className="fc5-d">
+                        {shown}
+                    </i>
                 </b>
-            ) : (
-                out !== null && (
-                    <b key={`o${out}`} className="fc5-n out" data-n={out} onAnimationEnd={() => setOut(null)}>
-                        {out}
-                    </b>
-                )
             )}
         </span>
     );
