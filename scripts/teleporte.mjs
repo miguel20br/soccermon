@@ -323,7 +323,8 @@ function audit(mobile) {
         let cut =
             (cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) ||
             (cs.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 2 && el.clientHeight > 0);
-        for (let a = clipParent(el), k = 0; a && k < 4 && !cut; a = clipParent(a), k++) {
+        // (a letra caindo do título, entrando de fora da caixa, não está cortada: só olha quem está parado)
+        for (let a = clipParent(el), k = 0; a && k < 4 && !cut && still(el); a = clipParent(a), k++) {
             const as = getComputedStyle(a);
             if (as.overflowX !== 'hidden' && as.overflowX !== 'clip' && as.overflowY !== 'hidden') continue;
             const ar = a.getBoundingClientRect();
@@ -418,6 +419,9 @@ function audit(mobile) {
             const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
             // encostar já conta (o "61" em cima do rótulo GOLEIRO): 1 px de cruzamento nas duas direções
             if (w < 1 || h < 1) continue;
+            // dentro da mesma carta é o desenho dela (visual de carta, ?cards=1), não colisão da tela
+            const card = a.el.closest('.pc2');
+            if (card && card === b.el.closest('.pc2')) continue;
             if (!still(a.el) || !still(b.el) || hidden(a) || hidden(b)) continue;
             const pair = [name(a.el), name(b.el)].sort().join(' × ');
             if (pairs.has(pair)) continue;
@@ -506,7 +510,7 @@ if (selftest) {
         <span class="x xa">colide</span><span class="x xb">colide</span>
         <div style="position:absolute;top:200px"><button class="hit">ok</button><button class="tiny">ok</button>
         <p style="zoom:2;font-size:8px">ampliado</p><p class="small" style="font-size:10px">miúda</p>
-        <div class="pc2"><span style="font-size:6px">carta</span></div></div>`);
+        <div class="pc2"><span style="font-size:6px">carta</span><b class="ca" style="position:absolute;top:300px">nome</b><b class="cb" style="position:absolute;top:304px">raro</b></div></div>`);
     await page.evaluate(watch);
     await page.evaluate(() => {
         window.__tpArm = true;
@@ -521,6 +525,7 @@ if (selftest) {
         'letra pequena · p.small': true,
         'letra pequena · p': false, // 8 px com zoom 2 = 16 na tela
         'letra pequena · div.pc2 span': false, // dentro da carta
+        'sobreposto · b.ca × b.cb': false, // o desenho da própria carta
     };
     const bad = Object.entries(want).filter(([k, v]) => got.has(k) !== v);
     console.log(

@@ -231,9 +231,7 @@ img.ce-mini,
 .brand::after {
     content: "";
     position: absolute;
-    inset: 50% 0 auto;
-    height: 44px;
-    translate: 0 -50%;
+    inset: -2px 0;
 }
 /* o logo inteiro (wordmark com a carta), na altura de um botão */
 .brand img {
@@ -6547,6 +6545,11 @@ button,
     }
     .formation-board .slot img {
         height: 28px;
+    }
+    /* a prancheta da recompensa mora numa folha que rola: na quadra do tamanho da tela (216 px) as vagas se cruzavam
+       (a de cima cobria as alas e a nota projetada); aqui ela fica larga o bastante pras 4 linhas de vagas */
+    .reward-pick .formation-board .court {
+        width: min(100%, 330px);
     }
     /* recompensa deitada: as 3 opções lado a lado, cartas menores, pra o "Escolher" não ficar abaixo da dobra */
     .reward-grid .fut-wrap {

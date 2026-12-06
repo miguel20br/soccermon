@@ -582,7 +582,7 @@
     gap: 6px;
     min-width: 0;
     margin-left: auto;
-    font-size: 11px;
+    font-size: 12px;
     white-space: nowrap;
 }
 .bc-warn img {
@@ -697,7 +697,9 @@
 }
 /* o símbolo tem 24x30 de desenho e 44x44 de toque (01/12): a área a mais é transparente e não mexe na barra */
 .app:has(.bc) > .topbar .brand::after {
-    inset-inline: -10px;
+    content: "";
+    position: absolute;
+    inset: -7px -10px;
 }
 .app:has(.bc) > .topbar .brand span {
     font-size: 16px;
