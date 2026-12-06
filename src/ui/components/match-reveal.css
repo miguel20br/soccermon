@@ -498,7 +498,8 @@
 :is(.is-record, .is-medal) .mc-art {
     animation: mc-stamp 0.42s cubic-bezier(0.55, 0, 1, 0.5) both;
 }
-.b-pop .mc-art {
+/* o estouro fica até o fim (trocar de animação no 'done' recomeçava a entrada) */
+:is(.b-pop, .b-fly, .b-done) .mc-art {
     animation: mc-thump 0.36s var(--ease-out) both;
 }
 @keyframes mc-drop {

@@ -43,6 +43,21 @@ describe('contagem do fim da partida', () => {
         expect(home.indexOf('<MatchReveal')).toBeLessThan(home.indexOf('<PostGame'));
     });
 
+    it('o último número (e todos, com Reduzir movimento) fica no palco: só voa quem tem um depois', () => {
+        const step = src('./components/MatchCount.tsx');
+        expect(step).toMatch(/const flies = !last && !reduce;/);
+        expect(step).toMatch(/flies && \(beat === 'fly' \|\| beat === 'done'\) \? ' is-fly'/);
+    });
+
+    it('a arte não recomeça a entrada depois do estouro (pop, voo e fim usam a mesma animação)', () => {
+        const css = src('./components/match-reveal.css');
+        expect(css).toContain(':is(.b-pop, .b-fly, .b-done) .mc-art {');
+        // vem depois da entrada de carimbo (mesma força: a de baixo vale)
+        expect(css.indexOf(':is(.b-pop, .b-fly, .b-done) .mc-art')).toBeGreaterThan(
+            css.indexOf(':is(.is-record, .is-medal) .mc-art'),
+        );
+    });
+
     it('o voo e o estouro só mexem em transform e opacity', () => {
         const css = src('./components/match-reveal.css');
         for (const k of ['mc-fly', 'mc-land', 'mc-drop', 'mc-stamp', 'mc-thump']) {

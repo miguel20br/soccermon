@@ -116,7 +116,9 @@ export function CountStep({
 }) {
     const { t, tn, d } = useT();
     const reduce = reduceMotionOn();
-    const { beat, past, to } = useBeats(last || reduce ? STAY : FLY);
+    // o último (e com Reduzir movimento, todos) fica no palco: não voa
+    const flies = !last && !reduce;
+    const { beat, past, to } = useBeats(flies ? FLY : STAY);
     const hero = useRef<HTMLDivElement>(null);
     const btn = useRef<HTMLButtonElement>(null);
     const [fly, setFly] = useState<CSSProperties | null>(null);
@@ -213,7 +215,7 @@ export function CountStep({
             </div>
             <div
                 ref={hero}
-                className={`mc-hero${beat === 'fly' || beat === 'done' ? ' is-fly' : ''}`}
+                className={`mc-hero${flies && (beat === 'fly' || beat === 'done') ? ' is-fly' : ''}`}
                 style={fly ?? undefined}
             >
                 <span className="mc-art">
