@@ -64,6 +64,16 @@ describe('contagem do fim da partida', () => {
         );
     });
 
+    it('curta porque se repete: até 1 s por número (um UT cheio, 8 números, em ~8 s)', () => {
+        const step = src('./components/MatchCount.tsx');
+        const fly = /const FLY = \[([\s\S]*?)\] as const/.exec(step)![1];
+        const end = Number(/\['done', (\d+)\]/.exec(fly)![1]);
+        expect(end).toBeLessThanOrEqual(1000);
+        // 7 que voam + o último que fica
+        const stay = Number(/const STAY = \[[\s\S]*?\['done', (\d+)\]/.exec(step)![1]);
+        expect(7 * end + stay).toBeLessThanOrEqual(8000);
+    });
+
     it('o voo e o estouro só mexem em transform e opacity', () => {
         const css = src('./components/match-reveal.css');
         for (const k of ['mc-fly', 'mc-land', 'mc-drop', 'mc-stamp', 'mc-thump']) {

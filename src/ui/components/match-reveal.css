@@ -443,7 +443,7 @@
 }
 .mc-chip.is-on {
     opacity: 1;
-    animation: mc-land 0.34s var(--ease-pop) both;
+    animation: mc-land 0.26s var(--ease-pop) both;
 }
 .mc-chip .hud-icon {
     width: 16px;
@@ -485,7 +485,7 @@
     place-items: center;
     width: 160px;
     height: 160px;
-    animation: mc-drop 0.45s var(--ease-pop) both;
+    animation: mc-drop 0.3s var(--ease-pop) both;
 }
 .mc-icon {
     width: 112px;
@@ -509,11 +509,11 @@
 }
 /* recorde e medalha chegam como carimbo: caem grandes e batem no lugar */
 :is(.is-record, .is-medal) .mc-art {
-    animation: mc-stamp 0.42s cubic-bezier(0.55, 0, 1, 0.5) both;
+    animation: mc-stamp 0.3s cubic-bezier(0.55, 0, 1, 0.5) both;
 }
 /* o estouro fica até o fim (trocar de animação no 'done' recomeçava a entrada) */
 :is(.b-pop, .b-fly, .b-done) .mc-art {
-    animation: mc-thump 0.36s var(--ease-out) both;
+    animation: mc-thump 0.26s var(--ease-out) both;
 }
 @keyframes mc-drop {
     from {
@@ -566,7 +566,7 @@
     background: var(--green);
     transform-origin: left;
     transform: scaleX(var(--p, 0));
-    transition: transform 0.8s var(--ease-out);
+    transition: transform 0.42s var(--ease-out);
 }
 .mc-mark {
     padding: 3px 10px;
@@ -579,7 +579,7 @@
 }
 /* o voo pro bolso: encolhe e vai até o chip dele (--fx/--fy medidos no TSX) */
 .mc-hero.is-fly {
-    animation: mc-fly 0.36s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+    animation: mc-fly 0.24s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
 }
 @keyframes mc-fly {
     to {

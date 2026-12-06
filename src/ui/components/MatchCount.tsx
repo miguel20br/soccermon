@@ -17,21 +17,26 @@ import { cardSprite } from './PokeCard';
  * placar (o lugar dele até o Resultado); o último fica, com o "Ver resultado". Tocar adianta.
  */
 type Beat = 'in' | 'count' | 'pop' | 'fly' | 'done';
-/** Conta, estoura e voa pro bolso; o último (e com Reduzir movimento, todos) não voa: fica até o toque. */
+/**
+ * Conta, estoura e voa pro bolso; o último (e com Reduzir movimento, todos) não voa: fica até o toque. Curta porque se
+ * repete toda partida (~1 s por número: um UT cheio, 8 números, cabe em ~8 s).
+ */
 const FLY = [
     ['in', 0],
-    ['count', 260],
-    ['pop', 1160],
-    ['fly', 1850],
-    ['done', 2220],
+    ['count', 120],
+    ['pop', 560],
+    ['fly', 760],
+    ['done', 1000],
 ] as const satisfies readonly (readonly [Beat, number])[];
 const STAY = [
     ['in', 0],
-    ['count', 260],
-    ['pop', 1160],
-    ['done', 1460],
+    ['count', 120],
+    ['pop', 560],
+    ['done', 760],
 ] as const satisfies readonly (readonly [Beat, number])[];
 
+/** O número rola até o estouro (`count` → `pop`). */
+const COUNT_MS = 420;
 const plus = (n: number) => `+${n}`;
 const PLUS_RECORDS = new Set(['bestMargin', 'bestUpset']);
 const frac = (pts: number, step: number) => (pts % step) / step;
@@ -127,8 +132,8 @@ export function CountStep({
     useEffect(() => {
         if (beat === 'in') playSfx('whoosh');
         else if (beat === 'count') {
-            if (item.kind === 'money' || item.kind === 'fichas') return coinLadder(6, 120);
-            if (item.kind === 'pass' || item.kind === 'evo') return coinLadder(4, 160);
+            if (item.kind === 'money' || item.kind === 'fichas') return coinLadder(5, 70);
+            if (item.kind === 'pass' || item.kind === 'evo') return coinLadder(4, 90);
             playSfx('thud');
         } else if (beat === 'pop') playSfx(big ? 'goal' : 'select');
     }, [beat, item, big]);
@@ -168,7 +173,7 @@ export function CountStep({
             <CountUp
                 from={0}
                 to={counting ? item.n : 0}
-                ms={800}
+                ms={COUNT_MS}
                 format={(x) => (item.kind === 'money' ? `+${t('shop.money', { n: x })}` : plus(x))}
             />
         );
@@ -177,14 +182,14 @@ export function CountStep({
         const p = item.pass;
         title = t('result.count.pass');
         art = <HudIcon kind="crown" className="mc-icon" />;
-        num = <CountUp from={0} to={counting ? p.to - p.from : 0} ms={800} format={plus} />;
+        num = <CountUp from={0} to={counting ? p.to - p.from : 0} ms={COUNT_MS} format={plus} />;
         bar = [frac(p.from, p.step), p.marks.length ? 1 : frac(p.to, p.step)];
         if (p.marks.length) chip = tn('ultimate.result.marks', p.marks.length, { n: p.marks.join(', ') });
     } else if (item.kind === 'evo') {
         const e = item.evo;
         title = t('result.count.evo');
         art = <img className="pixel mc-mon" src={cardSprite(e)} alt="" />;
-        num = <CountUp from={e.from} to={counting ? e.to : e.from} ms={800} format={(x) => `${x}/${e.of}`} />;
+        num = <CountUp from={e.from} to={counting ? e.to : e.from} ms={COUNT_MS} format={(x) => `${x}/${e.of}`} />;
         label = d.ultimate.evo.stat[e.role];
         bar = [e.from / e.of, Math.min(1, e.to / e.of)];
         if (e.to >= e.of) chip = t('ultimate.evo.ready');
@@ -197,7 +202,7 @@ export function CountStep({
         ) : (
             <PixelTrophy kind="taca" metal="ouro" className="mc-trophy" />
         );
-        num = <CountUp from={h.from} to={counting ? h.to : h.from} ms={700} format={f} />;
+        num = <CountUp from={h.from} to={counting ? h.to : h.from} ms={COUNT_MS} format={f} />;
         label = d.result.count.records[h.id];
     } else {
         const up = item.up;
