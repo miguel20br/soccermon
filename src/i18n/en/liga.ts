@@ -9,6 +9,8 @@ export const liga: typeof pt = {
     pending: "Kicks in next stretch · {min}'",
     /** Intervalo da Liga: a ordem dada ali também espera o próximo trecho. */
     htHint: 'In the League, tactics and subs kick in from the next stretch.',
+    /** Sua posição no ranking (linha Ranking da Copa do Dia e da Liga). */
+    rankPos: '#{n}',
     undo: 'Undo',
     home: {
         dailyTag: 'Daily Cup',

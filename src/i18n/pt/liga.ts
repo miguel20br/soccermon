@@ -8,6 +8,8 @@ export const liga = {
     pending: "Vale no próximo trecho · {min}'",
     /** Intervalo da Liga: a ordem dada ali também espera o próximo trecho. */
     htHint: 'Na Liga, tática e troca valem a partir do próximo trecho.',
+    /** Sua posição no ranking (linha Ranking da Copa do Dia e da Liga). */
+    rankPos: '{n}º',
     undo: 'Desfazer',
     home: {
         dailyTag: 'Copa do Dia',

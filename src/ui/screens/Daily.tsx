@@ -327,7 +327,7 @@ export function Daily() {
             <SheetRow
                 icon="chart"
                 label={t('liga.ranking')}
-                hint={myRow ? `${myRow.pos}º` : undefined}
+                hint={myRow ? t('liga.rankPos', { n: myRow.pos }) : undefined}
                 title={t('liga.daily.rankingTitle')}
                 className="dy-rank-open"
             >

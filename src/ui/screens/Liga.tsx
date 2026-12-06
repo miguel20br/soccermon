@@ -416,7 +416,7 @@ export function Liga() {
                 <SheetRow
                     icon="chart"
                     label={t('liga.ranking')}
-                    hint={me ? `${me.pos}º` : undefined}
+                    hint={me ? t('liga.rankPos', { n: me.pos }) : undefined}
                     title={t('liga.league.rankingTitle')}
                     className="lg-rank-open"
                 >
