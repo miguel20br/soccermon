@@ -324,9 +324,23 @@ function audit(mobile) {
         }
 
     // 2. sobreposição: dois textos/botões visíveis (nenhum dentro do outro) se cruzando, parados
+    // a parte que aparece: o que rolou pra fora de uma caixa com rolagem (o Mercado rola dentro do palco, embaixo da
+    // barra da copa) está cortado por ela e não encosta em nada
+    const visible = (el) => {
+        const r = el.getBoundingClientRect();
+        let [l, t, rr, b] = [r.left, r.top, r.right, r.bottom];
+        for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+            const as = getComputedStyle(a);
+            if (as.overflowX === 'visible' && as.overflowY === 'visible') continue;
+            const ar = a.getBoundingClientRect();
+            [l, t, rr, b] = [Math.max(l, ar.left), Math.max(t, ar.top), Math.min(rr, ar.right), Math.min(b, ar.bottom)];
+        }
+        return { left: l, top: t, right: rr, bottom: b };
+    };
     const boxes = [...new Set([...texts.map((x) => x.el), ...hits])]
         .slice(0, 500)
-        .map((el) => ({ el, r: el.getBoundingClientRect() }));
+        .map((el) => ({ el, r: visible(el) }))
+        .filter(({ r }) => r.right > r.left && r.bottom > r.top);
     const pairs = new Set();
     // camada: o 1º pai fixo/grudado ou diálogo (barra de abas, momento por cima, folha). Conteúdo que rola por baixo da
     // barra fixa ou fica atrás de um momento em tela cheia não é colisão: só compara quem está na mesma camada

@@ -1638,6 +1638,14 @@ button,
     text-align: center;
     border: 2px solid #0e1430;
     z-index: 2;
+    /* a nota projetada entra com pop quando a vaga é marcada, não aparece seca (ADR 0011) */
+    animation: proj-in var(--dur-ui) var(--ease-pop) backwards;
+}
+@keyframes proj-in {
+    from {
+        opacity: 0;
+        scale: 0.6;
+    }
 }
 .proj-badge.good {
     background: var(--green);
