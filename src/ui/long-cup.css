@@ -62,9 +62,11 @@
     position: relative;
     min-width: 0;
 }
+/* no PC ela fica no canto de cima à direita: à esquerda cobria o nome da região de cima, e descendo de trás da borda
+   passava por cima do título da tela (agora desce só um tico, com fade, sem sair do mapa) */
 .cm-plaque {
     position: absolute;
-    left: 12px;
+    right: 12px;
     top: 0;
     z-index: 8;
     padding: 6px 14px 7px;
@@ -91,6 +93,7 @@
         position: fixed;
         z-index: 45;
         top: calc(62px + env(safe-area-inset-top, 0px));
+        right: auto;
         left: 16px;
         border-top: 3px solid #3a2414;
         border-radius: 6px;
@@ -99,15 +102,15 @@
     }
 }
 @keyframes cm-plaque {
-    0% {
-        translate: 0 -110%;
+    0%,
+    100% {
+        translate: 0 -10px;
+        opacity: 0;
     }
     16%,
     84% {
         translate: 0 0;
-    }
-    100% {
-        translate: 0 -110%;
+        opacity: 1;
     }
 }
 @keyframes cm-plaque-fade {

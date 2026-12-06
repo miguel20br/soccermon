@@ -4041,7 +4041,9 @@
 .ut-floorpack {
     position: absolute;
     left: 50%;
-    top: 46%;
+    /* em pé no piso: na quadra baixa (celular deitado) o círculo do meio fica perto do letreiro e o pacote subia por
+       cima dele; aí ele desce o que falta pra cabeça ficar no piso */
+    top: max(46%, calc(clamp(72px, 30%, 116px) + 4px));
     z-index: 3;
     height: clamp(72px, 30%, 116px);
     aspect-ratio: 126 / 174;

@@ -33,6 +33,7 @@ const only = opt('fluxos', '');
 const out = opt('out', path.join(os.tmpdir(), 'teleporte'));
 const par = Number(opt('paralelo', '1'));
 const update = flag('atualizar');
+const selftest = flag('autoteste');
 const [base = 'http://localhost:8080', size = '390x844'] = argv;
 const [W, H] = size.split('x').map(Number);
 const mobile = W < 1000;
@@ -215,6 +216,19 @@ function watch() {
                 for (let e = el; e; e = e.parentElement) if (targets.has(e)) return true;
                 return false;
             };
+            // laço que mexe no lugar (o pacote do UT tremendo no piso): o elemento anda o tempo todo, não pulou. Laço só
+            // de brilho (opacidade, cor) não desculpa pulo de layout
+            const MOVE = /^(transform|translate|rotate|scale|left|top|right|bottom|offset)/;
+            const looping = (el) => {
+                for (let e = el; e; e = e.parentElement)
+                    for (const a of e.getAnimations())
+                        if (
+                            a.playState === 'running' &&
+                            a.effect?.getKeyframes?.().some((k) => Object.keys(k).some((p) => MOVE.test(p)))
+                        )
+                            return true;
+                return false;
+            };
             for (const el of document.querySelectorAll(TRACK)) {
                 const r = el.getBoundingClientRect();
                 const vis =
@@ -229,7 +243,7 @@ function watch() {
                     vis &&
                     d(p[0] - old[0], p[1] - old[1]) &&
                     d(p[0] + p[2] - old[0] - old[2], p[1] + p[3] - old[1] - old[3]);
-                if (jumped && !busy && !moving(el)) suspects.push([el, p]);
+                if (jumped && !busy && !moving(el) && !looping(el)) suspects.push([el, p]);
                 last.set(el, p);
             }
             requestAnimationFrame(tick);
@@ -299,14 +313,18 @@ function audit(mobile) {
         const cs = getComputedStyle(el);
         texts.push({ el, r, t });
         // 3. letra pequena
-        const fs = Number.parseFloat(cs.fontSize);
-        if (fs < 12) push('letra pequena', el, `${fs}px "${t.slice(0, 24)}"`);
+        // o tamanho na tela: o font-size calculado não conta o zoom do CSS (o palco da revelação amplia a carta 1,3x)
+        const fs = Math.round(Number.parseFloat(cs.fontSize) * (el.currentCSSZoom ?? 1) * 100) / 100;
+        // a carta (.pc2) é um objeto desenhado inteiro, com a escala de letra decidida na galeria ?cards=1 (visual de
+        // carta é com o Miguel): a mesma carta em cada tela não é um achado novo por tela
+        if (fs < 12 && !el.closest('.pc2')) push('letra pequena', el, `${fs}px "${t.slice(0, 24)}"`);
         // 1. texto cortado: o próprio texto passa da caixa (reticências do text-overflow), uma caixa de cima que corta
         // (overflow hidden) o esconde, ou a reticência veio escrita no texto
         let cut =
             (cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) ||
             (cs.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 2 && el.clientHeight > 0);
-        for (let a = clipParent(el), k = 0; a && k < 4 && !cut; a = clipParent(a), k++) {
+        // (a letra caindo do título, entrando de fora da caixa, não está cortada: só olha quem está parado)
+        for (let a = clipParent(el), k = 0; a && k < 4 && !cut && still(el); a = clipParent(a), k++) {
             const as = getComputedStyle(a);
             if (as.overflowX !== 'hidden' && as.overflowX !== 'clip' && as.overflowY !== 'hidden') continue;
             const ar = a.getBoundingClientRect();
@@ -319,11 +337,27 @@ function audit(mobile) {
     const hits = [
         ...document.querySelectorAll('button, a[href], [role=button], [role=tab], input, select, .slot'),
     ].filter((el) => !skip(el) && seen(el, el.getBoundingClientRect()));
+    // o toque conta a área a mais transparente (::before/::after absoluto, o jeito do jogo de dar 44 px a um desenho
+    // menor sem mexer no layout: chip, logo, Melhores momentos)
+    // (a área é a soma das duas caixas; o pseudo conta da borda de dentro do botão)
+    const hitBox = (el) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        let [l, t, rr, b] = [0, 0, r.width, r.height];
+        for (const ps of ['::before', '::after']) {
+            const c = getComputedStyle(el, ps);
+            if (c.content === 'none' || c.display === 'none' || c.position !== 'absolute') continue;
+            const x = Number.parseFloat(cs.borderLeftWidth) + (Number.parseFloat(c.left) || 0);
+            const y = Number.parseFloat(cs.borderTopWidth) + (Number.parseFloat(c.top) || 0);
+            [l, t] = [Math.min(l, x), Math.min(t, y)];
+            [rr, b] = [Math.max(rr, x + Number.parseFloat(c.width)), Math.max(b, y + Number.parseFloat(c.height))];
+        }
+        return [rr - l, b - t];
+    };
     if (mobile)
         for (const el of hits) {
-            const r = el.getBoundingClientRect();
-            if ((r.width < 44 || r.height < 44) && !el.disabled)
-                push('alvo pequeno', el, `${Math.round(r.width)}x${Math.round(r.height)}`);
+            const [w, h] = hitBox(el);
+            if ((w < 44 || h < 44) && !el.disabled) push('alvo pequeno', el, `${Math.round(w)}x${Math.round(h)}`);
         }
 
     // 2. sobreposição: dois textos/botões visíveis (nenhum dentro do outro) se cruzando, parados
@@ -361,6 +395,21 @@ function audit(mobile) {
         layers.set(el, l);
         return l;
     };
+    // escondido atrás de uma camada opaca (a carta Destaque antes do carimbo: a nova embaixo da velha, do mesmo tamanho):
+    // no centro dele o que aparece é outra caixa com fundo, que não é ele nem o pai dele. Texto sobre texto (sem fundo)
+    // continua contando
+    const opaque = (cs) => cs.backgroundImage !== 'none' || /^rgb\(|^rgba\([^)]*,\s*1\)|^#/.test(cs.backgroundColor);
+    const covered = new Map();
+    const hidden = ({ el, r }) => {
+        if (covered.has(el)) return covered.get(el);
+        const h = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+        let res = false;
+        // quem não recebe toque (pointer-events: none) não entra no teste do ponto: não dá pra dizer se está embaixo
+        if (h && !el.contains(h) && !h.contains(el) && getComputedStyle(el).pointerEvents !== 'none')
+            for (let e = h; e && !e.contains(el) && !res; e = e.parentElement) res = opaque(getComputedStyle(e));
+        covered.set(el, res);
+        return res;
+    };
     for (let i = 0; i < boxes.length; i++)
         for (let j = i + 1; j < boxes.length; j++) {
             const a = boxes[i];
@@ -370,7 +419,10 @@ function audit(mobile) {
             const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
             // encostar já conta (o "61" em cima do rótulo GOLEIRO): 1 px de cruzamento nas duas direções
             if (w < 1 || h < 1) continue;
-            if (!still(a.el) || !still(b.el)) continue;
+            // dentro da mesma carta é o desenho dela (visual de carta, ?cards=1), não colisão da tela
+            const card = a.el.closest('.pc2');
+            if (card && card === b.el.closest('.pc2')) continue;
+            if (!still(a.el) || !still(b.el) || hidden(a) || hidden(b)) continue;
             const pair = [name(a.el), name(b.el)].sort().join(' × ');
             if (pairs.has(pair)) continue;
             pairs.add(pair);
@@ -447,6 +499,43 @@ const browser = await pw.chromium.launch({
     channel: process.env.PW_CHANNEL || undefined,
     executablePath: process.env.CHROMIUM || undefined,
 });
+// `--autoteste`: a auditoria numa página de exemplo (sem o jogo), um caso certo e um errado de cada regra que já deu
+// falso positivo. Roda no CI antes dos fluxos
+if (selftest) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.setContent(`<style>body{margin:0;font:16px sans-serif}button{position:relative;width:100px;height:36px;border:0}
+        .stack{position:absolute;top:0;display:grid}.stack>div{grid-area:1/1;width:120px;height:60px;background:#222}
+        .x{position:absolute;top:100px}.hit::before{content:"";position:absolute;inset:-4px 0}</style>
+        <div class="stack"><div class="under"><span class="u">Novo 97</span></div><div class="over"><span class="o">Velho 94</span></div></div>
+        <span class="x xa">colide</span><span class="x xb">colide</span>
+        <div style="position:absolute;top:200px"><button class="hit">ok</button><button class="tiny">ok</button>
+        <p style="zoom:2;font-size:8px">ampliado</p><p class="small" style="font-size:10px">miúda</p>
+        <div class="pc2"><span style="font-size:6px">carta</span><b class="ca" style="position:absolute;top:300px">nome</b><b class="cb" style="position:absolute;top:304px">raro</b></div></div>`);
+    await page.evaluate(watch);
+    await page.evaluate(() => {
+        window.__tpArm = true;
+    });
+    await page.evaluate(audit, true);
+    const got = new Set(await page.evaluate(() => window.__teleporte.map((e) => `${e.kind} · ${e.el}`)));
+    const want = {
+        'sobreposto · span.x.xa × span.x.xb': true, // texto sobre texto, sem fundo: conta
+        'sobreposto · span.o × span.u': false, // a carta de baixo, coberta pela de cima: não
+        'alvo pequeno · button.tiny': true,
+        'alvo pequeno · button.hit': false, // 36 px de desenho + 8 do ::before
+        'letra pequena · p.small': true,
+        'letra pequena · p': false, // 8 px com zoom 2 = 16 na tela
+        'letra pequena · div.pc2 span': false, // dentro da carta
+        'sobreposto · b.ca × b.cb': false, // o desenho da própria carta
+    };
+    const bad = Object.entries(want).filter(([k, v]) => got.has(k) !== v);
+    console.log(
+        bad.length
+            ? `autoteste FALHOU:\n${bad.map(([k, v]) => `${v ? 'faltou' : 'sobrou'}: ${k}`).join('\n')}\n(achados: ${[...got].join(' | ')})`
+            : 'autoteste ok',
+    );
+    await browser.close();
+    process.exit(bad.length ? 1 : 0);
+}
 // o que tirar a pessoa do jogo ou mexer em conta: o piloto nunca toca
 const NEVER =
     /Compartilhar|Abandonar|Desistir|Apagar|Excluir|Entrar com|Google|Copiar|Sair da conta|Sair da sala|Restaurar|Baixar|Nova copa/i;

@@ -2,7 +2,7 @@ import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useStat
 import { useCloud } from '../../cloud/cloud';
 import { formationOf } from '../../engine/formations';
 import { viewInstance } from '../../engine/instance';
-import { clubName, cupStageName, cupStageShort } from '../../i18n';
+import { clubName, cupStageName, cupStageShort, tn } from '../../i18n';
 import { rich, useT } from '../../i18n/react';
 import { isPerfectCup, type RunState, useGame } from '../../store/game-store';
 import { creditsOn, cupLength, isLong, paradeOn } from '../../store/long-cup';
@@ -334,7 +334,7 @@ function ChampBeats({ run, quiet, onGoal }: { run: RunState; quiet: boolean; onG
                         />
                         <b>{t(`title.awards.${a.id}` as 'title.awards.ball')}</b>
                         <span>{a.who.name}</span>
-                        <small>{t(`title.awards.${a.id}V` as 'title.awards.ballV', { v: a.v })}</small>
+                        <small>{tn(`title.awards.${a.id}V` as 'title.awards.ballV', Number(a.v), { v: a.v })}</small>
                     </div>
                 ))}
                 {goal && (

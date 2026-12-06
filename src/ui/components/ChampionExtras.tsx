@@ -3,7 +3,7 @@ import { species } from '../../engine/data';
 import { formationOf } from '../../engine/formations';
 import { type PokemonInstance, viewInstance } from '../../engine/instance';
 import type { ShotPoint } from '../../engine/match-stats';
-import { clubName, cupStageName, moveName } from '../../i18n';
+import { clubName, cupStageName, moveName, tn } from '../../i18n';
 import { useT } from '../../i18n/react';
 import type { RunState } from '../../store/game-store';
 import { lineupAverage } from '../rating';
@@ -100,7 +100,7 @@ export function CupAwards({ run }: { run: RunState }) {
                         <img className="pixel" src={sprite(x.who.speciesId, x.who.shiny)} alt="" />
                         <b>{t(`title.awards.${x.id}` as 'title.awards.ball')}</b>
                         <span>{x.who.name}</span>
-                        <small>{t(`title.awards.${x.id}V` as 'title.awards.ballV', { v: x.v })}</small>
+                        <small>{tn(`title.awards.${x.id}V` as 'title.awards.ballV', Number(x.v), { v: x.v })}</small>
                     </div>
                 ))}
             </div>

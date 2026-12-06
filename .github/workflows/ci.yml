@@ -134,6 +134,8 @@ jobs:
         env:
           PW_CHANNEL: chrome
         run: |
+          # a auditoria numa página de exemplo: acusa o que deve e não os falsos positivos já consertados
+          node scripts/teleporte.mjs --autoteste
           npx vite preview --config vite/config.prod.mjs --port 4173 --strictPort &
           for i in $(seq 30); do curl -fs http://localhost:4173/ > /dev/null && break; sleep 1; done
           mkdir -p teleporte

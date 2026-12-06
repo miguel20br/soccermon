@@ -170,6 +170,13 @@ img.pixel {
     display: block;
     image-rendering: pixelated;
     background-repeat: no-repeat;
+    /* a folha carrega quando o sprite chega perto da tela (offscreen.ts): ele entra com fade, não aparece seco */
+    animation: fs-in 0.25s ease-out both;
+}
+@keyframes fs-in {
+    from {
+        opacity: 0;
+    }
 }
 /* sprite reduzido (caixa menor que o arquivo): com pixelated, linhas inteiras somem (o rabo do Mew vira pontinhos);
    reduzir é com auto (guia da marca). Ampliação inteira continua pixelated. A fumaça acusa img.pixel reduzido. */
@@ -218,6 +225,13 @@ img.ce-mini,
     cursor: pointer;
     min-height: 40px;
     padding: 0;
+    position: relative;
+}
+/* 40 px de desenho e 44 de toque: a área a mais é transparente e não mexe na barra */
+.brand::after {
+    content: "";
+    position: absolute;
+    inset: -2px 0;
 }
 /* o logo inteiro (wordmark com a carta), na altura de um botão */
 .brand img {
@@ -5704,7 +5718,7 @@ button,
     height: 48px;
 }
 .champ-pick b {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--yellow);
     text-transform: uppercase;
 }
@@ -5756,7 +5770,7 @@ button,
     border-radius: 4px;
 }
 .champ-plate small {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
     text-transform: uppercase;
 }
@@ -5841,6 +5855,29 @@ button,
     }
     .champ-plate b {
         font-size: 15px;
+    }
+}
+/* celular estreito e baixo com a Rota (8 placas): numa linha só a placa passava da tela e cortava; 4 por linha, e o palco
+   aperta os vãos pra caber a 2ª linha */
+@media (max-height: 660px) and (max-width: 400px) {
+    .champ-road:has(> :nth-child(7)) {
+        flex-wrap: wrap;
+        gap: 4px;
+        width: 100%;
+    }
+    .champ-road:has(> :nth-child(7)) > .champ-plate {
+        flex: 0 0 calc(25% - 3px);
+        line-height: 1.1;
+    }
+    .champ-stage:has(.champ-road > :nth-child(7)) {
+        gap: 6px;
+        padding-block: 6px;
+    }
+    .champ-stage:has(.champ-road > :nth-child(7)) .champ-beats {
+        gap: 5px;
+    }
+    .champ-stage:has(.champ-road > :nth-child(7)) .champ-pick {
+        padding-block: 4px;
     }
 }
 /* celular deitado: sem taça nem selos, destaques em linha (sprite do lado do texto) */
@@ -6508,6 +6545,11 @@ button,
     }
     .formation-board .slot img {
         height: 28px;
+    }
+    /* a prancheta da recompensa mora numa folha que rola: na quadra do tamanho da tela (216 px) as vagas se cruzavam
+       (a de cima cobria as alas e a nota projetada); aqui ela fica larga o bastante pras 4 linhas de vagas */
+    .reward-pick .formation-board .court {
+        width: min(100%, 330px);
     }
     /* recompensa deitada: as 3 opções lado a lado, cartas menores, pra o "Escolher" não ficar abaixo da dobra */
     .reward-grid .fut-wrap {

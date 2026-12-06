@@ -298,7 +298,8 @@
 }
 .mr-line {
     margin: 0;
-    font-size: 15px;
+    /* no palco encolhido (--mr-z) a linha não desce de 12 px na tela */
+    font-size: max(15px, calc(12px / var(--mr-z, 1)));
     color: var(--muted);
 }
 .mr-count {
@@ -323,7 +324,7 @@
     border-radius: 6px;
     background: var(--green);
     color: var(--bc-ink);
-    font-size: 18px;
+    font-size: max(18px, calc(12px / var(--mr-z, 1)));
     font-weight: 700;
     animation: mr-chip 0.3s 0.9s var(--ease-pop) both;
 }
@@ -333,8 +334,9 @@
 }
 .mr-go {
     min-width: 220px;
-    /* o palco encolhe em tela baixa (--mr-z): o botão continua com 44 px de toque */
-    min-height: calc(44px / var(--mr-z, 1));
+    /* fora do zoom do palco: no celular deitado (zoom 0,5) o "Ver resultado" virava um botão de 26 px com letra de 7 */
+    zoom: calc(1 / var(--mr-z));
+    --gz: calc(var(--ui-zoom, 1) * var(--k-z, 1));
 }
 /* saída pro Resultado: a carta encolhe e desce pro chip onde ela fica, o placar sobe e o palco apaga */
 .mr-stage.is-leaving .mr-reveal {
@@ -395,23 +397,10 @@
     .mr-reveal {
         --mr-z: 0.76;
     }
-    .mr-reveal .mr-line,
-    .mr-reveal .mc-label,
-    .mr-reveal .mc-mark,
-    .mr-reveal .mc-near {
-        font-size: 16px;
-    }
 }
 @media (max-height: 480px) {
     .mr-reveal {
         --mr-z: 0.5;
-    }
-    /* o palco encolhe pela metade, a legenda não: na tela continua com 12 px */
-    .mr-reveal .mr-line,
-    .mr-reveal .mc-label,
-    .mr-reveal .mc-mark,
-    .mr-reveal .mc-near {
-        font-size: 24px;
     }
     .mr-score {
         margin-bottom: 0;
@@ -548,7 +537,7 @@
 }
 .mc-label {
     max-width: 300px;
-    font-size: 15px;
+    font-size: max(15px, calc(12px / var(--mr-z, 1)));
     text-align: center;
     color: #fff;
 }
@@ -574,7 +563,7 @@
     border-radius: 6px;
     background: var(--yellow);
     color: var(--bc-ink);
-    font-size: 15px;
+    font-size: max(15px, calc(12px / var(--mr-z, 1)));
     font-weight: 700;
 }
 /* o voo pro bolso: encolhe e vai até o chip dele (--fx/--fy medidos no TSX) */
@@ -592,7 +581,7 @@
     align-items: center;
     gap: 6px;
     margin: 0;
-    font-size: 13px;
+    font-size: max(13px, calc(12px / var(--mr-z, 1)));
     color: var(--muted);
 }
 /* a saída geral (motion.css) tira as animações de dentro: a explosão ficava parada no quadro inicial (um disco branco) */

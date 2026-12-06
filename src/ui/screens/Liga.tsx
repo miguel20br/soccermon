@@ -24,6 +24,7 @@ import { clubColorHex } from '../../store/profile';
 import { backTarget } from '../back-nav';
 import { Coach } from '../coach/Coach';
 import { AccountBar } from '../components/AccountBar';
+import { CountUp } from '../components/CountUp';
 import { MenuHead } from '../components/MenuHead';
 import { cardSprite } from '../components/PokeCard';
 import { ArenaBackdrop } from '../kit/backdrop';
@@ -266,7 +267,10 @@ export function Liga() {
                 <div className="lg-elo">
                     <DivisionBadge elo={elo} />
                     <span className="lg-elo-num">
-                        <b>{elo}</b>
+                        {/* o Elo nasce no inicial enquanto a Liga carrega e conta até o do jogador (ADR 0011) */}
+                        <b>
+                            <CountUp to={elo} ms={700} />
+                        </b>
                         <small>Elo</small>
                     </span>
                 </div>
