@@ -261,9 +261,10 @@ describe('revisão do Elenco', () => {
         expect(css).toMatch(
             /\.ut-panel \.formation-board \.slot\.sc:is\(\.proj-good, \.proj-bad\) \{[^}]*background: var\(--metal-base\);/,
         );
-        // o número da projeção no meio do lado (em cima encostava no GOLEIRO, embaixo nos losangos)
+        // o número da projeção no meio do lado (em cima encostava no GOLEIRO, embaixo nos losangos), só 8 px pra fora
+        // (mais que isso entrava na vaga vizinha)
         expect(css).toMatch(
-            /\.ut-panel \.formation-board \.proj-badge \{\s+top: 50%;\s+left: auto;\s+right: calc\(100% - 6px\);/,
+            /\.ut-panel \.formation-board \.proj-badge \{\s+top: 50%;[^}]*left: -8px;\s+right: auto;/,
         );
     });
 
