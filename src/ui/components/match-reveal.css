@@ -395,10 +395,23 @@
     .mr-reveal {
         --mr-z: 0.76;
     }
+    .mr-reveal .mr-line,
+    .mr-reveal .mc-label,
+    .mr-reveal .mc-mark,
+    .mr-reveal .mc-near {
+        font-size: 16px;
+    }
 }
 @media (max-height: 480px) {
     .mr-reveal {
         --mr-z: 0.5;
+    }
+    /* o palco encolhe pela metade, a legenda não: na tela continua com 12 px */
+    .mr-reveal .mr-line,
+    .mr-reveal .mc-label,
+    .mr-reveal .mc-mark,
+    .mr-reveal .mc-near {
+        font-size: 24px;
     }
     .mr-score {
         margin-bottom: 0;
