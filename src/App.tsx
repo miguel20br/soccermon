@@ -11,6 +11,7 @@ import { onGoTab } from './ui/ambientes/nav';
 import { TopBar } from './ui/ambientes/TopBar';
 import { backTarget, installBackNav, MENU_SCREENS } from './ui/back-nav';
 import { AccountLink } from './ui/components/AccountLink';
+import { OtherTabNotice } from './ui/components/AppNotice';
 import { CardModal } from './ui/components/CardModal';
 import { CupBar } from './ui/components/CupBar';
 import { LogoHits } from './ui/components/LogoHits';
@@ -157,6 +158,7 @@ export default function App() {
     const { screen, settings, run } = useGame();
     const diskFull = useSaveHealth((s) => s.full);
     const saveBlocked = useSaveHealth((s) => s.blocked);
+    const elsewhere = useSaveHealth((s) => s.elsewhere);
     // idioma: o App redesenha na troca e leva junto as telas que usam t() fora de hook
     const { t } = useT();
     // ?demo=crash (dev e prévias): quebra a renderização para conferir a tela do ErrorBoundary
@@ -513,6 +515,7 @@ export default function App() {
                 <Toast tone="bad">{t('common.ui.diskFull')}</Toast>
             )}
             {saveBlocked && screen === 'home' && <Toast tone="bad">{t('common.ui.saveBlocked')}</Toast>}
+            {elsewhere && <OtherTabNotice />}
         </div>
     );
 }

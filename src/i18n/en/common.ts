@@ -6,6 +6,8 @@ export const common: typeof pt = {
         diskFull: 'No space left on this device: your progress is not being saved. Free some space and come back.',
         saveBlocked:
             'Your browser is blocking saves: you can play, but progress is lost when you close the tab. Allow cookies for soccermon.com.',
+        otherTab: { title: 'Open in another tab', line: 'This tab no longer saves.', use: 'Use here' },
+        offline: { title: 'No connection', line: 'Check your connection and tap again.', retry: 'Try again' },
         skip: 'Skip',
         tapToContinue: 'Tap to continue',
         howItWorks: 'How it works',

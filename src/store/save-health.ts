@@ -4,7 +4,45 @@ import { create } from 'zustand';
  * Disco cheio: a gravação do save no IndexedDB falha com `QuotaExceededError` e antes ninguém ficava sabendo (jogador
  * com 13 copas perdeu o save). `full` liga na falha por cota e desliga na gravação seguinte que der certo.
  */
-export const useSaveHealth = create<{ full: boolean; blocked: boolean }>(() => ({ full: false, blocked: false }));
+export const useSaveHealth = create<{ full: boolean; blocked: boolean; elsewhere: boolean }>(() => ({
+    full: false,
+    blocked: false,
+    elsewhere: false,
+}));
+
+/** O jogo abriu numa aba mais nova: esta só lê (nem IndexedDB nem nuvem) até o jogador tocar em "Usar aqui". */
+export const savesElsewhere = () => useSaveHealth.getState().elsewhere;
+
+/** "Abri agora": cada aba avisa as outras do mesmo navegador quando o jogo abre (`at` = hora da abertura). */
+export interface TabOpened {
+    t: 'open';
+    id: string;
+    at: number;
+}
+
+/** A aba que abriu depois (ou no mesmo instante) é a que grava; esta, mais velha, vira só leitura. */
+export const yieldsTo = (me: TabOpened, msg: unknown): boolean => {
+    const m = msg as Partial<TabOpened> | null;
+    return m?.t === 'open' && typeof m.at === 'number' && m.id !== me.id && m.at >= me.at;
+};
+
+/**
+ * Duas abas com o jogo gravavam por cima uma da outra: a última que gravava vencia e o QA viu o Time Ultimate voltar
+ * pra 0 cartas (06/12/2026). Ao abrir, a aba avisa pelo BroadcastChannel e as mais velhas param de gravar; "Usar aqui"
+ * recarrega a página, que pega o save mais novo e avisa as outras. Sem BroadcastChannel nada muda.
+ */
+export function startTabLock(
+    Channel: typeof BroadcastChannel | undefined = globalThis.BroadcastChannel,
+    me: TabOpened = { t: 'open', id: Math.random().toString(36).slice(2), at: Date.now() },
+): () => void {
+    if (!Channel) return () => {};
+    const bc = new Channel('soccermon-save');
+    bc.onmessage = (e: MessageEvent) => {
+        if (yieldsTo(me, e.data)) useSaveHealth.setState({ elsewhere: true });
+    };
+    bc.postMessage(me);
+    return () => bc.close();
+}
 
 export const isQuotaError = (e: unknown) =>
     (e instanceof Error || (typeof DOMException !== 'undefined' && e instanceof DOMException)) &&
@@ -47,10 +85,12 @@ export function safeStorage(idb: {
             return mem.get(name) ?? null;
         },
         setItem: (name: string, value: string) => {
+            if (savesElsewhere()) return;
             mem.set(name, value);
             return quiet(() => watchSave(idb.set(name, value)));
         },
         removeItem: (name: string) => {
+            if (savesElsewhere()) return;
             mem.delete(name);
             return quiet(() => idb.del(name));
         },

@@ -2413,9 +2413,12 @@
 .ut-court.amb-bd .es-scene {
     --stand-top: calc(var(--px) * -14);
 }
-/* o capitão do Estádio no meio do círculo; aqui é o craque do prêmio, com o selo embaixo do pé */
+/* o capitão do Estádio no meio do círculo; aqui é o craque do prêmio, com o selo embaixo do pé. Sempre no meio da
+   quadra: no celular deitado o capitão do Estádio vai pra 72% (ambientes.css) e o craque ia junto, com o selo e o sprite
+   largo (Gyarados, Onix) cortados na borda direita da quadra */
 .ut-court .ut-star {
     top: 52%;
+    left: 50%;
 }
 .ut-star-seal {
     position: absolute;

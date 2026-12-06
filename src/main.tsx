@@ -14,6 +14,7 @@ import { langReady, loadLang } from './i18n';
 import { detectLang } from './i18n/lang';
 import { startLeagueSync } from './league/sync';
 import { useGame } from './store/game-store';
+import { startTabLock } from './store/save-health';
 import { ErrorBoundary } from './ui/components/ErrorBoundary';
 import { startExitMotion } from './ui/exit-motion';
 import { startTapFeedback } from './ui/feedback';
@@ -58,6 +59,9 @@ startReduceMotionFade();
 startTapFeedback();
 startInstall();
 
+// jogo aberto numa aba nova: as abas mais velhas param de gravar (o convidado da sala local de duas abas fica de fora)
+const q = new URLSearchParams(window.location.search);
+if (!(q.has('duelo') && q.get('local') === '1')) startTabLock();
 // contas e save na nuvem (só liga se o Supabase estiver configurado)
 startCloudSync();
 // Copa do Dia: cada partida vai pro ranking do dia (só com conta Google)

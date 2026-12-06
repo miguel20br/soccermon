@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { keepSave, safeStorage, useSaveHealth, watchSave } from './save-health';
+import { keepSave, safeStorage, startTabLock, type TabOpened, useSaveHealth, watchSave, yieldsTo } from './save-health';
 
 const quota = () => Object.assign(new Error('full'), { name: 'QuotaExceededError' });
 
@@ -75,5 +75,79 @@ describe('armazenamento persistente (achado U-12: o Safari apaga o save de quem 
         expect(
             await keepSave({ persisted: async () => Promise.reject(new Error('x')), persist: async () => true }),
         ).toBe(false);
+    });
+});
+
+describe('duas abas: a mais nova grava, a velha só lê (QA 06/12: o Time Ultimate voltou pra 0 cartas)', () => {
+    /** BroadcastChannel de mentira: entrega pras outras instâncias do mesmo nome, como o do navegador. */
+    class Bus {
+        static all: Bus[] = [];
+        onmessage: ((e: MessageEvent) => void) | null = null;
+        constructor(readonly name: string) {
+            Bus.all.push(this);
+        }
+        postMessage(data: unknown) {
+            for (const b of Bus.all) if (b !== this && b.name === this.name) b.onmessage?.({ data } as MessageEvent);
+        }
+        close() {
+            Bus.all = Bus.all.filter((b) => b !== this);
+        }
+    }
+    const Channel = Bus as unknown as typeof BroadcastChannel;
+    const tab = (id: string, at: number): TabOpened => ({ t: 'open', id, at });
+    beforeEach(() => {
+        Bus.all = [];
+        useSaveHealth.setState({ elsewhere: false });
+    });
+
+    it('a aba aberta antes vira só leitura quando o jogo abre em outra', () => {
+        const stop = startTabLock(Channel, tab('velha', 1000));
+        expect(useSaveHealth.getState().elsewhere).toBe(false);
+        new Bus('soccermon-save').postMessage(tab('nova', 2000));
+        expect(useSaveHealth.getState().elsewhere).toBe(true);
+        stop();
+    });
+
+    it('a aba nova não cede pra velha, nem pra ela mesma', () => {
+        expect(yieldsTo(tab('nova', 2000), tab('velha', 1000))).toBe(false);
+        expect(yieldsTo(tab('a', 2000), tab('a', 3000))).toBe(false);
+        expect(yieldsTo(tab('a', 2000), { t: 'outro', id: 'b', at: 3000 })).toBe(false);
+        expect(yieldsTo(tab('a', 2000), null)).toBe(false);
+    });
+
+    it('"Usar aqui" (a aba recarrega e avisa de novo) devolve a gravação e a outra passa a só ler', () => {
+        // A abre, B abre depois: A só lê. A recarrega (abertura nova, mais nova que B): B só lê
+        const a = new Bus('soccermon-save');
+        let aReadOnly = false;
+        a.onmessage = (e) => {
+            aReadOnly ||= yieldsTo(tab('A', 1000), e.data);
+        };
+        const stopB = startTabLock(Channel, tab('B', 2000));
+        expect(aReadOnly).toBe(true);
+        expect(useSaveHealth.getState().elsewhere).toBe(false);
+        a.postMessage(tab('A', 3000));
+        expect(useSaveHealth.getState().elsewhere).toBe(true);
+        stopB();
+    });
+
+    it('só leitura: nada vai pro IndexedDB', () => {
+        const writes: string[] = [];
+        const s = safeStorage({
+            get: async () => undefined,
+            set: async (k) => void writes.push(`set ${k}`),
+            del: async (k) => void writes.push(`del ${k}`),
+        });
+        s.setItem('save', '{"ut":5}');
+        expect(writes).toEqual(['set save']);
+        useSaveHealth.setState({ elsewhere: true });
+        s.setItem('save', '{"ut":0}');
+        s.removeItem('save');
+        expect(writes).toEqual(['set save']);
+    });
+
+    it('sem BroadcastChannel nada muda', () => {
+        const stop = startTabLock(undefined);
+        stop();
+        expect(useSaveHealth.getState().elsewhere).toBe(false);
     });
 });

@@ -59,6 +59,10 @@
 - O tradutor automático do navegador fica desligado no jogo (ele quebrava a tela do draft)
 - Erro raro ao terminar o clipe da partida depois de sair dela
 - Liga: a ordem dada na partida (tática, troca, pedido de tempo, golpe máximo, escanteio) vale a partir do próximo trecho de 2 minutos; um selo mostra o minuto em que ela entra, e dá pra desfazer até lá
+- Jogo aberto em duas abas não apaga mais o progresso: a aba antiga para de salvar e mostra "Usar aqui"
+- Sem internet ao abrir a partida ou o Time Ultimate: aviso de sem conexão com "Tentar de novo", no lugar da tela de erro
+- Em 8x, tática, troca e tempo funcionam até o fim dos acréscimos
+- Time Ultimate: o selo "Craque" do fim do jogo não fica mais cortado no celular deitado
 
 ## 0.10.1 · Evento de Natal, Ditto disfarçado e loja no Duelo (2026-12-07)
 

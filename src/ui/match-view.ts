@@ -1289,11 +1289,23 @@ export function latestAt<T extends { tick: number }>(list: readonly T[], tick: n
     return list[lo - 1];
 }
 
+/** Folga mínima de jogo entre a ordem e o apito final (2 s de jogo): a ordem cai no motor com tempo de fazer efeito. */
+export const ORDER_END_MARGIN = 40;
+
 /**
- * Uma ordem com folga (tática, troca, tempo) ainda cabe antes do apito final da partida que está valendo, acréscimos
- * incluídos. Antes a tela travava tudo em "minuto + folga < 39'": em 8x a partir do 37' e nos acréscimos inteiros.
+ * Folga com que uma ordem (tática, troca, tempo) entra: a do ritmo (`leadTicks`, maior em velocidade alta), mas nunca
+ * passando do apito final da partida que está valendo (acréscimos incluídos): perto dele a folga encolhe até cair
+ * `ORDER_END_MARGIN` antes do apito. null = não cabe mais. Antes a folga era fixa e em 8x (~1,8 min de jogo) a tática
+ * ficava cinza nos últimos 2 minutos e em quase todos os acréscimos (05/12). A tela segura (`match:hold`) no tick da
+ * ordem até a resimulação chegar, então folga curta só pode pausar um instante, nunca pular.
  */
-export function orderFits(tick: number, leadTicks: number, events: readonly { type: string; tick: number }[]): boolean {
+export function orderLead(
+    tick: number,
+    leadTicks: number,
+    events: readonly { type: string; tick: number }[],
+): number | null {
     const end = events.find((e) => e.type === 'fulltime')?.tick;
-    return end === undefined || tick + leadTicks < end;
+    if (end === undefined) return leadTicks;
+    const room = Math.floor(end - ORDER_END_MARGIN - tick);
+    return room >= 1 ? Math.min(leadTicks, room) : null;
 }
