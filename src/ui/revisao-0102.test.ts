@@ -59,7 +59,7 @@ describe('revisão geral: consertos de tela da 0.10.2', () => {
     it('V-04: a neve fica atrás das cartas e dos botões; o festão continua por cima', () => {
         expect(src('./ambientes/natal.css')).toMatch(/\.natal-neve-fundo \{[^}]*position: fixed;[^}]*z-index: -1;/);
         expect(src('./ambientes/Neve.tsx')).toMatch(
-            /<div className="natal-capa" aria-hidden>\s*<div className="natal-festao" \/>/,
+            /<div className="natal-capa" aria-hidden>\s*<div className="natal-festao">\s*<Luzes \/>/,
         );
     });
 
