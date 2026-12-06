@@ -56,7 +56,7 @@
 .sl-btn small {
     display: block;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     overflow-wrap: anywhere;
 }
 .sl-btn .hud-icon {
@@ -548,9 +548,6 @@
     .sl-btn .hud-icon {
         width: 15px;
         height: 15px;
-    }
-    .sl-btn b {
-        font-size: 11px;
     }
 }
 

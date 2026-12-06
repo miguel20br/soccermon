@@ -566,6 +566,8 @@
     font-size: 14px;
     text-align: left;
     cursor: pointer;
+    /* volta do intervalo com fade (motion.css), nunca seco */
+    animation: row-in var(--dur-ui) var(--ease-out) backwards;
 }
 .bc-subbtn.on {
     outline: 3px solid #f4f1e6;

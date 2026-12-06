@@ -462,14 +462,9 @@
         display: none;
     }
 }
+/* (`.link-chip.link-chip`: mais forte que o nowrap do celular baixo e do deitado, lá embaixo; no 844x390 a coluna tem
+   75 px e o "+3%" passava da borda do chip e encostava no chip da carta do lado) */
 @container (max-width: 80px) {
-    .draft-pick3 .option-syn .link-chip {
-        white-space: normal;
-        line-height: 1.15;
-    }
-}
-/* deitado no celular estreito (740x360): a coluna tem ~62 px; o chip em cima da carta quebra em duas linhas */
-@container (max-width: 72px) {
     .draft-pick3 .option-syn .link-chip.link-chip {
         white-space: normal;
         line-height: 1.15;

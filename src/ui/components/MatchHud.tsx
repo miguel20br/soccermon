@@ -647,7 +647,8 @@ export function TacticControls({
             {error && <span className="error-text">{error}</span>}
             {onCorner && <CornerControls corner={corner} canChange={canChange} onCorner={onCorner} />}
             {onSub && (
-                <button type="button" className="bc-subbtn" disabled={!canSub} onClick={onSub}>
+                // no intervalo ele sai (o Substituir mora no painel do intervalo) e volta depois: entra e sai com fade
+                <button type="button" className="bc-subbtn" data-exit="shrink" disabled={!canSub} onClick={onSub}>
                     <HudIcon kind="sub" />
                     <b>{t('match.substitute')}</b>
                     {tired && (

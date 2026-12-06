@@ -324,13 +324,28 @@ function audit(mobile) {
             (cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) ||
             (cs.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 2 && el.clientHeight > 0);
         // (a letra caindo do título, entrando de fora da caixa, não está cortada: só olha quem está parado)
+        // dentro de uma caixa com rolagem (a narração): o que passa da borda dela rola, não está cortado; dali pra cima
+        // só conta a parte que ela mostra
+        let vr = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
         for (let a = clipParent(el), k = 0; a && k < 4 && !cut && still(el); a = clipParent(a), k++) {
             const as = getComputedStyle(a);
-            if (as.overflowX !== 'hidden' && as.overflowX !== 'clip' && as.overflowY !== 'hidden') continue;
             const ar = a.getBoundingClientRect();
-            cut = r.right > ar.right + 2 || r.left < ar.left - 2 || r.bottom > ar.bottom + 2 || r.top < ar.top - 2;
+            if (/auto|scroll/.test(as.overflowX + as.overflowY)) {
+                vr = {
+                    left: Math.max(vr.left, ar.left),
+                    top: Math.max(vr.top, ar.top),
+                    right: Math.min(vr.right, ar.right),
+                    bottom: Math.min(vr.bottom, ar.bottom),
+                };
+                if (vr.right <= vr.left || vr.bottom <= vr.top) break;
+                continue;
+            }
+            if (as.overflowX !== 'hidden' && as.overflowX !== 'clip' && as.overflowY !== 'hidden') continue;
+            cut = vr.right > ar.right + 2 || vr.left < ar.left - 2 || vr.bottom > ar.bottom + 2 || vr.top < ar.top - 2;
         }
-        if (cut || /\p{L}…$/u.test(t)) push('texto cortado', el, `"${t.slice(0, 30)}"`);
+        // (a reticência de "Carregando…" num elemento ocupado, aria-busy, é espera, não corte)
+        if (cut || (/\p{L}…$/u.test(t) && !el.closest('[aria-busy="true"]')))
+            push('texto cortado', el, `"${t.slice(0, 30)}"`);
     }
 
     // 4. alvo de toque pequeno (celular)
@@ -510,7 +525,10 @@ if (selftest) {
         <span class="x xa">colide</span><span class="x xb">colide</span>
         <div style="position:absolute;top:200px"><button class="hit">ok</button><button class="tiny">ok</button>
         <p style="zoom:2;font-size:8px">ampliado</p><p class="small" style="font-size:10px">miúda</p>
-        <div class="pc2"><span style="font-size:6px">carta</span><b class="ca" style="position:absolute;top:300px">nome</b><b class="cb" style="position:absolute;top:304px">raro</b></div></div>`);
+        <div class="pc2"><span style="font-size:6px">carta</span><b class="ca" style="position:absolute;top:300px">nome</b><b class="cb" style="position:absolute;top:304px">raro</b></div></div>
+        <div style="position:absolute;top:560px;width:300px;height:120px;overflow:hidden"><div style="max-height:60px;overflow-y:auto">${'<p class="fl" style="margin:0;height:30px">linha da narração</p>'.repeat(6)}</div>
+        <button aria-busy="true" style="width:auto">Carregando a quadra…</button><b class="tr">Assistência de…</b>
+        <div style="width:60px;overflow:hidden"><span class="cortado" style="white-space:nowrap">texto comprido demais</span></div></div>`);
     await page.evaluate(watch);
     await page.evaluate(() => {
         window.__tpArm = true;
@@ -526,6 +544,10 @@ if (selftest) {
         'letra pequena · p': false, // 8 px com zoom 2 = 16 na tela
         'letra pequena · div.pc2 span': false, // dentro da carta
         'sobreposto · b.ca × b.cb': false, // o desenho da própria carta
+        'texto cortado · p.fl': false, // a linha que rolou pra fora da narração (caixa com rolagem) rola, não corta
+        'texto cortado · span.cortado': true,
+        'texto cortado · button': false, // "Carregando…" com aria-busy
+        'texto cortado · b.tr': true, // reticência escrita no texto
     };
     const bad = Object.entries(want).filter(([k, v]) => got.has(k) !== v);
     console.log(
