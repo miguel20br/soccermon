@@ -576,6 +576,7 @@ export function TacticControls({
     canSub,
     onSub,
     tired,
+    delayed,
 }: {
     tactic: Tactic;
     corner: CornerPlan;
@@ -589,6 +590,8 @@ export function TacticControls({
     /** Leva pra prancheta (a troca é tocando em quem sai e em quem entra). Sem = sem botão (no intervalo o painel já tem). */
     onSub?: () => void;
     tired?: TiredHint | null;
+    /** Liga: a troca só vale no próximo trecho e o selo dela diz quando; sem a nota "na próxima jogada". */
+    delayed?: boolean;
 }) {
     const { t, d } = useT();
     const [note, setNote] = useState<Tactic | null>(null);
@@ -614,7 +617,7 @@ export function TacticControls({
                             aria-pressed={tactic === tc}
                             disabled={!canChange}
                             onClick={() => {
-                                if (tc !== tactic) setNote(tc);
+                                if (tc !== tactic && !delayed) setNote(tc);
                                 onTactic(tc);
                             }}
                         >

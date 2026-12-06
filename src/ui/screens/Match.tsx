@@ -567,7 +567,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
      */
     const htTick = match.events.find((e) => e.type === 'halftime')?.tick;
     const sendOrder = async (make: (tick: number) => MatchOrder, at?: number) => {
-        if (locked || ligaSkip) return;
+        // Liga: com um pedido de trecho no ar, a trava ainda é a de antes dele (a ordem cairia num trecho aberto)
+        if (locked || ligaSkip || ligaAsking.current) return;
         // sempre depois da ordem anterior, para a ordem do motor bater com a da tela; no intervalo (e no pedido de
         // tempo) a partida está parada, então vale já no tick seguinte. `at`: tick fixo (ordem dos pênaltis, que
         // entra antes do apito final e não muda nada do jogo)
@@ -647,10 +648,16 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         liga && !ended && !fulltime
             ? orders.filter((o) => ligaOrderTick(o) >= ligaLock && ligaOrderTick(o) < LIGA_PEN_TICK)
             : [];
-    const ligaAt = Math.floor(match.snapshots.find((x) => x.tick >= ligaLock)?.minute ?? 0);
+    // o selo fica até a ordem entrar na quadra (já mandada, sem o Desfazer); o minuto é o da última que vai entrar
+    const ligaWaiting =
+        liga && !ended && !fulltime
+            ? orders.filter((o) => ligaOrderTick(o) > clock.tick && ligaOrderTick(o) < LIGA_PEN_TICK)
+            : [];
+    const ligaAtTick = ligaWaiting.at(-1)?.tick ?? 0;
+    const ligaAt = Math.floor(match.snapshots.find((x) => x.tick >= ligaAtTick)?.minute ?? 0);
     const undoLiga = () => {
         const last = ligaPending.at(-1);
-        if (last && ligaReady && !pending)
+        if (last && ligaReady && !pending && !ligaAsking.current)
             resim(
                 orders.filter((o) => o !== last),
                 last.tick,
@@ -867,6 +874,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
             // no intervalo o Substituir mora no painel do intervalo (antes aparecia duas vezes); no ?lab=hud, no Trocar
             onSub={halftime || hud ? undefined : () => openBoard(tired ? tiredSlot.uid : undefined)}
             tired={tired}
+            delayed={liga}
         />
     );
     const tactics = (
@@ -1063,6 +1071,23 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         {goalTracks.length > 0 && (
                             <GoalCue match={match} tick={clock.tick} tracks={goalTracks} uidAt={uidAt} />
                         )}
+                        {/* Liga: a ordem dada só vale no próximo trecho; o selo fica na quadra (no celular a folha da
+                            Tática cobre o painel) com o minuto em que ela entra, e o Desfazer até o trecho dela abrir */}
+                        {ligaWaiting.length > 0 && (
+                            <div className="liga-pending" data-exit="shrink">
+                                <span>{t('liga.pending', { min: ligaAt })}</span>
+                                {ligaPending.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={undoLiga}
+                                        disabled={!ligaReady || pending}
+                                        data-exit="shrink"
+                                    >
+                                        {t('liga.undo')}
+                                    </button>
+                                )}
+                            </div>
+                        )}
                         <MaxLevelCue
                             events={match.events}
                             tick={clock.tick}
@@ -1154,14 +1179,6 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         </div>
                     )}
                     {pendingSub && !halftime && <div className="sub-pending">{pendingSubText}</div>}
-                    {ligaPending.length > 0 && (
-                        <div className="liga-pending" data-exit="shrink">
-                            <span>{t('liga.pending', { min: ligaAt })}</span>
-                            <button type="button" onClick={undoLiga} disabled={!ligaReady || pending}>
-                                {t('liga.undo')}
-                            </button>
-                        </div>
-                    )}
                     {pendingBoard && (
                         <div className="sub-pending">
                             {t('match.boardPending', { formation: formationText(pendingBoard.formation).name })}

@@ -78,8 +78,9 @@ por pedido, 500 mil chamadas/mês, 20 MB de pacote. **Cabe uma partida por pedid
    - **Pênaltis:** a ordem pesa só na disputa, então conta como do trecho 21 (`LIGA_PEN_TICK`): ela muda até a seed 21
      sair, e a tela só pede a 21 depois do painel da ordem (no apito final, a quadra para nele). Sem empate a 21 nem é
      pedida. "Pular" pede a 21 direto: congela tudo, inclusive a ordem dos pênaltis.
-   - Na tela: selo "Vale no próximo trecho · 22'" (minuto em que entra) com Desfazer, que tira a última ordem ainda
-     não mandada; enquanto um pedido de trecho está no ar, ordem nova espera.
+   - Na tela: selo pequeno no canto da quadra, "Vale no próximo trecho · 22'" (minuto em que a ordem entra), até ela
+     entrar; com Desfazer (tira a última ordem) enquanto ela não foi com um pedido de trecho. A nota "o time troca na
+     próxima jogada" da Tática não aparece na Liga. Enquanto um pedido de trecho está no ar, ordem nova não sai.
    - O Duelo continua sem atraso (o mesmo buraco: quem tem a seed do trecho aberto pode testar ordens em casa).
    - Medido (`ganancioso.ts` da revisão, times das quartas x semi, 10 variações por trecho): ver a tabela abaixo.
 5. `resultado`: o navegador manda **só as ordens**; a Edge Function refaz a partida com as 22 seeds, confere as travas e
