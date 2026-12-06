@@ -15,6 +15,7 @@ export const match: typeof pt = {
     finalPressure: 'Final push',
     finalPressureHint:
         'Last 3 minutes: whoever is losing pushes forward with shooting +6%, passing and dribbling +4%, pace +3%. Same for both teams.',
+    buzzerGoal: 'At the buzzer!',
     half: ['1st half', '2nd half'],
     subPending: '{in} coming on for {out}',
     subPendingHt: '{in} comes on for {out} in the 2nd half',

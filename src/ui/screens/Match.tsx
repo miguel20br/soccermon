@@ -43,6 +43,7 @@ import { Commentator, type CommentLine } from '../commentary';
 import { BattleText } from '../components/BattleText';
 import { EvolutionOverlay } from '../components/EvolutionOverlay';
 import { FinalCard } from '../components/FinalCard';
+import { FinalCountdownCourt, FinalCountdownNumber } from '../components/FinalCountdown';
 import { GoalCue } from '../components/GoalCue';
 import { GoalReplay } from '../components/GoalReplay';
 import { HalftimePanel, htNameAt, rivalHtSubs } from '../components/HalftimePanel';
@@ -93,6 +94,7 @@ import {
 import { sponsorBoards } from '../components/SponsorCard';
 import { TeamPanel } from '../components/TeamPanel';
 import { VersusIntro } from '../components/VersusIntro';
+import { countdownAt, finalClock, finalSpeed, leftAt, slowNow } from '../contagem-final';
 import { useCourtFollow } from '../court-follow';
 import { RivalEmotes } from '../duel/Emotes';
 import { rivalEmotes } from '../duel/emote-faces';
@@ -256,6 +258,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     const [tab, setTab] = useCoachTab(tabs, wide ? 'feed' : 'tactic');
     const { open, showTab, pickTab } = useCoachFold(wide, tab, setTab);
     const latest = useRef<MatchResult | null>(match);
+    // a tela está em 1x por causa da contagem final (mais embaixo)
+    const fcSlowed = useRef(false);
     const recorded = useRef(false);
     /** Replay do gol (GoalReplay): enquanto ele toca, a partida ignora o que a cena do replay fala no EventBus. */
     const [goalReplay] = useState(() => new GoalReplayOffer());
@@ -431,8 +435,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
             setSceneReady(true);
             // VERSUS já foi embora antes de a quadra carregar: começa direto
             if (introDoneRef.current) EventBus.emit('match:resume');
-            // velocidade escolhida antes da cena carregar
-            EventBus.emit('match:set-speed', useGame.getState().settings.speed);
+            // velocidade escolhida antes da cena carregar (1x se já abriu na contagem final)
+            EventBus.emit('match:set-speed', fcSlowed.current ? 1 : useGame.getState().settings.speed);
         };
         EventBus.on('current-scene-ready', onReady);
         EventBus.on('match:event', onEvent);
@@ -478,6 +482,34 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     }, [musicOn, clock.half, clock.minute, pressing, opponent?.name, introDone, ended, fulltime, penaltis]);
     // o capitão do líder rival reage aos gols (emote do Duelo, só na tela)
     const rivalPlan = useMemo(() => (match ? rivalEmotes(match.events, 1) : []), [match]);
+    // contagem final (contagem-final.ts): nos últimos 5 s de jogo apertado a tela desce pra 1x e volta no apito; tocou
+    // numa velocidade nesse meio tempo, vale a dele até o fim
+    const fcClock = useMemo(
+        () => (match ? finalClock(match.snapshots, match.events, FUTSAL_5.tickRate) : null),
+        [match],
+    );
+    const fcLeft = fcClock ? leftAt(fcClock, clock.tick) : Number.POSITIVE_INFINITY;
+    const fcSlow = !!fcClock && !ended && slowNow(fcLeft, clock.half, clock.score);
+    const [fcTouched, setFcTouched] = useState(false);
+    if (fcTouched && !fcSlow) setFcTouched(false);
+    const speedNow = finalSpeed(fcSlow, settings.speed, fcTouched);
+    const fcOn = !!fcClock && countdownAt(fcLeft, clock) !== null && !ended && !halftime;
+    const fcProps = fcClock &&
+        match && {
+            fc: fcClock,
+            events: match.events,
+            tick: clock.tick,
+            half: ended || halftime ? 0 : clock.half,
+            phase: clock.phase,
+            score: clock.score,
+            speed: speedNow,
+        };
+    useEffect(() => {
+        const slowed = speedNow !== settings.speed;
+        if (slowed) EventBus.emit('match:set-speed', speedNow);
+        else if (fcSlowed.current) EventBus.emit('match:set-speed', settings.speed);
+        fcSlowed.current = slowed;
+    }, [speedNow, settings.speed]);
     // fim de jogo: vai sozinho pro resultado; um toque na quadra ou no painel segura
     const auto = useFinalHold(ended);
     // fim de jogo: a quadra volta pra tela (no celular a página pode ter ficado rolada desde o intervalo)
@@ -540,7 +572,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     const cornerOrders = orders.filter(isCornerOrder);
     const currentCorner = cornerOrders.at(-1)?.corner ?? lockedSetup.corner ?? 'mixed';
     // a troca vale um pouco à frente do que está na tela (mais à frente em velocidades altas)
-    const speedMult = typeof settings.speed === 'number' ? settings.speed : HIGHLIGHTS_MULT;
+    const speedMult = typeof speedNow === 'number' ? speedNow : HIGHLIGHTS_MULT;
     const leadTicks = CHANGE_LEAD_TICKS * speedMult;
     // ordens com folga antes do apito final da partida que está valendo (com os acréscimos): a ordem tem que cair
     // antes dele, senão nunca entraria no motor (e gastaria uma troca à toa). Antes era "minuto + folga < 39'": em 8x a
@@ -562,6 +594,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     const canMax = liga ? canChangeTactic : !locked && sceneReady && !pending && !ended && !fulltime;
 
     const setSpeed = (speed: PlaybackSpeed) => {
+        if (fcSlow) setFcTouched(true);
         updateSettings({ speed });
         EventBus.emit('match:set-speed', speed);
     };
@@ -1028,6 +1061,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         score={clock.score}
                         clock={clockParts}
                         pressure={pressureNow}
+                        className={fcOn ? ' fc5-on' : ''}
                         stage={
                             liga
                                 ? t('liga.stageShort')
@@ -1036,6 +1070,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                   : cupStageShort(run, run.stage, d.match.stageShort) || stage
                         }
                     >
+                        {fcProps && <FinalCountdownNumber {...fcProps} />}
                         <RivalEmotes
                             plan={rivalPlan}
                             tick={clock.tick}
@@ -1083,6 +1118,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         {goalTracks.length > 0 && (
                             <GoalCue match={match} tick={clock.tick} tracks={goalTracks} uidAt={uidAt} />
                         )}
+                        {fcProps && <FinalCountdownCourt {...fcProps} />}
                         {/* Liga: a ordem dada só vale no próximo trecho; o selo fica na quadra (no celular a folha da
                             Tática cobre o painel) com o minuto em que ela entra, e o Desfazer até o trecho dela abrir */}
                         {ligaWaiting.length > 0 && (
@@ -1306,8 +1342,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                         <button
                                             key={String(s.value)}
                                             type="button"
-                                            className={settings.speed === s.value ? 'on' : undefined}
-                                            aria-pressed={settings.speed === s.value}
+                                            className={speedNow === s.value ? 'on' : undefined}
+                                            aria-pressed={speedNow === s.value}
                                             disabled={!sceneReady}
                                             onClick={() => setSpeed(s.value)}
                                             title={s.value === 'highlights' ? t('match.highlightsHint') : undefined}

@@ -122,6 +122,10 @@ do presente (D20) entra já na 0.10.1.
 - **Desempenho no celular:** fps mínimo abaixo de 30 em 56% das partidas no ar; medir com a neve ligada e desligada
   antes de mexer · M · direto
 - **Inglês:** en-US começa copa 41% contra 60% do pt-BR; revisar a 1ª tela e o draft em inglês · M · direto
+- **Contagem final 5, 4, 3, 2, 1** (pedido de 06/12, estilo Clash Royale): ligada pra todos na 0.11.0 (branch
+  `contagem-final`), só tela e som. Decisão de 06/12: só a variante B (desce pra 1x um segundo antes do 5 e volta no
+  apito; tocou numa velocidade, vale a dele), número numa placa escura embaixo do relógio. Demo `?demo=contagem5`
+  (`&gol=1`, `&speed=8`). Falta o Miguel ver os GIFs em `~/Vídeos/soccermon-postar/contagem-final/` · P · Miguel
 
 ## 0.11.0 (seg 07/12, 18h): 0.10.1 + 0.10.2 juntas (decisão de 06/12)
 

@@ -16,6 +16,8 @@ export const match = {
     finalPressure: 'Pressão final',
     finalPressureHint:
         'Últimos 3 minutos: quem está perdendo vai pro ataque com chute +6%, passe e drible +4%, velocidade +3%. Vale pros dois times.',
+    /** Gol nos últimos 5 s de jogo apertado (contagem final, protótipo). */
+    buzzerGoal: 'No apagar das luzes!',
     half: ['1º tempo', '2º tempo'],
     subPending: '{in} entrando no lugar de {out}',
     /** No intervalo a troca entra na volta do 2º tempo. */
