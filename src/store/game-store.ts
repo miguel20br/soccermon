@@ -128,7 +128,7 @@ import {
     tagFromName,
 } from './profile';
 import { pushReveals } from './reveal';
-import { ACE_ROUND_UP, casaOf } from './rota-map';
+import { ACE_ROUND_UP, casaOf, prizeItem } from './rota-map';
 import { safeStorage } from './save-health';
 import { screenTransition } from './screen-transition';
 import { combosFoundOf, freshCombos } from './secret-links';
@@ -761,6 +761,8 @@ function rollRewards(run: RunState, reroll: number, avoid?: readonly Reward[]): 
               round: Math.min(6, longRound(run.stage) + (node?.kind === 'bau' ? 1 : 0)),
               prize,
               types: run.group ? undefined : node?.types,
+              // o item que o mapa mostrou na casa (só no 1º sorteio: "trocar" é de propósito sortear de novo)
+              pin: prize === 'item' && reroll === 0 ? prizeItem(run.seed, node) : undefined,
               ace: prize === 'gym' && opp ? LEADER_ACE[opp.name] : undefined,
               boss: fight === 'lendario' ? LEGENDARY_BIRD : undefined,
               loot: fight === 'rocket' ? (opp?.lineup.find((p) => p.item)?.item ?? null) : null,

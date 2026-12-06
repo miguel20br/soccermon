@@ -10,6 +10,7 @@ import {
     ROTA_RULES,
     regionOfRow,
 } from '../engine/cup-map';
+import { ITEM_IDS, ITEMS, TYPE_ITEM_FOR } from '../engine/items';
 import { Rng } from '../engine/rng';
 
 /**
@@ -155,3 +156,16 @@ export function buildRotaMap(seed: string): CupMap {
 export const roleMatchesLayout = () =>
     ROLE.length === LONG_ROWS &&
     ROLE.every((r, row) => (r === 'M') === matchIndexOfRow(row + 1) > matchIndexOfRow(row));
+
+/**
+ * O item de destaque do Jogo de prêmio "item": o que o mapa mostra e o que a recompensa entrega primeiro (os outros 2 do
+ * 1 de 3 saem na hora, como sempre). Sorteio só pela seed e pela casa (item do tipo do caminho primeiro, como o 1 de 3
+ * já fazia), então não precisa estar no save: a Rota guardada antes dele também tem.
+ */
+export function prizeItem(seed: string, n: MapNode | undefined): string | undefined {
+    if (!n || n.kind !== 'jogo' || n.prize !== 'item') return undefined;
+    const rng = new Rng(seed, `rota-map-item-${n.id}`);
+    const typed = (n.types ?? []).map((t) => TYPE_ITEM_FOR[t]).filter(Boolean);
+    const general = ITEM_IDS.filter((id) => ITEMS[id].kind !== 'type');
+    return [...rng.shuffle(typed), ...rng.shuffle(general)][0];
+}

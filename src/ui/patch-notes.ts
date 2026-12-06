@@ -51,6 +51,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                 lines: [
                     'Mercado no celular em pé: contratações, pacote e item, e patrocínios um embaixo do outro, com rolagem pra baixo',
                     'Vitória com ₽ em dobro: o resultado mostra o ganho total, com o dobro somado',
+                    'O mapa da Rota mostra o item exato do Jogo de prêmio "item": o sprite flutua na casa, o nome aparece ao tocar e é esse item que vem primeiro na recompensa',
                 ],
             },
             {
