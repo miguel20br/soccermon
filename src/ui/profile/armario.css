@@ -228,6 +228,23 @@
 .pf-level-main small {
     font-size: 12px;
 }
+/* Dias de jogo (DayDots, atrás da bandeira do XP): mais justas, pra não apertar o próximo prêmio no celular */
+.pf-level-main .dd {
+    gap: 3px;
+}
+.pf-level-main .dd-dot {
+    width: 11px;
+    height: 11px;
+}
+.pf-level-main .dd-dot.is-chest {
+    width: 17px;
+    height: 17px;
+    border-radius: 5px;
+}
+.pf-level-main .dd-dot.is-chest .hud-icon {
+    width: 11px;
+    height: 11px;
+}
 .pf-level-prize {
     display: grid;
     grid-template-columns: auto auto;

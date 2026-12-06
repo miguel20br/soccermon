@@ -56,6 +56,13 @@ export const result = {
         evo: 'Evolução',
         record: 'Novo recorde!',
         medal: 'Medalha nova!',
+        xp: 'XP do treinador',
+        double: '2x hoje',
+        chest: 'Dia 7!',
+        chestPrize: '{pack} + {n} XP',
+        level: 'Nível novo!',
+        bigPacks: 'Pacote Grande|{n} Pacotes Grandes',
+        days: 'Dias de jogo: {n} de 7',
         near: '{medal} {tier}: falta {n}|{medal} {tier}: faltam {n}',
         records: {
             bestMargin: 'Maior goleada',

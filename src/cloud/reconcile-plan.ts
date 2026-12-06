@@ -12,6 +12,7 @@ import {
 import { mergeProfileUnlocks } from '../store/missions';
 import { DEFAULT_PROFILE, EMPTY_CAREER, mergeCareer, mergeDex, mergeHall, mergeMoves } from '../store/profile';
 import { mergeUltimate, ultimateOf } from '../store/ultimate/ultimate';
+import { storedXp } from '../store/xp';
 
 /**
  * O que fazer com o save do aparelho e o da conta quando alguém entra com Google. Funções puras (sem
@@ -186,6 +187,18 @@ export function mergeSaves(
         records.streak = k.records.streak;
         records.winRun = k.records.winRun;
     }
+    // XP (xp.ts): o lado que ainda não tem o campo vale o retroativo da carreira dele (senão o aparelho novo com 1
+    // partida apagava o retroativo da conta inteira no "maior")
+    if (local.records.xp !== undefined || cloud?.records?.xp !== undefined)
+        records.xp = Math.max(
+            storedXp(local),
+            storedXp({
+                records: { cups: 0, titles: 0, perfect: 0, ...cloud?.records },
+                career: { ...EMPTY_CAREER, ...cloud?.career },
+                ultimate: ultimateOf(cloud?.ultimate),
+                daily: cloud?.daily ?? [],
+            }),
+        );
     const profileSrc = k.profile ?? o.profile;
     // o perfil é o de `keep`, mas treinadores e títulos liberados nos dois lados continuam liberados
     return withUnlocks({

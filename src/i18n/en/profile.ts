@@ -642,6 +642,8 @@ export const profile: typeof pt = {
     },
     level: {
         missions: '{n}/{goal} missions',
+        xp: '{n}/{goal} XP',
+        rests: 'Rest day saved|{n} rest days saved',
         next: 'Next prize',
         aria: 'Level {n}: see the Trainer path',
     },

@@ -649,6 +649,8 @@ export const profile = {
     },
     level: {
         missions: '{n}/{goal} missões',
+        xp: '{n}/{goal} XP',
+        rests: 'Descanso guardado|{n} Descansos guardados',
         next: 'Próximo prêmio',
         aria: 'Nível {n}: ver o Caminho do treinador',
     },

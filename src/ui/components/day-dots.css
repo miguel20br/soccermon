@@ -1,0 +1,63 @@
+/* Dias de jogo (DayDots.tsx): 7 bolinhas, a 7ª é o baú; a de hoje estoura ao acender */
+.dd {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.dd-dot {
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--cb-ink, #000);
+    border-radius: 50%;
+    background: #10173a;
+    transition: background 0.24s var(--ease-out);
+}
+.dd-dot.is-on {
+    background: linear-gradient(180deg, var(--gold-hi) 0 45%, var(--yellow) 45%);
+}
+.dd-dot.is-chest {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+}
+.dd-dot.is-chest .hud-icon {
+    width: 14px;
+    height: 14px;
+    color: #8b93b8;
+}
+.dd-dot.is-chest.is-on .hud-icon {
+    color: var(--cb-ink, #000);
+}
+.dd-dot.is-new {
+    animation: dd-pop 0.42s var(--ease-pop) 0.2s both;
+}
+@keyframes dd-pop {
+    from {
+        transform: scale(2.2);
+        background: #fff;
+    }
+}
+.dd-rest {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 3px;
+    font-size: 12px;
+}
+.dd-rest .hud-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--green);
+}
+@media (prefers-reduced-motion: reduce) {
+    .dd-dot.is-new {
+        animation: dd-fade 0.2s ease-out both;
+    }
+    @keyframes dd-fade {
+        from {
+            opacity: 0.3;
+        }
+    }
+}

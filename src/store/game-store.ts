@@ -177,6 +177,7 @@ import {
     ultimateOf,
     undoSell,
 } from './ultimate/ultimate';
+import { awardXp, dayNo, matchXp, missionsXp, storedXp, XP_RULES, xpOn } from './xp';
 
 /** Edição especial só quando as cartas novas estão no jogo. */
 const rollSpecial: typeof roll = (inst, ev) => (SPECIALS_LIVE ? roll(inst, ev) : inst);
@@ -494,6 +495,19 @@ export interface Records {
      * abandonar e recomeçar traz a mesma Rota (docs/planos/rota-pre-evolucoes.md).
      */
     routeLock?: { salt: string; n: number };
+    /**
+     * XP do treinador e Dias de jogo (xp.ts, atrás da bandeira `XP_LIVE`). Todos só sobem (a nuvem junta pelo maior):
+     * `xp` = partidas e baús (sem o campo = o retroativo da carreira), `xpPaid` = até que nível o prêmio já saiu,
+     * `xpDay` = o último dia aceso (número do dia de Brasília), `xpLit`/`xpBase` = bolinhas acesas no total e no começo
+     * do ciclo, `xpRests`/`xpRestsUsed` = Descansos ganhos e gastos.
+     */
+    xp?: number;
+    xpPaid?: number;
+    xpDay?: number;
+    xpLit?: number;
+    xpBase?: number;
+    xpRests?: number;
+    xpRestsUsed?: number;
 }
 
 export type SlotRef = { zone: 'lineup' | 'bench'; index: number };
@@ -1243,6 +1257,24 @@ export function markEvolvedPlayed(dex: Dex, runs: (RunState | null | undefined)[
 }
 
 /**
+ * XP do treinador no apito (xp.ts; com a bandeira desligada, nada). `before` = o save de antes da partida (o XP guardado
+ * ou o retroativo, e as missões de antes); `after` = o de agora (o dia, as missões novas e o Time Ultimate dos prêmios).
+ */
+function xpAfter(before: GameStore, after: GameStore, gain: number) {
+    if (!xpOn()) return null;
+    const now = utNow();
+    return awardXp({
+        records: after.records,
+        ultimate: after.ultimate,
+        stored: storedXp(before),
+        missions: [missionsXp(before.profile.missionsDone), missionsXp(after.profile.missionsDone)],
+        gain,
+        today: dayNo(dailyDay(new Date(now))),
+        now,
+    });
+}
+
+/**
  * Recordes que o Hall da Fama já prova: juntar nuvem e aparelho pelo maior de cada número podia deixar 2 títulos no
  * Hall e 1 no Perfil (e a missão contando 2). Copas nunca ficam abaixo dos títulos.
  */
@@ -1556,7 +1588,14 @@ export const useGame = create<GameStore>()(
                             return card ? [[l.speciesId, editionBits(card)] as [number, number]] : [];
                         }),
                     );
-                    if (!last) return setState({ dex, ultimate });
+                    const gain = matchXp({ won, goals: m.score[0] });
+                    if (!last) {
+                        // o Draft do UT tem a campanha dele: o XP entra calado (a barra de cima mostra)
+                        setState({ dex, ultimate });
+                        const x = xpAfter(before, getState(), gain);
+                        if (x) setState({ records: x.records, ultimate: x.ultimate });
+                        return;
+                    }
                     // gols do UT na carreira das medalhas e do Perfil (a prévia, temporada 0, fica fora como as partidas)
                     const r = before.records;
                     const counted = u.season >= 1;
@@ -1570,6 +1609,8 @@ export const useGame = create<GameStore>()(
                           }
                         : r;
                     setState({ dex, ultimate, records });
+                    const x = xpAfter(before, getState(), gain);
+                    if (x) setState({ records: x.records, ultimate: x.ultimate });
                     // a contagem do fim: Fichas, a barra do passe, as Evoluções que andaram, recordes e medalhas
                     const card = new Map(ultimate.cards.map((c) => [c.uid, c]));
                     const evos = ultimate.evos.flatMap((e): EvoCount[] => {
@@ -1599,8 +1640,9 @@ export const useGame = create<GameStore>()(
                         matchFacts(m, won, playerLines(m), [teamAverage(live.home), teamAverage(live.rival)]),
                         medalViewOf(before),
                         medalViewOf(after),
-                        last.fichas > 0 || !!pass || evos.length > 0,
+                        last.fichas > 0 || !!pass || evos.length > 0 || !!x,
                         {
+                            ...(x && { xp: x.count }),
                             ...(last.fichas > 0 && { fichas: last.fichas }),
                             ...(pass && { pass }),
                             ...(evos.length && { evos: evos.slice(0, 2) }),
@@ -1629,13 +1671,25 @@ export const useGame = create<GameStore>()(
                 },
                 duels: [],
                 recordDuel: (rec) => {
-                    const { duels, records } = getState();
+                    const before = getState();
+                    const { duels, records } = before;
                     // vitória nova (a mesma partida pode ser gravada de novo): conta uma vez só
                     const fresh = rec.result === 'win' && !duels.some((d) => d.id === rec.id && d.result === 'win');
                     setState({
                         duels: addDuel(duels, rec),
                         ...(fresh ? { records: { ...records, duelWins: duelWins(records, duels) + 1 } } : {}),
                     });
+                    // XP: só as 3 primeiras do dia, cada partida uma vez (nem anulada)
+                    const today = dailyDay(new Date(utNow()));
+                    const ofToday = duels.filter((d) => d.result !== 'void' && dailyDay(new Date(d.date)) === today);
+                    if (
+                        rec.result === 'void' ||
+                        duels.some((d) => d.id === rec.id) ||
+                        ofToday.length >= XP_RULES.duelsPerDay
+                    )
+                        return;
+                    const x = xpAfter(before, getState(), matchXp({ won: rec.result === 'win', goals: rec.score[0] }));
+                    if (x) setState({ records: x.records, ultimate: x.ultimate });
                 },
                 daily: [],
                 startDaily: (ranked) => {
@@ -2273,6 +2327,19 @@ export const useGame = create<GameStore>()(
                         // a tela de prêmio mostra o título na volta pra Home (RewardReveal)
                         pushReveals([{ item: { kind: 'title', id: NATAL_TITLE }, source: { kind: 'natalCup' } }]);
                     }
+                    // XP do treinador (xp.ts, atrás da bandeira): a partida, o título, a Rota até a Final e a Copa do Dia
+                    const x = xpAfter(
+                        before,
+                        getState(),
+                        matchXp({
+                            won,
+                            goals: m.score[0],
+                            title: status === 'champion',
+                            rota: isLong(run) && last,
+                            daily: !!run.daily && ended,
+                        }),
+                    );
+                    if (x) setState({ records: x.records, ultimate: x.ultimate });
                     // a contagem do fim (tally.ts): recordes e medalhas desta partida, com o save de antes e o de agora
                     const mine = run.lockedTeam ?? playerTeam(run);
                     const after = getState();
@@ -2282,7 +2349,8 @@ export const useGame = create<GameStore>()(
                         matchFacts(m, won, lines, [teamAverage(mine), teamAverage(run.opponents[run.stage])]),
                         medalViewOf(before),
                         medalViewOf(after),
-                        evolved.size > 0 || !!destaqueUid || (isLong(run) && won),
+                        evolved.size > 0 || !!destaqueUid || (isLong(run) && won) || !!x,
+                        x ? { xp: x.count } : {},
                     );
                     setState({ records: t.records, tally: t.tally });
                 },

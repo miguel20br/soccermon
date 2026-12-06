@@ -36,6 +36,7 @@ import { evoPaths, newEvo } from '../store/ultimate/evolutions';
 import { objectivesAt } from '../store/ultimate/objectives';
 import { seasonN } from '../store/ultimate/season';
 import { fillTeam, homeTeam, newUltimate, teamStrength, ultimateRival, ultimateSeed } from '../store/ultimate/ultimate';
+import { dayNo, xpOn, xpToLevel } from '../store/xp';
 import { namedDribblesOf } from './match-view';
 import { isTrailerScene, trailerPicks } from './trailer-scenes';
 
@@ -175,6 +176,22 @@ export function runDevDemo() {
         useGame.setState({
             records: { ...r, bestGoals: 1, bestMargin: 1, bestMonGoals: 1, bestWinRun: 1, winRun: 1 },
             career: { matches: 9, wins: 4, losses: 5, shootoutWins: 0, goalsFor: 85, goalsAgainst: 30 },
+        });
+    }
+    // &xp=1&xpdia=N (com qualquer demo de partida): XP na beira do nível 5 e N bolinhas acesas até ontem (6 = a partida
+    // abre o baú do 7º dia), pra contagem mostrar o baú, a barra com o 2x e o nível novo (xp.ts, atrás da bandeira)
+    const xpdia = q0Of().get('xpdia');
+    if (xpOn() && xpdia !== null) {
+        const today = dayNo(dailyDay(new Date(utNow())));
+        useGame.setState({
+            records: {
+                ...useGame.getState().records,
+                xp: xpToLevel(5) - 60,
+                xpPaid: 4,
+                xpDay: today - 1,
+                xpLit: Math.max(0, Math.min(6, Number(xpdia) || 0)),
+                xpBase: 0,
+            },
         });
     }
     // ?demo=draft[&fase=capitao|vaga|opcoes]: o draft da Copa Relâmpago (formação em carrossel, 1 de 3)

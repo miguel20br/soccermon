@@ -6,7 +6,8 @@ import { hexCss, useAvatar, useTrainerLabel } from '../profile/club';
 import { frameClass, useShowcase } from '../profile/Medals';
 import { NewDot, useNews } from '../profile/news';
 import { reduceMotionOn } from '../settings-sync';
-import { countAt, levelOfDone } from './metas';
+import { countAt } from './metas';
+import { useTrainerLevel } from './trainer-level';
 
 /** O número que sobe do 0 ao valor quando `run` liga (a aba aparece); com "reduzir movimento", já parado no valor. */
 export function useCountUp(n: number, run = true): number {
@@ -41,7 +42,7 @@ export function TopBar() {
     const frame = useShowcase().frame;
     const news = useNews();
     const name = useTrainerLabel();
-    const lv = levelOfDone(profile.missionsDone);
+    const lv = useTrainerLevel();
     return (
         <div className="amb-res">
             <button

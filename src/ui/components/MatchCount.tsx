@@ -3,10 +3,13 @@ import { playSfx } from '../../game/audio';
 import { useT } from '../../i18n/react';
 import { TIER_NAMES } from '../../store/medals';
 import type { CountItem, MedalNear, MedalUp } from '../../store/tally';
+import { type LevelPrize, XP_RULES, xpLevel } from '../../store/xp';
 import { Burst, coinLadder, useBeats } from '../kit/moment-fx';
 import { MEDAL_GLYPH, MedalDisc } from '../profile/Medals';
 import { reduceMotionOn } from '../reduce-motion';
+import { PackArt } from './CardPack';
 import { CountUp } from './CountUp';
+import { DayDots } from './DayDots';
 import { HudIcon } from './MatchHud';
 import { PixelTrophy } from './PixelTrophy';
 import { cardSprite } from './PokeCard';
@@ -40,6 +43,33 @@ const COUNT_MS = 420;
 const plus = (n: number) => `+${n}`;
 const PLUS_RECORDS = new Set(['bestMargin', 'bestUpset']);
 const frac = (pts: number, step: number) => (pts % step) / step;
+/** Quanto da barra do nível o XP enche. */
+const xpFrac = (xp: number) => {
+    const l = xpLevel(xp);
+    return l.n / l.goal;
+};
+
+/** A estrela do nível (a da barra de cima), grande, com o número contornado. */
+function LevelStar({ children }: { children: ReactNode }) {
+    return (
+        <span className="res-lv mc-star">
+            <b className="cb-num">{children}</b>
+        </span>
+    );
+}
+
+/** "+100 Fichas · Pacote Grande · Pick Ouro": o que o nível novo deu. */
+function usePrizeLine() {
+    const { t, tn, d } = useT();
+    return (p: LevelPrize) =>
+        [
+            p.fichas ? `+${p.fichas} ${t('result.count.fichas')}` : '',
+            p.big ? tn('result.count.bigPacks', p.big) : '',
+            ...p.picks.map((m) => t('ultimate.pick.metal', { metal: d.common.metal[m] })),
+        ]
+            .filter(Boolean)
+            .join(' · ');
+}
 
 function MedalArt({ up, big = false }: { up: Pick<MedalUp, 'id' | 'tier'>; big?: boolean }) {
     return (
@@ -70,6 +100,18 @@ export function CountPocket({ items, on }: { items: readonly CountItem[]; on: (k
                             <HudIcon kind="crown" />
                             {plus(c.pass.to - c.pass.from)}
                         </>
+                    ) : c.kind === 'xp' ? (
+                        <>
+                            <HudIcon kind="star" />
+                            {`${plus(c.xp.to - c.xp.from)} XP`}
+                        </>
+                    ) : c.kind === 'level' ? (
+                        <>
+                            <HudIcon kind="star" />
+                            {c.to}
+                        </>
+                    ) : c.kind === 'chest' ? (
+                        <HudIcon kind="chest" />
                     ) : c.kind === 'evo' ? (
                         <>
                             <img className="pixel" src={cardSprite(c.evo)} alt="" />
@@ -120,6 +162,7 @@ export function CountStep({
     near?: MedalNear | null;
 }) {
     const { t, tn, d } = useT();
+    const prizeLine = usePrizeLine();
     const reduce = reduceMotionOn();
     // o último (e com Reduzir movimento, todos) fica no palco: não voa
     const flies = !last && !reduce;
@@ -127,13 +170,13 @@ export function CountStep({
     const hero = useRef<HTMLDivElement>(null);
     const btn = useRef<HTMLButtonElement>(null);
     const [fly, setFly] = useState<CSSProperties | null>(null);
-    const big = item.kind === 'record' || item.kind === 'medal';
+    const big = item.kind === 'record' || item.kind === 'medal' || item.kind === 'level' || item.kind === 'chest';
     // sons: a escada de moedinhas enquanto conta, o estouro no fim
     useEffect(() => {
         if (beat === 'in') playSfx('whoosh');
         else if (beat === 'count') {
             if (item.kind === 'money' || item.kind === 'fichas') return coinLadder(5, 70);
-            if (item.kind === 'pass' || item.kind === 'evo') return coinLadder(4, 90);
+            if (item.kind === 'pass' || item.kind === 'evo' || item.kind === 'xp') return coinLadder(4, 90);
             playSfx('thud');
         } else if (beat === 'pop') playSfx(big ? 'goal' : 'select');
     }, [beat, item, big]);
@@ -166,7 +209,41 @@ export function CountStep({
     let label = '';
     let bar: [number, number] | null = null;
     let chip = '';
-    if (item.kind === 'money' || item.kind === 'fichas') {
+    let dots: ReactNode = null;
+    if (item.kind === 'xp') {
+        const x = item.xp;
+        title = t('result.count.xp');
+        art = <LevelStar>{xpLevel(x.from).level}</LevelStar>;
+        num = <CountUp from={0} to={counting ? x.to - x.from : 0} ms={COUNT_MS} format={(v) => `${plus(v)} XP`} />;
+        bar = [xpFrac(x.from), x.up ? 1 : xpFrac(x.to)];
+        if (x.double) chip = t('result.count.double');
+        // a 1ª do dia acende a bolinha dela
+        if (x.lit)
+            dots = (
+                <DayDots
+                    lit={counting ? x.lit : x.lit - 1}
+                    fresh={counting}
+                    rests={x.rests}
+                    label={t('result.count.days', { n: x.lit })}
+                />
+            );
+    } else if (item.kind === 'level') {
+        title = t('result.count.level');
+        art = (
+            <LevelStar>
+                <CountUp from={item.from} to={counting ? item.to : item.from} ms={COUNT_MS} />
+            </LevelStar>
+        );
+        label = prizeLine(item.prize);
+    } else if (item.kind === 'chest') {
+        title = t('result.count.chest');
+        art = (
+            <span className="mc-pack">
+                <PackArt look="gold" />
+            </span>
+        );
+        label = t('result.count.chestPrize', { pack: t('ultimate.packs.big'), n: XP_RULES.chest });
+    } else if (item.kind === 'money' || item.kind === 'fichas') {
         title = t(item.kind === 'money' ? 'result.count.money' : 'result.count.fichas');
         art = <HudIcon kind="coin" className="mc-icon" />;
         num = (
@@ -235,6 +312,7 @@ export function CountStep({
                     </span>
                 )}
                 {chip && shown && <span className="mc-mark k-pop">{chip}</span>}
+                {dots}
             </div>
             <div className="mr-foot mc-foot">
                 {shown && (last || reduce) && (
