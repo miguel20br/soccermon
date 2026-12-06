@@ -58,6 +58,12 @@ describe('contagem do fim da partida', () => {
         );
     });
 
+    it('na saída pro Resultado a explosão some (parada, ela virava um disco branco)', () => {
+        expect(src('./components/match-reveal.css')).toMatch(
+            /\.mr-stage\.is-leaving \.mfx-burst \{\s+visibility: hidden;/,
+        );
+    });
+
     it('o voo e o estouro só mexem em transform e opacity', () => {
         const css = src('./components/match-reveal.css');
         for (const k of ['mc-fly', 'mc-land', 'mc-drop', 'mc-stamp', 'mc-thump']) {

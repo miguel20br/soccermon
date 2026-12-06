@@ -582,6 +582,10 @@
     font-size: 13px;
     color: var(--muted);
 }
+/* a saída geral (motion.css) tira as animações de dentro: a explosão ficava parada no quadro inicial (um disco branco) */
+.mr-stage.is-leaving .mfx-burst {
+    visibility: hidden;
+}
 .mr-stage.is-leaving .mc-pocket {
     animation: mr-leave-score 0.3s ease-in both;
 }
