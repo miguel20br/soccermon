@@ -99,6 +99,7 @@ export const team: typeof pt = {
         editionAria: ', {label} edition',
         evoAria: ', evolves into {name} at {r}',
         evoTitle: 'If it evolves, becomes {name} at {r} in this slot',
+        stoneTitle: 'Everstone: evolution held, {n} of {max} matches stored',
         evoTitlePos: 'If it evolves, becomes {name} at {r} as {pos}',
         evoPeek: 'Evolved ({name})',
         positions: 'Positions',

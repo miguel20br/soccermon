@@ -65,13 +65,20 @@ export interface PokemonInstance {
     trained?: number;
     /** Time Ultimate: comprada com Fichas (Escolher carta ou Pick pago). Carta antiga sem o campo conta como de pacote. */
     paid?: boolean;
+    /**
+     * Carga da Pedra Eterna (src/engine/items.ts `EVERSTONE`): partidas em que a barra passou do limite com a pedra
+     * segurando a evolução (até `maxCharge`). Ao evoluir vira `heldBonus`. Saves antigos não têm o campo.
+     */
+    held?: number;
+    /** +1 em tudo por carga da Pedra Eterna solta na evolução (soma em `evolutionBonus`). Saves antigos não têm o campo. */
+    heldBonus?: number;
 }
 
 /** Pontos em todos os atributos por evolução da carta (18/10/2026). */
 export const EVOLUTION_BONUS = 2;
 export const TRAIN_BONUS = 1;
 export const evolutionBonus = (inst: PokemonInstance) =>
-    EVOLUTION_BONUS * (inst.evolved ?? 0) + TRAIN_BONUS * (inst.trained ?? 0);
+    EVOLUTION_BONUS * (inst.evolved ?? 0) + TRAIN_BONUS * (inst.trained ?? 0) + (inst.heldBonus ?? 0);
 
 export const DEFAULT_LEVEL = 50;
 const SHINY_CHANCE = 1 / 64; // bem mais generoso que os jogos — é um fan game, deixa a alegria acontecer

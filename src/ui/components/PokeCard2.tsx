@@ -3,7 +3,7 @@ import { type AttrKey, type Position, positionFactor, positionRating } from '../
 import { MOVES, SPECIES, type Tier } from '../../engine/data';
 import { evoPreview } from '../../engine/evolution';
 import { type PokemonInstance, viewInstance } from '../../engine/instance';
-import { itemSprite } from '../../engine/items';
+import { EVERSTONE, itemSprite } from '../../engine/items';
 import { attributeModifiers, cardAttributes } from '../../engine/modifiers';
 import { moveProfile } from '../../engine/moves';
 import {
@@ -129,11 +129,16 @@ function cardData(inst: PokemonInstance, tr: Translator, position?: Position) {
     const { field, bonus } = cardAttributes(inst);
     // Eviolite valendo: nota e atributos roxos, a nota já com a pedra e sem o selo de evolução, que dizia que evoluir
     // melhorava (Miguel, 23/11/2026)
-    const evio = attributeModifiers(inst).some((m) => m.ref === 'eviolite');
-    const rating = evio
-        ? Math.round(positionRating(field, pos) * positionFactor(view.positions, pos, field))
-        : slot.rating;
-    const display = evio ? String(rating) : slot.display;
+    const mods = attributeModifiers(inst);
+    const evio = mods.some((m) => m.ref === 'eviolite');
+    // Pedra Eterna valendo (bandeira): a nota já com os +10%, cinza-azulada, e no lugar do "vira 85" o cadeado com a
+    // carga guardada (a evolução está segurada, então o selo de evoluir mentiria)
+    const stone = mods.some((m) => m.ref === 'everstone');
+    const rating =
+        evio || stone
+            ? Math.round(positionRating(field, pos) * positionFactor(view.positions, pos, field))
+            : slot.rating;
+    const display = evio || stone ? String(rating) : slot.display;
     const fit = slot.fit;
     const stats = (pos === 'GK' ? GK_STATS : FIELD_STATS).map((k) => ({
         k,
@@ -141,9 +146,10 @@ function cardData(inst: PokemonInstance, tr: Translator, position?: Position) {
         v: field[k],
         delta: bonus[k],
         evio,
+        stone,
     }));
     // selo de evolução: na vaga, a nota que ele vira nela; fora, a da posição principal da forma nova (carta = campo)
-    const evo = evio ? null : evoPreview(inst, position);
+    const evo = evio || stone ? null : evoPreview(inst, position);
     const t1 = TYPE_COLOR[sp.types[0]] ?? '#888';
     const t2 = TYPE_COLOR[sp.types[1] ?? sp.types[0]] ?? t1;
     return {
@@ -156,6 +162,8 @@ function cardData(inst: PokemonInstance, tr: Translator, position?: Position) {
         stats,
         evo,
         evio,
+        stone,
+        held: stone ? (inst.held ?? 0) : null,
         dex: String(sp.id).padStart(3, '0'),
         tr,
         item: inst.item ? { id: inst.item, name: itemName(inst.item) } : null,
@@ -416,7 +424,7 @@ function Metal({
                     style={{ '--type-icon': `url(/assets/types/${theme.toLowerCase()}.png)` } as CSSProperties}
                 />
                 <span className="m-left">
-                    <b className={`m-ovr${d.evio ? ' evio' : ''}`} data-v={d.display}>
+                    <b className={`m-ovr${d.evio ? ' evio' : d.stone ? ' stone' : ''}`} data-v={d.display}>
                         {d.display}
                     </b>
                     <span className="m-pos">{d.tr.d.common.posShort[d.pos]}</span>
@@ -425,6 +433,7 @@ function Metal({
                     </span>
                     {captain && <span className="pc2-captain">C</span>}
                     {d.evo && <EvoBadge evo={d.evo} now={d.rating} tr={d.tr} pos={d.evo.pos} />}
+                    {d.held !== null && <StoneBadge n={d.held} tr={d.tr} />}
                 </span>
                 <img
                     className="pixel m-art"
@@ -462,14 +471,14 @@ function Metal({
                     </Tip>
                 )}
             </span>
-            <span className={`m-stats${d.evio ? ' evio' : ''}`}>
+            <span className={`m-stats${d.evio ? ' evio' : d.stone ? ' stone' : ''}`}>
                 {d.stats.map((s) => (
                     <span key={s.k}>
                         <b data-v={s.v}>{s.v}</b>
                         <i>{s.label}</i>
                         {s.delta !== 0 && (
                             <em
-                                className={`m-mod ${s.delta > 0 ? 'up' : 'down'}${s.evio && s.delta > 0 ? ' evio' : ''}`}
+                                className={`m-mod ${s.delta > 0 ? 'up' : 'down'}${s.evio && s.delta > 0 ? ' evio' : s.stone && s.delta > 0 ? ' stone' : ''}`}
                             >
                                 {s.delta > 0 ? `▲${s.delta}` : `▼${-s.delta}`}
                             </em>
@@ -581,6 +590,21 @@ export function EvoBadge({
             </svg>
             <b>{evo.rating}</b>
             {pos && <small className="m-evo-pos">{tr.d.common.posShort[pos]}</small>}
+        </span>
+    );
+}
+
+/** Selo da Pedra Eterna: cadeado + os gomos da carga guardada (cheio = uma partida guardada, até `maxCharge`). */
+export function StoneBadge({ n, tr }: { n: number; tr: Translator }) {
+    return (
+        <span className="m-stone" title={tr.t('team.card.stoneTitle', { n, max: EVERSTONE.maxCharge })}>
+            <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+                <path fillRule="evenodd" d="M3 4.5V3a2 2 0 0 1 4 0v1.5h.8v4.8H2.2V4.5zm1.2 0h1.6V3a.8.8 0 0 0-1.6 0z" />
+            </svg>
+            {Array.from({ length: EVERSTONE.maxCharge }, (_, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: os gomos são fixos e na ordem
+                <i key={i} className={i < n ? 'on' : undefined} />
+            ))}
         </span>
     );
 }

@@ -14,10 +14,10 @@ import { type MatchConfig, SHOOTOUT_SEGMENT, segmentTicks } from './config';
 import { MOVES, species, type TypeName } from './data';
 import { dpow } from './dmath';
 import { compressed, eff, fatigueFactor, finalPressureTeam, isIncapacitated, TACTIC_MODS } from './effective';
-import { evolutionTarget, evolveInstance, evoNeeded, evoProgress, evoScore } from './evolution';
+import { evolutionTarget, evolveInstance, evoNeeded, evoProgress, evoScore, holdsEvolution } from './evolution';
 import { FORMATIONS, formationOf } from './formations';
 import { instanceBase, type PokemonInstance } from './instance';
-import { ITEMS } from './items';
+import { EVERSTONE, ITEMS } from './items';
 import { type ActiveLink, computeLinks } from './links';
 import {
     applyModifiers,
@@ -382,9 +382,9 @@ function transformDittos(s: MatchState, candidates: PlayerState[]) {
             level: best.inst.level,
             moves: [...best.inst.moves],
             ability: best.inst.ability,
-            // carta = campo (achado M-10): a carta do Ditto mostra a Eviolite sem efeito (ele não evolui), então ela
-            // não vale na cópia que evolui; o item continua com ele em campo
-            item: p.inst.item === 'eviolite' ? null : p.inst.item,
+            // carta = campo (achado M-10): a carta do Ditto mostra a Eviolite (e a Pedra Eterna) sem efeito (ele não
+            // evolui), então ela não vale na cópia que evolui; o item continua com ele em campo
+            item: p.inst.item === 'eviolite' || p.inst.item === 'everstone' ? null : p.inst.item,
         };
         const fresh = createPlayer(p.idx, p.team, p.slot, copy, p.role, bonusesOf(s, p.team));
         fresh.item = p.item;
@@ -468,6 +468,8 @@ function setupKickoff(s: MatchState, team: 0 | 1) {
 
 /** Tempo de bola parada para a animação de evolução aparecer na tela. */
 const EVOLVE_PAUSE = 3.5;
+/** O momento da Pedra Eterna segurando a evolução: mais curto que a evolução de verdade. */
+const HOLD_PAUSE = 2.2;
 
 /**
  * Bola parada: quem jogou muito acima do normal para a posição evolui (uma vez por partida).
@@ -475,6 +477,7 @@ const EVOLVE_PAUSE = 3.5;
  */
 export function checkEvolutions(s: MatchState) {
     let any = false;
+    let held = false;
     const changed = new Set<0 | 1>();
     for (const p of s.players) {
         if (p.evolved || p.origin || p.inst.ability === 'imposter') continue;
@@ -488,6 +491,16 @@ export function checkEvolutions(s: MatchState) {
                 evoNeeded(p.team, s.teams[p.team].setup.manualSubs, s.teams[p.team].setup.sponsors)
         )
             continue;
+        // Pedra Eterna: segura a evolução (uma vez por partida o momento da pedra, e a carga sobe no fim da partida)
+        if (holdsEvolution(p.inst)) {
+            if (p.stoneHeld) continue;
+            p.stoneHeld = true;
+            const before = p.inst.held ?? 0;
+            const charge = Math.min(EVERSTONE.maxCharge, before + 1);
+            emit(s, { type: 'evolveHeld', by: p.idx, team: p.team, uid: p.inst.uid, charge, gained: charge > before });
+            held = true;
+            continue;
+        }
         const inst = { ...evolveInstance(p.inst, into, p.role), evo: 0 };
         // a forma nova entra na escalação (tipo novo pode ligar ou desligar sinergias)
         s.teams[p.team].lineup[p.slot] = inst;
@@ -524,7 +537,17 @@ export function checkEvolutions(s: MatchState) {
             evolved: true,
         });
         s.players[p.idx] = fresh;
-        emit(s, { type: 'evolve', by: p.idx, team: p.team, uid: inst.uid, from: p.inst.speciesId, into, role: p.role });
+        emit(s, {
+            type: 'evolve',
+            by: p.idx,
+            team: p.team,
+            uid: inst.uid,
+            from: p.inst.speciesId,
+            into,
+            role: p.role,
+            // a carga da Pedra Eterna só entra no evento quando existe (partida sem pedra: o evento de sempre)
+            ...(p.inst.held ? { held: p.inst.held } : {}),
+        });
         any = true;
     }
     for (const team of changed) refreshTeamBonuses(s, team);
@@ -532,6 +555,7 @@ export function checkEvolutions(s: MatchState) {
         refreshAuras(s);
         s.phaseTimer = Math.max(s.phaseTimer, EVOLVE_PAUSE);
     }
+    if (held) s.phaseTimer = Math.max(s.phaseTimer, HOLD_PAUSE);
 }
 
 // ---------------------------------------------------------------- eventos

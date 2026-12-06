@@ -404,7 +404,10 @@ export const common = {
         lumberry: 'Bloqueia o 1º status vindo do rival na partida.',
         kingsrock: 'Golpes de dano que acertam têm 30% de chance de atordoar o rival por 0,7 s.',
         eviolite: 'Quem ainda pode evoluir ganha +30% em todos os atributos.',
+        everstone: 'Não evolui e ganha +10%. Guarda +1 por partida.',
     } as Record<string, string>,
+    /** Itens com nome traduzido (os outros seguem com o nome oficial em inglês). */
+    itemName: { everstone: 'Pedra Eterna' } as Record<string, string>,
     /** Itens de tipo; {type} é o nome do tipo como o motor guarda (em inglês). */
     typeItemDesc: 'Golpes do tipo {type} ficam 20% mais fortes.',
     /** Físico (engine/attributes.ts): porte e formato do corpo. */
@@ -494,6 +497,7 @@ export const common = {
         ability: '{name}: {attr} {pct}',
         choiceBand: 'Choice Band: chute +15% (só o 1º golpe)',
         eviolite: 'Eviolite: {pct} em tudo',
+        everstone: 'Pedra Eterna: {pct} em tudo',
         fairy: 'Encanto (Fada): +8%',
         captain: 'Capitão: +3%',
         captainSame: 'Mesmo tipo do capitão: {pct}',

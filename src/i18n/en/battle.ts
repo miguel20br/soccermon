@@ -92,6 +92,8 @@ export const battle: typeof pt = {
     evolved: 'Congratulations! {x} evolved into {y}!',
     evolvingRival: 'What? Their {x} is evolving!',
     evolvedRival: 'Watch out! Their {x} evolved into {y}!',
+    stoneHeld: "The Everstone held back {x}'s evolution!",
+    stoneSaved: '+1 stored',
     pop: {
         crit: 'CRITICAL HIT!',
         focusBug: 'IT FAILED!',

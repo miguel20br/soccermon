@@ -2,6 +2,7 @@ import { abilityEffect } from './abilities';
 import type { Position } from './attributes';
 import { SPECIES, species } from './data';
 import { type PokemonInstance, slotRating, viewInstance } from './instance';
+import { EVERSTONE } from './items';
 import { has } from './sponsors';
 import type { PlayerStats } from './state';
 import { movesAfterEvolution } from './tm';
@@ -67,6 +68,19 @@ export function evolutionTarget(speciesId: number, uid: string): number | null {
     let h = 0;
     for (const c of uid.replace(/~[hg]$/, '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     return options[h % options.length].id;
+}
+
+/** A Pedra Eterna está segurando a evolução dele (só vale em quem ainda evolui; o Ditto nunca evolui). */
+export const holdsEvolution = (inst: PokemonInstance) =>
+    inst.item === 'everstone' && inst.ability !== 'imposter' && evolutionTarget(inst.speciesId, inst.uid) !== null;
+
+/**
+ * Barra depois da partida de quem segura a Pedra Eterna: para no limite, e a partida em que ela passou dele vira +1 de
+ * carga (até `EVERSTONE.maxCharge`). Abaixo do limite, a barra sobe como a de todo mundo.
+ */
+export function holdCharge(inst: PokemonInstance, progress: number, needed: number): PokemonInstance {
+    if (progress < needed) return { ...inst, evo: progress };
+    return { ...inst, evo: needed, held: Math.min(EVERSTONE.maxCharge, (inst.held ?? 0) + 1) };
 }
 
 /** Pedras de evolução da Gen 1 (Rota Índigo, docs/planos/rota-indigo-revisao.md, decisão 8). */
@@ -139,6 +153,11 @@ export function evolveInstance(inst: PokemonInstance, into: number, role?: Posit
         evolved: (inst.evolved ?? 0) + 1,
         evolvedFrom: [...(inst.evolvedFrom ?? []), inst.speciesId],
     };
+    // a carga da Pedra Eterna solta na evolução: +1 em tudo por partida guardada, pra sempre
+    if (inst.held) {
+        out.heldBonus = (inst.heldBonus ?? 0) + inst.held;
+        delete out.held;
+    }
     if (taught.length) out.taught = taught;
     else delete out.taught;
     if (picked.length) out.picked = picked;

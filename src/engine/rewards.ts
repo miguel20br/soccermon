@@ -3,7 +3,7 @@ import { species } from './data';
 import { draftOptions } from './draft';
 import { type Stone, stoneInto, stoneUsers } from './evolution';
 import { createInstance, type PokemonInstance, viewInstance } from './instance';
-import { ITEM_IDS, ITEMS, TYPE_ITEM_FOR } from './items';
+import { ITEM_IDS, ITEMS, rotaItemIds, TYPE_ITEM_FOR } from './items';
 import { Rng } from './rng';
 import { MAX_SPONSORS, SPONSOR_FAMILY, SPONSOR_IDS, type SponsorId } from './sponsors';
 import { rollTmOffer, rollTmOffers, TM_REWARD_CHANCE } from './tm';
@@ -72,7 +72,7 @@ function prizeOptions(
     const typed = [...new Set([...(long.types ?? []), ...team.flatMap((p) => species(p.speciesId).types)])]
         .map((t) => TYPE_ITEM_FOR[t])
         .filter((id): id is string => !!id && !owned.has(id));
-    const general = ITEM_IDS.filter((id) => ITEMS[id].kind !== 'type' && !owned.has(id));
+    const general = rotaItemIds().filter((id) => ITEMS[id].kind !== 'type' && !owned.has(id));
     const items = (n: number, typedFirst: boolean): Reward[] => {
         const pool = typedFirst
             ? [...rng.shuffle([...typed]), ...rng.shuffle([...general])]

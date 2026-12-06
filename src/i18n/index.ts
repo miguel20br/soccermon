@@ -118,7 +118,7 @@ export function tn(key: TKey, n: number, vars?: Vars, lang: Lang = current): str
 
 export const moveName = (id: string): string => MOVES[id]?.name ?? id;
 export const abilityName = (id: string): string => ABILITIES[id]?.name ?? id;
-export const itemName = (id: string): string => ITEMS[id]?.name ?? id;
+export const itemName = (id: string): string => dict(current).common.itemName[id] ?? ITEMS[id]?.name ?? id;
 
 /** Descrição do item no idioma do jogo. */
 export function itemDesc(id: string, lang: Lang = current): string {
@@ -264,6 +264,7 @@ export function modLabel(m: AttrModifier, lang: Lang = current): string {
         }
         case 'item':
             if (m.ref === 'eviolite') return fmt(c.mod.eviolite, { pct: pct(f) });
+            if (m.ref === 'everstone') return fmt(c.mod.everstone, { pct: pct(f) });
             return m.ref === 'choiceband' ? c.mod.choiceBand : m.label;
         case 'tipo':
             return c.mod.fairy;

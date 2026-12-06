@@ -211,6 +211,19 @@ const ARROW_CARDS: Step[] = [
     { label: 'Machoke sem item', inst: sample(67) },
 ];
 
+/** Pedra Eterna (atrás de `?pedra=1`): o selo com a carga guardada, e a forma nova com a carga solta. */
+const haunter = sample(93);
+const STONE_CARDS: Step[] = [
+    { label: 'Haunter sem item', inst: haunter },
+    ...[0, 1, 2, 3].map((n) => ({
+        label: `Haunter com Pedra Eterna, ${n} guardada${n === 1 ? '' : 's'}`,
+        inst: { ...haunter, item: 'everstone', ...(n && { held: n }) },
+    })),
+    { label: 'Haunter com Eviolite', inst: { ...haunter, item: 'eviolite' } },
+    { label: 'Tirou a pedra com 2: Gengar', inst: evolveInstance({ ...haunter, held: 2 }, 94) },
+    { label: 'Gengar sem carga', inst: evolveInstance(haunter, 94) },
+];
+
 function Ladder({ steps }: { steps: Step[] }) {
     return (
         <div className="cg-row">
@@ -526,6 +539,14 @@ function CurrentCards({ onExit }: { onExit: () => void }) {
                         ficam roxos, já com a pedra.
                     </p>
                     <Ladder steps={ARROW_CARDS} />
+                </section>
+                <section className="panel" id="pedra-eterna">
+                    <h2>Pedra Eterna (bandeira ?pedra=1)</h2>
+                    <p className="muted cb-intro">
+                        Segura a evolução: +10% em tudo e um gomo por partida guardada (até 3). Tirou, evolui com +1 em
+                        tudo por gomo.
+                    </p>
+                    <Ladder steps={STONE_CARDS} />
                 </section>
                 <section className="panel" id="semana-neon">
                     <h2>Semana Fora da Lei (fundo de pôr do sol, só visual)</h2>
