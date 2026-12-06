@@ -209,3 +209,45 @@ describe('presente de Natal (25/12 a 05/01)', () => {
         expect(natalGift(u, at('2027-01-06'))).toBeNull();
     });
 });
+
+describe('escalação inicial com o craque em quadra (U-20, QA 05/12)', () => {
+    // 1º acesso: os 2 Mini enchem as 5 vagas e o banco; o Pick chegava com tudo cheio e o craque (ex.: Graveler 72,
+    // 89 no gol) ficava no banco com um Nidoran♂ 33 fora de posição de titular
+    const r = new Rng('u20', 'qa');
+    const weak = [129, 10, 13, 11, 14, 265 % 151].map((id, i) => ({ ...createInstance(id, r), uid: `w${i}` }));
+    const base = (firsts: string[]) => {
+        const u = newUltimate('u20', T0);
+        return {
+            ...u,
+            firsts: firsts as never,
+            cards: weak,
+            team: { ...u.team, order: weak.map((c) => c.uid), captainUid: 'w0' },
+        };
+    };
+    it('enquanto o jogador não mexeu no time, o craque entra no lugar de quem pior encaixa', () => {
+        const u = base(['pack']);
+        const opt = pickOptions(u, u.picks[0])[0];
+        const out = choosePick(u, 'start', opt.uid)!.u;
+        expect(out.team.order.slice(0, 5)).toContain(opt.uid);
+        expect(out.team.order).toHaveLength(7);
+        // a braçadeira fica em quadra
+        expect(out.team.order.slice(0, 5)).toContain(out.team.captainUid);
+    });
+    it('melhor encaixe: um goleiro de verdade que caiu no banco vai pro gol (QA 05/12: Slowbro 89 de GOL no banco)', () => {
+        const u = base(['pack']);
+        const slowbro = { ...createInstance(80, r), uid: 'sb' };
+        const team = { ...u.team, order: [...weak.slice(0, 5).map((c) => c.uid), 'sb'] };
+        const v = { ...u, cards: [...weak.slice(0, 5), slowbro], team };
+        const opt = pickOptions(v, v.picks[0])[0];
+        const out = choosePick(v, 'start', opt.uid)!.u;
+        expect(out.team.order[0]).toBe('sb');
+        expect(out.team.order.slice(0, 5)).toContain(opt.uid);
+    });
+    it('depois que ele mexeu na escalação, nada automático: o craque vai pro banco', () => {
+        const u = base(['pack', 'lineup']);
+        const opt = pickOptions(u, u.picks[0])[0];
+        const out = choosePick(u, 'start', opt.uid)!.u;
+        expect(out.team.order.slice(0, 5)).toEqual(weak.slice(0, 5).map((c) => c.uid));
+        expect(out.team.order[6]).toBe(opt.uid);
+    });
+});

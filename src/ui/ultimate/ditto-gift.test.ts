@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { useGame } from '../../store/game-store';
 import { NATAL_GIFT, natalGiftDays, newUltimate } from '../../store/ultimate/ultimate';
-import { GAGS, gagWait, nextGag, nightAt } from './DittoGift';
+import { GAGS, gagWait, giftScroll, nextGag, nightAt } from './DittoGift';
 
 /** O presente do Ditto no Início e nos Objetivos (0.10.1). */
 const src = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -35,7 +35,7 @@ describe('presente do Ditto', () => {
 
     it('no dia 25 o toque abre e o prêmio vem uma vez só, pelo ultimateGift (não chega mais sozinho ao abrir o modo)', () => {
         const gift = src('./DittoGift.tsx');
-        expect(gift).toContain('at(GIVE_MS, () => give());');
+        expect(gift).toContain('at(wait + GIVE_MS, () => give());');
         expect(gift).toContain('disabled={!!beat}');
         expect(gift).toMatch(/const tap = \(\) => \{\s+if \(beat\) return;/);
         expect(src('./Ultimate.tsx')).not.toContain('ultimateGift');
@@ -65,5 +65,21 @@ describe('presente do Ditto', () => {
         expect(nightAt(brt('2026-12-21T12:00'))).toBe(false);
         // sem Reduzir movimento conferido no componente, a regra não vale na tela
         expect(src('./DittoGift.tsx')).toContain('if (!seen || reduce) return;');
+    });
+});
+
+describe('presente à vista antes de abrir (QA 05/12)', () => {
+    it('em 390x844, na dobra atrás da barra de baixo (64 px), rola o que falta pra ele caber inteiro', () => {
+        // o "Era o Ditto!" acontecia com metade do presente atrás da barra
+        expect(giftScroll({ top: 690, bottom: 820 }, 844, 64)).toBe(52);
+    });
+    it('já inteiro à vista: não rola; acima do topo: sobe até ele', () => {
+        expect(giftScroll({ top: 300, bottom: 430 }, 844, 64)).toBe(0);
+        expect(giftScroll({ top: -40, bottom: 90 }, 844, 64)).toBe(-52);
+    });
+    it('o toque no dia rola até ele antes da animação começar', () => {
+        const src = readFileSync('src/ui/ultimate/DittoGift.tsx', 'utf8');
+        expect(src).toMatch(/giftScroll\(el\.getBoundingClientRect\(\)/);
+        expect(src).toMatch(/at\(wait, \(\) => setBeat\('squash'\)\)/);
     });
 });

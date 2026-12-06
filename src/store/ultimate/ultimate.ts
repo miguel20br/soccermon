@@ -2,7 +2,7 @@ import { computeAttributes, eligiblePositions } from '../../engine/attributes';
 import { ENGINE_VERSION } from '../../engine/config';
 import { CLUBS, CROWD, clubLeader, cupRival } from '../../engine/cup';
 import { SPECIES, species } from '../../engine/data';
-import { aiDraftTeam, rootOf } from '../../engine/draft';
+import { aiDraftTeam, bestLineup, rootOf } from '../../engine/draft';
 import { DEFAULT_FORMATION, FORMATIONS, type FormationId } from '../../engine/formations';
 import { createInstance, DEFAULT_LEVEL, type PokemonInstance, slotRating, viewInstance } from '../../engine/instance';
 import { mvpScore } from '../../engine/mvp';
@@ -821,10 +821,34 @@ export function choosePick(
     if (!p || !card) return null;
     const repeat = isRepeat(u.cards, card);
     const base = { ...u, picks: u.picks.filter((x) => x !== p), picked: u.picked + 1 };
-    const next = repeat
+    const added = repeat
         ? { ...base, pending: [...base.pending, { kind: 'card' as const, card }] }
         : addCards(base, [card]);
+    // escalação inicial (U-20, aprovado pelo Miguel): enquanto o jogador não mexeu no time, o craque do Pick não fica no
+    // banco; depois que ele mexe, nada automático
+    const next =
+        repeat || u.firsts.includes('lineup') ? added : { ...added, team: seatPick(added.team, card, added.cards) };
     return { u: firstStep(next, 'pack'), card, repeat };
+}
+
+/**
+ * Escalação inicial com o melhor encaixe e o craque `card` em quadra (U-20): os 7 do time vão pras 5 vagas com a maior
+ * soma de nota na vaga (`bestLineup`, o mesmo do "Monta pra mim" da Copa), com o craque garantido; o resto vai pro banco.
+ * O capitão, se saiu de quadra, passa pro melhor titular (a braçadeira ainda é a automática do 1º time).
+ */
+export function seatPick(team: UltimateTeam, card: PokemonInstance, cards: readonly PokemonInstance[]): UltimateTeam {
+    const byUid = new Map(cards.map((c) => [c.uid, c]));
+    const players = team.order.flatMap((uid) => byUid.get(uid) ?? []);
+    const keep = players.findIndex((c) => c.uid === card.uid);
+    if (keep < 0 || players.length < STARTERS) return team;
+    const pick = bestLineup(players, FORMATIONS[team.formation].slots, keep);
+    const starters = pick.map((i) => players[i]);
+    const bench = players.filter((_, i) => !pick.includes(i));
+    const order = [...starters, ...bench].map((c) => c.uid);
+    const top = starters.reduce((b, c) => (viewInstance(c).overall > viewInstance(b).overall ? c : b), starters[0]);
+    const captainUid =
+        team.captainUid && order.slice(0, STARTERS).includes(team.captainUid) ? team.captainUid : top.uid;
+    return { ...team, order, captainUid };
 }
 
 /** Quantas espécies do metal você ainda não tem: menos que as opções do Pick `exact` e sai repetida (aviso na tela). */

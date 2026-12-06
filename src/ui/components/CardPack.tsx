@@ -124,11 +124,15 @@ export function CardPack({
     // biome-ignore lint/correctness/useExhaustiveDependencies: a sequência roda a cada abertura (fase ou cartas novas)
     useLayoutEffect(() => {
         if (phase !== 'opening' && phase !== 'flip') return;
-        if (!inView) return;
+        // sem animação não há o que esperar ficar à vista: as cartas já estão paradas no lugar, e o botão invisível de
+        // pular não pode ficar por cima do Escolher (QA 05/12: na recompensa alta do celular o leque não chegava a 35%
+        // à vista e o toque no Escolher caía no pacote)
+        const reduce = reduceMotionOn();
+        if (!inView && !reduce) return;
         const stage = stageRef.current;
         if (!stage) return;
         const cards = [...stage.querySelectorAll<HTMLElement>('.cpack-card')];
-        if (reduceMotionOn()) {
+        if (reduce) {
             // as cartas aparecem já; o som cai na próxima linha da música (a mesma regra, sem animação)
             const g = musicLines(1);
             playSfx(

@@ -1521,6 +1521,8 @@
 }
 @media (orientation: landscape) and (max-height: 520px) {
     .ut-hub {
+        /* deitado a barra é a coluna da esquerda: o JOGAR fixo embaixo não desconta a altura dela */
+        --ut-nav-h: 0px;
         padding-bottom: 16px;
         padding-left: calc(76px + env(safe-area-inset-left));
     }
@@ -3553,8 +3555,10 @@
     }
 }
 @media (orientation: landscape) and (max-height: 520px) {
+    /* o Abrir e o JOGAR (mais alto, com a linha de baixo) cabem embaixo da quadra sem rolar (QA 05/12: em 844x390 o
+       JOGAR saía 13 px pra fora da tela) */
     .ut-first .ut-court.amb-bd {
-        min-height: calc(100dvh - 190px);
+        min-height: calc(100dvh - 226px);
     }
 }
 @media (min-width: 900px) {

@@ -140,6 +140,18 @@ const bigNumber = (s: string) =>
     // biome-ignore lint/suspicious/noArrayIndexKey: pedaços fixos do texto
     s.split(/(\d+)/).map((x, i) => (i % 2 ? <em key={i}>{x}</em> : x));
 
+/** Tempo da rolagem suave até o presente antes de ele abrir. */
+const SCROLL_MS = 320;
+/** Quanto rolar pra caixa `r` ficar inteira entre o topo e a barra de baixo (`bar` px), com 12 px de folga; 0 se já cabe. */
+export function giftScroll(r: { top: number; bottom: number }, vh: number, bar: number): number {
+    const room = vh - bar - 12;
+    if (r.bottom > room) return Math.min(r.bottom - room, Math.max(0, r.top - 12));
+    if (r.top < 0) return r.top - 12;
+    return 0;
+}
+/** A altura da barra de baixo do Time Ultimate (`--ut-nav-h`; deitado ela é a coluna da esquerda e vale 0). */
+const navHeight = (el: Element) => Number.parseFloat(getComputedStyle(el).getPropertyValue('--ut-nav-h')) || 0;
+
 export function DittoGift({ days, small = false }: { days: number; small?: boolean }) {
     const { t, tn } = useT();
     const ref = useRef<HTMLButtonElement>(null);
@@ -192,16 +204,22 @@ export function DittoGift({ days, small = false }: { days: number; small?: boole
             return;
         }
         const cry = () => audio((a) => a.playCry(132, useGame.getState().settings.cries));
+        // o presente inteiro à vista, acima da barra de baixo, antes de abrir (QA 05/12: em 390x844 ele fica na dobra e
+        // o "Era o Ditto!" acontecia meio atrás da barra)
+        const el = ref.current;
+        const dy = el ? giftScroll(el.getBoundingClientRect(), window.innerHeight, navHeight(el)) : 0;
+        if (dy) window.scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' });
+        const wait = dy && !reduce ? SCROLL_MS : 0;
         if (reduce) {
             setBeat('pack');
             cry();
             at(900, () => give());
             return;
         }
-        setBeat('squash');
-        for (const [b, ms] of BEATS) at(ms, () => setBeat(b));
-        at(BEATS[1][1], cry);
-        at(GIVE_MS, () => give());
+        at(wait, () => setBeat('squash'));
+        for (const [b, ms] of BEATS) at(wait + ms, () => setBeat(b));
+        at(wait + BEATS[1][1], cry);
+        at(wait + GIVE_MS, () => give());
     };
     const g = !day && !beat ? (gag.g ?? 'none') : null;
     const face = day ? 'smile' : g === 'risada' ? 'happy' : g === 'bravo' ? 'angry' : null;

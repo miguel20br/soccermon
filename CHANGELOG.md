@@ -53,6 +53,9 @@
 - O texto do passe agora diz que a carta de abertura sobe +1 em tudo (dizia +2)
 - Folha do nível: a faixa amarela não cobre mais o nome do rival, e a campanha embaixo dele diz que é a sua
 - Início: o bloco de Objetivos mostra o Primeiro passo que falta (depois da 1ª partida dizia "Jogue a 1ª partida" se você não tinha mexido na escalação)
+- Na primeira vez, o craque do Seu primeiro craque entra em quadra no lugar de quem pior encaixa (ficava no banco). Depois que você mexe na escalação, nada muda sozinho
+- Presente de Natal: ao tocar, a tela rola até ele antes de abrir
+- Celular deitado: o Jogar da primeira vez cabe na tela sem rolar
 - Celular deitado: Objetivos aparece inteiro na barra da esquerda
 
 ### Copa
@@ -87,6 +90,7 @@
 - Menu de modos com selos: Copa do Dia nova, Pacote pronto ou quando chega o pacote grátis, e quantos gols faltam pro próximo prêmio do Desafio de Natal
 - Quem ainda não terminou uma copa não vê a faixa do Desafio de Natal no Estádio
 - Dicas da primeira vez: o resto da tela fica escuro e só o botão da dica fica aceso
+- Reduzir movimento: o Escolher e o Contratar da recompensa pegam no primeiro toque
 
 ## 0.10.0.1 · Time Ultimate sem Pular e prêmio do Desafio de Natal (2026-12-04)
 

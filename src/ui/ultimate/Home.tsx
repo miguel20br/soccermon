@@ -5,6 +5,7 @@ import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import type { TrainerId } from '../../store/missions';
 import { clubColorHex, rivalColor } from '../../store/profile';
+import { heldPacks, useReveal } from '../../store/reveal';
 import { chemistry, chemTotal } from '../../store/ultimate/chemistry';
 import { utNow } from '../../store/ultimate/clock';
 import { evoReady } from '../../store/ultimate/evolutions';
@@ -84,6 +85,8 @@ export function Home({
     // entrou sem time: o 1º acesso (a quadra com o pacote) até sair da aba, mesmo depois que o time cai nas vagas
     const [first] = useState(() => !ready);
 
+    // o prêmio que voa pra Loja (RewardReveal) segura o número do bloco também, como o da aba: muda quando ele chega
+    const held = useReveal((q) => heldPacks(q.queue));
     const last = u.last && !u.last.seen ? u.last : null;
     if (last) return <PostGame last={last} onGoals={() => onTab('goals')} onPacks={() => onTab('shop')} />;
 
@@ -116,7 +119,7 @@ export function Home({
               ),
           )
         : 0;
-    const packs = stackCount(u, now);
+    const packs = Math.max(0, stackCount(u, now) - held);
     const next = nextPackIn(u, now);
     const goal = momentGoal(u, now);
     const goalText =
