@@ -35,7 +35,8 @@ import {
     type NamedDribble,
     namedDribbles,
     namedDribblesOf,
-    orderFits,
+    ORDER_END_MARGIN,
+    orderLead,
     SAVE_DIVE,
     SOLD_LEAN,
     saveDivePose,
@@ -693,18 +694,43 @@ describe('velocidade nos lances (chanceFloor)', () => {
     });
 });
 
-describe('orderFits: ordem com folga até o apito real (Miguel, 04/12: no fim nada funcionava)', () => {
+describe('orderLead: ordem com folga até o apito real (Miguel, 04/12: no fim nada funcionava)', () => {
     // 2 tempos de 3600 ticks; apito com 2 min de acréscimo (~720 ticks) no 7920
     const events = [{ type: 'fulltime', tick: 7920 }];
     const lead8x = 40 * 8;
-    it('no 38º minuto em 8x a tática ainda entra (antes travava a partir do 37º)', () => {
+    it('no 38º minuto em 8x a tática entra com a folga cheia', () => {
         const min38 = Math.round((38 / 40) * 7200);
-        expect(orderFits(min38, lead8x, events)).toBe(true);
+        expect(orderLead(min38, lead8x, events)).toBe(lead8x);
     });
-    it('nos acréscimos (Pressão final) ainda entra, se cabe antes do apito', () => {
-        expect(orderFits(7400, lead8x, events)).toBe(true);
+    it('nos acréscimos em 8x a folga encolhe e a ordem ainda cai antes do apito (antes ficava cinza)', () => {
+        for (const tick of [7650, 7700, 7800, 7870]) {
+            const lead = orderLead(tick, lead8x, events);
+            expect(lead).not.toBeNull();
+            expect(tick + (lead ?? 0)).toBeLessThanOrEqual(7920 - ORDER_END_MARGIN);
+        }
     });
-    it('não entra se só cairia depois do apito', () => {
-        expect(orderFits(7700, lead8x, events)).toBe(false);
+    it('não entra no último instante antes do apito', () => {
+        expect(orderLead(7920 - ORDER_END_MARGIN, lead8x, events)).toBeNull();
+        expect(orderLead(7920, lead8x, events)).toBeNull();
+    });
+    it('sem apito conhecido, a folga do ritmo', () => {
+        expect(orderLead(100, lead8x, [])).toBe(lead8x);
+    });
+    it('a tática pedida nos acréscimos em 8x entra mesmo no motor', () => {
+        const home = team('fim-a', 'A');
+        const away = team('fim-b', 'B');
+        const base = runMatch(FUTSAL_5, home, away, 11, { snapshots: false });
+        const end = base.events.find((e) => e.type === 'fulltime')?.tick ?? 0;
+        // a 60 ticks (0,4 s reais em 8x) do apito: com a folga fixa de 8x a ordem cairia depois dele
+        const now = end - 60;
+        expect(now + lead8x).toBeGreaterThan(end);
+        const lead = orderLead(now, lead8x, base.events);
+        expect(lead).not.toBeNull();
+        const tick = Math.ceil(now + (lead ?? 0));
+        const r = runMatch(FUTSAL_5, home, away, 11, {
+            snapshots: false,
+            orders: [{ tick, team: 0, kind: 'tactic', tactic: 'offensive' }],
+        });
+        expect(r.events.some((e) => e.type === 'tactic' && e.team === 0 && e.tick === tick)).toBe(true);
     });
 });

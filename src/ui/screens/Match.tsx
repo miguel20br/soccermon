@@ -109,7 +109,7 @@ import {
     type MaxWait,
     maxOrderTick,
     maxWaitNext,
-    orderFits,
+    orderLead,
     roleAt,
     snapAt,
     whoAt,
@@ -555,7 +555,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         !pending &&
         !ended &&
         !fulltime &&
-        orderFits(clock.tick, leadTicks, match?.events ?? []);
+        orderLead(clock.tick, leadTicks, match.events) !== null;
     // o golpe máximo vale no quadro da tela (`maxOrderTick`, sem folga): vale até o apito, acréscimos incluídos. Na
     // Liga ele arma no próximo trecho, como as outras ordens
     const canMax = liga ? canChangeTactic : !locked && sceneReady && !pending && !ended && !fulltime;
@@ -581,9 +581,12 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                 ? htTick + 1
                 : timeoutAt !== null
                   ? timeoutAt + 1
-                  : Math.ceil(tickRef.current + leadTicks);
+                  : Math.ceil(tickRef.current + (orderLead(tickRef.current, leadTicks, match.events) ?? leadTicks));
         const tick = at ?? Math.max(base, ligaLock, (orders.at(-1)?.tick ?? 0) + 1);
         if (!Number.isFinite(tick)) return;
+        // depois do apito a ordem nunca entraria no motor: não resimula nem guarda (a Liga tem a trava dela)
+        const end = match.events.find((e) => e.type === 'fulltime')?.tick;
+        if (!liga && at === undefined && end !== undefined && tick >= end) return;
         await resim([...orders, make(tick)], tick);
     };
 
