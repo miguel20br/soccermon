@@ -82,6 +82,8 @@ const KitLab = lazy(() => import('./ui/kit/KitLab').then((m) => ({ default: m.Ki
 const TitleLab = lazy(() => import('./ui/profile/TitleLab').then((m) => ({ default: m.TitleLab })));
 // galeria do gorro de Natal (?lab=gorro, natal.md): a âncora de cada espécie, de frente, de lado e de costas
 const GorroLab = lazy(() => import('./ui/ambientes/GorroLab').then((m) => ({ default: m.GorroLab })));
+// conceitos das camadas de estratégia (?lab=estrategia&c=pedra|misty|sitrus): só dev e prévias
+const EstrategiaLab = lazy(() => import('./ui/screens/EstrategiaLab').then((m) => ({ default: m.EstrategiaLab })));
 // Noite Neon (ui/tema.ts): a capa em painéis, pedaço à parte (só baixa na semana do tema)
 const NeonCover = lazy(() => import('./ui/NeonCover'));
 // conceitos do menu de modos (antes da Home), só no dev e nas prévias
@@ -180,7 +182,8 @@ export default function App() {
                 q === 'kit' ||
                 q === 'menu-modos' ||
                 q === 'titulos' ||
-                q === 'gorro')
+                q === 'gorro' ||
+                q === 'estrategia')
         )
             return q;
         return (__SMOKE__ || params.has('revisao')) && q === 'posicoes' ? q : null;
@@ -345,7 +348,8 @@ export default function App() {
                 lab === 'walkout' ||
                 lab === 'menu-modos' ||
                 lab === 'titulos' ||
-                lab === 'gorro' ? (
+                lab === 'gorro' ||
+                lab === 'estrategia' ? (
                     <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
                         {lab === 'golpes' ? (
                             <MoveLab onExit={exit} />
@@ -369,6 +373,8 @@ export default function App() {
                             <TitleLab onExit={exit} />
                         ) : lab === 'gorro' ? (
                             <GorroLab onExit={exit} />
+                        ) : lab === 'estrategia' ? (
+                            <EstrategiaLab onExit={exit} />
                         ) : (
                             <VersusLab onExit={exit} />
                         )}
