@@ -611,6 +611,14 @@
     .draft-pick3 .option-max small {
         display: none;
     }
+    /* a carta tem ~84 px: com o ícone do tipo, "Flamethrower" (89 px) passava por baixo da carta vizinha. Só o nome,
+       centrado e inteiro (passa uns 2 px de cada lado, no vão entre as cartas) */
+    .draft-pick3 .option-max .type-icon {
+        display: none;
+    }
+    .draft-pick3 .option-max span {
+        min-width: max-content;
+    }
     /* sem altura pro "Ativa": fica só o selo da sinergia (que já pulsa), pra a carta e o botão não saírem da tela */
     .draft-pick3 .option-links {
         font-size: 0;
