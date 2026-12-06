@@ -344,6 +344,22 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
         }, SLIDE_MS);
         return () => clearInterval(id);
     }, [n]);
+    // a bolinha acesa segue o slide que ocupa mais da metade da faixa; o onScroll lia o layout e re-renderizava a cada
+    // evento de rolagem (221 ms em 6 s no celular, com a tela parada)
+    const ids = slides.map((sl) => sl.id).join();
+    // biome-ignore lint/correctness/useExhaustiveDependencies: os slides são os filhos da faixa (ids mudam = observa os novos)
+    useEffect(() => {
+        const el = box.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const io = new IntersectionObserver(
+            (es) => {
+                for (const e of es) if (e.intersectionRatio >= 0.5) setAt([...el.children].indexOf(e.target));
+            },
+            { root: el, threshold: 0.5 },
+        );
+        for (const c of el.children) io.observe(c);
+        return () => io.disconnect();
+    }, [ids]);
     if (!n) return null;
     const go = (i: number) => {
         touched.current = true;
@@ -357,10 +373,6 @@ function Highlights({ onTab }: { onTab: (t: UtTab) => void }) {
                 className="ut-hl-track"
                 onPointerDown={() => {
                     touched.current = true;
-                }}
-                onScroll={(e) => {
-                    const el = e.currentTarget;
-                    setAt(Math.round(el.scrollLeft / el.clientWidth));
                 }}
             >
                 {slides.map((sl) => (
