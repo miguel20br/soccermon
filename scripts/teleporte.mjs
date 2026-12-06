@@ -371,6 +371,8 @@ function audit(mobile) {
     };
     if (mobile)
         for (const el of hits) {
+            // no meio da entrada (a casa do mapa cresce de 0,7 pro tamanho dela) a caixa ainda não é a do toque
+            if (!still(el)) continue;
             const [w, h] = hitBox(el);
             if ((w < 44 || h < 44) && !el.disabled) push('alvo pequeno', el, `${Math.round(w)}x${Math.round(h)}`);
         }
@@ -389,10 +391,12 @@ function audit(mobile) {
         }
         return { left: l, top: t, right: rr, bottom: b };
     };
-    // camada de toque invisível (o "pular" do pacote por cima das cartas que viram): vazia, sem fundo nem borda, não
-    // desenha nada; o que está embaixo aparece inteiro
+    // camada de toque invisível (o pacote por cima das cartas: abrir e pular): grande, sem texto próprio, sem fundo nem
+    // borda; a caixa dela não desenha nada (o que tem dentro, como a arte do pacote, é olhado por conta própria) e o que
+    // está embaixo aparece. Botão de ícone (pequeno) continua contando
     const tapLayer = (el) => {
-        if (el.textContent.trim() || el.children.length) return false;
+        const r = el.getBoundingClientRect();
+        if (own(el) || r.width * r.height < 10000) return false;
         const cs = getComputedStyle(el);
         return (
             cs.backgroundImage === 'none' &&
@@ -530,15 +534,16 @@ const browser = await pw.chromium.launch({
 // falso positivo. Roda no CI antes dos fluxos
 if (selftest) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.setContent(`<style>body{margin:0;font:16px sans-serif}button{position:relative;width:100px;height:36px;border:0}
+    await page.setContent(`<style>@keyframes g{from{scale:.5}}.grow{position:absolute;left:300px;top:0;width:60px;height:60px;animation:g 60s backwards}body{margin:0;font:16px sans-serif}button{position:relative;width:100px;height:36px;border:0}
         .stack{position:absolute;top:0;display:grid}.stack>div{grid-area:1/1;width:120px;height:60px;background:#222}
         .x{position:absolute;top:100px}.hit::before{content:"";position:absolute;inset:-4px 0}</style>
-        <div class="stack"><div class="under"><span class="u">Novo 97</span></div><div class="over"><span class="o">Velho 94</span></div></div>
+        <button class="grow">ok</button><div class="stack"><div class="under"><span class="u">Novo 97</span></div><div class="over"><span class="o">Velho 94</span></div></div>
         <span class="x xa">colide</span><span class="x xb">colide</span>
         <div style="position:absolute;top:200px"><button class="hit">ok</button><button class="tiny">ok</button>
         <p style="zoom:2;font-size:8px">ampliado</p><p class="small" style="font-size:10px">miúda</p>
         <div class="pc2"><span style="font-size:6px">carta</span><b class="ca" style="position:absolute;top:300px">nome</b><b class="cb" style="position:absolute;top:304px">raro</b></div></div>
-        <span style="position:absolute;top:780px" class="sob">NOVO</span><button class="layer" style="position:absolute;left:0;top:770px;width:200px;height:60px;background:none;border:0"></button>
+        <span style="position:absolute;top:780px" class="sob">NOVO</span><button class="layer" style="position:absolute;left:0;top:770px;width:200px;height:60px;background:none;border:0"><i style="display:block;width:20px;height:20px;margin-left:150px;background:#fff"></i></button>
+        <span style="position:absolute;top:800px;left:300px" class="sobx">X</span><button class="ico" style="position:absolute;left:290px;top:796px;width:44px;height:44px;background:none;border:0"><i style="display:block;width:20px;height:20px"></i></button>
         <div style="position:absolute;top:560px;width:300px;height:120px;overflow:hidden"><div style="max-height:60px;overflow-y:auto">${'<p class="fl" style="margin:0;height:30px">linha da narração</p>'.repeat(6)}</div>
         <button aria-busy="true" style="width:auto">Carregando a quadra…</button><b class="tr">Assistência de…</b>
         <div style="width:60px;overflow:hidden"><span class="cortado" style="white-space:nowrap">texto comprido demais</span></div></div>`);
@@ -561,7 +566,9 @@ if (selftest) {
         'texto cortado · span.cortado': true,
         'texto cortado · button': false, // "Carregando…" com aria-busy
         'texto cortado · b.tr': true, // reticência escrita no texto
-        'sobreposto · button.layer × span.sob': false, // camada de toque vazia e transparente por cima
+        'sobreposto · button.layer × span.sob': false, // camada de toque transparente por cima (o pacote)
+        'sobreposto · button.ico × span.sobx': true, // botão de ícone pequeno por cima do texto conta
+        'alvo pequeno · button.grow': false, // crescendo na entrada (scale 0,5 → 1): mede quando parar
     };
     const bad = Object.entries(want).filter(([k, v]) => got.has(k) !== v);
     console.log(
