@@ -32,7 +32,8 @@ const phaserFiles = {
 /**
  * A 1ª tela (a Home dos ambientes, `src/ui/ambientes/Ambientes.tsx`) é um pedaço à parte: só era pedida quando o React
  * montava, aos 3,8 s no 4G lento. Aqui ela e o que ela importa vão no index.html como `modulepreload` (o CSS como
- * `preload`, sem bloquear a pintura), pedidos junto com o index.
+ * `preload`, sem bloquear a pintura), pedidos junto com o index. Com prioridade baixa: em alta, eles disputavam a banda
+ * com o CSS que segura a 1ª pintura (FCP 3,4 → 4,2 s no 4G lento).
  */
 const firstScreen = {
     name: 'soccermon-first-screen',
@@ -54,8 +55,16 @@ const firstScreen = {
                 .filter((f) => !html.includes(`/${f}"`))
                 .map((f) =>
                     f.endsWith('.css')
-                        ? { tag: 'link', attrs: { rel: 'preload', as: 'style', href: `/${f}` }, injectTo: 'head' }
-                        : { tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${f}` }, injectTo: 'head' },
+                        ? {
+                              tag: 'link',
+                              attrs: { rel: 'preload', as: 'style', href: `/${f}`, fetchpriority: 'low' },
+                              injectTo: 'head',
+                          }
+                        : {
+                              tag: 'link',
+                              attrs: { rel: 'modulepreload', crossorigin: true, href: `/${f}`, fetchpriority: 'low' },
+                              injectTo: 'head',
+                          },
                 );
         },
     },

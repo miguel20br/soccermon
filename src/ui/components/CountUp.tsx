@@ -38,15 +38,22 @@ export function CountUp({
     format?: (v: number) => string;
     className?: string;
 }) {
-    const [shown, setShown] = useState(from);
+    // `done` só re-renderiza no fim: os quadros do meio escrevem o texto direto no span (sem render do React por quadro;
+    // 10 números rolando no draft eram 10 renders a cada quadro). O render lê `cur`, então um render do pai no meio
+    // mostra o número de agora
+    const [, setDone] = useState(from);
     const [hl, setHl] = useState(false);
     const cur = useRef(from);
+    const el = useRef<HTMLSpanElement>(null);
+    // o `format` costuma vir novo a cada render (função na linha): pelo ref, não reinicia a rolagem
+    const fmt = useRef(format);
+    fmt.current = format;
     useLayoutEffect(() => {
         const start = cur.current;
         if (start === to) return;
         if (skip || reduceMotionOn()) {
             cur.current = to;
-            setShown(to);
+            setDone(to);
             if (skip) return;
             setHl(true);
             // sem limpar no cleanup: no StrictMode o efeito roda 2x na montagem e o destaque ficaria aceso
@@ -55,15 +62,30 @@ export function CountUp({
         }
         const t0 = performance.now();
         let raf = 0;
+        // no nó de texto que o React criou (trocar o textContent poria outro nó e o React passaria a mexer num solto)
+        const write = (text: string) => {
+            const node = el.current?.firstChild;
+            if (node && node.nodeValue !== text) node.nodeValue = text;
+        };
         const step = (now: number) => {
             cur.current = countValue(start, to, now - t0, ms);
-            setShown(cur.current);
-            if (cur.current !== to) raf = requestAnimationFrame(step);
+            if (cur.current === to) {
+                setDone(to);
+                write(fmt.current(to));
+                return;
+            }
+            const text = fmt.current(Math.round(cur.current));
+            write(text);
+            raf = requestAnimationFrame(step);
         };
         raf = requestAnimationFrame(step);
         return () => cancelAnimationFrame(raf);
     }, [to, ms, skip]);
-    return <span className={`count-up${hl ? ' cu-hl' : ''} ${className}`}>{format(Math.round(shown))}</span>;
+    return (
+        <span ref={el} className={`count-up${hl ? ' cu-hl' : ''} ${className}`}>
+            {format(Math.round(cur.current))}
+        </span>
+    );
 }
 
 /** Nota escrita (o "?" do Ditto não conta): número rola com o `CountUp`, o resto aparece como está. */
