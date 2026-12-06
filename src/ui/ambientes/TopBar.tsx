@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useState } from 'react';
 import { useT } from '../../i18n/react';
 import { lookOfProfile } from '../../store/club-kit';
 import { useGame } from '../../store/game-store';
+import { LevelStar } from '../components/LevelStar';
 import { hexCss, useAvatar, useTrainerLabel } from '../profile/club';
 import { frameClass, useShowcase } from '../profile/Medals';
 import { NewDot, useNews } from '../profile/news';
@@ -60,9 +61,7 @@ export function TopBar() {
                     alt=""
                     referrerPolicy="no-referrer"
                 />
-                <span className="res-lv" aria-hidden>
-                    <b className="cb-num">{lv.level}</b>
-                </span>
+                <LevelStar level={lv.level} aria-hidden />
                 <span className="res-me-txt">
                     <b>{name}</b>
                     {/* a barra até o próximo nível (missões): o nível deixa de ser só o número da estrela */}

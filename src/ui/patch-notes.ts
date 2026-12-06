@@ -32,7 +32,8 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'Cada nível novo dá 100 Fichas. Os níveis 5, 10, 15… dão Pacote Grande, e os níveis 10, 20, 30, 40 e 50 também dão um Pick',
                     'Dias de jogo: a 1ª partida do dia vale XP em dobro e acende uma bolinha. No 7º dia abre um baú com Pacote Mini e 150 XP',
                     'Perdeu um dia: um Descanso guardado segura a sequência. Cada baú dá um Descanso (até 2 guardados)',
-                    'Títulos por nível no Perfil: Treinador Novato, Treinador Ás (10), Líder de Ginásio (20), Elite dos Quatro (30), Campeão (40) e Mestre Pokémon (50). A moldura do nível fica bronze, prata e ouro, com brilho no 40 e no 50',
+                    'Títulos por nível no Perfil: Treinador Novato, Treinador Ás (10), Líder de Ginásio (20), Elite dos Quatro (30), Campeão (40) e Mestre Pokémon (50). A moldura do nível fica bronze, prata e ouro, com brilho no 40 e no 50, e a estrela muda com o título',
+                    'O título da missão dos 151 Pokémon vistos agora se chama Pokédex Completa',
                 ],
             },
             {
@@ -3508,7 +3509,8 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'Each new level gives 100 Coins. Levels 5, 10, 15… give a Big Pack, and levels 10, 20, 30, 40 and 50 also give a Pick',
                     'Play days: the first match of the day gives double XP and lights a dot. On day 7 a chest opens with a Mini Pack and 150 XP',
                     'Missed a day: a saved rest day keeps the streak. Each chest gives a rest day (up to 2 saved)',
-                    'Titles by level on your Profile: Rookie Trainer, Ace Trainer (10), Gym Leader (20), Elite Four (30), Champion (40) and Pokémon Master (50). The level frame turns bronze, silver and gold, with a shine at 40 and 50',
+                    'Titles by level on your Profile: Rookie Trainer, Ace Trainer (10), Gym Leader (20), Elite Four (30), Champion (40) and Pokémon Master (50). The level frame turns bronze, silver and gold, with a shine at 40 and 50, and the star changes with the title',
+                    'The title for the mission to see all 151 Pokémon is now called Complete Pokédex',
                 ],
             },
             {

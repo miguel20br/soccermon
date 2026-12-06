@@ -341,7 +341,7 @@ export const profile = {
         triangulo: 'Triângulo Elemental',
         genese: 'Gênese',
         colecionador: 'Colecionador',
-        mestrePokemon: 'Mestre Pokémon',
+        mestrePokemon: 'Pokédex Completa',
         golpes: 'Mestre dos Golpes',
         evoluidor: 'Evoluidor',
         artilheiro: 'Artilheiro',

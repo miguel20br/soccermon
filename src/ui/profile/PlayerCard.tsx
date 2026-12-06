@@ -27,6 +27,7 @@ import { cupCounts, cupList, METALS } from '../../store/trophies';
 import { useTrainerLevel } from '../ambientes/trainer-level';
 import { useCardModal } from '../card-modal';
 import { FutCard } from '../components/FutCard';
+import { LevelStar } from '../components/LevelStar';
 import { HudIcon } from '../components/MatchHud';
 import { PixelTrophy } from '../components/PixelTrophy';
 import { Sheet } from '../kit/Sheet';
@@ -49,7 +50,7 @@ import {
 import { frameClass, ShowcaseRow, useShowcase } from './Medals';
 import { Num } from './NumbersTab';
 import { NewDot, useNews } from './news';
-import { LevelStar, OrnamentRow, ornamentIds, parseOrnaments } from './ornaments';
+import { OrnamentRow, ornamentIds, parseOrnaments } from './ornaments';
 import { TrainerSprite } from './TrainerTab';
 
 /** O que o cartão do treinador mostra (seu perfil ou o do rival, já validado). */
@@ -291,7 +292,14 @@ export function PlayerCardModal() {
                             alt=""
                             referrerPolicy="no-referrer"
                         />
-                        {info.level && <LevelStar level={info.level} />}
+                        {info.level && (
+                            <LevelStar
+                                level={info.level}
+                                className="pf-lv"
+                                role="img"
+                                aria-label={t('profile.card.level', { n: info.level })}
+                            />
+                        )}
                     </div>
                 )}
                 <div className="pf-who">

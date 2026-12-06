@@ -2,16 +2,6 @@ import { useT } from '../../i18n/react';
 import type { UtLegacy } from '../../store/ultimate/ultimate';
 import { HudIcon } from '../components/MatchHud';
 
-/** A estrela do nível do treinador (a mesma da barra de cima), no canto do avatar do cartão. */
-export function LevelStar({ level }: { level: number }) {
-    const { t } = useT();
-    return (
-        <span className="res-lv pf-lv" role="img" aria-label={t('profile.card.level', { n: level })}>
-            <b className="cb-num">{level}</b>
-        </span>
-    );
-}
-
 /**
  * Os enfeites do cartão como vão pela vitrine: id do evento do Time Ultimate (`natal-2026`) e `champ:N` pra cada
  * temporada em que foi campeão. Só texto curto, então o amigo não precisa de migração.

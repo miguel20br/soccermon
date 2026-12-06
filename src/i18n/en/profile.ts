@@ -338,7 +338,7 @@ export const profile: typeof pt = {
         triangulo: 'Elemental Triangle',
         genese: 'Genesis',
         colecionador: 'Collector',
-        mestrePokemon: 'Pokémon Master',
+        mestrePokemon: 'Complete Pokédex',
         golpes: 'Move Master',
         evoluidor: 'Evolver',
         artilheiro: 'Top Scorer',

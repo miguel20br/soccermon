@@ -16,6 +16,7 @@ import { useTrainerLevel } from '../ambientes/trainer-level';
 import { backTarget } from '../back-nav';
 import { DayDots } from '../components/DayDots';
 import { FutCard } from '../components/FutCard';
+import { LevelStar } from '../components/LevelStar';
 import { HudIcon, type HudIconKind } from '../components/MatchHud';
 import { useMenuBackOf } from '../components/MenuHead';
 import { PixelTrophy } from '../components/PixelTrophy';
@@ -82,9 +83,7 @@ function LevelCard() {
         >
             {/* Campeão e Mestre Pokémon: o brilho que passa pela moldura */}
             {rank >= 4 && <i className="cb-shine" aria-hidden />}
-            <span className="pf-level-star res-lv">
-                <b className="cb-num">{lv.level}</b>
-            </span>
+            <LevelStar level={lv.level} className="pf-level-star" />
             <span className="pf-level-main">
                 <b>{t('profile.card.level', { n: lv.level })}</b>
                 <em className="pf-level-rank">{d.profile.level.ranks[rank]}</em>

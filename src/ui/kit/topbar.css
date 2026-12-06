@@ -134,7 +134,7 @@
 }
 .res-lv::after {
     inset: 3px;
-    background: linear-gradient(180deg, var(--gold-hi) 0 48%, var(--yellow) 48%);
+    background: var(--lv-fill, linear-gradient(180deg, var(--gold-hi) 0 48%, var(--yellow) 48%));
 }
 .res-lv .cb-num {
     position: relative;
@@ -145,6 +145,144 @@
     line-height: 1;
     --ol: var(--gold-ol);
     text-shadow: var(--k-out-1);
+}
+/* a estrela evolui com o título (LevelStar.tsx, xp.ts `levelRank`), sem mudar de tamanho: Ás bronze de contorno grosso,
+   Líder prata com o anel de insígnia, Elite ouro com as 4 gemas, Campeão com coroa e brilho, Mestre com o miolo
+   vermelho e branco e um pulso. Os metais são os da carta (rarity.ts, .sc-bronze/.sc-prata/.sc-ouro). */
+.lv-star-1 {
+    --lv-fill: linear-gradient(160deg, #f0c493 0%, #c98a52 48%, #8f5a2e 100%);
+}
+.lv-star-2 {
+    --lv-fill: linear-gradient(160deg, #fbfcfe 0%, #d3d8e1 48%, #9aa2b0 100%);
+}
+:is(.lv-star-3, .lv-star-4, .lv-star-5) {
+    --lv-fill: linear-gradient(160deg, #fff3b8 0%, #e8c24a 48%, #b48a18 100%);
+}
+.res-lv:not(.lv-star-0)::after,
+.lv-shine {
+    inset: max(4px, 6%);
+}
+/* no metal claro o número contorna na tinta escura */
+.res-lv:not(.lv-star-0) .cb-num {
+    --ol: var(--cb-ink);
+}
+.lv-badge,
+.lv-crown {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+}
+.lv-badge {
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+}
+.lv-badge circle {
+    fill: none;
+}
+.lv-ring-ink {
+    stroke: var(--cb-ink);
+    stroke-width: 10;
+}
+.lv-ring {
+    stroke: var(--rank);
+    stroke-width: 5;
+}
+.lv-badge rect {
+    stroke: var(--cb-ink);
+    stroke-width: 3;
+}
+.lv-crown {
+    top: -20%;
+    left: 50%;
+    z-index: 1;
+    width: 46%;
+    translate: -50% 0;
+}
+.lv-crown path {
+    fill: var(--rank);
+    stroke: var(--cb-ink);
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+.lv-core,
+.lv-shine {
+    position: absolute;
+    z-index: 1;
+    clip-path: polygon(50% 0, 63% 33%, 98% 36%, 71% 58%, 80% 94%, 50% 75%, 20% 94%, 29% 58%, 2% 36%, 37% 33%);
+    pointer-events: none;
+}
+/* Mestre Pokémon: o miolo da estrela, vermelho em cima e branco embaixo com a faixa escura no meio */
+.lv-core {
+    inset: max(5px, 10%);
+    background: var(--cb-ink);
+}
+.lv-core::before {
+    content: "";
+    position: absolute;
+    inset: max(2px, 5%);
+    clip-path: inherit;
+    background: linear-gradient(180deg, var(--red) 0 46%, var(--cb-ink) 46% 56%, #f4f4f4 56%);
+}
+/* o brilho de Campeão e Mestre: o mesmo do botão dourado (kit.css, cb-shine), recortado na estrela */
+.lv-shine {
+    overflow: hidden;
+}
+.lv-shine::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: 0;
+    width: 30%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 75%) 40% 60%, transparent);
+    transform: translateX(-160%) skewX(-22deg);
+    animation: cb-shine 4s var(--ease-out) 1.2s infinite;
+}
+/* o enfeite novo entra com pulo (o título muda no estouro da contagem); o do Mestre pulsa */
+:is(.lv-badge, .lv-crown, .lv-core) {
+    animation: lv-deco-in var(--dur-pop) var(--ease-pop) both;
+}
+.lv-star-5 {
+    animation: lv-pulse 2.4s ease-in-out 400ms infinite;
+}
+@keyframes lv-deco-in {
+    from {
+        scale: 0.4;
+        opacity: 0;
+    }
+}
+@keyframes lv-deco-fade {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes lv-pulse {
+    50% {
+        scale: 1.07;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-reduce-motion="false"]) :is(.lv-badge, .lv-crown, .lv-core) {
+        animation-name: lv-deco-fade;
+    }
+    :root:not([data-reduce-motion="false"]) .lv-star-5 {
+        animation: none;
+    }
+    :root:not([data-reduce-motion="false"]) .lv-shine::before {
+        animation: none;
+        display: none;
+    }
+}
+:root[data-reduce-motion="true"] :is(.lv-badge, .lv-crown, .lv-core) {
+    animation-name: lv-deco-fade;
+}
+:root[data-reduce-motion="true"] .lv-star-5 {
+    animation: none;
+}
+:root[data-reduce-motion="true"] .lv-shine::before {
+    display: none;
 }
 .res-of {
     margin-left: -3px;

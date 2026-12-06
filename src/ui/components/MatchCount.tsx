@@ -10,6 +10,7 @@ import { reduceMotionOn } from '../reduce-motion';
 import { PackArt } from './CardPack';
 import { CountUp } from './CountUp';
 import { DayDots } from './DayDots';
+import { LevelStar } from './LevelStar';
 import { HudIcon } from './MatchHud';
 import { PixelTrophy } from './PixelTrophy';
 import { cardSprite } from './PokeCard';
@@ -56,15 +57,6 @@ const xpFrac = (xp: number) => {
     const l = xpLevel(xp);
     return l.n / l.goal;
 };
-
-/** A estrela do nível (a da barra de cima), grande, com o número contornado. */
-function LevelStar({ children }: { children: ReactNode }) {
-    return (
-        <span className="res-lv mc-star">
-            <b className="cb-num">{children}</b>
-        </span>
-    );
-}
 
 /** "+100 Fichas · Pacote Grande · Pick Ouro": o que o nível novo deu. */
 function usePrizeLine() {
@@ -225,7 +217,7 @@ export function CountStep({
     if (item.kind === 'xp') {
         const x = item.xp;
         title = t('result.count.xp');
-        art = <LevelStar>{xpLevel(x.from).level}</LevelStar>;
+        art = <LevelStar level={xpLevel(x.from).level} className="mc-star" />;
         num = <CountUp from={0} to={counting ? x.to - x.from : 0} ms={COUNT_MS} format={(v) => `${plus(v)} XP`} />;
         bar = [xpFrac(x.from), x.up ? 1 : xpFrac(x.to)];
         if (x.double) chip = t('result.count.double');
@@ -242,7 +234,8 @@ export function CountStep({
     } else if (item.kind === 'level') {
         title = t('result.count.level');
         art = (
-            <LevelStar>
+            // a estrela ganha o enfeite do título novo no estouro, junto com a placa
+            <LevelStar level={shown ? item.to : item.from} className="mc-star">
                 <CountUp from={item.from} to={counting ? item.to : item.from} ms={COUNT_MS} />
             </LevelStar>
         );

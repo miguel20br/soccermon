@@ -614,6 +614,10 @@
     --gs: 40px;
     font-size: var(--gfs, 40px);
 }
+/* no metal (e no branco do Mestre) o número grande pede o contorno de 2 px */
+.mc-star:not(.lv-star-0) .cb-num {
+    text-shadow: var(--k-out-2);
+}
 .mc-pack .cpack {
     --fut-w: 92px;
 }

@@ -16,7 +16,8 @@
 - Cada nível novo dá 100 Fichas. Os níveis 5, 10, 15… dão Pacote Grande, e os níveis 10, 20, 30, 40 e 50 também dão um Pick
 - Dias de jogo: a 1ª partida do dia vale XP em dobro e acende uma bolinha. No 7º dia abre um baú com Pacote Mini e 150 XP
 - Perdeu um dia: um Descanso guardado segura a sequência. Cada baú dá um Descanso (até 2 guardados)
-- Títulos por nível no Perfil: Treinador Novato, Treinador Ás (10), Líder de Ginásio (20), Elite dos Quatro (30), Campeão (40) e Mestre Pokémon (50). A moldura do nível fica bronze, prata e ouro, com brilho no 40 e no 50
+- Títulos por nível no Perfil: Treinador Novato, Treinador Ás (10), Líder de Ginásio (20), Elite dos Quatro (30), Campeão (40) e Mestre Pokémon (50). A moldura do nível fica bronze, prata e ouro, com brilho no 40 e no 50, e a estrela muda com o título
+- O título da missão dos 151 Pokémon vistos agora se chama Pokédex Completa
 
 ### Fim da partida
 - Contagem depois do apito: o ₽ da Rota, as Fichas, a barra do passe e a Evolução do Time Ultimate sobem um de cada vez e vão pro lugar deles, antes do resultado
