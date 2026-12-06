@@ -27,3 +27,10 @@ describe('versão das Novidades', () => {
         }
     });
 });
+
+describe('Novidades em inglês', () => {
+    it('toda versão das notas em português tem a versão em inglês (sem ela, quem joga em inglês lia português)', () => {
+        const en = new Set(PATCH_NOTES_EN.map((n) => n.version));
+        expect(PATCH_NOTES.map((n) => n.version).filter((v) => !en.has(v))).toEqual([]);
+    });
+});
