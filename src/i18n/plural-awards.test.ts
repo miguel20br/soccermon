@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { plural } from './index';
 import { title as en } from './en/title';
+import { plural } from './index';
 import { title as pt } from './pt/title';
 
 // a Chuteira de Ouro com 1 gol dizia "1 gols" (06/12)
