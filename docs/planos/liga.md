@@ -82,7 +82,18 @@ por pedido, 500 mil chamadas/mês, 20 MB de pacote. **Cabe uma partida por pedid
      entrar; com Desfazer (tira a última ordem) enquanto ela não foi com um pedido de trecho. A nota "o time troca na
      próxima jogada" da Tática não aparece na Liga. Enquanto um pedido de trecho está no ar, ordem nova não sai.
    - O Duelo continua sem atraso (o mesmo buraco: quem tem a seed do trecho aberto pode testar ordens em casa).
-   - Medido (`ganancioso.ts` da revisão, times das quartas x semi, 10 variações por trecho): ver a tabela abaixo.
+   - Medido em 06/12/2026 (Cinnabar x Pewter, as quartas x a semi da copa `prova`, 10 variações de tática por trecho,
+     o ganancioso fica com a de melhor saldo até onde ele sabe; o servidor confere com `ligaTrechoOk`/`ligaResultado`):
+
+     | Quem | Vitórias |
+     |---|---|
+     | Honesto, sem ordens | 0/10 (3/30) |
+     | Ganancioso, regra antiga (ordem vale do pedido em diante) | 10/10 |
+     | Ganancioso, regra nova (chuta as seeds fechadas) | 2/10 (4/30) |
+     | Honesto com ordens, regra nova (ordem escolhida sem simular) | 0/30 |
+
+     Na regra nova as 10 variações deram o mesmo saldo até onde ele sabe em 600 de 600 trechos (ele não vê nada), e a
+     ordem do ganancioso antigo (dentro do trecho aberto) foi recusada pelo servidor novo nas 30 partidas.
 5. `resultado`: o navegador manda **só as ordens**; a Edge Function refaz a partida com as 22 seeds, confere as travas e
    grava placar e Elo. Versão do motor diferente = recusa ("recarregue a página"). Teto de 100 partidas por dia.
    - O ataque antigo (até 25 pedidos de tempo, fica com o que ganha) foi de 0/10 → 4/10 com a seed inteira pra 1/10 →
