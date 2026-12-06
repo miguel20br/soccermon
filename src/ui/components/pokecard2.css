@@ -3675,22 +3675,22 @@ button.pc2.pc2-fx:hover {
 .m-stone {
     display: inline-flex;
     align-items: center;
-    gap: 0.18em;
+    gap: 0.22em;
     margin-top: 0.2em;
-    padding: 0.12em 0.3em 0.12em 0.2em;
+    padding: 0.14em 0.34em 0.14em 0.22em;
     border-radius: 0.35em;
     background: #3b4b60;
     color: #e8f0fa;
     box-shadow: 0 0.1em 0 rgba(0, 0, 0, 0.4);
 }
 .m-stone svg {
-    width: 0.85em;
-    height: 0.85em;
+    width: 0.95em;
+    height: 0.95em;
     fill: currentColor;
 }
 .m-stone i {
-    width: 0.42em;
-    height: 0.42em;
+    width: 0.5em;
+    height: 0.5em;
     transform: rotate(45deg);
     border: 0.08em solid #9fb3cc;
     border-radius: 0.06em;

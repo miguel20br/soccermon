@@ -5439,24 +5439,37 @@ export class MatchScene extends Phaser.Scene {
         this.holdReal = Math.max(this.holdReal, this.time.now + total);
         this.battleBox.push(tr('battle.stoneHeld', { x: view.name }));
         const s = Math.min(this.uiScale, 2);
-        const head = () => ({ x: sp.x, y: sp.y - 46 * s });
-        const parts: Phaser.GameObjects.GameObject[] = [];
-        // a luz da evolução começando (a mesma cor da barra de evolução) e o branco piscando no sprite
-        if (!still) {
+        // a luz da evolução começando (a mesma cor da barra de evolução) em volta dele
+        const glow = still
+            ? null
+            : this.add
+                  .circle(sp.x, sp.y - 14, 20, 0xb98cff, 0.6)
+                  .setBlendMode(Phaser.BlendModes.ADD)
+                  .setScale(0.4);
+        // a pedra num disco escuro com aro, em cima da cabeça, e os gomos da carga ao lado
+        const disc = this.add.circle(0, 0, 13 * s, 0x1b2233, 0.92).setStrokeStyle(2 * s, 0xd8e2f0);
+        const stone = this.add.image(0, 0, STONE_KEY).setScale(0.75 * s);
+        const before = charge - (gained ? 1 : 0);
+        const gems = Array.from({ length: EVERSTONE.maxCharge }, (_, i) =>
+            this.add
+                .rectangle(20 * s + i * 9 * s, 0, 5 * s, 5 * s, i < before ? 0xc7a6ff : 0x2a3346)
+                .setStrokeStyle(1.2 * s, i < before ? 0xf1e9ff : 0x9fb3cc)
+                .setAngle(45),
+        );
+        const box = this.add
+            .container(sp.x, sp.y - 46 * s, [disc, stone, ...gems])
+            .setDepth(9000)
+            .setAlpha(0);
+        // tudo acompanha o Pokémon (na bola parada ele ainda anda até o lugar dele)
+        const follow = () => {
+            glow?.setPosition(sp.x, sp.y - 14).setDepth(sp.depth - 0.1);
+            box.setPosition(sp.x, sp.y - 46 * s);
+        };
+        this.events.on('update', follow);
+        if (glow) {
             playSfx('status');
-            const glow = this.add
-                .circle(sp.x, sp.y - 14, 20, 0xb98cff, 0.6)
-                .setBlendMode(Phaser.BlendModes.ADD)
-                .setDepth(sp.depth - 0.1)
-                .setScale(0.4);
-            parts.push(glow);
-            this.tweens.add({
-                targets: glow,
-                scale: 1.7,
-                duration: 520,
-                ease: 'Sine.easeOut',
-                onUpdate: () => glow.setPosition(sp.x, sp.y - 14).setDepth(sp.depth - 0.1),
-            });
+            this.tweens.add({ targets: glow, scale: 1.7, duration: 520, ease: 'Sine.easeOut' });
+            // o branco da evolução piscando no sprite
             sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
             this.time.delayedCall(160, () => sp.setTintMode(Phaser.TintModes.MULTIPLY).clearTint());
             this.time.delayedCall(320, () => sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL));
@@ -5466,46 +5479,22 @@ export class MatchScene extends Phaser.Scene {
                 this.tweens.add({ targets: glow, scale: 0.3, alpha: 0, duration: 380, ease: 'Cubic.easeIn' });
             });
         }
-        // a pedra num disco escuro com aro, em cima da cabeça, e os gomos da carga ao lado
-        const at = head();
-        const disc = this.add.circle(0, 0, 13 * s, 0x1b2233, 0.92).setStrokeStyle(2 * s, 0xd8e2f0);
-        const stone = this.add.image(0, 0, STONE_KEY).setScale(0.75 * s);
-        const gems = Array.from({ length: EVERSTONE.maxCharge }, (_, i) =>
-            this.add
-                .rectangle(20 * s + i * 9 * s, 0, 5 * s, 5 * s, i < charge - (gained ? 1 : 0) ? 0xc7a6ff : 0x2a3346)
-                .setStrokeStyle(1.2 * s, i < charge ? 0xf1e9ff : 0x9fb3cc)
-                .setAngle(45),
-        );
-        const box = this.add
-            .container(at.x, at.y, [disc, stone, ...gems])
-            .setDepth(9000)
-            .setAlpha(0);
-        parts.push(box);
         const delay = still ? 0 : 420;
         box.setScale(still ? 1 : 0.4);
-        this.tweens.add({
-            targets: box,
-            alpha: 1,
-            scale: 1,
-            delay,
-            duration: still ? 120 : 280,
-            ease: 'Back.easeOut',
-            onUpdate: () => box.setPosition(sp.x, sp.y - 46 * s),
-        });
-        // a pedra brilha quando segura (aro acende) e o gomo novo acende
+        this.tweens.add({ targets: box, alpha: 1, scale: 1, delay, duration: still ? 120 : 280, ease: 'Back.easeOut' });
+        // a pedra brilha quando segura (o aro acende) e o gomo novo acende
         this.time.delayedCall(delay + (still ? 200 : 520), () => {
             disc.setStrokeStyle(2.5 * s, 0xfff4c2);
             if (!still)
                 this.tweens.add({ targets: stone, scale: 0.95 * s, duration: 160, yoyo: true, ease: 'Sine.easeOut' });
-            if (gained) {
-                const gem = gems[charge - 1];
-                gem.setFillStyle(0xc7a6ff);
-                if (!still) {
-                    gem.setScale(0.2);
-                    this.tweens.add({ targets: gem, scale: 1.3, duration: 220, yoyo: true, ease: 'Back.easeOut' });
-                }
-                this.popText(idx, tr('battle.stoneSaved'), '#ffd54a', 24, 1300);
+            if (!gained) return;
+            const gem = gems[charge - 1];
+            gem.setFillStyle(0xc7a6ff).setStrokeStyle(1.2 * s, 0xf1e9ff);
+            if (!still) {
+                gem.setScale(0.2);
+                this.tweens.add({ targets: gem, scale: 1.3, duration: 220, yoyo: true, ease: 'Back.easeOut' });
             }
+            this.popText(idx, tr('battle.stoneSaved'), '#ffd54a', 24, 1300);
         });
         // tudo apaga junto no fim do momento
         this.time.delayedCall(total - 260, () =>
@@ -5513,9 +5502,10 @@ export class MatchScene extends Phaser.Scene {
                 targets: box,
                 alpha: 0,
                 duration: 260,
-                onUpdate: () => box.setPosition(sp.x, sp.y - 46 * s),
                 onComplete: () => {
-                    for (const p of parts) p.destroy();
+                    this.events.off('update', follow);
+                    glow?.destroy();
+                    box.destroy();
                 },
             }),
         );
