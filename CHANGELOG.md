@@ -2,6 +2,12 @@
 
 ## 0.10.2 · Animações de dupla e escudo do clube (2026-12-14)
 
+### Fim da partida
+- Contagem depois do apito: o ₽ da Rota, as Fichas, a barra do passe e a Evolução do Time Ultimate sobem um de cada vez e vão pro lugar deles, antes do resultado
+- Recordes pessoais: maior goleada, mais gols numa partida, mais gols de um Pokémon, vitórias seguidas, maior zebra e maior virada. O recorde batido aparece na contagem e fica em Seus números, no Perfil
+- Medalha que sobe de degrau aparece na contagem, e quando falta pouco pro próximo degrau uma linha avisa (uma vez)
+- Partidas, vitórias e gols do Time Ultimate contam nas medalhas, e quem joga no Time Ultimate soma partidas e gols pros selos Folha e Holo da Pokédex
+
 ### Partida
 - Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!"), com a câmera chegando perto na batida
 - Skylab: no combo dos Irmãos Hitmon e do Casal Nido, quem chuta sobe nas costas do parceiro e chuta do alto
