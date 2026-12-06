@@ -65,9 +65,9 @@ import { isTrailerScene, trailerPicks } from './trailer-scenes';
  * escalação uma partida que, ao começar, já está a 2 s do intervalo, com 2 no banco e troca do rival no intervalo (o
  * vestiário: várias trocas, desfazer e "O rival trocou"). `?demo=acrescimos` abre na escalação uma partida que você está
  * perdendo no fim: ao começar, já está na Pressão final, a 3 s dos acréscimos do 2º tempo ("+N'" no placar).
- * `?demo=contagem5` (liga a bandeira da contagem final) abre na escalação uma partida apertada (0 ou 1 gol de diferença)
- * que, ao começar, está a 8 s de jogo do apito do 2º tempo. `&gol=1`: uma em que você empata ou vira com 4 s ou menos no relógio; `&speed=8`:
- * já na velocidade 8x (pra ver a variante B, `&finalslow=1`); `&antes=N`: N s de jogo antes do apito em vez de 8;
+ * `?demo=contagem5` (contagem final) abre na escalação uma partida apertada (0 ou 1 gol de diferença) que, ao começar,
+ * está a 8 s de jogo do apito do 2º tempo. `&gol=1`: uma em que você empata ou vira com 4 s ou menos no relógio;
+ * `&speed=2|4|8`: já nessa velocidade (a tela desce pra 1x antes do 5); `&antes=N`: N s de jogo antes do apito em vez de 8;
  * `&k=N`: começa a busca na semente N.
  * `?demo=fim&res=vitoria|derrota|empate` abre na escalação uma partida a 3 s do apito final (empate: a que vai pros
  * pênaltis): o time reage ao resultado debaixo da faixa FIM DE JOGO.

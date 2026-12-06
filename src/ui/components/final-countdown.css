@@ -1,5 +1,5 @@
-/* Contagem final (FinalCountdown.tsx, protótipo atrás de ?contagem5=1): número na faixa de cima da quadra, vinheta
-   vermelha nas bordas no mesmo pulso e o relógio do placar em vermelho. Nada pega toque. */
+/* Contagem final (FinalCountdown.tsx): número numa placa embaixo do relógio do placar, vinheta vermelha nas bordas no
+   mesmo pulso e o relógio do placar em vermelho. Nada pega toque. */
 .fc5 {
     position: absolute;
     inset: 0;
@@ -31,36 +31,36 @@
     height: 0;
     pointer-events: none;
 }
+/* a placa escura (o fundo do placar) segura o número em cima das barras de momento, vermelhas ou não. Ela sai de dentro
+   do relógio (cobre o "2º tempo" e a barrinha dele): no celular deitado, no 320 e no PC a quadra começa logo depois das
+   barras */
 .fc5-n {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: -10px;
+    left: 50%;
+    translate: -50% 0;
+    min-width: 1.5em;
+    padding: 0.04em 0.22em 0;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    background: var(--bc-ink);
+    box-shadow: 0 3px 0 #000;
     text-align: center;
     font-family: "Galmuri14", "Galmuri11", monospace;
     --gs: 48px;
     font-size: var(--gfs, 48px);
-    line-height: 1;
+    line-height: 0.9;
     color: var(--text);
-    /* contorno duro (sem blur) e a sombra embaixo, como o placar */
-    text-shadow:
-        3px 0 0 var(--bc-ink),
-        -3px 0 0 var(--bc-ink),
-        0 3px 0 var(--bc-ink),
-        0 -3px 0 var(--bc-ink),
-        3px 3px 0 var(--bc-ink),
-        -3px 3px 0 var(--bc-ink),
-        3px -3px 0 var(--bc-ink),
-        -3px -3px 0 var(--bc-ink),
-        0 7px 0 #000;
+    text-shadow: 0 3px 0 #000;
     animation: fc5-beat var(--fc5-beat, 1s) var(--ease-out) both;
 }
 .fc5-n[data-n="3"],
 .fc5-n[data-n="2"],
 .fc5-n[data-n="1"] {
+    border-color: var(--red);
     color: var(--red);
 }
-/* saiu (apito, gol ou velocidade): estoura pra fora em vez de sumir */
+/* saiu (apito ou gol): estoura pra fora em vez de sumir */
 .fc5-n.out {
     animation: fc5-pop 280ms var(--ease-out) both;
 }
@@ -98,11 +98,9 @@
     20% {
         opacity: 1;
     }
-    60% {
-        transform: scale(1);
-    }
+    60%,
     100% {
-        opacity: 0.8;
+        opacity: 1;
         transform: scale(1);
     }
 }

@@ -25,6 +25,7 @@
 - Partidas, vitórias e gols do Time Ultimate contam nas medalhas, e quem joga no Time Ultimate soma partidas e gols pros selos Folha e Holo da Pokédex
 
 ### Partida
+- Contagem regressiva nos últimos 5 segundos de jogo apertado, com a partida voltando pra 1x até o apito. Gol nesses segundos ganha a faixa "No apagar das luzes!"
 - Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!"), com a câmera chegando perto na batida
 - Skylab: no combo dos Irmãos Hitmon e do Casal Nido, quem chuta sobe nas costas do parceiro e chuta do alto
 - Uma das sinergias secretas ganhou animação própria no gol de dupla

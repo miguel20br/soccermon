@@ -16,8 +16,8 @@ export interface FinalCountdownProps {
     half: number;
     phase: Phase;
     score: [number, number];
+    /** A velocidade da tela agora (1x na contagem, a não ser que o jogador tenha escolhido outra). */
     speed: PlaybackSpeed;
-    slow: boolean;
 }
 
 function useFinal(p: FinalCountdownProps) {
@@ -26,15 +26,15 @@ function useFinal(p: FinalCountdownProps) {
     const goal = goals.find((g) => g <= p.tick && p.tick < g + GOAL_TICKS);
     // o gol no apagar das luzes é a hora da faixa: o número estoura já no lance (a fase `goal` chega um tique depois)
     const n = goal === undefined ? countdownAt(left, p) : null;
-    // 2x: o pulso cabe no meio segundo
-    const beat = { '--fc5-beat': `${p.slow || p.speed !== 2 ? 1000 : 500}ms` } as CSSProperties;
+    // o pulso dura 1 s de jogo (em 2x, meio segundo)
+    const beat = { '--fc5-beat': `${1000 / (typeof p.speed === 'number' ? p.speed : 1)}ms` } as CSSProperties;
     return { left, goal, n, beat };
 }
 
 /**
- * Contagem final (protótipo atrás de `?contagem5=1`, src/ui/contagem-final.ts), o número: pendurado embaixo do relógio
+ * Contagem final (src/ui/contagem-final.ts), o número: pendurado embaixo do relógio
  * do placar (por cima das barras, fora da quadra), pulsando a cada segundo, com a batida de coração (mais grave e mais
- * alta a cada número) e a buzina no 0. Saiu (apito, gol, velocidade): estoura em vez de sumir.
+ * alta a cada número) e a buzina no 0. Saiu (apito, gol): estoura em vez de sumir.
  */
 export function FinalCountdownNumber(p: FinalCountdownProps) {
     const { left, n, beat } = useFinal(p);

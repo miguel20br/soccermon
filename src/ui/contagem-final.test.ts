@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MatchEvent, MatchSnapshot, Phase } from '../engine/state';
-import { buzzerGoals, contagemOn, countdownAt, finalClock, finalSlowOn, leftAt, slowNow } from './contagem-final';
+import { buzzerGoals, countdownAt, finalClock, finalSpeed, leftAt, slowNow } from './contagem-final';
 
 const TR = 20;
 /** 2º tempo de mentira: um snapshot a cada 2 ticks até `end`, com a fase de cada trecho. */
@@ -11,7 +11,7 @@ function half2(end: number, phaseAt: (tick: number) => Phase = () => 'play') {
     const events = [{ type: 'fulltime', tick: end, half: 2, minute: 40, score: [1, 1] }] as MatchEvent[];
     return { snaps, events };
 }
-const view = { half: 2, phase: 'play' as Phase, score: [1, 1] as [number, number], speed: 1 as const };
+const view = { half: 2, phase: 'play' as Phase, score: [1, 1] as [number, number] };
 
 describe('contagem final', () => {
     it('conta 5..1 nos últimos 5 s de jogo, um número por segundo, e some no apito', () => {
@@ -43,16 +43,39 @@ describe('contagem final', () => {
         expect(countdownAt(3, { ...view, phase: 'goal' })).toBeNull();
     });
 
-    it('variante A: só em 1x e 2x; a B (desce pra 1x) mostra em qualquer velocidade', () => {
-        expect(countdownAt(3, { ...view, speed: 2 })).toBe(3);
-        expect(countdownAt(3, { ...view, speed: 4 })).toBeNull();
-        expect(countdownAt(3, { ...view, speed: 8 })).toBeNull();
-        expect(countdownAt(3, { ...view, speed: 'highlights' })).toBeNull();
-        expect(countdownAt(3, { ...view, speed: 8, slow: true })).toBe(3);
-        expect(slowNow(3, 2, [1, 1])).toBe(true);
-        expect(slowNow(6, 2, [1, 1])).toBe(true);
+    it('desce pra 1x um segundo antes do 5, só em jogo apertado, e volta no apito', () => {
         expect(slowNow(6.5, 2, [1, 1])).toBe(false);
+        expect(slowNow(6, 2, [1, 1])).toBe(true);
+        expect(slowNow(3, 2, [1, 1])).toBe(true);
+        expect(slowNow(0, 2, [1, 1])).toBe(false);
         expect(slowNow(3, 2, [3, 1])).toBe(false);
+        expect(slowNow(3, 1, [1, 1])).toBe(false);
+        expect(finalSpeed(false, 8, false)).toBe(8);
+        expect(finalSpeed(true, 8, false)).toBe(1);
+        expect(finalSpeed(true, 'highlights', false)).toBe(1);
+    });
+
+    it('o jogador tocou numa velocidade na contagem: vale a dele até o fim', () => {
+        // a tela da partida: `touched` liga no toque dentro da janela e zera quando ela fecha
+        let chosen: 1 | 2 | 4 | 8 = 8;
+        let touched = false;
+        const frame = (slow: boolean) => {
+            if (!slow) touched = false;
+            return finalSpeed(slow, chosen, touched);
+        };
+        const tap = (slow: boolean, s: typeof chosen) => {
+            if (slow) touched = true;
+            chosen = s;
+        };
+        expect(frame(false)).toBe(8);
+        expect(frame(true)).toBe(1); // 6 s pro fim: desce sozinho
+        tap(true, 4);
+        expect(frame(true)).toBe(4); // escolheu 4x no meio da contagem
+        expect(frame(true)).toBe(4); // e continua até o apito
+        tap(true, 8);
+        expect(frame(true)).toBe(8);
+        expect(frame(false)).toBe(8); // apito
+        expect(frame(true)).toBe(1); // outra partida: desce de novo
     });
 
     it('gol no apagar das luzes: só nos últimos 5 s e com o jogo apertado antes', () => {
@@ -63,15 +86,5 @@ describe('contagem final', () => {
         const ev = [goal(200, 0, [1, 0]), goal(360, 1, [1, 1]), goal(390, 0, [4, 1]), ...events];
         // 200: faltavam 10 s; 390: 3 x 1 antes, não era apertado
         expect(buzzerGoals(fc, ev)).toEqual([360]);
-    });
-
-    it('bandeira: só no dev e nas prévias, pela URL ou pelo demo', () => {
-        expect(contagemOn(false, '?contagem5=1', '1')).toBe(false);
-        expect(contagemOn(true, '?contagem5=1', null)).toBe(true);
-        expect(contagemOn(true, '?demo=contagem5', null)).toBe(true);
-        expect(contagemOn(true, '', '1')).toBe(true);
-        expect(contagemOn(true, '?contagem5=0', '1')).toBe(false);
-        expect(finalSlowOn(true, '?finalslow=1', null)).toBe(true);
-        expect(finalSlowOn(true, '?demo=contagem5', null)).toBe(false);
     });
 });

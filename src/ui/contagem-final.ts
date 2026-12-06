@@ -2,51 +2,13 @@ import type { MatchEvent, MatchSnapshot, Phase } from '../engine/state';
 import type { PlaybackSpeed } from '../store/game-store';
 
 /**
- * Contagem final (protótipo, ADR 0005; o Miguel aprova o GIF antes de ligar): 5, 4, 3, 2, 1 nos últimos 5 segundos de
- * jogo do 2º tempo, só em jogo apertado (0 ou 1 gol de diferença). Só tela e som: o motor não muda. Cada número é 1 s
- * do relógio do motor (`time` só anda na fase `play`), então a bola fora congela a contagem, como no basquete. Não há
- * prorrogação (empate vai direto pros pênaltis), então só o fim do 2º tempo conta.
- *
- * Bandeira: desligada em produção. No dev e nas prévias (`__SMOKE__`), `?contagem5=1` (ou `?demo=contagem5`) liga na
- * aba até fechar e `?contagem5=0` desliga. `?finalslow=1` liga a variante B: em 2x, 4x, 8x ou Lances a partida desce
- * pra 1x nos últimos 5 s e volta no apito.
+ * Contagem final: 5, 4, 3, 2, 1 nos últimos 5 segundos de jogo do 2º tempo, só em jogo apertado (0 ou 1 gol de
+ * diferença). Só tela e som: o motor não muda. Cada número é 1 s do relógio do motor (`time` só anda na fase `play`),
+ * então a bola fora congela a contagem, como no basquete. Não há prorrogação (empate vai direto pros pênaltis), então só
+ * o fim do 2º tempo conta. Em 2x, 4x, 8x ou Lances a partida desce pra 1x um segundo antes do 5 e volta no apito; se o
+ * jogador tocar numa velocidade nesse meio tempo, vale a dele até o fim (`finalSpeed`).
  */
 export const COUNT_S = 5;
-
-function flag(smoke: boolean, search: string, stored: string | null, name: string): boolean {
-    if (!smoke) return false;
-    const q = new URLSearchParams(search);
-    if (name === 'contagem5' && q.get('demo') === 'contagem5') return true;
-    const v = q.get(name);
-    if (v === '1') return true;
-    if (v === '0') return false;
-    return stored === '1';
-}
-
-export const contagemOn = (smoke: boolean, search: string, stored: string | null) =>
-    flag(smoke, search, stored, 'contagem5');
-export const finalSlowOn = (smoke: boolean, search: string, stored: string | null) =>
-    flag(smoke, search, stored, 'finalslow');
-
-/** Lê e guarda a bandeira na aba (sessionStorage; aba anônima sem storage: vale só a URL). */
-function sessionFlag(name: string, read: typeof contagemOn): boolean {
-    const key = `soccermon-lab-${name}`;
-    let stored: string | null = null;
-    try {
-        stored = sessionStorage.getItem(key);
-    } catch {
-        // nada
-    }
-    const on = read(__SMOKE__, window.location.search, stored);
-    try {
-        sessionStorage.setItem(key, on ? '1' : '0');
-    } catch {
-        // nada
-    }
-    return on;
-}
-export const contagemLive = () => sessionFlag('contagem5', contagemOn);
-export const finalSlowLive = () => sessionFlag('finalslow', finalSlowOn);
 
 /** Segundos de jogo que faltam pro apito do 2º tempo em cada snapshot (só a fase `play` anda, como no motor). */
 export interface FinalClock {
@@ -95,27 +57,32 @@ export function leftAt(fc: FinalClock, tick: number): number {
 export const tight = (score: readonly [number, number]) => Math.abs(score[0] - score[1]) <= 1;
 
 /**
- * O número da contagem no instante (5..1), ou null. Variante A (padrão): só em 1x e 2x (em 4x/8x os 5 s passam em
- * ~1 s e viram ruído). Variante B (`slow`): a tela desce pra 1x, então vale em qualquer velocidade. Some no gol (a
- * comemoração é do gol) e no duelo da bicuda; com a bola fora, fica parado no número.
+ * O número da contagem no instante (5..1), ou null. Some no gol (a comemoração é do gol) e no duelo da bicuda; com a
+ * bola fora, fica parado no número.
  */
 export function countdownAt(
     left: number,
-    v: { half: number; phase: Phase; score: readonly [number, number]; speed: PlaybackSpeed; slow?: boolean },
+    v: { half: number; phase: Phase; score: readonly [number, number] },
 ): number | null {
     if (v.half !== 2 || left <= 0 || left > COUNT_S || !tight(v.score)) return null;
     if (v.phase === 'goal' || v.phase === 'showdown' || v.phase === 'fulltime' || v.phase === 'halftime') return null;
-    if (!v.slow && v.speed !== 1 && v.speed !== 2) return null;
     return Math.ceil(left);
 }
 
 /**
- * Variante B: a partida fica em 1x do 6º segundo final até o apito, com o jogo apertado. O segundo a mais é a folga pra
- * desacelerar antes do 5: em 8x, um quadro da tela anda ~0,13 s de jogo e o 5 passava quase sem aparecer.
+ * A partida fica em 1x do 6º segundo final até o apito, com o jogo apertado. O segundo a mais é a folga pra desacelerar
+ * antes do 5: em 8x, um quadro da tela anda ~0,13 s de jogo e o 5 passava quase sem aparecer.
  */
 export function slowNow(left: number, half: number, score: readonly [number, number]): boolean {
     return half === 2 && left > 0 && left <= COUNT_S + 1 && tight(score);
 }
+
+/**
+ * A velocidade da tela: 1x na janela da contagem (`slowNow`), a escolhida fora dela. Se o jogador tocou numa velocidade
+ * durante a janela (`touched`), vale a dele: nada automático contra a escolha do jogador.
+ */
+export const finalSpeed = (slow: boolean, chosen: PlaybackSpeed, touched: boolean): PlaybackSpeed =>
+    slow && !touched ? 1 : chosen;
 
 /** Gols "no apagar das luzes": nos últimos 5 s do 2º tempo, com o jogo apertado antes do gol. */
 export function buzzerGoals(fc: FinalClock, events: readonly MatchEvent[]): number[] {
