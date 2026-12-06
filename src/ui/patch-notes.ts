@@ -3570,7 +3570,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'Win with double ₽: the result shows the full gain, with the double added',
                     'New item on the Road, the Everstone (in the Market and in item prizes): whoever holds it does not evolve and gets +20% to all attributes',
                     'Each match with a full evolution bar stores +1 in the Everstone (up to 3). Without the stone, the Pokémon evolves the next match and gets +1 to everything per stored match',
-                    'League: the tactic you pick shows "Next segment" until the order kicks in, and the old one keeps "On"',
+                    'League: the tactic you pick shows "Next stretch" until the order kicks in, and the old one keeps "On"',
                 ],
             },
             {

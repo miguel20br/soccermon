@@ -76,6 +76,8 @@ function usePrizeLine() {
             ...p.picks.map((m) => t('ultimate.pick.metal', { metal: d.common.metal[m] })),
         ]
             .filter(Boolean)
+            // cada prêmio inteiro numa linha: quebra só entre eles ("Pick / Prata" ficava órfão no 390)
+            .map((s) => s.replace(/ /g, '\u00a0'))
             .join(' · ');
 }
 
