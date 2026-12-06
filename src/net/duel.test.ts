@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { chooseMoves } from '../engine/choose-moves';
 import { FUTSAL_5 } from '../engine/config';
 import { SPECIES_BY_ID } from '../engine/data';
 import { aiDraftTeam, DRAFT_PICKS } from '../engine/draft';
@@ -9,7 +10,7 @@ import {
     teamRecipe,
     validarTimeDuelo,
 } from '../engine/duel-validate';
-import { EVO_THRESHOLD, evolutionTarget } from '../engine/evolution';
+import { EVO_THRESHOLD, evolutionTarget, evolveInstance } from '../engine/evolution';
 import { createInstance, viewInstance } from '../engine/instance';
 import { defaultMoveset } from '../engine/moves';
 import { Rng } from '../engine/rng';
@@ -294,9 +295,101 @@ describe('validarTimeDuelo (time pronto)', () => {
         expect(edit((r) => (r.lineup[0].evo = EVO_THRESHOLD - 1))).toEqual([]);
         // a copa pode guardar um pouco acima (limiar no fim da partida, sem bola parada): a receita leva abaixo
         const t = team('evo');
-        const r = teamRecipe({ ...t, lineup: t.lineup.map((p) => ({ ...p, evo: EVO_THRESHOLD + 2 })) });
+        const r = teamRecipe({ ...t, lineup: t.lineup.map((p, i) => (i ? p : { ...p, evo: EVO_THRESHOLD + 2 })) });
         expect(r.lineup[0].evo).toBeLessThan(EVO_THRESHOLD);
         expect(validarTimeDuelo(r)).toEqual([]);
+    });
+
+    it('Eevee vira a mesma Eeveelution que a carta mostra, em qualquer vaga e lado (achado M-04)', () => {
+        const t = team('eevee');
+        const eevee = { ...createInstance(133, new Rng('eevee', 'x')), uid: '133-carta' };
+        const shown = evolutionTarget(133, eevee.uid);
+        const into = new Set<number | null>();
+        for (let slot = 0; slot < 5; slot++) {
+            const lineup = t.lineup.map((p, i) => (i === slot ? eevee : p));
+            for (const side of ['~h', '~g']) {
+                const back = teamFromRecipe(teamRecipe({ ...t, lineup }), side).lineup[slot];
+                into.add(evolutionTarget(back.speciesId, back.uid));
+            }
+        }
+        expect([...into]).toEqual([shown]);
+        // uid repetido ou estranho na receita: cai na vaga (cada carta com uid próprio)
+        const r = teamRecipe({ ...t, lineup: [eevee, { ...t.lineup[1], uid: '133-carta' }, ...t.lineup.slice(2)] });
+        const uids = teamFromRecipe({ ...r, bench: [{ ...r.bench[0], uid: 'x y' }] }, '~h').lineup.map((p) => p.uid);
+        expect(new Set(uids).size).toBe(5);
+    });
+
+    it('golpe escolhido não some quando a carta evolui no Duelo e na Liga (achado M-03)', () => {
+        const t = team('picked');
+        const charm = createInstance(4, new Rng('picked', 'x'));
+        const sp = SPECIES_BY_ID.get(4)!;
+        const extra = sp.learnset.find((m) => !charm.moves.includes(m) && SPECIES_BY_ID.get(5)!.learnset.includes(m))!;
+        const chosen = chooseMoves(charm, [...charm.moves.slice(0, -1), extra])!;
+        expect(chosen.picked).toEqual([extra]);
+        const r = teamRecipe({ ...t, lineup: [chosen, ...t.lineup.slice(1)] });
+        expect(validarTimeDuelo(r)).toEqual([]);
+        const back = teamFromRecipe(r, '~h').lineup[0];
+        // na copa a evolução mantém o escolhido; pela receita também
+        expect(evolveInstance(chosen, 5).moves).toContain(extra);
+        expect(evolveInstance(back, 5).moves).toContain(extra);
+        expect(edit((x) => (x.lineup[0] = { ...r.lineup[0], picked: ['tackle-x'] }))).toContain('#1: golpe escolhido');
+    });
+
+    describe('time impossível (achado M-02: o Duelo e a Liga aceitaram 7 Eviolite e 7 Dragonite)', () => {
+        const mon = (id: number, extra: Partial<DuelTeamRecipe['lineup'][0]> = {}) => {
+            const sp = SPECIES_BY_ID.get(id)!;
+            return { speciesId: id, moves: [...defaultMoveset(sp)], ability: sp.abilities[0], shiny: false, ...extra };
+        };
+        const of = (cards: DuelTeamRecipe['lineup']): DuelTeamRecipe => ({
+            ...ok,
+            lineup: cards.slice(0, 5),
+            bench: cards.slice(5),
+            captain: 0,
+            cornerTaker: -1,
+        });
+        const sete = [93, 64, 148, 75, 67, 2, 117];
+
+        it('item repetido: até 2 (o saque da Rocket pode repetir um), 7 Eviolite não', () => {
+            expect(validarTimeDuelo(of(sete.map((id) => mon(id, { item: 'eviolite' }))))).toContain('item repetido');
+            const dois = sete.map((id, i) => mon(id, i < 2 ? { item: 'eviolite' } : {}));
+            expect(validarTimeDuelo(of(dois))).toEqual([]);
+        });
+
+        it('cópias da mesma linha: no máximo uma por espécie dela (3 Dragonite passam, 4 não)', () => {
+            const dnite = () => mon(149, { evolved: 2, evolvedFrom: [147, 148] });
+            expect(validarTimeDuelo(of(Array.from({ length: 7 }, dnite)))).toContain('cópias da mesma linha');
+            const three = [dnite(), dnite(), dnite(), ...[93, 64, 75, 67].map((id) => mon(id))];
+            expect(validarTimeDuelo(of(three))).toEqual([]);
+            const four = [dnite(), dnite(), dnite(), dnite(), ...[93, 64, 75].map((id) => mon(id))];
+            expect(validarTimeDuelo(of(four))).toContain('cópias da mesma linha');
+        });
+
+        it('MT: só golpe que a carta tem, sem repetir, até 3', () => {
+            const sp = SPECIES_BY_ID.get(93)!;
+            const extra = sp.learnset.find((x) => !defaultMoveset(sp).includes(x))!;
+            const moves = [...defaultMoveset(sp)];
+            const base = sete.map((id) => mon(id));
+            const withTaught = (taught: string[], mv = moves) =>
+                of([{ ...base[0], moves: mv, taught }, ...base.slice(1)]);
+            expect(validarTimeDuelo(withTaught([extra]))).toContain('#1: MT');
+            const ensinado = [...moves.slice(0, 3), extra];
+            expect(validarTimeDuelo(withTaught([extra], ensinado))).toEqual([]);
+            expect(validarTimeDuelo(withTaught([extra, extra], ensinado))).toContain('#1: MT');
+            expect(validarTimeDuelo(withTaught(ensinado, ensinado))).toContain('#1: MT');
+        });
+
+        it('barras de evolução: 13,9 em todas não; três quase cheias passam', () => {
+            const cheia = EVO_THRESHOLD - 0.1;
+            expect(validarTimeDuelo(of(sete.map((id) => mon(id, { evo: cheia }))))).toContain('barras de evolução');
+            expect(validarTimeDuelo(of(sete.map((id, i) => mon(id, i < 3 ? { evo: cheia } : {}))))).toEqual([]);
+            // quem não evolui mais (Dragonite) pode ter a barra que for: ela não faz nada
+            const finais = [149, 130, 6, 9, 3, 65, 94].map((id) => mon(id, { evo: cheia }));
+            expect(
+                validarTimeDuelo(
+                    of(finais.map((m) => ({ ...m, ability: SPECIES_BY_ID.get(m.speciesId)!.abilities[0] }))),
+                ),
+            ).toEqual([]);
+        });
     });
 });
 

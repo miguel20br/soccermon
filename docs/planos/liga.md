@@ -59,12 +59,22 @@ por pedido, 500 mil chamadas/mês, 20 MB de pacote. **Cabe uma partida por pedid
 
 **Liga (feito, forte):** o navegador nunca manda placar.
 1. `proxima`: o servidor sorteia o fantasma e cria a partida aberta (1 por vez; recarregar devolve a mesma, sem prazo).
-2. `jogar`: só aqui sai a **seed** (antes dela ninguém simula em casa pra fugir das partidas ruins). Começou e largou
-   por mais de 2 h = derrota.
-3. `resultado`: o navegador manda **só as ordens**; a Edge Function refaz a partida com o motor (`simulateLiga`) e grava
-   placar e Elo. Versão do motor diferente = recusa ("recarregue a página"). Teto de 100 partidas por dia.
-4. Limite conhecido: o navegador conhece o futuro da partida que está assistindo (igual na Copa); quem mexe no DevTools
-   pode escolher ordens melhores. Se um dia precisar: seed por trecho revelada pelo servidor, como no duelo.
+2. `jogar`: a partida começa valendo e sai só a **seed do trecho 0**. Começou e largou por mais de 2 h = derrota.
+3. `trecho` (0.10.2, achados M-01/U-04): a seed de cada trecho de 2 minutos (`segmentSeeds` do motor, como no Duelo) é
+   um HMAC da seed da partida com a chave de serviço (a coluna `seed` o navegador lê pelo RLS, a chave não). A tela pede
+   o trecho k no minuto 2k − 1 mandando as ordens até ali; o servidor guarda `{k, tick}` em `trechos` e as ordens em
+   `orders`. Ordem nova não pode mexer em nada antes do tick do pedido anterior (`ligaSamePast`). "Pular" pede o trecho
+   20 com o tick `LIGA_SKIP_TICK`: abre tudo e congela todas as ordens.
+4. `resultado`: o navegador manda **só as ordens**; a Edge Function refaz a partida com as 21 seeds, confere que cada
+   pedido de trecho foi feito no minuto certo (`ligaTrechosOk`) e grava placar e Elo. Versão do motor diferente =
+   recusa ("recarregue a página"). Teto de 100 partidas por dia.
+   - Medido (scripts da revisão geral, times das quartas x semi, 10 partidas): o ataque antigo (até 25 pedidos de
+     tempo, fica com o que ganha) foi de 0/10 → 4/10 com a seed inteira pra 1/10 → 1/10 com seed por trecho.
+   - **Limite que continua:** quem sabe a seed do trecho aberto ainda escolhe, em casa, a ordem de enfeite que dá o
+     melhor saldo até o fim dele (ganancioso trecho a trecho, 10 variações por trecho): 1/10 → 10/10. O Duelo tem o
+     mesmo buraco. Fechar de verdade pede uma regra de jogo (decisão do Miguel): ordem decidida só vale a partir do
+     primeiro trecho ainda fechado (atraso de até 2 min de jogo; mexe no intervalo, no pedido de tempo, no golpe máximo
+     e na ordem dos pênaltis), ou Liga sem ordens ao vivo.
 5. O time inscrito é "qualquer time que as regras permitem" (validador): ainda não é "time que o servidor viu nascer".
 
 **Copa do Dia (feito: plausibilidade no banco; re-simulação descrita):** as funções `copa_dia_comecar` e

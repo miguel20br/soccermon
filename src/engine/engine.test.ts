@@ -7,7 +7,7 @@ import { effectiveness, MOVES, SPECIES, species } from './data';
 import { aiDraftTeam, DRAFT_ROUNDS, draftOptions, playerDraftOptions, SILVER } from './draft';
 import { evolvedRating } from './evolution';
 import { createInstance, slotRating, viewInstance } from './instance';
-import { applyPendingSubs, createMatch } from './match';
+import { applyPendingSubs, createMatch, penaltyGoalChance } from './match';
 import { matchDigest, playerLines, possessionByPeriod, shotMap } from './match-stats';
 import { applyModifiers, attributeModifiers } from './modifiers';
 import { defaultMoveset, moveProfile } from './moves';
@@ -288,6 +288,17 @@ describe('disputa de pênaltis', () => {
             }
         }
         expect(shootouts).toBeGreaterThan(10);
+    });
+
+    it('quem bate e o goleiro pesam, mas a sorte continua (05/12: antes era quase cara ou coroa)', () => {
+        const kick = (shooting: number, goalkeeping: number) =>
+            penaltyGoalChance({ shooting }, ['Normal'], { goalkeeping }, ['Normal']);
+        expect(kick(80, 80)).toBeCloseTo(0.7, 2);
+        // batedor 20 melhor: +10 pontos; goleiro 20 melhor: −10 pontos
+        expect(kick(90, 70) - kick(70, 70)).toBeCloseTo(0.1, 2);
+        expect(kick(70, 70) - kick(70, 90)).toBeCloseTo(0.1, 2);
+        expect(kick(99, 1)).toBeLessThanOrEqual(0.92);
+        expect(kick(1, 99)).toBeGreaterThanOrEqual(0.35);
     });
 });
 

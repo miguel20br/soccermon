@@ -385,17 +385,22 @@ describe('golpe máximo em 3 níveis (golpe-maximo-niveis.md)', () => {
                 else live.step();
             }
             if (cue === null) continue;
-            checked++;
             const level = maxCharge(live.state.events, 0, cue).level;
-            /** Velocidade da bola logo depois do chute máximo. */
+            /** Velocidade da bola logo depois do chute máximo (null: o goleiro já defendeu no mesmo tick). */
             const shotSpeed = (q?: 0 | 1 | 2) => {
                 const r = new LiveRunner(FUTSAL_5, P, B, seed, [{ tick: cue!, team: 0, kind: 'max', q }]);
                 while (!r.state.events.some((e) => e.type === 'max')) r.step();
                 const hit = r.state.events.find((e) => e.type === 'max')!;
                 expect(hit).toMatchObject({ phase: 'hit', level, q: q ?? 1 });
+                if (r.state.events.some((e) => e.tick >= hit.tick && (e.type === 'save' || e.type === 'block')))
+                    return null;
                 return Math.hypot(r.state.ball.vel.x, r.state.ball.vel.y);
             };
-            expect(shotSpeed(2)).toBeGreaterThan(shotSpeed(0));
+            const [fast, slow] = [shotSpeed(2), shotSpeed(0)];
+            // motor 36: na ag-lv-1 o perfeito foi defendido no mesmo tick (a bola já saía do goleiro)
+            if (fast === null || slow === null) continue;
+            checked++;
+            expect(fast).toBeGreaterThan(slow);
             const run = (q?: 0 | 1 | 2) =>
                 runMatch(FUTSAL_5, P, B, seed, { snapshots: false, orders: [{ tick: cue, team: 0, kind: 'max', q }] });
             const noQ = run();

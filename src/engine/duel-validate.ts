@@ -1,5 +1,5 @@
 import { POSITIONS, type Position } from './attributes';
-import { MOVES, SPECIES_BY_ID } from './data';
+import { MOVES, SPECIES, SPECIES_BY_ID } from './data';
 import { abilityAfterEvolution, EVO_THRESHOLD } from './evolution';
 import { FORMATIONS, type FormationId } from './formations';
 import { DEFAULT_LEVEL, type PokemonInstance } from './instance';
@@ -22,6 +22,8 @@ export interface DuelMonRecipe {
     item?: string | null;
     special?: Special | null;
     taught?: string[];
+    /** Golpes escolhidos fora do padrão (`PokemonInstance.picked`): sem isso o golpe sumia quando a carta evoluía. */
+    picked?: string[];
     evo?: number;
     inherited?: Position[];
     /** Quantas vezes a carta evoluiu (+2 em tudo por evolução): sem isso o Charizard da copa jogava com 4 a menos. */
@@ -31,6 +33,11 @@ export interface DuelMonRecipe {
     /** Subidas de Treino do Time Ultimate (+1 em tudo cada). */
     trained?: number;
     nickname?: string | null;
+    /**
+     * Uid da carta (achado M-04): a forma do Eevee sai do hash do uid (`evolutionTarget`). Sem ele o time montado pela
+     * receita usava a vaga, e o Eevee virava outra Eeveelution no Duelo e na Liga. Uid estranho = ignorado (vaga).
+     */
+    uid?: string;
 }
 
 export interface DuelTeamRecipe {
@@ -74,13 +81,16 @@ export const monRecipe = (p: PokemonInstance): DuelMonRecipe => ({
     shiny: !!p.shiny,
     item: p.item ?? null,
     special: p.special ?? null,
-    taught: p.taught ? [...p.taught] : undefined,
+    // só os que a carta ainda tem (save de antes do filtro do tm.ts não fica recusado no Duelo e na Liga)
+    taught: p.taught?.some((m) => p.moves.includes(m)) ? p.taught.filter((m) => p.moves.includes(m)) : undefined,
+    picked: p.picked?.some((m) => p.moves.includes(m)) ? p.picked.filter((m) => p.moves.includes(m)) : undefined,
     evo: p.evo === undefined ? undefined : Math.min(p.evo, MAX_EVO),
     inherited: p.inherited ? [...p.inherited] : undefined,
     evolved: p.evolved || undefined,
     evolvedFrom: p.evolvedFrom?.length ? [...p.evolvedFrom] : undefined,
     trained: p.trained || undefined,
     nickname: p.nickname ?? null,
+    uid: p.uid.replace(/~[hg]$/, ''),
 });
 
 /** Receita de um time do save (o que vai pela rede). */
@@ -100,6 +110,36 @@ export function teamRecipe(t: TeamSetup): DuelTeamRecipe {
 }
 
 const isStr = (v: unknown, max = 40): v is string => typeof v === 'string' && v.length <= max;
+
+/** Primeira forma da linha evolutiva (Dragonite → Dratini). */
+const rootOf = (id: number) => {
+    let r = id;
+    for (let p = SPECIES_BY_ID.get(r)?.prevo; p; p = SPECIES_BY_ID.get(r)?.prevo) r = p;
+    return r;
+};
+let familySizes: Map<number, number> | null = null;
+/** Quantas espécies da Gen 1 a linha tem (Dratini: 3, Eevee: 4): o draft não repete espécie, então é o teto de cópias. */
+const familySize = (id: number) => {
+    if (!familySizes) {
+        familySizes = new Map();
+        for (const sp of SPECIES)
+            if (sp.id <= 151) familySizes.set(rootOf(sp.id), (familySizes.get(rootOf(sp.id)) ?? 0) + 1);
+    }
+    return familySizes.get(rootOf(id)) ?? 1;
+};
+/** Ainda evolui (barra de evolução que vale alguma coisa). */
+const canEvolve = (m: DuelMonRecipe) =>
+    m.ability !== 'imposter' && !!SPECIES_BY_ID.get(m.speciesId)?.evolvesTo.some((e) => e.id <= 151);
+/**
+ * Item repetido (achado M-02): a copa não dá item que o time já tem (filtro `owned` em rewards.ts/shop.ts); só o saque
+ * da Equipe Rocket na Rota pode repetir um. Mais que isso é save editado (7 Eviolite).
+ */
+export const MAX_SAME_ITEM = 2;
+/**
+ * Soma das barras de evolução de quem ainda evolui (achado M-02: 13,9 em todas = 7 evoluções no 1º lance). A copa
+ * dá ~1,2 evolução por copa (evolution.ts) e a barra de quem evolui zera: três barras cheias já é muito.
+ */
+export const MAX_EVO_SUM = 3 * EVO_THRESHOLD;
 
 /**
  * Problemas de uma carta (receita) que veio de fora: vazio = é uma carta que uma copa poderia dar. `extraEvolved`:
@@ -133,7 +173,22 @@ export function monProblems(m: DuelMonRecipe, where: string, extraEvolved = 0): 
     if (!(m.speciesId === 132 ? m.ability === 'imposter' : sp.abilities.includes(m.ability) || fromAbility))
         bad(`habilidade ${m.ability}`);
     const taught = m.taught ?? [];
-    if (!Array.isArray(taught) || !taught.every((x) => isStr(x) && MOVES[x] && sp.learnset.includes(x))) bad('MT');
+    // o golpe ensinado fica entre os golpes da carta (o esquecido sai de `taught`, tm.ts) e a assinatura nunca sai:
+    // no máximo 3 (achado M-02: `taught` sem limite dava +1 uso e x1,3 em tudo)
+    if (
+        !Array.isArray(taught) ||
+        taught.length > 3 ||
+        new Set(taught).size !== taught.length ||
+        !taught.every((x) => isStr(x) && MOVES[x] && sp.learnset.includes(x) && m.moves?.includes?.(x))
+    )
+        bad('MT');
+    const picked = m.picked ?? [];
+    if (
+        !Array.isArray(picked) ||
+        new Set(picked).size !== picked.length ||
+        !picked.every((x) => isStr(x) && m.moves?.includes?.(x) && !taught.includes(x))
+    )
+        bad('golpe escolhido');
     // qualquer golpe do learnset (o `taught` já aceitava todos): carta salva com o moveset padrão de uma versão
     // anterior (Gengar com Confuse Ray de antes da regra do tipo) continua valendo
     const allowed = new Set([...sp.learnset, ...defaultMoveset(sp), ...taught]);
@@ -205,6 +260,17 @@ export function validarTimeDuelo(r: unknown, specialLimit: SpecialLimit = null, 
     // a cópia a mais tem que ter evoluído
     const fresh = all.filter((m) => !m?.evolved).map((m) => m?.speciesId);
     if (new Set(fresh).size !== fresh.length) out.push('espécie repetida');
+    // e cada cópia veio de uma espécie diferente do draft: no máximo tantas cartas quantas espécies a linha tem (7
+    // Dragonite não; uma carta de rival ou do Mercado pode repetir a forma de antes, então não dá pra exigir mais)
+    const valid = all.filter((m) => m && typeof m === 'object' && SPECIES_BY_ID.has(m.speciesId));
+    const families = new Map<number, number>();
+    for (const m of valid) families.set(rootOf(m.speciesId), (families.get(rootOf(m.speciesId)) ?? 0) + 1);
+    if ([...families].some(([root, n]) => n > familySize(root))) out.push('cópias da mesma linha');
+    const items = new Map<string, number>();
+    for (const m of valid) if (m.item) items.set(m.item, (items.get(m.item) ?? 0) + 1);
+    if ([...items.values()].some((n) => n > MAX_SAME_ITEM)) out.push('item repetido');
+    const evoSum = valid.filter(canEvolve).reduce((n, m) => n + (typeof m.evo === 'number' ? m.evo : 0), 0);
+    if (evoSum > MAX_EVO_SUM) out.push('barras de evolução');
     // o capitão pode estar no banco (a copa deixa: ele entra depois)
     if (!Number.isInteger(t.captain) || t.captain < -1 || t.captain >= all.length) out.push('capitão');
     if (t.corner !== undefined && !CORNER_PLANS.includes(t.corner)) out.push('escanteio');
@@ -236,6 +302,7 @@ export function monFromRecipe(m: DuelMonRecipe, uid: string): PokemonInstance {
         special: m.special ?? null,
     };
     if (m.taught?.length) p.taught = [...m.taught];
+    if (m.picked?.length) p.picked = [...m.picked];
     if (m.evo !== undefined) p.evo = m.evo;
     if (m.inherited?.length) p.inherited = [...m.inherited];
     if (m.evolved) p.evolved = m.evolved;
@@ -244,9 +311,21 @@ export function monFromRecipe(m: DuelMonRecipe, uid: string): PokemonInstance {
     return p;
 }
 
-/** Time de verdade a partir da receita (uids novos, com o lado no fim; nível e condição padrão). */
+/** Uid que a receita pode levar (o das cartas do jogo: letras, números, `-`, `_`, `.` e `:`). */
+const RECIPE_UID = /^[\w.:-]{1,80}$/;
+
+/**
+ * Time de verdade a partir da receita (o uid da carta, ou a vaga se não tiver, com o lado no fim; nível e condição
+ * padrão). Use `~h`/`~g` como lado: a evolução ignora esse fim (`evolutionTarget`), então o Eevee vira o mesmo que a
+ * carta mostra.
+ */
 export function teamFromRecipe(r: DuelTeamRecipe, suffix: string): TeamSetup {
-    const all = [...r.lineup, ...r.bench].map((m, i) => monFromRecipe(m, `${m.speciesId}-${i}${suffix}`));
+    const seen = new Set<string>();
+    const all = [...r.lineup, ...r.bench].map((m, i) => {
+        const own = typeof m.uid === 'string' && RECIPE_UID.test(m.uid) && !seen.has(m.uid) ? m.uid : null;
+        if (own) seen.add(own);
+        return monFromRecipe(m, `${own ?? `${m.speciesId}-${i}`}${suffix}`);
+    });
     return {
         name: r.name,
         lineup: all.slice(0, 5),

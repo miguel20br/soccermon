@@ -4,7 +4,7 @@
 //
 // Antes do deploy: `npm run edge:liga` (gera ./engine.js com o motor da versão atual). Deploy (só com o ok do Miguel):
 //   supabase functions deploy liga --project-ref vszcxacbcabohhdwxfpb
-// Precisa da migração 20261019180000_copa_do_dia_e_liga.sql aplicada. Plano: docs/planos/liga.md.
+// Precisa das migrações 20261019180000_copa_do_dia_e_liga.sql e 20261204130000_liga_trechos.sql aplicadas. Plano: docs/planos/liga.md.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.117.2';
 import * as L from './engine.js';
 
@@ -100,10 +100,36 @@ async function inscrever(db: SupabaseClient, uid: string, body: Json) {
     return { ok: true, ovr };
 }
 
-// a seed só sai depois do "Jogar" (com ela dá pra simular a partida em casa antes de decidir jogar)
-const openOut = (m: Json) => ({
+/**
+ * Seed do trecho k (achado M-01/U-04): HMAC da seed da partida com a chave de serviço, que o navegador nunca vê (a
+ * coluna `seed` ele consegue ler pelo RLS da própria partida). Só sai até o último trecho pedido (`trecho`).
+ */
+let hmacKey: Promise<CryptoKey> | null = null;
+async function segmentSeeds(m: Json, upTo: number): Promise<string[]> {
+    hmacKey ??= crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign'],
+    );
+    const key = await hmacKey;
+    const out: string[] = [];
+    for (let k = 0; k <= upTo; k++) {
+        const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${m.seed}|${k}`));
+        out.push([...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32));
+    }
+    return out;
+}
+
+const trechosOf = (m: Json) => (Array.isArray(m.trechos) ? (m.trechos as { k: number; tick: number }[]) : []);
+const openedOf = (m: Json) => trechosOf(m).at(-1)?.k ?? 0;
+
+// as seeds só saem depois do "Jogar" e só até o trecho pedido (`trecho`); `seed` é só o nome da partida no motor
+const openOut = async (m: Json) => ({
     id: m.id,
-    seed: m.started_at ? m.seed : null,
+    seed: m.started_at ? String(m.id) : null,
+    seeds: m.started_at ? await segmentSeeds(m, openedOf(m)) : [],
     started: !!m.started_at,
     season: m.season,
     myTeam: m.my_team,
@@ -115,12 +141,14 @@ const openOut = (m: Json) => ({
 });
 
 async function proxima(db: SupabaseClient, uid: string) {
+    // fechada até LIGA_OPENS_AT pelo relógio daqui (o do aparelho dá pra adiantar)
+    if (!L.ligaIsOpen()) throw new Recusa('fechada');
     const season = L.seasonOf(L.dailyDay());
     const { data: open } = await db.from('league_matches').select('*').eq('user_id', uid).eq('status', 'open');
     const cur = open?.[0];
     if (cur) {
         // recarregar a página devolve a mesma partida (mesmo fantasma, mesma seed); começada e largada = derrota
-        if (!cur.started_at || Date.now() - Date.parse(cur.started_at) < OPEN_MAX_MS) return openOut(cur);
+        if (!cur.started_at || Date.now() - Date.parse(cur.started_at) < OPEN_MAX_MS) return await openOut(cur);
         await close(db, uid, cur, false, { status: 'abandoned' });
     }
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
@@ -182,14 +210,15 @@ async function proxima(db: SupabaseClient, uid: string) {
     if (error) {
         // duas abas pedindo ao mesmo tempo: a outra criou a partida aberta, devolve ela
         const { data: again } = await db.from('league_matches').select('*').eq('user_id', uid).eq('status', 'open');
-        if (again?.[0]) return openOut(again[0]);
+        if (again?.[0]) return await openOut(again[0]);
         throw error;
     }
-    return openOut(made);
+    return await openOut(made);
 }
 
 /** "Jogar": a partida começa valendo (largar = derrota) e a seed sai. Joga com o time inscrito agora. */
 async function jogar(db: SupabaseClient, uid: string, body: Json) {
+    if (!L.ligaIsOpen()) throw new Recusa('fechada');
     if (body.engine !== L.ENGINE_VERSION) throw new Recusa('versao');
     const { data: m } = await db
         .from('league_matches')
@@ -199,7 +228,7 @@ async function jogar(db: SupabaseClient, uid: string, body: Json) {
         .eq('status', 'open')
         .maybeSingle();
     if (!m) throw new Recusa('sem_partida');
-    if (m.started_at) return openOut(m);
+    if (m.started_at) return await openOut(m);
     const { data: mine } = await db.from('league_teams').select('team').eq('user_id', uid).maybeSingle();
     const { data: started } = await db
         .from('league_matches')
@@ -212,7 +241,44 @@ async function jogar(db: SupabaseClient, uid: string, body: Json) {
         .is('started_at', null)
         .select('*')
         .single();
-    return openOut(started ?? m);
+    return await openOut(started ?? m);
+}
+
+/**
+ * A tela chegou no minuto em que o trecho `k` abre (`ligaSegmentDue`): guarda o tick do pedido e as ordens até ali e
+ * devolve as seeds até o trecho k. As ordens novas não mexem em nada antes do tick do pedido anterior (foram decididas
+ * já sabendo a seed que ele abriu). O minuto do pedido é conferido no `resultado`, com a partida inteira.
+ */
+async function trecho(db: SupabaseClient, uid: string, body: Json) {
+    if (body.engine !== L.ENGINE_VERSION) throw new Recusa('versao');
+    const { data: m } = await db
+        .from('league_matches')
+        .select('*')
+        .eq('id', String(body.id ?? ''))
+        .eq('user_id', uid)
+        .eq('status', 'open')
+        .maybeSingle();
+    if (!m || !m.started_at) throw new Recusa('sem_partida');
+    const k = Number(body.k);
+    const tick = Number(body.tick);
+    if (!Number.isInteger(k) || k < 1 || k >= L.LIGA_SEGMENTS) throw new Recusa('trecho');
+    const list = trechosOf(m);
+    const opened = openedOf(m);
+    // pedido repetido (outra aba, rede que caiu): devolve o que já abriu
+    if (k <= opened) return { seeds: await segmentSeeds(m, opened) };
+    const orders = L.ligaOrders(body.orders);
+    const last = list.at(-1)?.tick ?? 0;
+    if (!orders || !Number.isInteger(tick) || tick < last || tick > L.LIGA_SKIP_TICK) throw new Recusa('ordens');
+    if (!L.ligaSamePast(m.orders ?? [], orders, last)) throw new Recusa('ordens');
+    const { data: done, error } = await db
+        .from('league_matches')
+        .update({ trechos: [...list, { k, tick }], orders })
+        .eq('id', m.id)
+        .eq('status', 'open')
+        .select('id');
+    if (error) throw error;
+    if (!done?.length) throw new Recusa('sem_partida');
+    return { seeds: await segmentSeeds(m, k) };
 }
 
 async function resultado(db: SupabaseClient, uid: string, body: Json) {
@@ -227,7 +293,19 @@ async function resultado(db: SupabaseClient, uid: string, body: Json) {
         .eq('status', 'open')
         .maybeSingle();
     if (!m || !m.started_at) throw new Recusa('sem_partida');
-    const r = L.simulateLiga(m.my_team, m.ghost_team, m.seed, orders);
+    const list = trechosOf(m);
+    if (!L.ligaSamePast(m.orders ?? [], orders, list.at(-1)?.tick ?? 0)) throw new Recusa('ordens');
+    const seeds = await segmentSeeds(m, L.LIGA_SEGMENTS - 1);
+    const r = L.simulateLiga(
+        m.my_team,
+        m.ghost_team,
+        String(m.id),
+        seeds,
+        orders,
+        list.map((t) => t.tick),
+    );
+    // pediu seed antes do minuto dela: a tela não estava lá (cliente mexido)
+    if (!L.ligaTrechosOk(list, r.minutes)) throw new Recusa('ordens');
     const won = r.winner === 0;
     const elo = await close(db, uid, m, won, {
         status: 'done',
@@ -261,6 +339,7 @@ Deno.serve(async (req) => {
         if (body.action === 'inscrever') return reply(await inscrever(db, user.id, body));
         if (body.action === 'proxima') return reply(await proxima(db, user.id));
         if (body.action === 'jogar') return reply(await jogar(db, user.id, body));
+        if (body.action === 'trecho') return reply(await trecho(db, user.id, body));
         if (body.action === 'resultado') return reply(await resultado(db, user.id, body));
         return reply({ error: 'acao' }, 400);
     } catch (e) {

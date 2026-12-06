@@ -10,33 +10,36 @@ import { Rng } from './rng';
  * no mesmo commit. `npm run determinismo` confere os mesmos hashes no Chromium, Firefox e WebKit.
  */
 const EXPECTED_HASHES = [
+    // motor 36 (05/12): COMPRESS 0,42 ⇒ 0,46, pênaltis com peso de quem bate e do goleiro e Pressão final mais forte mudam as 15
     // motor 30: o Losango arma pelo fixo; muda toda partida que tem um Losango (12 das 14)
     // motor 20: Snorlax, Lickitung e Wigglytuff com Fixo de secundária mudam a escalação da IA (2ª, 3ª, 4ª, 6ª, 12ª, 14ª)
     // motor 17: o chute que vem no gol saiu dos quadros (a bicuda acende pelo evento `gkReach`, que só sai com o goleiro
     // capitão); a 2ª e a 4ª voltaram ao hash do motor 16
-    '2aef9dd9',
-    'd591c5c9',
-    '6e5c859a',
+    'a95885fe',
+    '6dd29b26',
+    '05749c9d',
     // motor 27: o rival evolui com a mesma barra do jogador (esta partida tinha evolução do rival)
-    '30eb124a',
+    'd475e593',
     // motor 29: a Linha de 3 arma pelo fixo (esta partida passa pela 3-1); motor 34: liga uma sinergia secreta
-    '1e1ce4e4',
-    '50785a42',
+    '0d06bc5d',
+    '3a7282f5',
     // daqui até as assinaturas, as partidas com golpe máximo pedido (motor 17: golpe máximo universal e a bicuda do goleiro
     // capitão, que vale só pro chute que ele alcança; motor 18: a queda do N2/N3 e os efeitos do tipo quando a bola chega;
     // motor 19: o de linha armado até o chute e o evento `maxArm`, também nas assinaturas; motor 26: o capitão chamado
     // conduz até a zona em qualquer vaga e o time passa mais pra ele)
-    'c7f2f2fd',
-    '5c6cf2b3',
-    '974dc961',
-    '70f7ebe1',
+    'fd2ed00d',
+    '9c4aa001',
+    '1e52f241',
+    'ef2c0867',
     // assinaturas do golpe máximo (motor 13): Mew, Dragonite e Ditto (motor 18: a defesa do golpe máximo espalma pra
     // escanteio ou na trave, nunca encaixa; 02/11: o N1 por tipo)
-    'ee1b153f',
+    'fea598bb',
     // motor 34: liga uma sinergia secreta
-    'a4c2ba79',
-    '6fadd490',
-    '95384375',
+    '6db67060',
+    '969f07c7',
+    '64481fb3',
+    // seed por trecho (Duelo e Liga) com item em todo mundo (achado M-12)
+    '3b4d99d5',
 ];
 
 describe('determinismo entre navegadores', () => {

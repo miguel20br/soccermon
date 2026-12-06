@@ -308,7 +308,16 @@ describe('Copa do Dia anulada: 17/11/2026 jogada antes do motor 31 (Semana Fora 
     });
 
     it('a copa de 17/11 do motor novo em andamento continua', () => {
-        const run = { seed: 'dia-20261117', daily: '2026-11-17', status: 'lineup', results: [] } as unknown as RunState;
+        const run = {
+            seed: 'dia-20261117',
+            daily: '2026-11-17',
+            status: 'lineup',
+            results: [],
+            picks: [],
+            lineup: [],
+            bench: [],
+            opponents: [],
+        } as unknown as RunState;
         const nova = entry('2026-11-17', { engine: 31 });
         const save = migrateSave({ daily: [nova], run }, SAVE_VERSION);
         expect(save.run?.seed).toBe('dia-20261117');

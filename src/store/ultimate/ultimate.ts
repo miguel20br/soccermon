@@ -573,15 +573,26 @@ function mergeLegacy(a: UtLegacy, b: UtLegacy): UtLegacy {
     };
 }
 
-const progress = (u: UltimateSave) => u.opened + u.played + u.bought + u.picked + u.draft.runs;
+/** Quanto o save andou: pacotes, partidas, compras, Picks, Drafts, Desafios entregues e passos de Evolução e Treino. */
+const progress = (u: UltimateSave) =>
+    u.opened +
+    u.played +
+    u.bought +
+    u.picked +
+    u.draft.runs +
+    u.sbc.n +
+    u.evoDone.length +
+    u.evos.reduce((n, e) => n + e.step, 0);
 /**
- * Nuvem x aparelho: fica o lado da temporada mais nova e, na mesma, o que andou mais (pacotes abertos + partidas +
- * compras); empate, o que vale (`keep`). O legado (Perfil) dos dois lados fica junto.
+ * Nuvem x aparelho: fica o lado da temporada mais nova e, na mesma, o que andou mais (`progress`); empate (venda,
+ * trancar, resgatar não contam), o de relógio mais novo (`seen`, achado A3 da revisão do UT: o aparelho que vendeu
+ * as repetidas perdia as Fichas pra nuvem); empate de novo, o que vale (`keep`). O legado (Perfil) dos dois fica junto.
  */
 export function mergeUltimate(keep: unknown, other: unknown): UltimateSave {
     const k = ultimateOf(keep);
     const o = ultimateOf(other);
-    const win = o.season > k.season || (o.season === k.season && progress(o) > progress(k)) ? o : k;
+    const ahead = o.season - k.season || progress(o) - progress(k) || o.seen - k.seen;
+    const win = ahead > 0 ? o : k;
     const lose = win === o ? k : o;
     // o lado de uma temporada mais velha ainda não virou: a temporada que ele jogou entra no legado (senão sumia)
     const lost = lose.season < win.season ? seasonRecord(lose) : null;

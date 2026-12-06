@@ -99,7 +99,8 @@ describe('técnico rival com o golpe máximo em 3 níveis', () => {
     it('sorteia a nota (determinística) e solta no N2/N3, ou no N1 perdendo no fim', () => {
         let calls = 0;
         for (const [k, leader] of COACH_LEADERS.entries()) {
-            const away = { ...B, coach: leader };
+            // capitão no pivô, que chega na zona do golpe máximo (motor 36: com o Dragonite de fixo o técnico não chamava)
+            const away = { ...B, coach: leader, captainUid: B.lineup[4].uid };
             const r = runMatch(FUTSAL_5, A, away, `rc-lv-${k}`, { snapshots: false });
             expect(matchHash(runMatch(FUTSAL_5, A, away, `rc-lv-${k}`, { snapshots: false }))).toBe(matchHash(r));
             for (const c of coachEvents(r.events).filter((c) => c.call === 'max')) {

@@ -67,3 +67,17 @@ export async function watchSave(write: Promise<void>): Promise<void> {
         throw e;
     }
 }
+
+/**
+ * Safari (e o navegador sem o jogo "instalado") pode apagar o IndexedDB de um site que ficou dias sem visita (achado
+ * U-12). Pede armazenamento persistente quando o save já tem algo a perder; o Firefox pergunta ao jogador, os outros
+ * decidem sozinhos. Devolve se o save ficou persistente.
+ */
+export async function keepSave(storage: Partial<StorageManager> | undefined = globalThis.navigator?.storage) {
+    if (!storage?.persist || !storage.persisted) return false;
+    try {
+        return (await storage.persisted()) || (await storage.persist());
+    } catch {
+        return false;
+    }
+}
