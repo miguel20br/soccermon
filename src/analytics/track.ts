@@ -10,6 +10,7 @@ import { fichasFor, type UltimateSave } from '../store/ultimate/ultimate';
 import { standalone } from '../ui/install';
 import { lineupAverage } from '../ui/rating';
 import { deviceVisit, forgetDevice, localDay, localStore } from './device-id';
+import { measureFps, startPerf, takePerf } from './frames';
 
 /**
  * Estatísticas anônimas do jogo, gravadas na tabela `game_events` do Supabase (só inserir; ninguém lê
@@ -356,7 +357,11 @@ export const noteDailyOrigin = (from: string) => {
 function onChange(s: GameState, prev: GameState) {
     // mudanças vindas da nuvem (login em outro aparelho) não são ações do jogador
     if (isApplyingCloud()) return;
-    if (s.screen !== prev.screen) track('screen', screenProps(s, prev));
+    if (s.screen !== prev.screen) {
+        // a régua de desempenho da tela que saiu (frames.ts): quadros longos e, na Home e no draft, o fps
+        track('screen', { ...screenProps(s, prev), from: prev.screen, ...takePerf() });
+        measureFps(FPS_SCREENS.includes(s.screen));
+    }
     if (s.onboarded && !prev.onboarded) track('onboarding_done');
 
     const run = s.run;
@@ -407,6 +412,8 @@ function onChange(s: GameState, prev: GameState) {
                 tactic: run.tactic,
                 // quanto o técnico mexe ao vivo (base pra decidir as mecânicas de agência)
                 ...ordersCount(old.live?.orders ?? []),
+                // quadros longos desde a Escalação (VERSUS e partida, frames.ts); o fps é o da quadra, logo abaixo
+                ...takePerf(),
                 // qualidade da quadra (src/game/quality.ts): fps médio, p10, DPR e degrau de resolução no fim
                 ...takeMatchQuality(),
             });
@@ -595,8 +602,13 @@ export function errorGate(same = 3, total = 30) {
 }
 
 /** Liga as estatísticas (uma vez, no início do app). */
+/** Telas de menu com o fps medido (as que mais pesavam no celular); a partida mede o dela (game/quality.ts). */
+const FPS_SCREENS: readonly string[] = ['home', 'draft'];
+
 export function startAnalytics() {
     if (!ENABLED && !DEBUG) return;
+    startPerf();
+    measureFps(FPS_SCREENS.includes(useGame.getState().screen));
     const begin = () => {
         const g = useGame.getState();
         const lab = new URLSearchParams(location.search).get('lab')?.slice(0, 40) ?? null;

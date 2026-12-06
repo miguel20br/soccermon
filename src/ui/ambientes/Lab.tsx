@@ -12,6 +12,7 @@ import { trainerSrc } from '../tema';
 import { TYPE_COLOR } from '../type-colors';
 import { ClockCtx, useSceneClock } from './clock';
 import { oakLine } from './metas';
+import { Luzes } from './Neve';
 import { floorZone, Mi, ROOM } from './Room';
 import { SceneHotspot } from './SceneHotspot';
 import { useSceneScale } from './sprite-scale';
@@ -175,6 +176,7 @@ export function Lab({ active, wild, near }: { active: boolean; wild: Wild[]; nea
             </div>
             <div className="amb-ui rm-ui">
                 <header className="rm-head">
+                    <Luzes />
                     {/* um nome só em todo tamanho (01/12: "Laboratório" no celular, "Laboratório do Carvalho" no PC) */}
                     <h2>{t('home.amb.labTitle')}</h2>
                     <span className="rt-badges" title={d.profile.tabs.dex}>

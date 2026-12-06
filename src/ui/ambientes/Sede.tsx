@@ -16,6 +16,7 @@ import { useSaveView } from '../profile/TrainerTab';
 import { trainerSrc } from '../tema';
 import { ClockCtx, useSceneClock } from './clock';
 import { levelOfDone, type PathStep, pathWindow, trainerPath } from './metas';
+import { Luzes } from './Neve';
 import { BIG, floorZone, Mi, ROOM, SMALL } from './Room';
 import { SceneHotspot } from './SceneHotspot';
 import { sceneScale } from './sprite-scale';
@@ -225,6 +226,7 @@ export function Sede({ active, wild, near }: { active: boolean; wild: Wild[]; ne
             </div>
             <div className="amb-ui rm-ui sd-ui" style={vars}>
                 <header className="rm-head">
+                    <Luzes />
                     <h2 title={t('home.amb.sedeOf', { club })}>
                         <Crest look={look} className="crest sd-head-crest" />
                         <span className="rm-full">{t('home.amb.sedeOf', { club })}</span>

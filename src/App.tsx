@@ -274,9 +274,18 @@ export default function App() {
             later(() =>
                 screenSettled().then(() =>
                     later(() => {
-                        prefetchGame();
-                        // as telas da copa, do Duelo e do Perfil: o toque no JOGAR já as encontra prontas
-                        loadTelas().catch(() => {});
+                        // as telas da copa, do Duelo e do Perfil: o toque no JOGAR já as encontra prontas. A partida
+                        // (Phaser, ~300 KB) só depois delas, pra não disputar a rede com o 1º toque; com economia de
+                        // dados ligada, só na Escalação (preloadGame)
+                        loadTelas()
+                            .catch(() => {})
+                            .finally(() => {
+                                if (
+                                    !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+                                        ?.saveData
+                                )
+                                    prefetchGame();
+                            });
                     }),
                 ),
             );

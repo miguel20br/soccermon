@@ -5,6 +5,7 @@ import { playCry, playSfx } from '../../game/audio';
 import { heardAt, musicLines, onLines } from '../../game/music';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
+import { useOffscreenPause } from '../offscreen';
 import { metalOf } from '../rarity';
 import { rmFade } from '../reduce-motion-fade';
 import { reduceMotionOn } from '../settings-sync';
@@ -264,8 +265,16 @@ export function PackArt({ look, label, type }: { look: PackLook; label?: string;
     const style = type
         ? ({ '--tc': TYPE_COLOR[type], '--ticon': `url(/assets/types/${type.toLowerCase()}.png)` } as CSSProperties)
         : undefined;
+    // flutuando e brilhando sem parar: fora da tela (slide do lado no carrossel do UT, lista rolada) fica parado
+    const ref = useRef<HTMLSpanElement>(null);
+    useOffscreenPause(ref);
     return (
-        <span className={`cpack${look ? ` cpack-${look}` : ''}${type ? ' cpack-type' : ''}`} style={style} aria-hidden>
+        <span
+            ref={ref}
+            className={`cpack${look ? ` cpack-${look}` : ''}${type ? ' cpack-type' : ''}`}
+            style={style}
+            aria-hidden
+        >
             <span className="cpack-body">
                 <i className="cpack-sheen" />
                 {type ? (

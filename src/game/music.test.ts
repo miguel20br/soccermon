@@ -187,13 +187,16 @@ describe('música', () => {
         expect(a.decodes()).toBe(3);
     });
 
-    it('áudio liberado na abertura: a faixa só baixa depois de a página carregar e ficar ociosa', async () => {
+    it('áudio liberado na abertura: a faixa só baixa depois de a página carregar, a 1ª tela ficar pronta e ficar ociosa', async () => {
         const a = fakeAudio();
         let onLoad: (() => void) | undefined;
         let idle: (() => void) | undefined;
+        let home: object | null = null;
         vi.stubGlobal('document', {
             hidden: false,
             readyState: 'loading',
+            images: [],
+            querySelector: () => home,
             createElement: () => ({ canPlayType: () => 'probably' }),
         });
         vi.stubGlobal('window', {
@@ -211,6 +214,12 @@ describe('música', () => {
         onLoad?.();
         await settle();
         expect(a.fetched).toEqual([]);
+        idle?.();
+        await settle();
+        // a Home (pedaço à parte) ainda não desenhou: a faixa espera (screenSettled olha de novo em 150 ms)
+        expect(a.fetched).toEqual([]);
+        home = {};
+        await new Promise((r) => setTimeout(r, 200));
         idle?.();
         await settle();
         expect(a.fetched).toContain('music/menu-natal.json');

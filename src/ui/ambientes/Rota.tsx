@@ -15,6 +15,7 @@ import { uiZoom } from '../ui-zoom';
 import { ClockCtx, useSceneClock } from './clock';
 import { FieldSprite } from './FieldSprite';
 import { myMon, routeTeam } from './metas';
+import { Luzes } from './Neve';
 import { useTalkOnce } from './Room';
 import { type Blockers, type Threats, useWild, WildZone, type ZoneDef } from './WildZone';
 import type { Pt, Wild } from './wild';
@@ -410,6 +411,7 @@ export function Rota({
             </div>
             <div ref={ui} className="amb-ui rt-ui">
                 <header className="rt-head">
+                    <Luzes />
                     <h2>
                         <span className="rt-title">{t('home.longCup.title')}</span>
                         {/* NOVO até a 1ª Rota */}

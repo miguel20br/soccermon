@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useLayoutEffect, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { uiZoom } from '../ui-zoom';
 
 /** Celular pequeno (SE) ou deitado. */
@@ -75,53 +75,135 @@ export function pixelFit(target: number, natural: number, z = 1, dpr = 1, over =
     return (k * natural) / d;
 }
 
+const SPRITE = 'img[data-px]';
+/** O `style` que o `fitPixelSprites` escreveu em cada sprite: mudança nele é a nossa, não pede outra conta. */
+const written = new WeakMap<Element, string | null>();
+
 /**
- * Aplica `pixelFit` nos `img[data-px]` de `root`: a altura que o CSS dá ao sprite é o alvo. `data-px="box"` (vaga da
- * prancheta) mantém a caixa do CSS (a sobra ou o excesso vai na margem de cima, o pé no mesmo lugar); `data-px="tight"`
- * (foto do VERSUS, sem folga em volta) passa no máximo 20% do alvo. `data-pad`: linhas transparentes a mais em cima do GIF
- * (o gorro da carta de Natal, `cardArt`), fora da conta da escala; a imagem cresce pra cima e o Pokémon fica igual.
+ * Aplica `pixelFit` nos `img[data-px]` de `root` (ou só em `only`): a altura que o CSS dá ao sprite é o alvo.
+ * `data-px="box"` (vaga da prancheta) mantém a caixa do CSS (a sobra ou o excesso vai na margem de cima, o pé no mesmo
+ * lugar); `data-px="tight"` (foto do VERSUS, sem folga em volta) passa no máximo 20% do alvo. `data-pad`: linhas
+ * transparentes a mais em cima do GIF (o gorro da carta de Natal, `cardArt`), fora da conta da escala; a imagem cresce
+ * pra cima e o Pokémon fica igual.
+ * Solta todos, mede todos e só depois escreve (um layout por chamada; ler e escrever sprite a sprite fazia um layout por
+ * sprite: 746 ms em 12 s de draft no celular).
  */
-export function fitPixelSprites(root: ParentNode) {
+export function fitPixelSprites(root: ParentNode, only?: Iterable<HTMLImageElement>) {
     const dpr = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
-    for (const img of root.querySelectorAll<HTMLImageElement>('img[data-px]')) {
-        if (!img.naturalHeight) continue;
+    const imgs = [...(only ?? root.querySelectorAll<HTMLImageElement>(SPRITE))].filter((i) => i.naturalHeight);
+    for (const img of imgs) {
         img.style.height = '';
         img.style.marginTop = '';
+    }
+    const fits = imgs.map((img) => {
         const t = Number.parseFloat(getComputedStyle(img).height);
-        if (!(t > 0)) continue;
+        if (!(t > 0)) return null;
         const pad = Number(img.dataset.pad) || 0;
         const body = img.naturalHeight - pad;
         const h = pixelFit(t, body, uiZoom(img), dpr, img.dataset.px === 'tight' ? 1.2 : 1.3);
         const extra = (pad * h) / body;
-        img.style.height = `${h + extra}px`;
-        if (img.dataset.px === 'box') img.style.marginTop = `${t - h - extra}px`;
+        return { img, h: h + extra, top: img.dataset.px === 'box' ? t - h - extra : null };
+    });
+    for (const f of fits) {
+        if (!f) continue;
+        f.img.style.height = `${f.h}px`;
+        if (f.top !== null) f.img.style.marginTop = `${f.top}px`;
     }
+    for (const img of imgs) written.set(img, img.getAttribute('style'));
 }
 
-/** `fitPixelSprites` a cada render, a cada GIF que carrega e quando a caixa muda de tamanho. */
+/**
+ * Os sprites que uma leva de mudanças no DOM pode ter mexido no tamanho: os que entraram, os de dentro de quem trocou de
+ * classe, `src` ou estilo. A escrita do próprio `fitPixelSprites` (o `style` igual ao que ele deixou) não conta.
+ */
+export function touchedSprites(records: Iterable<MutationRecord>): Set<HTMLImageElement> {
+    const out = new Set<HTMLImageElement>();
+    for (const r of records) {
+        const target = r.target as Element;
+        if (r.type === 'attributes' && r.attributeName === 'style' && written.has(target)) {
+            if (written.get(target) === target.getAttribute('style')) continue;
+        }
+        const nodes = r.type === 'childList' ? [...r.addedNodes] : [r.target];
+        for (const n of nodes) {
+            const el = n as Element;
+            if (typeof el.querySelectorAll !== 'function') continue;
+            if (el.matches(SPRITE)) out.add(el as HTMLImageElement);
+            for (const img of el.querySelectorAll<HTMLImageElement>(SPRITE)) out.add(img);
+        }
+    }
+    return out;
+}
+
+/**
+ * `fitPixelSprites` só quando algo pode ter mudado o tamanho: ao montar, quando um sprite carrega, quando o DOM de
+ * dentro muda (sprite novo, classe, `src`, estilo) e quando a caixa muda de tamanho. Render sem mudança não lê nem
+ * escreve nada (antes rodava em todo render e a cada imagem que carregava, sprite ou não).
+ */
 export function usePixelFit(ref: RefObject<HTMLElement | null>) {
+    const on = useRef<{ el: HTMLElement; off: () => void } | null>(null);
+    // a caixa pode trocar de elemento (render condicional): a conferência por render é só comparar o ref
     useLayoutEffect(() => {
-        if (ref.current) fitPixelSprites(ref.current);
+        if (ref.current === (on.current?.el ?? null)) return;
+        on.current?.off();
+        on.current = ref.current ? { el: ref.current, off: watchSprites(ref.current) } : null;
     });
-    useEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-        const fit = () => fitPixelSprites(el);
-        el.addEventListener('load', fit, true);
-        // mede no quadro seguinte: redimensionar o sprite dentro da entrega dava "ResizeObserver loop" (o erro mais visto)
-        let frame = 0;
-        const ro =
-            typeof ResizeObserver === 'undefined'
-                ? null
-                : new ResizeObserver(() => {
-                      cancelAnimationFrame(frame);
-                      frame = requestAnimationFrame(fit);
-                  });
-        ro?.observe(el);
-        return () => {
-            cancelAnimationFrame(frame);
-            el.removeEventListener('load', fit, true);
-            ro?.disconnect();
-        };
-    }, [ref]);
+    useLayoutEffect(
+        () => () => {
+            on.current?.off();
+            on.current = null;
+        },
+        [],
+    );
+}
+
+function watchSprites(el: HTMLElement): () => void {
+    fitPixelSprites(el);
+    // o que mudou se junta e é medido uma vez por quadro, no requestAnimationFrame (antes da pintura do quadro em que a
+    // mudança aparece): no draft o React mexe no DOM várias vezes por quadro e cada leva fazia um layout forçado
+    const pending = new Set<HTMLImageElement>();
+    let all = false;
+    let frame = 0;
+    const flush = () => {
+        frame = 0;
+        if (all) fitPixelSprites(el);
+        else
+            fitPixelSprites(
+                el,
+                [...pending].filter((i) => el.contains(i)),
+            );
+        all = false;
+        pending.clear();
+    };
+    const later = (imgs: Iterable<HTMLImageElement> | null) => {
+        if (imgs) for (const i of imgs) pending.add(i);
+        else all = true;
+        frame ||= requestAnimationFrame(flush);
+    };
+    const onLoad = (e: Event) => {
+        const img = e.target as Element;
+        if (img.matches?.(SPRITE)) later([img as HTMLImageElement]);
+    };
+    el.addEventListener('load', onLoad, true);
+    const mo =
+        typeof MutationObserver === 'undefined'
+            ? null
+            : new MutationObserver((records) => {
+                  const imgs = touchedSprites(records);
+                  if (imgs.size) later(imgs);
+              });
+    mo?.observe(el, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'src', 'style', 'data-px', 'data-pad'],
+    });
+    // a caixa mudou de tamanho: todos (no quadro seguinte também evita o "ResizeObserver loop", o erro mais visto)
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => later(null));
+    ro?.observe(el);
+    return () => {
+        cancelAnimationFrame(frame);
+        el.removeEventListener('load', onLoad, true);
+        mo?.disconnect();
+        ro?.disconnect();
+    };
 }
