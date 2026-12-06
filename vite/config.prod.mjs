@@ -29,10 +29,42 @@ const phaserFiles = {
     },
 };
 
+/**
+ * A 1ª tela (a Home dos ambientes, `src/ui/ambientes/Ambientes.tsx`) é um pedaço à parte: só era pedida quando o React
+ * montava, aos 3,8 s no 4G lento. Aqui ela e o que ela importa vão no index.html como `modulepreload` (o CSS como
+ * `preload`, sem bloquear a pintura), pedidos junto com o index.
+ */
+const firstScreen = {
+    name: 'soccermon-first-screen',
+    transformIndexHtml: {
+        order: 'post',
+        handler(html, ctx) {
+            const chunks = Object.values(ctx.bundle ?? {}).filter((c) => c.type === 'chunk');
+            const root = chunks.find((c) => c.facadeModuleId?.endsWith('/src/ui/ambientes/Ambientes.tsx'));
+            if (!root) return [];
+            const files = new Set();
+            const walk = (c) => {
+                if (!c || files.has(c.fileName)) return;
+                files.add(c.fileName);
+                for (const css of c.viteMetadata?.importedCss ?? []) files.add(css);
+                for (const f of c.imports) walk(ctx.bundle[f]);
+            };
+            walk(root);
+            return [...files]
+                .filter((f) => !html.includes(`/${f}"`))
+                .map((f) =>
+                    f.endsWith('.css')
+                        ? { tag: 'link', attrs: { rel: 'preload', as: 'style', href: `/${f}` }, injectTo: 'head' }
+                        : { tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${f}` }, injectTo: 'head' },
+                );
+        },
+    },
+};
+
 export default defineConfig({
     // raiz do site (soccermon.com): com './' as URLs absolutas do CSS viravam assets/assets/...
     base: '/',
-    plugins: [react(), phaserFiles],
+    plugins: [react(), phaserFiles, firstScreen],
     // NEXT_PUBLIC_*: variáveis públicas que a integração Supabase da Vercel cria (URL e chave publicável)
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     // build: o Duelo só junta telas do mesmo deploy (versões 0.8.8 seguidas mudam o jogo sem trocar o número)

@@ -5,6 +5,7 @@
  * compasso se ele chega em até 0,7 s; andamentos que casam entram na mesma batida); a tela não espera, só o áudio.
  * Troca de trecho na linha do compasso. Avançar na copa: virada de bateria + ponte de 1 compasso (`Move`, `planOf`).
  */
+import { screenSettled } from '../ui/images-settled';
 import { type BuildSamples, mixVirada, wavMono } from './virada';
 
 export type TrackId =
@@ -548,13 +549,15 @@ function switchSection(p: Playing, sec: Section, at: number): Playing {
 
 let settled: Promise<void> | undefined;
 /**
- * A página terminou de carregar (evento `load`) e ficou ociosa. Fora do navegador (testes, worker), na hora.
+ * A página terminou de carregar (evento `load`), a 1ª tela ficou pronta (`screenSettled`) e ficou ociosa. Fora do navegador (testes, worker), na hora.
  */
 export function pageSettled(): Promise<void> {
     settled ??= new Promise<void>((done) => {
         if (typeof window === 'undefined') return done();
-        const idle = () =>
-            (window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300)))(() => done());
+        const later = (cb: () => void) =>
+            (window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 300)))(cb);
+        // a 1ª tela inteira (pedaço da Home e imagens), não só o `load`: a faixa do Natal tem 1,1 MB
+        const idle = () => later(() => void screenSettled().then(() => later(done)));
         if (document.readyState === 'complete') idle();
         else window.addEventListener('load', idle, { once: true });
     });
