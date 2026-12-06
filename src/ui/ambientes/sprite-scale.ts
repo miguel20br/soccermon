@@ -158,9 +158,30 @@ export function usePixelFit(ref: RefObject<HTMLElement | null>) {
 
 function watchSprites(el: HTMLElement): () => void {
     fitPixelSprites(el);
+    // o que mudou se junta e é medido uma vez por quadro, no requestAnimationFrame (antes da pintura do quadro em que a
+    // mudança aparece): no draft o React mexe no DOM várias vezes por quadro e cada leva fazia um layout forçado
+    const pending = new Set<HTMLImageElement>();
+    let all = false;
+    let frame = 0;
+    const flush = () => {
+        frame = 0;
+        if (all) fitPixelSprites(el);
+        else
+            fitPixelSprites(
+                el,
+                [...pending].filter((i) => el.contains(i)),
+            );
+        all = false;
+        pending.clear();
+    };
+    const later = (imgs: Iterable<HTMLImageElement> | null) => {
+        if (imgs) for (const i of imgs) pending.add(i);
+        else all = true;
+        frame ||= requestAnimationFrame(flush);
+    };
     const onLoad = (e: Event) => {
         const img = e.target as Element;
-        if (img.matches?.(SPRITE)) fitPixelSprites(el, [img as HTMLImageElement]);
+        if (img.matches?.(SPRITE)) later([img as HTMLImageElement]);
     };
     el.addEventListener('load', onLoad, true);
     const mo =
@@ -168,7 +189,7 @@ function watchSprites(el: HTMLElement): () => void {
             ? null
             : new MutationObserver((records) => {
                   const imgs = touchedSprites(records);
-                  if (imgs.size) fitPixelSprites(el, imgs);
+                  if (imgs.size) later(imgs);
               });
     mo?.observe(el, {
         childList: true,
@@ -176,15 +197,8 @@ function watchSprites(el: HTMLElement): () => void {
         attributes: true,
         attributeFilter: ['class', 'src', 'style', 'data-px', 'data-pad'],
     });
-    // mede no quadro seguinte: redimensionar o sprite dentro da entrega dava "ResizeObserver loop" (o erro mais visto)
-    let frame = 0;
-    const ro =
-        typeof ResizeObserver === 'undefined'
-            ? null
-            : new ResizeObserver(() => {
-                  cancelAnimationFrame(frame);
-                  frame = requestAnimationFrame(() => fitPixelSprites(el));
-              });
+    // a caixa mudou de tamanho: todos (no quadro seguinte também evita o "ResizeObserver loop", o erro mais visto)
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => later(null));
     ro?.observe(el);
     return () => {
         cancelAnimationFrame(frame);
