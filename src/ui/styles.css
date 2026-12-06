@@ -3286,6 +3286,23 @@ button,
     --edge: #fff6c9;
     --metal-base: linear-gradient(160deg, #fff3b8 0%, #e8c24a 48%, #b48a18 100%);
 }
+/* o título do treinador (xp.ts `levelRank`): os metais da carta (rarity.ts) nos marcos 10, 20 e 30+; cartão do nível e
+   contagem usam os mesmos */
+.lv-rank-1 {
+    --rank: #c98a52;
+    --rank-dark: #8f5a2e;
+    --rank-ink: #2f1b0b;
+}
+.lv-rank-2 {
+    --rank: #c9ced8;
+    --rank-dark: #9aa2b0;
+    --rank-ink: #1c2230;
+}
+:is(.lv-rank-3, .lv-rank-4, .lv-rank-5) {
+    --rank: #e8c24a;
+    --rank-dark: #b48a18;
+    --rank-ink: #2c2000;
+}
 /* brilhante (raro/épico): o mesmo metal com textura de foil */
 .slot.sc.sc-brilhante {
     background-image:

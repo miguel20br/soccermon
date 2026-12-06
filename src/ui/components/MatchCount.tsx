@@ -3,7 +3,7 @@ import { playSfx } from '../../game/audio';
 import { useT } from '../../i18n/react';
 import { TIER_NAMES } from '../../store/medals';
 import type { CountItem, MedalNear, MedalUp } from '../../store/tally';
-import { type LevelPrize, XP_RULES, xpLevel } from '../../store/xp';
+import { type LevelPrize, levelRank, XP_RULES, xpLevel } from '../../store/xp';
 import { Burst, coinLadder, useBeats } from '../kit/moment-fx';
 import { MEDAL_GLYPH, MedalDisc } from '../profile/Medals';
 import { reduceMotionOn } from '../reduce-motion';
@@ -210,6 +210,8 @@ export function CountStep({
     let bar: [number, number] | null = null;
     let chip = '';
     let dots: ReactNode = null;
+    /** Título novo (10, 20, 30, 40, 50): a placa do metal carimba depois do estouro do nível. */
+    let rank = 0;
     if (item.kind === 'xp') {
         const x = item.xp;
         title = t('result.count.xp');
@@ -235,14 +237,15 @@ export function CountStep({
             </LevelStar>
         );
         label = prizeLine(item.prize);
+        if (levelRank(item.to) > levelRank(item.from)) rank = levelRank(item.to);
     } else if (item.kind === 'chest') {
         title = t('result.count.chest');
         art = (
             <span className="mc-pack">
-                <PackArt look="gold" />
+                <PackArt look="" />
             </span>
         );
-        label = t('result.count.chestPrize', { pack: t('ultimate.packs.big'), n: XP_RULES.chest });
+        label = t('result.count.chestPrize', { pack: t('ultimate.packs.mini'), n: XP_RULES.chest });
     } else if (item.kind === 'money' || item.kind === 'fichas') {
         title = t(item.kind === 'money' ? 'result.count.money' : 'result.count.fichas');
         art = <HudIcon kind="coin" className="mc-icon" />;
@@ -312,6 +315,13 @@ export function CountStep({
                     </span>
                 )}
                 {chip && shown && <span className="mc-mark k-pop">{chip}</span>}
+                {rank > 0 && shown && (
+                    <span className={`mc-rank lv-rank-${rank}`}>
+                        <small>{t('result.count.rank')}</small>
+                        {d.profile.level.ranks[rank]}
+                        <i className="cb-shine" aria-hidden />
+                    </span>
+                )}
                 {dots}
             </div>
             <div className="mr-foot mc-foot">

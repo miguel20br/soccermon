@@ -496,7 +496,7 @@ export interface Records {
      */
     routeLock?: { salt: string; n: number };
     /**
-     * XP do treinador e Dias de jogo (xp.ts, atrás da bandeira `XP_LIVE`). Todos só sobem (a nuvem junta pelo maior):
+     * XP do treinador e Dias de jogo (xp.ts, bandeira `XP_LIVE`). Todos só sobem (a nuvem junta pelo maior):
      * `xp` = partidas e baús (sem o campo = o retroativo da carreira), `xpPaid` = até que nível o prêmio já saiu,
      * `xpDay` = o último dia aceso (número do dia de Brasília), `xpLit`/`xpBase` = bolinhas acesas no total e no começo
      * do ciclo, `xpRests`/`xpRestsUsed` = Descansos ganhos e gastos.

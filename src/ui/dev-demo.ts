@@ -178,7 +178,7 @@ export function runDevDemo() {
             career: { matches: 9, wins: 4, losses: 5, shootoutWins: 0, goalsFor: 85, goalsAgainst: 30 },
         });
     }
-    // &xp=1&xpdia=N (com qualquer demo de partida): XP na beira do nível 5 e N bolinhas acesas até ontem (6 = a partida
+    // &xpdia=N (com qualquer demo de partida): XP na beira do nível 5 e N bolinhas acesas até ontem (6 = a partida
     // abre o baú do 7º dia), pra contagem mostrar o baú, a barra com o 2x e o nível novo (xp.ts, atrás da bandeira)
     const xpdia = q0Of().get('xpdia');
     if (xpOn() && xpdia !== null) {
@@ -464,7 +464,7 @@ export function runDevDemo() {
                     },
                 ],
                 rewards: [
-                    // `&item=everstone`: a Pedra Eterna no lugar (bandeira ?pedra=1)
+                    // `&item=everstone`: a Pedra Eterna no lugar
                     { kind: 'item', item: q0Of().get('item') ?? 'eviolite' },
                     { kind: 'pokemon', inst: createInstance(133, rng), from: null },
                     { kind: 'item', item: 'leftovers' },

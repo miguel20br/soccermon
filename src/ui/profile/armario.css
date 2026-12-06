@@ -225,6 +225,42 @@
 .pf-level-bar.k-bar {
     height: 12px;
 }
+/* o título embaixo do nível; nos marcos, a moldura ganha o metal (10 bronze, 20 prata, 30 ouro, 40 e 50 com brilho) */
+.pf-level-main > .pf-level-rank {
+    margin-top: -4px;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1.15;
+    color: var(--rank, var(--muted));
+}
+.pf-level.bc-tile:not(.lv-rank-0) {
+    position: relative;
+    isolation: isolate;
+    border-color: var(--rank);
+    box-shadow:
+        0 3px 0 var(--rank-dark),
+        inset 0 0 0 1px var(--rank-dark);
+}
+.pf-level.lv-rank-5 {
+    animation:
+        pf-arm-in 260ms var(--ease-out) 40ms both,
+        pf-rank-glow 2.4s ease-in-out 400ms infinite;
+}
+/* Mestre Pokémon: além do brilho, a moldura pulsa do ouro pro ouro claro (sem sombra macia, guia da marca) */
+@keyframes pf-rank-glow {
+    50% {
+        border-color: #fff6c9;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-reduce-motion="false"]) .pf-level.lv-rank-5 {
+        animation: pf-arm-in 260ms var(--ease-out) 40ms both;
+    }
+}
+:root[data-reduce-motion="true"] .pf-level.lv-rank-5 {
+    animation: pf-arm-in 260ms var(--ease-out) 40ms both;
+}
 .pf-level-main small {
     font-size: 12px;
 }
