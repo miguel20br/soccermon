@@ -155,8 +155,8 @@
     background: color-mix(in srgb, var(--c) 80%, #000);
     color: #fff;
     font-family: "Galmuri14", "Galmuri11", monospace;
-    --gs: clamp(10px, 2.6vmin, 13px);
-    font-size: var(--gfs, clamp(10px, 2.6vmin, 13px));
+    --gs: clamp(12px, 2.6vmin, 13px);
+    font-size: var(--gfs, clamp(12px, 2.6vmin, 13px));
     letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -177,7 +177,7 @@
     text-overflow: ellipsis;
 }
 .vsp-meta {
-    font-size: clamp(11px, 2.8vmin, 14px);
+    font-size: clamp(12px, 2.8vmin, 14px);
     color: rgba(255, 255, 255, 0.72);
     white-space: nowrap;
     overflow: hidden;
@@ -259,7 +259,7 @@
     background: #f6f3ea;
     color: #11131f;
     font-family: "Galmuri11", monospace;
-    font-size: clamp(11px, 2.4vmin, 15px);
+    font-size: clamp(12px, 2.4vmin, 15px);
     line-height: 1.35;
     text-align: left;
     box-shadow: 3px 3px 0 color-mix(in srgb, var(--c) 70%, #000);
@@ -880,7 +880,7 @@
     border: 2px solid var(--yellow);
     background: rgba(5, 6, 15, 0.88);
     color: var(--yellow);
-    font-size: clamp(11px, 2.7vmin, 16px);
+    font-size: clamp(12px, 2.7vmin, 16px);
 }
 .vs-countdown {
     pointer-events: none;
