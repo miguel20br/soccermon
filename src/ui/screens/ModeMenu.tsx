@@ -35,6 +35,7 @@ import { ULTIMATE_OPENS_AT } from '../ultimate/flag';
 import '../ambientes/ambientes.css';
 import './mode-menu.css';
 import '../tv.css';
+import { rmFade } from '../reduce-motion-fade';
 import { trainerSrc } from '../tema';
 
 /*
@@ -477,6 +478,8 @@ function flipSlices(stack: HTMLElement, running: Animation[], apply: () => void)
     if (reduceMotionOn() || typeof stack.animate !== 'function') {
         for (const a of running) a.cancel();
         apply();
+        // Reduzir movimento: as fatias no lugar novo, com o fade curto (não pulam seco)
+        if (reduceMotionOn()) rmFade(...stack.querySelectorAll('.mm-slice'));
         return [];
     }
     const z = uiZoom();

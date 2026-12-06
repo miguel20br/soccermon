@@ -144,9 +144,11 @@ do Estádio (`.es-ball`) e o logo do menu de modos aparecem como "pulou de lugar
 para um quadro, provável falso positivo (conferir no GIF antes de mexer).
 
 **Infra (G)**: ~~"Reduzir movimento" zera todas as animações~~ **consertado (05/12)**: `src/ui/reduce-motion-fade.ts`
-deixa só a opacidade com 120 ms; transição de posição acaba no lugar. Falta: as ~58 telas que olham `reduceMotionOn()`
-no JS e pulam a animação inteira (o pacote revela as cartas na hora, por exemplo) caem num corte; trocar cada uma pelo
-fade em ondas.
+deixa só a opacidade com 120 ms; transição de posição acaba no lugar. Os pontos do JS que pulavam a animação inteira com
+ele (deslizar carta: `swap-motion` e Clube; abrir a grade do Clube; fatias do menu de modos; andar no mapa da Rota; cartas
+do pacote; vizinhos da saída que encolhe) agora deixam o elemento no lugar novo e chamam `rmFade` (fade de 120 ms).
+O resto das ~58 chamadas já tinha fade próprio (cortina, papel do momento, saída com peso, corte de TV), só troca a
+rolagem suave por instantânea, para laço/som ou mostra o texto inteiro dentro de algo que já entra com fade.
 
 ## Auditoria visual (05/12/2026): o que mais acusa
 

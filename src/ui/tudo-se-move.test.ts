@@ -148,3 +148,30 @@ describe('Reduzir movimento vira fade curto, nunca corte (ADR 0011, regra 4)', (
         expect(fadeOnly([{ offset: 1, opacity: 0, scale: 0.85 }], false)).toEqual([{ offset: 1, opacity: 0 }]);
     });
 });
+
+// 2ª rodada: onde o JS pulava a animação inteira com Reduzir movimento, o elemento fica no lugar novo e aparece com o
+// fade curto (rmFade), nunca pula seco
+describe('Reduzir movimento no JS: fade curto no lugar do pulo', () => {
+    it('rmFade anima só a opacidade, em 120 ms', async () => {
+        const { rmFade, RM_MS } = await import('./reduce-motion-fade');
+        const calls: unknown[][] = [];
+        const el = { animate: (...a: unknown[]) => calls.push(a) } as unknown as Element;
+        rmFade(el, null, undefined);
+        expect(calls).toEqual([[[{ opacity: 0 }, { opacity: 1 }], { duration: RM_MS, easing: 'ease-out' }]]);
+    });
+
+    it.each([
+        ['src/ui/swap-motion.ts', /if \(reduceMotionOn\(\)\) \{\s*rmFade\(el\);/],
+        ['src/ui/ultimate/ClubStrip.tsx', /if \(reduceMotionOn\(\)\) rmFade\(el\);/],
+        ['src/ui/ultimate/ClubStrip.tsx', /if \(reduceMotionOn\(\)\) return rmFade\(el\);/],
+        [
+            'src/ui/screens/ModeMenu.tsx',
+            /if \(reduceMotionOn\(\)\) rmFade\(\.\.\.stack\.querySelectorAll\('\.mm-slice'\)\);/,
+        ],
+        ['src/ui/ambientes/Rota.tsx', /if \(from !== target\) rmFade\(worldRef\.current\);/],
+        ['src/ui/components/CardPack.tsx', /rmFade\(\.\.\.cards\);/],
+        ['src/ui/exit-motion.ts', /if \(reduceMotionOn\(\)\) \{\s*rmFade\(s\);/],
+    ])('%s usa o fade (%s)', (file, re) => {
+        expect(read(file)).toMatch(re);
+    });
+});

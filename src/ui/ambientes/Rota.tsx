@@ -8,6 +8,7 @@ import { useHydrated } from '../coach/Coach';
 import { KantoBadge } from '../components/BadgeCase';
 import { HudIcon } from '../components/MatchHud';
 import { ConfirmSheet } from '../kit/Sheet';
+import { rmFade } from '../reduce-motion-fade';
 import { reduceMotionOn } from '../settings-sync';
 import { trainerSrc } from '../tema';
 import { uiZoom } from '../ui-zoom';
@@ -341,6 +342,8 @@ export function Rota({
         if (reduceMotionOn() || from === target) {
             walked.current = true;
             setS(target);
+            // Reduzir movimento: o treinador já na casa nova, o mapa aparece com o fade curto
+            if (from !== target) rmFade(worldRef.current);
             return;
         }
         const ms = Math.min(2600, Math.max(700, (target - from) * 170));

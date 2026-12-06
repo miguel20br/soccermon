@@ -1,3 +1,4 @@
+import { rmFade } from './reduce-motion-fade';
 import { reduceMotionOn } from './settings-sync';
 import { uiZoom } from './ui-zoom';
 
@@ -64,13 +65,17 @@ function lift(ghost: HTMLElement) {
         margin: '0',
         boxSizing: 'border-box',
     });
-    if (reduceMotionOn()) return;
     sibs.forEach((s, i) => {
         const a = s.getBoundingClientRect();
         const z = uiZoom(s);
         const dx = (before[i].left - a.left) / z;
         const dy = (before[i].top - a.top) / z;
         if (Math.abs(dx) + Math.abs(dy) < 1 || !s.animate) return;
+        // Reduzir movimento: o vizinho já no lugar novo, com o fade curto
+        if (reduceMotionOn()) {
+            rmFade(s);
+            return;
+        }
         s.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 220, easing: EASE });
     });
 }

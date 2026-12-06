@@ -71,3 +71,13 @@ export function startReduceMotionFade() {
         true,
     );
 }
+
+/**
+ * Reduzir movimento onde o JS pulava a animação inteira (deslizar a carta, abrir a grade, andar no mapa): o elemento
+ * já fica no lugar novo e aparece com o fade curto, em vez de pular seco (ADR 0011, regra 4).
+ */
+export function rmFade(...els: (Element | null | undefined)[]) {
+    for (const el of els)
+        if (el && typeof (el as HTMLElement).animate === 'function')
+            (el as HTMLElement).animate([{ opacity: 0 }, { opacity: 1 }], { duration: RM_MS, easing: 'ease-out' });
+}

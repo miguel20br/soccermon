@@ -6,6 +6,7 @@ import { heardAt, musicLines, onLines } from '../../game/music';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import { metalOf } from '../rarity';
+import { rmFade } from '../reduce-motion-fade';
 import { reduceMotionOn } from '../settings-sync';
 import { TYPE_COLOR } from '../type-colors';
 import { uiZoom } from '../ui-zoom';
@@ -129,7 +130,8 @@ export function CardPack({
         if (!stage) return;
         const cards = [...stage.querySelectorAll<HTMLElement>('.cpack-card')];
         if (reduceMotionOn()) {
-            // as cartas aparecem já; o som cai na próxima linha da música (a mesma regra, sem animação)
+            // as cartas aparecem já, com o fade curto; o som cai na próxima linha da música (a mesma regra)
+            rmFade(...cards);
             const g = musicLines(1);
             playSfx(
                 cards.some((c) => c.classList.contains('walk')) ? 'goal' : 'select',

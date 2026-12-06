@@ -19,6 +19,7 @@ import { cardArt } from '../components/PokeCard';
 import { TIP_PRESS_MS } from '../components/Tip';
 import { METAL, metalLabel } from '../rarity';
 import { reduceMotionOn } from '../reduce-motion';
+import { rmFade } from '../reduce-motion-fade';
 import { useSwapMotion } from '../swap-motion';
 import { uiZoom } from '../ui-zoom';
 import { METALS, POSITIONS } from './Club';
@@ -53,7 +54,8 @@ export function flyFrom(room: HTMLElement, from: Map<string, DOMRect>, show?: st
         // a que voltou pra faixa aparece nela (podia cair fora da rolagem)
         const sc = el.closest<HTMLElement>('.ut-strip-scroll');
         if (sc) sc.scrollLeft = el.offsetLeft - (sc.clientWidth - el.offsetWidth) / 2;
-        if (el.animate && !reduceMotionOn()) {
+        if (reduceMotionOn()) rmFade(el);
+        else if (el.animate) {
             const b = el.getBoundingClientRect();
             const z = uiZoom(el);
             el.animate(
@@ -196,7 +198,8 @@ export function ClubStrip({
         const r0 = from.current;
         if (!el || !up || closing || !r0) return;
         from.current = null;
-        if (!el.animate || reduceMotionOn()) return;
+        if (reduceMotionOn()) return rmFade(el);
+        if (!el.animate) return;
         const r = el.getBoundingClientRect();
         const z = uiZoom(el);
         const inset = Math.max(0, Math.min(r.height - 56 * z, r0.top - r.top)) / z;

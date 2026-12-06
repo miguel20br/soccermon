@@ -1,5 +1,6 @@
 import { type RefObject, useLayoutEffect, useRef } from 'react';
 import { reduceMotionOn } from './reduce-motion';
+import { rmFade } from './reduce-motion-fade';
 import { uiZoom } from './ui-zoom';
 
 /**
@@ -23,8 +24,12 @@ export function useSwapMotion(box: RefObject<HTMLElement | null>, key: string, s
             const uid = el.dataset.uid ?? '';
             const was = last.current.get(uid);
             rects.set(uid, r);
-            if (!animate || !was || !el.animate || reduceMotionOn() || (was.left === r.left && was.top === r.top))
+            if (!animate || !was || !el.animate || (was.left === r.left && was.top === r.top)) continue;
+            // Reduzir movimento: no lugar novo, com o fade curto
+            if (reduceMotionOn()) {
+                rmFade(el);
                 continue;
+            }
             el.animate(
                 [
                     { translate: `${was.left - r.left}px ${was.top - r.top}px`, zIndex: 3 },
