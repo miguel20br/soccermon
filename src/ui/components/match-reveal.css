@@ -298,7 +298,8 @@
 }
 .mr-line {
     margin: 0;
-    font-size: 15px;
+    /* no palco encolhido (--mr-z) a linha não desce de 12 px na tela */
+    font-size: max(15px, calc(12px / var(--mr-z, 1)));
     color: var(--muted);
 }
 .mr-count {
@@ -323,7 +324,7 @@
     border-radius: 6px;
     background: var(--green);
     color: var(--bc-ink);
-    font-size: 18px;
+    font-size: max(18px, calc(12px / var(--mr-z, 1)));
     font-weight: 700;
     animation: mr-chip 0.3s 0.9s var(--ease-pop) both;
 }
@@ -333,6 +334,9 @@
 }
 .mr-go {
     min-width: 220px;
+    /* fora do zoom do palco: no celular deitado (zoom 0,5) o "Ver resultado" virava um botão de 26 px com letra de 7 */
+    zoom: calc(1 / var(--mr-z));
+    --gz: calc(var(--ui-zoom, 1) * var(--k-z, 1));
 }
 /* saída pro Resultado: a carta encolhe e desce pro chip onde ela fica, o placar sobe e o palco apaga */
 .mr-stage.is-leaving .mr-reveal {

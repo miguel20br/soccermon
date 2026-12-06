@@ -697,9 +697,7 @@
 }
 /* o símbolo tem 24x30 de desenho e 44x44 de toque (01/12): a área a mais é transparente e não mexe na barra */
 .app:has(.bc) > .topbar .brand::after {
-    content: "";
-    position: absolute;
-    inset: -7px -10px;
+    inset-inline: -10px;
 }
 .app:has(.bc) > .topbar .brand span {
     font-size: 16px;
