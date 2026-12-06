@@ -1134,6 +1134,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                 names={teamNames}
                                 nameOf={(idx) => htNameAt(match, idx)}
                                 coachTip={htCoach}
+                                liga={liga}
                                 canSub={canSub}
                                 onSub={() => openBoard()}
                                 suggest={

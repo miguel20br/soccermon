@@ -6,6 +6,8 @@ export const liga = {
     stageShort: 'LIGA',
     /** Ordem dada na partida: só vale no começo do 1º trecho ainda fechado (selo com o minuto e desfazer). */
     pending: "Vale no próximo trecho · {min}'",
+    /** Intervalo da Liga: a ordem dada ali também espera o próximo trecho. */
+    htHint: 'Na Liga, tática e troca valem a partir do próximo trecho.',
     undo: 'Desfazer',
     home: {
         dailyTag: 'Copa do Dia',

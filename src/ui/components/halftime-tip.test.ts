@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('idb-keyval', () => ({ get: async () => undefined, set: async () => {}, del: async () => {} }));
 vi.mock('../../game/audio', () => ({ playSfx: () => {} }));
 
+import { liga as ligaEn } from '../../i18n/en/liga';
+import { liga } from '../../i18n/pt/liga';
 import { match } from '../../i18n/pt/match';
-import { htNameAt, htTip, share } from './HalftimePanel';
+import { htHintKey, htNameAt, htTip, share } from './HalftimePanel';
 
 /**
  * Revisão de textos, bloco 3 (25/10): o cansado já aparece no quadro e no "trocar?", a dica não repete. E o "Ainda tem
@@ -49,5 +51,15 @@ describe('nome no intervalo', () => {
         // evolução do 2º tempo ainda não vale no intervalo
         const late = [events[1], events[2], ev({ type: 'evolve', tick: 300, by: 0, from: 93, into: 94 })];
         expect(htNameAt({ roster, events: late }, 0)).toBe('Haunter');
+    });
+});
+
+/** QA da 0.11.0: na Liga a ordem do intervalo só vale no próximo trecho; o "Tática também muda agora" enganava. */
+describe('linha de baixo do intervalo', () => {
+    it('na Liga fala do próximo trecho, fora dela a tática muda agora', () => {
+        expect(htHintKey(false)).toBe('match.ht.tacticHint');
+        expect(htHintKey(true)).toBe('liga.htHint');
+        expect(liga.htHint).toMatch(/próximo trecho/);
+        expect(ligaEn.htHint).toMatch(/next stretch/);
     });
 });

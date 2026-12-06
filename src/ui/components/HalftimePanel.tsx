@@ -102,6 +102,9 @@ export function htNameAt(m: Pick<MatchResult, 'events' | 'roster'>, idx: number)
  * técnico decide (tática e substituição continuam nos controles de sempre). Várias trocas no mesmo intervalo, cada uma
  * com desfazer até o 2º tempo começar, e as do rival à vista. Nada muda sozinho: "Continuar" segue o jogo.
  */
+/** A linha de baixo do intervalo: na Liga a tática e a troca não mudam "agora", e sim no próximo trecho. */
+export const htHintKey = (liga: boolean) => (liga ? 'liga.htHint' : 'match.ht.tacticHint');
+
 export function HalftimePanel({
     match,
     names,
@@ -117,7 +120,10 @@ export function HalftimePanel({
     ready,
     colors,
     coachTip,
+    liga = false,
 }: {
+    /** Liga: a ordem do intervalo só vale no próximo trecho (a seed do 1º trecho do 2º tempo já está aberta). */
+    liga?: boolean;
     /** Dica do técnico (formação e tática): no lugar da dica de sempre. */
     coachTip?: string | null;
     /** Cores dos dois times (a barra de dois lados); sem elas, amarelo contra cinza. */
@@ -278,7 +284,7 @@ export function HalftimePanel({
                 </div>
                 {footer}
             </div>
-            <small className="muted">{t('match.ht.tacticHint')}</small>
+            <small className="muted">{t(htHintKey(liga))}</small>
         </div>
     );
 }

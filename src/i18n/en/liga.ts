@@ -7,6 +7,8 @@ export const liga: typeof pt = {
     stageShort: 'LEAGUE',
     /** Ordem dada na partida: só vale no começo do 1º trecho ainda fechado (selo com o minuto e desfazer). */
     pending: "Kicks in next stretch · {min}'",
+    /** Intervalo da Liga: a ordem dada ali também espera o próximo trecho. */
+    htHint: 'In the League, tactics and subs kick in from the next stretch.',
     undo: 'Undo',
     home: {
         dailyTag: 'Daily Cup',
