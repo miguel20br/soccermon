@@ -1562,7 +1562,7 @@ export function runDevDemo() {
             const hit = r.events.find(
                 (e) => (e.type === 'evolveHeld' || e.type === 'evolve') && e.team === 0 && e.uid === haunter.uid,
             );
-            if (hit && hit.tick < 1600) {
+            if (hit && hit.tick > 400 && hit.tick < 2400) {
                 useGame.setState({ run: ready, screen: 'lineup' });
                 console.info(`[demo] copa ${ready.seed}: ${hit.type} do Haunter no tick ${hit.tick}`);
                 return;

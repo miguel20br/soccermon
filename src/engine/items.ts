@@ -109,7 +109,7 @@ export const ITEMS: Record<string, ItemData> = {
         name: 'Everstone',
         kind: 'everstone',
         sprite: 'everstone',
-        desc: 'Não deixa evoluir: +10% em tudo. Cada partida segurada vira +1 quando evoluir (até 3).',
+        desc: 'Não evolui e ganha +10%. Ao evoluir, +1 por partida segurada.',
     },
     ...Object.fromEntries(
         TYPE_ITEMS.map(([id, name, type]) => [

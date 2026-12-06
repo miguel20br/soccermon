@@ -5447,12 +5447,12 @@ export class MatchScene extends Phaser.Scene {
                   .setBlendMode(Phaser.BlendModes.ADD)
                   .setScale(0.4);
         // a pedra num disco escuro com aro, em cima da cabeça, e os gomos da carga ao lado
-        const disc = this.add.circle(0, 0, 13 * s, 0x1b2233, 0.92).setStrokeStyle(2 * s, 0xd8e2f0);
-        const stone = this.add.image(0, 0, STONE_KEY).setScale(0.75 * s);
+        const disc = this.add.circle(0, 0, 15 * s, 0x1b2233, 0.92).setStrokeStyle(2 * s, 0xd8e2f0);
+        const stone = this.add.image(0, 0, STONE_KEY).setScale(0.85 * s);
         const before = charge - (gained ? 1 : 0);
         const gems = Array.from({ length: EVERSTONE.maxCharge }, (_, i) =>
             this.add
-                .rectangle(20 * s + i * 9 * s, 0, 5 * s, 5 * s, i < before ? 0xc7a6ff : 0x2a3346)
+                .rectangle(23 * s + i * 11 * s, 0, 7 * s, 7 * s, i < before ? 0xc7a6ff : 0x2a3346)
                 .setStrokeStyle(1.2 * s, i < before ? 0xf1e9ff : 0x9fb3cc)
                 .setAngle(45),
         );
@@ -5463,9 +5463,21 @@ export class MatchScene extends Phaser.Scene {
         // tudo acompanha o Pokémon (na bola parada ele ainda anda até o lugar dele)
         const follow = () => {
             glow?.setPosition(sp.x, sp.y - 14).setDepth(sp.depth - 0.1);
-            box.setPosition(sp.x, sp.y - 46 * s);
+            box.setPosition(sp.x, sp.y - 48 * s);
         };
         this.events.on('update', follow);
+        // a câmera chega perto dele, como na evolução do rival (a quadra inteira no desktop deixava a pedra miúda)
+        if (this.md.cinematic && !still) {
+            const cam = this.cameras.main;
+            this.time.delayedCall(30, () => {
+                cam.pan(sp.x, sp.y - 24, 350, 'Sine.easeOut', true);
+                cam.zoomTo(1.6, 350, 'Sine.easeOut', true);
+            });
+            this.time.delayedCall(total - 300, () => {
+                cam.pan(GAME_W / 2, GAME_H / 2, 450, 'Sine.easeInOut', true);
+                cam.zoomTo(1, 450, 'Sine.easeInOut', true);
+            });
+        }
         if (glow) {
             playSfx('status');
             this.tweens.add({ targets: glow, scale: 1.7, duration: 520, ease: 'Sine.easeOut' });
@@ -5486,7 +5498,7 @@ export class MatchScene extends Phaser.Scene {
         this.time.delayedCall(delay + (still ? 200 : 520), () => {
             disc.setStrokeStyle(2.5 * s, 0xfff4c2);
             if (!still)
-                this.tweens.add({ targets: stone, scale: 0.95 * s, duration: 160, yoyo: true, ease: 'Sine.easeOut' });
+                this.tweens.add({ targets: stone, scale: 1.05 * s, duration: 160, yoyo: true, ease: 'Sine.easeOut' });
             if (!gained) return;
             const gem = gems[charge - 1];
             gem.setFillStyle(0xc7a6ff).setStrokeStyle(1.2 * s, 0xf1e9ff);

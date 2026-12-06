@@ -391,7 +391,7 @@ export const common: typeof pt = {
         lumberry: 'Blocks the first status from a rival in the match.',
         kingsrock: 'Damaging moves that hit have a 30% chance to stun the rival for 0.7 s.',
         eviolite: 'Pokémon that can still evolve get +30% to every stat.',
-        everstone: 'Stops evolution: +10% to everything. Each match held becomes +1 when it evolves (up to 3).',
+        everstone: 'No evolving, +10% to all. When it evolves, +1 per match held.',
     },
     itemName: { everstone: 'Everstone' },
     typeItemDesc: '{type}-type moves become 20% stronger.',
