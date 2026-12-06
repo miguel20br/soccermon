@@ -2,6 +2,7 @@ import type { MatchEvent } from '../engine/state';
 import type { Records } from './game-store';
 import { type MedalView, medalProgress, type Tier } from './medals';
 import type { HallEntry } from './profile';
+import type { LevelPrize, XpCount } from './xp';
 
 /**
  * A contagem do fim da partida (onda 1 do "number go up", engajamento 05/12/2026): os recordes pessoais de partida, a
@@ -165,6 +166,8 @@ export interface Tally {
     fichas?: number;
     pass?: PassCount;
     evos?: EvoCount[];
+    /** XP do treinador e Dias de jogo (xp.ts; só com a bandeira ligada). */
+    xp?: XpCount;
     records: RecordHit[];
     medals: MedalUp[];
     near: MedalNear | null;
@@ -184,7 +187,7 @@ export function buildTally(
     before: MedalView,
     after: MedalView,
     busy: boolean,
-    extra: Pick<Tally, 'fichas' | 'pass' | 'evos'> = {},
+    extra: Pick<Tally, 'fichas' | 'pass' | 'evos' | 'xp'> = {},
 ): { records: Records; tally: Tally } {
     const best = bestsAfter(records, facts);
     const medals = medalUps(before, after);
@@ -208,14 +211,17 @@ export const cupTallyKey = (run: { seed: string; stage: number; results: readonl
 export const utTallyKey = (u: { season: number; played: number }) => `ut:${u.season}:${u.played}`;
 
 /**
- * Um número da contagem na tela (MatchCount.tsx): o ₽ da Rota, as Fichas, o passe e a Evolução do UT, o recorde e a
- * medalha.
+ * Um número da contagem na tela (MatchCount.tsx): o ₽ da Rota, as Fichas, o passe e a Evolução do UT, o baú do 7º
+ * dia, o XP e o nível novo, o recorde e a medalha.
  */
 export type CountItem =
     | { kind: 'money'; n: number; sub?: string }
     | { kind: 'fichas'; n: number }
     | { kind: 'pass'; pass: PassCount }
     | { kind: 'evo'; evo: EvoCount }
+    | { kind: 'chest' }
+    | { kind: 'xp'; xp: XpCount }
+    | { kind: 'level'; from: number; to: number; prize: LevelPrize }
     | { kind: 'record'; hit: RecordHit }
     | { kind: 'medal'; up: MedalUp };
 
@@ -229,7 +235,11 @@ export function tallyCounts(
     if (t?.fichas) lead.push({ kind: 'fichas', n: t.fichas });
     if (t?.pass) lead.push({ kind: 'pass', pass: t.pass });
     for (const evo of t?.evos ?? []) lead.push({ kind: 'evo', evo });
+    // XP: o baú do 7º dia abre antes (o XP dele entra na barra), a barra enche e o nível novo estoura no fim
+    if (t?.xp?.chest) lead.push({ kind: 'chest' });
+    if (t?.xp) lead.push({ kind: 'xp', xp: t.xp });
     const tail: CountItem[] = [
+        ...(t?.xp?.up ? [{ kind: 'level', ...t.xp.up } as const] : []),
         ...(t?.records ?? []).map((hit): CountItem => ({ kind: 'record', hit })),
         ...(t?.medals ?? []).map((up): CountItem => ({ kind: 'medal', up })),
     ];

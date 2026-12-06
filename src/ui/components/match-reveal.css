@@ -596,3 +596,23 @@
         animation: none;
     }
 }
+
+/* XP do treinador (xp.ts): a estrela do nível grande, o pacote do baú do 7º dia */
+.mc-star.res-lv {
+    position: relative;
+    inset: auto;
+    width: 128px;
+    height: 128px;
+    filter: drop-shadow(0 5px 0 #000);
+}
+.mc-star .cb-num {
+    margin-top: 12px;
+    --gs: 40px;
+    font-size: var(--gfs, 40px);
+}
+.mc-pack .cpack {
+    --fut-w: 92px;
+}
+.mc-step .dd {
+    margin-top: 2px;
+}

@@ -24,7 +24,7 @@ import { activeTitle, activeTrainer, TRAINERS, type TrainerId, trainerFrame } fr
 import { bannerOf, clubColorHex } from '../../store/profile';
 import { titleClass } from '../../store/title-codes';
 import { cupCounts, cupList, METALS } from '../../store/trophies';
-import { levelOfDone } from '../ambientes/metas';
+import { useTrainerLevel } from '../ambientes/trainer-level';
 import { useCardModal } from '../card-modal';
 import { FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
@@ -193,6 +193,7 @@ export function useMyInfo(): PlayerInfo {
     const hall = useGame((s) => s.hall);
     const name = useTrainerLabel();
     const legacy = useGame((s) => s.ultimate.legacy);
+    const { level } = useTrainerLevel();
     return {
         name,
         trainer: activeTrainer(profile),
@@ -205,7 +206,7 @@ export function useMyInfo(): PlayerInfo {
         showcase: show.items,
         cards,
         cups: cupList(cupCounts(hall)),
-        level: levelOfDone(profile.missionsDone).level,
+        level,
         ornaments: ornamentIds(legacy),
         other: false,
     };
@@ -220,6 +221,7 @@ export function usePublicPeer(): PublicPeer {
     const code = useFriends((s) => s.code);
     const hall = useGame((s) => s.hall);
     const legacy = useGame((s) => s.ultimate.legacy);
+    const { level } = useTrainerLevel();
     return useMemo(() => {
         const av = avatarImage(profile.avatar, user?.avatar);
         return {
@@ -237,11 +239,11 @@ export function usePublicPeer(): PublicPeer {
             showcase,
             cards,
             cups: cupList(cupCounts(hall)),
-            level: levelOfDone(profile.missionsDone).level,
+            level,
             ornaments: ornamentIds(legacy),
             ...(code ? { code } : {}),
         };
-    }, [profile, user, showcase, cards, code, hall, legacy]);
+    }, [profile, user, showcase, cards, code, hall, legacy, level]);
 }
 
 /** Cartão do treinador aberto (de qualquer tela: Perfil, sala, VERSUS, placar). */

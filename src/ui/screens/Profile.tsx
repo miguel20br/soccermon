@@ -2,14 +2,19 @@ import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from
 import { cloudEnabled, signInWithGoogle, useCloud } from '../../cloud/cloud';
 import { useT } from '../../i18n/react';
 import { lookOfProfile } from '../../store/club-kit';
+import { dailyDay } from '../../store/daily';
 import { duelWins } from '../../store/duels';
 import { useGame } from '../../store/game-store';
 import { activeTitle, activeTrainer, trainerFrame } from '../../store/missions';
 import { seenCount } from '../../store/profile';
 import { titleClass } from '../../store/title-codes';
 import { cupCounts, METALS } from '../../store/trophies';
-import { levelOfDone, type PathStep, trainerPath } from '../ambientes/metas';
+import { utNow } from '../../store/ultimate/clock';
+import { dayNo, daysView, xpOn } from '../../store/xp';
+import { type PathStep, trainerPath } from '../ambientes/metas';
+import { useTrainerLevel } from '../ambientes/trainer-level';
 import { backTarget } from '../back-nav';
+import { DayDots } from '../components/DayDots';
 import { FutCard } from '../components/FutCard';
 import { HudIcon, type HudIconKind } from '../components/MatchHud';
 import { useMenuBackOf } from '../components/MenuHead';
@@ -48,12 +53,15 @@ function PrizeArt({ s }: { s: PathStep }) {
  * Caminho do treinador. Tocar abre as Metas no Caminho.
  */
 function LevelCard() {
-    const { t, d } = useT();
+    const { t, tn, d } = useT();
     const done = useGame((s) => s.profile.missionsDone);
+    const records = useGame((s) => s.records);
     const wins = useGame((s) => duelWins(s.records, s.duels));
     const titles = useGame((s) => Math.max(s.records.titles, s.hall.length));
     const view = useSaveView();
-    const lv = levelOfDone(done);
+    const lv = useTrainerLevel();
+    // Dias de jogo (xp.ts, atrás da bandeira): as 7 bolinhas moram aqui, embaixo da barra do nível
+    const days = xpOn() ? daysView(records, dayNo(dailyDay(new Date(utNow())))) : null;
     const { steps, next } = useMemo(() => trainerPath(view, done, wins, titles), [view, done, wins, titles]);
     const prize = steps[next];
     const prizeName = (s: PathStep) =>
@@ -79,7 +87,14 @@ function LevelCard() {
                 <span className="k-bar pf-level-bar">
                     <i style={{ width: `${(lv.n / lv.goal) * 100}%` }} />
                 </span>
-                <small>{t('profile.level.missions', { n: lv.n, goal: lv.goal })}</small>
+                <small>{t(days ? 'profile.level.xp' : 'profile.level.missions', { n: lv.n, goal: lv.goal })}</small>
+                {days && (
+                    <DayDots
+                        lit={days.lit}
+                        rests={days.rests}
+                        label={`${t('result.count.days', { n: days.lit })}${days.rests ? ` · ${tn('profile.level.rests', days.rests)}` : ''}`}
+                    />
+                )}
             </span>
             {prize && (
                 <span className="pf-level-prize">

@@ -15,11 +15,12 @@ import { NewDot, newsCount, useNews } from '../profile/news';
 import { useSaveView } from '../profile/TrainerTab';
 import { trainerSrc } from '../tema';
 import { ClockCtx, useSceneClock } from './clock';
-import { levelOfDone, type PathStep, pathWindow, trainerPath } from './metas';
+import { type PathStep, pathWindow, trainerPath } from './metas';
 import { Luzes } from './Neve';
 import { BIG, floorZone, Mi, ROOM, SMALL } from './Room';
 import { SceneHotspot } from './SceneHotspot';
 import { sceneScale } from './sprite-scale';
+import { useTrainerLevel } from './trainer-level';
 import { useMq, useWild, WildZone } from './WildZone';
 import type { Wild } from './wild';
 
@@ -91,7 +92,7 @@ export function Sede({ active, wild, near }: { active: boolean; wild: Wild[]; ne
     const look = lookOfProfile(profile);
     const cups = useMemo(() => cupCounts(hall), [hall]);
     // o Caminho do treinador: o nível no botão Metas e os 3 passos no tapete (revisão dos menus, S1 e S2)
-    const lv = levelOfDone(profile.missionsDone);
+    const lv = useTrainerLevel();
     const path = useMemo(
         () => trainerPath(view, profile.missionsDone, wins, titles),
         [view, profile.missionsDone, wins, titles],
