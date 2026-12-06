@@ -67,7 +67,10 @@ export function useMedalView(): MedalView {
     const duels = useGame((s) => s.duels);
     const combos = useGame((s) => s.profile.combosFound);
     // a carreira das medalhas soma o Time Ultimate (0.11.0), a mesma conta do Perfil e do `medalViewOf`
-    const career = useMemo(() => careerWithUltimate(cups, ultimate, records), [cups, ultimate, records]);
+    const career = useMemo(
+        () => (ultimate ? careerWithUltimate(cups, ultimate, records) : cups),
+        [cups, ultimate, records],
+    );
     return useMemo(() => ({ ...base, career, records, duels, combos }), [base, career, records, duels, combos]);
 }
 

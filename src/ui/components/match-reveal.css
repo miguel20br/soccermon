@@ -333,6 +333,8 @@
 }
 .mr-go {
     min-width: 220px;
+    /* o palco encolhe em tela baixa (--mr-z): o botão continua com 44 px de toque */
+    min-height: calc(44px / var(--mr-z, 1));
 }
 /* saída pro Resultado: a carta encolhe e desce pro chip onde ela fica, o placar sobe e o palco apaga */
 .mr-stage.is-leaving .mr-reveal {
