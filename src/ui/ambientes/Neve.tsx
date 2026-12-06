@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { natalOn } from '../tema';
 
 /**
  * Neve do Natal (ui/tema.ts, `natalOn`): flocos de pixel caindo por cima do cenário, só CSS (`transform`), sem toque.
@@ -28,6 +29,9 @@ export function Neve() {
     );
 }
 
+/** O cordão de luzes do Natal no alto da placa (natal.css): primeiro filho de quem tem `position` (placa, telão, festão). */
+export const Luzes = () => (natalOn ? <i className="luzes" aria-hidden /> : null);
+
 /**
  * A capa de Natal das telas de fora dos ambientes (VERSUS, campeão, mapa da copa e da Rota, Time Ultimate, menu de
  * modos, Perfil): o festão com o pisca-pisca no alto, por cima de tudo, e a neve atrás do conteúdo (V-04 da revisão
@@ -40,7 +44,9 @@ export function NatalCapa() {
                 <Neve />
             </div>
             <div className="natal-capa" aria-hidden>
-                <div className="natal-festao" />
+                <div className="natal-festao">
+                    <Luzes />
+                </div>
             </div>
         </>
     );

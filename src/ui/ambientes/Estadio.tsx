@@ -25,6 +25,7 @@ import { dailyInPlay, useDailyBegin } from '../screens/Daily';
 import { ClockCtx, useSceneClock } from './clock';
 import { FieldSprite } from './FieldSprite';
 import { myMon } from './metas';
+import { Luzes } from './Neve';
 import { chosenMode, type Mode, type ModeId, PlayBar, playModes } from './PlayBar';
 import { estadioScale } from './sprite-scale';
 import { type Blockers, type Threats, useMq, useWild, type WildScene, WildZone, type ZoneDef } from './WildZone';
@@ -600,6 +601,7 @@ export function Estadio({
             <div className={`amb-ui es-ui${firstVisit ? ' es-first' : ''}`}>
                 {/* o logo fica sempre; a frase só na 1ª visita */}
                 <div className="es-top">
+                    <Luzes />
                     <i className="es-cable l" aria-hidden />
                     <i className="es-cable r" aria-hidden />
                     <h1 className="es-logo">

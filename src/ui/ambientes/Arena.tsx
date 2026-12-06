@@ -11,6 +11,7 @@ import { Sheet } from '../kit/Sheet';
 import { ClockCtx, useSceneClock } from './clock';
 import { FieldSprite } from './FieldSprite';
 import { type Mon, myMon, nextBelt } from './metas';
+import { Luzes } from './Neve';
 import { floorZone, Tile } from './Room';
 import { useSceneScale } from './sprite-scale';
 import { type Blockers, useMq, useWild, WildZone } from './WildZone';
@@ -91,6 +92,7 @@ export function Arena({ active, wild }: { active: boolean; wild: Wild[] }) {
             </ArenaScene>
             <div className="amb-ui rm-ui ar-ui">
                 <header className="rm-head">
+                    <Luzes />
                     <h2>{t('home.amb.arenaTitle')}</h2>
                     <span className="rt-badges" title={belt ? t('trophies.belt', { n: belt.goal }) : undefined}>
                         <PixelTrophy kind="cinturao" metal={belt?.metal ?? 'ouro'} className="rm-belt" />

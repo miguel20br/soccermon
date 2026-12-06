@@ -1,5 +1,5 @@
 /* Natal (ui/tema.ts): `data-tema="natal"` no <html>, de 30/11 a 06/01. A neve (Neve.tsx) e o cordão de luzes nas
-   placas dos ambientes. Só `transform` e `background-position`; com "Reduzir movimento" a neve some e as luzes param
+   placas dos ambientes. Só `transform`; com "Reduzir movimento" a neve some e as luzes param
    acesas (a regra geral dos ambientes já tira as animações). */
 
 /* ---------- a neve: flocos de pixel por cima do cenário, embaixo das placas de toque ---------- */
@@ -68,21 +68,36 @@
 }
 
 /* ---------- o cordão de luzes: fio escuro no alto da placa, lâmpadas de pixel nas 4 cores correndo ---------- */
+/* `Luzes` (Neve.tsx): a caixa tem o fio e corta; dentro, a fileira de lâmpadas (um período a mais à esquerda) anda uma
+   lâmpada por vez com `translate`, no compositor. Era `background-position` animado num ::before: estilo recalculado em
+   todo quadro, na thread principal. */
 :root[data-tema="natal"] :is(.rm-head, .rt-head) {
     position: relative;
 }
-:root[data-tema="natal"] :is(.rm-head, .rt-head, .es-top)::before,
-.natal-festao::after {
+.luzes {
     --lw: 5px;
     --lp: 16px;
-    content: "";
     position: absolute;
     z-index: 1;
     top: -6px;
     left: 8px;
     right: 8px;
     height: 11px;
+    overflow: hidden;
     pointer-events: none;
+    background: linear-gradient(#05081a, #05081a) 0 1px / 100% 2px no-repeat;
+    filter: drop-shadow(0 0 2px rgb(255 236 170 / 55%));
+}
+:root:not([data-tema="natal"]) .luzes {
+    display: none;
+}
+.luzes::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: calc(var(--lp) * -4);
+    right: 0;
+    height: 8px;
     background:
         linear-gradient(
             90deg,
@@ -95,18 +110,15 @@
             var(--blue) 0 calc(var(--lp) * 3 + var(--lw)),
             transparent 0 calc(var(--lp) * 4)
         )
-        0 3px / calc(var(--lp) * 4) 8px repeat-x,
-        linear-gradient(#05081a, #05081a) 0 1px / 100% 2px no-repeat;
-    filter: drop-shadow(0 0 2px rgb(255 236 170 / 55%));
+        0 0 / calc(var(--lp) * 4) 100% repeat-x;
     animation: luzes 2.4s infinite;
 }
 /* o telão do Estádio tem moldura grossa: o fio passa por cima dela */
-:root[data-tema="natal"] .es-top::before {
+.es-top > .luzes {
     top: -10px;
 }
 @media (min-width: 900px) and (min-height: 700px) {
-    :root[data-tema="natal"] :is(.rm-head, .rt-head, .es-top)::before,
-    .natal-festao::after {
+    .luzes {
         --lw: 6px;
         --lp: 22px;
     }
@@ -115,27 +127,19 @@
 @keyframes luzes {
     0%,
     24.9% {
-        background-position:
-            0 3px,
-            0 1px;
+        transform: translateX(0);
     }
     25%,
     49.9% {
-        background-position:
-            var(--lp) 3px,
-            0 1px;
+        transform: translateX(var(--lp));
     }
     50%,
     74.9% {
-        background-position:
-            calc(var(--lp) * 2) 3px,
-            0 1px;
+        transform: translateX(calc(var(--lp) * 2));
     }
     75%,
     100% {
-        background-position:
-            calc(var(--lp) * 3) 3px,
-            0 1px;
+        transform: translateX(calc(var(--lp) * 3));
     }
 }
 
@@ -176,21 +180,23 @@
         0 0 / 40px 20px repeat-x;
     animation: neve-in 300ms var(--ease-out) both;
 }
-:root[data-tema="natal"] .natal-festao::after {
+/* as luzes do festão: maiores e mais espaçadas, sem o fio reto */
+.natal-festao .luzes {
     --lw: 4px;
     --lp: 40px;
     top: 10px;
     left: 18px;
     right: 0;
-    background-size:
-        calc(var(--lp) * 4) 6px,
-        0 0;
+    background: none;
 }
-:root[data-reduce-motion="true"] .natal-festao::after {
+.natal-festao .luzes::before {
+    height: 6px;
+}
+:root[data-reduce-motion="true"] .natal-festao .luzes::before {
     animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-    :root:not([data-reduce-motion="false"]) .natal-festao::after {
+    :root:not([data-reduce-motion="false"]) .natal-festao .luzes::before {
         animation: none;
     }
 }
