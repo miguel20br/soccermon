@@ -29,3 +29,11 @@ describe('estrela do nível: um degrau por título', () => {
         expect(html.includes('lv-core')).toBe(core);
     });
 });
+
+it('a estrela mini (barra de cima) fica só com o metal e o miolo, sem anel nem coroa por cima do avatar', () => {
+    const html = renderToStaticMarkup(createElement(LevelStar, { level: 50, mini: true }));
+    expect(html).toContain('lv-star-5');
+    expect(html).toContain('lv-core');
+    expect(html).not.toContain('lv-crown');
+    expect(html).not.toContain('lv-badge');
+});

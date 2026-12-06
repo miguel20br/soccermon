@@ -61,7 +61,7 @@ export function TopBar() {
                     alt=""
                     referrerPolicy="no-referrer"
                 />
-                <LevelStar level={lv.level} aria-hidden />
+                <LevelStar level={lv.level} mini aria-hidden />
                 <span className="res-me-txt">
                     <b>{name}</b>
                     {/* a barra até o próximo nível (missões): o nível deixa de ser só o número da estrela */}
