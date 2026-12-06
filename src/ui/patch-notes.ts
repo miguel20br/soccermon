@@ -25,6 +25,17 @@ export const PATCH_NOTES: PatchNotes[] = [
                 ],
             },
             {
+                title: 'XP do treinador e Dias de jogo',
+                lines: [
+                    'XP do treinador: as partidas da Copa, da Rota, da Copa do Dia, do Duelo e do Time Ultimate dão XP, com mais XP por vitória, gol e título. Missão cumprida também dá XP',
+                    'O nível do treinador agora vem do XP. Quem já jogava começa com o nível da carreira, sem os prêmios dos níveis de antes',
+                    'Cada nível novo dá 100 Fichas. Os níveis 5, 10, 15… dão Pacote Grande, e os níveis 10, 20, 30, 40 e 50 também dão um Pick',
+                    'Dias de jogo: a 1ª partida do dia vale XP em dobro e acende uma bolinha. No 7º dia abre um baú com Pacote Mini e 150 XP',
+                    'Perdeu um dia: um Descanso guardado segura a sequência. Cada baú dá um Descanso (até 2 guardados)',
+                    'Títulos por nível no Perfil: Treinador Novato, Treinador Ás (10), Líder de Ginásio (20), Elite dos Quatro (30), Campeão (40) e Mestre Pokémon (50). A moldura do nível fica bronze, prata e ouro, com brilho no 40 e no 50',
+                ],
+            },
+            {
                 title: 'Fim da partida',
                 lines: [
                     'Contagem depois do apito: o ₽ da Rota, as Fichas, a barra do passe e a Evolução do Time Ultimate sobem um de cada vez e vão pro lugar deles, antes do resultado',
@@ -82,7 +93,10 @@ export const PATCH_NOTES: PatchNotes[] = [
                 lines: [
                     'Mercado no celular em pé: contratações, pacote e item, e patrocínios um embaixo do outro, com rolagem pra baixo',
                     'Vitória com ₽ em dobro: o resultado mostra o ganho total, com o dobro somado',
-                    'O mapa da Rota mostra o item exato do Jogo de prêmio "item": o sprite flutua na casa, o nome aparece ao tocar e é esse item que vem primeiro na recompensa',
+                    'O mapa da Rota mostra o item exato do Jogo de prêmio "item": o sprite aparece no nome da casa, o nome do item aparece ao tocar e é esse item que vem primeiro na recompensa',
+                    'Item novo na Rota, a Pedra Eterna (no Mercado e no prêmio de item): quem segura não evolui e ganha +20% em todos os atributos',
+                    'Cada partida com a barra de evolução cheia guarda +1 na Pedra Eterna (até 3). Sem a pedra, ele evolui na partida seguinte e ganha +1 em tudo por partida guardada',
+                    'Liga: a tática escolhida mostra "Próximo trecho" até a ordem entrar, e a de antes continua com "Valendo"',
                 ],
             },
             {
@@ -3487,6 +3501,17 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 ],
             },
             {
+                title: 'Trainer XP and Play days',
+                lines: [
+                    'Trainer XP: Cup, Road, Daily Cup, Duel and Team Ultimate matches give XP, with more XP for wins, goals and titles. Completed missions give XP too',
+                    'Your trainer level now comes from XP. If you already played, you start at the level of your career, without the prizes of the earlier levels',
+                    'Each new level gives 100 Coins. Levels 5, 10, 15… give a Big Pack, and levels 10, 20, 30, 40 and 50 also give a Pick',
+                    'Play days: the first match of the day gives double XP and lights a dot. On day 7 a chest opens with a Mini Pack and 150 XP',
+                    'Missed a day: a saved rest day keeps the streak. Each chest gives a rest day (up to 2 saved)',
+                    'Titles by level on your Profile: Rookie Trainer, Ace Trainer (10), Gym Leader (20), Elite Four (30), Champion (40) and Pokémon Master (50). The level frame turns bronze, silver and gold, with a shine at 40 and 50',
+                ],
+            },
+            {
                 title: 'End of the match',
                 lines: [
                     'Tally after the final whistle: Indigo Road ₽, Coins, the season pass bar and Ultimate Team Evolutions go up one at a time and fly to where they belong, before the result',
@@ -3543,6 +3568,9 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 lines: [
                     'Market on portrait phones: signings, pack and item, and sponsors stacked, scrolling down',
                     'Win with double ₽: the result shows the full gain, with the double added',
+                    'New item on the Road, the Everstone (in the Market and in item prizes): whoever holds it does not evolve and gets +20% to all attributes',
+                    'Each match with a full evolution bar stores +1 in the Everstone (up to 3). Without the stone, the Pokémon evolves the next match and gets +1 to everything per stored match',
+                    'League: the tactic you pick shows "Next segment" until the order kicks in, and the old one keeps "On"',
                 ],
             },
             {
