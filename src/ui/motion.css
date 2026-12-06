@@ -161,3 +161,15 @@
     z-index: 200;
     pointer-events: none;
 }
+
+/* fora da tela (src/ui/offscreen.ts, data-fora): animação parada até aparecer de novo */
+/* biome-ignore-start lint/complexity/noImportantStyles: precisa vencer o `animation` de cada tela */
+[data-fora],
+[data-fora] *,
+[data-fora]::before,
+[data-fora]::after,
+[data-fora] *::before,
+[data-fora] *::after {
+    animation-play-state: paused !important;
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: precisa vencer o `animation` de cada tela */
