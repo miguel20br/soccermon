@@ -8,6 +8,10 @@ export const common = {
         diskFull: 'Sem espaço no aparelho: seu progresso não está sendo salvo. Libere espaço e volte.',
         saveBlocked:
             'O navegador está bloqueando o save: dá pra jogar, mas o progresso some ao fechar a aba. Libere os cookies do soccermon.com.',
+        /** Jogo aberto em outra aba (save-health.ts): esta aba para de gravar. */
+        otherTab: { title: 'Aberto em outra aba', line: 'Esta aba não salva mais.', use: 'Usar aqui' },
+        /** Sem internet quando um pedaço do jogo ia baixar (ErrorBoundary). */
+        offline: { title: 'Sem conexão', line: 'Confira a internet e toque de novo.', retry: 'Tentar de novo' },
         skip: 'Pular',
         tapToContinue: 'Toque pra continuar',
         howItWorks: 'Como funciona',

@@ -177,6 +177,80 @@
     color: var(--text);
 }
 
+/* ---------- avisos que param o jogo (AppNotice.tsx): outra aba, sem conexão ---------- */
+/* por cima de tudo, até das folhas abertas (z 100): nesta aba não há mais o que tocar além do botão */
+.k-moment.app-notice {
+    z-index: 1000;
+}
+.app-notice .k-moment-body {
+    text-align: center;
+}
+.app-notice-line {
+    margin: 0;
+    font-size: 16px;
+    color: var(--muted);
+}
+/* o Ditto (a cópia) cai na tela e fica respirando */
+.app-notice-mon {
+    width: 96px;
+    height: 96px;
+    animation:
+        k-pop-in var(--dur-pop) var(--ease-pop) both,
+        app-bob 1.4s ease-in-out var(--dur-pop) infinite alternate;
+}
+@keyframes app-bob {
+    to {
+        translate: 0 -8px;
+    }
+}
+/* sem conexão: as ondas do wi-fi tentam acender uma por uma e o risco fica; sem rede no "Tentar de novo", balança */
+.app-notice-wifi {
+    width: 88px;
+    height: 88px;
+    color: var(--yellow);
+    animation: k-pop-in var(--dur-pop) var(--ease-pop) both;
+}
+.app-notice-wifi :is(.w1, .w2, .w3) {
+    opacity: 0.25;
+    animation: app-wave 1.8s ease-in-out infinite;
+}
+.app-notice-wifi .w2 {
+    animation-delay: 0.2s;
+}
+.app-notice-wifi .w3 {
+    animation-delay: 0.4s;
+}
+@keyframes app-wave {
+    40% {
+        opacity: 1;
+    }
+}
+.app-notice-wifi .cut {
+    stroke: var(--red);
+}
+.app-notice-wifi.nope {
+    animation: app-nope 0.4s ease-in-out;
+}
+@keyframes app-nope {
+    25% {
+        translate: -8px 0;
+    }
+    75% {
+        translate: 8px 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-notice-mon,
+    .app-notice-wifi,
+    .app-notice-wifi :is(.w1, .w2, .w3) {
+        animation: k-moment-in var(--dur-pop) ease-out both;
+    }
+}
+:root[data-reduce-motion="true"]
+    :is(.app-notice-mon, .app-notice-wifi, .app-notice-wifi .w1, .app-notice-wifi .w2, .app-notice-wifi .w3) {
+    animation: k-moment-in var(--dur-pop) ease-out both;
+}
+
 /* ---------- seletor ‹ valor › ---------- */
 .k-stepper {
     display: inline-grid;

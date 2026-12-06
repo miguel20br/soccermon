@@ -1,7 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { create } from 'zustand';
 import { migrateSave, type PersistedSave, SAVE_KEYS, SAVE_VERSION, savePart, useGame } from '../store/game-store';
-import { keepSave } from '../store/save-health';
+import { keepSave, savesElsewhere } from '../store/save-health';
 import { UT_AHEAD_MAX_MS, utCap } from '../store/ultimate/clock';
 import {
     hasProgress,
@@ -234,7 +234,8 @@ function capUtClock() {
 
 /** Sobe o save; devolve false se a nuvem recusou (pausada, fora do ar, sem espaço) ou mudou em outro lugar. */
 async function upload(): Promise<boolean> {
-    if (!supabase || !userId) return true;
+    // jogo aberto em outra aba: quem grava é ela (aqui só leitura, save-health.ts)
+    if (!supabase || !userId || savesElsewhere()) return true;
     if (cloudAt === undefined) return resync();
     useCloud.setState({ status: 'syncing' });
     // a hora do save sempre sobe (o relógio deste aparelho pode estar atrás do que subiu a versão de agora)
@@ -526,7 +527,7 @@ export function startCloudSync() {
         if (SAVE_KEYS.every((k) => s[k] === prev[k])) return;
         keep();
         // o carregamento do save do IndexedDB não é "mudança": senão o local parece sempre mais novo que a nuvem
-        if (applying || !useGame.persist.hasHydrated()) return;
+        if (applying || !useGame.persist.hasHydrated() || savesElsewhere()) return;
         writeLocalTs(Date.now());
         if (userId && !reconciling) scheduleUpload();
     });

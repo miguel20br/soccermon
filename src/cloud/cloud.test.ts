@@ -92,6 +92,7 @@ const { useGame, savePart, SAVE_VERSION } = await import('../store/game-store');
 const { newUltimate } = await import('../store/ultimate/ultimate');
 const { claim, useDesafio } = await import('./desafio');
 const { setUtNow } = await import('../store/ultimate/clock');
+const { useSaveHealth } = await import('../store/save-health');
 
 afterAll(() => {
     vi.unstubAllEnvs();
@@ -126,6 +127,24 @@ describe('sincronização com a nuvem', () => {
         expect(saves()).toHaveLength(2);
         const up = saves()[1].row.data as ReturnType<typeof savePart>;
         expect(up.ultimate.fichas).toBe(useGame.getState().ultimate.fichas);
+    });
+
+    it('jogo aberto em outra aba: esta não sobe nada pra nuvem nem marca a hora local (QA 06/12)', async () => {
+        const before = saves().length;
+        const u = useGame.getState().ultimate;
+        mem.set('soccermon-local-updated', '1');
+        useSaveHealth.setState({ elsewhere: true });
+        vi.useFakeTimers();
+        try {
+            useGame.setState({ ultimate: { ...u, fichas: 0, cards: [] } });
+            await vi.advanceTimersByTimeAsync(3000);
+            useGame.setState({ ultimate: u });
+        } finally {
+            vi.useRealTimers();
+            useSaveHealth.setState({ elsewhere: false });
+        }
+        expect(saves()).toHaveLength(before);
+        expect(mem.get('soccermon-local-updated')).toBe('1');
     });
 
     it('entrar com outra conta não traz o Time Ultimate da conta anterior', async () => {
