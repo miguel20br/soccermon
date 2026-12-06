@@ -3891,6 +3891,10 @@ button,
     justify-content: center;
     gap: 8px;
 }
+/* o Substituir do pedido de tempo ficava com 43 px no celular deitado */
+.ht-actions .btn {
+    min-height: 44px;
+}
 /* Substituir: ação das trocas, com respiro do Começar o 2º tempo (que fica embaixo, sozinho) */
 .ht-sub-row {
     display: flex;
