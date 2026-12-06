@@ -56,6 +56,8 @@ export const match = {
         },
         /** Selo na tática que está valendo. */
         active: 'Valendo',
+        /** Liga: o selo na tática escolhida enquanto ela espera o próximo trecho (a antiga continua Valendo). */
+        next: 'Próximo trecho',
         /** Régua da peça (leitor de tela). */
         meter: 'Ataque {a} de 3, defesa {d} de 3',
         /** Aviso curto ao tocar numa tática. */

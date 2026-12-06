@@ -112,6 +112,7 @@ import {
     orderLead,
     roleAt,
     snapAt,
+    tacticInForce,
     whoAt,
 } from '../match-view';
 import { maxTap } from '../max-beat';
@@ -661,6 +662,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
             ? orders.filter((o) => ligaOrderTick(o) > clock.tick && ligaOrderTick(o) < LIGA_PEN_TICK)
             : [];
     const ligaAtTick = ligaWaiting.at(-1)?.tick ?? 0;
+    // a tática em campo agora: a escolhida só vale quando a ordem dela entra (antes o "Valendo" pulava na hora)
+    const ligaInForce = liga ? tacticInForce(tacticOrders, clock.tick, run.tactic ?? 'balanced') : currentTactic;
     const ligaAt = Math.floor(match.snapshots.find((x) => x.tick >= ligaAtTick)?.minute ?? 0);
     const undoLiga = () => {
         const last = ligaPending.at(-1);
@@ -883,6 +886,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
             onSub={halftime || hud ? undefined : () => openBoard(tired ? tiredSlot.uid : undefined)}
             tired={tired}
             delayed={liga}
+            inForce={ligaInForce}
         />
     );
     const tactics = (

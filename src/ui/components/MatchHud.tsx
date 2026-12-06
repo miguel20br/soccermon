@@ -579,8 +579,15 @@ export function TacticControls({
     onSub,
     tired,
     delayed,
+    inForce = tactic,
 }: {
+    /** A escolhida (a última ordem). */
     tactic: Tactic;
+    /**
+     * Liga: a que está em campo agora. Enquanto a escolhida espera o próximo trecho, o "Valendo" fica nesta e a
+     * escolhida ganha o selo tracejado "Próximo trecho"; quando a ordem entra, o "Valendo" passa pra ela.
+     */
+    inForce?: Tactic;
     corner: CornerPlan;
     canChange: boolean;
     pending: boolean;
@@ -623,7 +630,16 @@ export function TacticControls({
                                 onTactic(tc);
                             }}
                         >
-                            {tactic === tc && <span className="tac-on">{t('match.coach.active')}</span>}
+                            {inForce === tc && (
+                                <span className="tac-on k-pop" data-exit="fade">
+                                    {t('match.coach.active')}
+                                </span>
+                            )}
+                            {tactic === tc && inForce !== tc && (
+                                <span className="tac-on is-next k-pop" data-exit="fade">
+                                    {t('match.coach.next')}
+                                </span>
+                            )}
                             <span className="tac-head">
                                 <HudIcon kind={tc} />
                                 <b>{d.common.tactic[tc]}</b>

@@ -47,6 +47,7 @@ import {
     strikeFrame,
     strikeLead,
     strikesNear,
+    tacticInForce,
     whoAt,
 } from './match-view';
 
@@ -732,5 +733,18 @@ describe('orderLead: ordem com folga até o apito real (Miguel, 04/12: no fim na
             orders: [{ tick, team: 0, kind: 'tactic', tactic: 'offensive' }],
         });
         expect(r.events.some((e) => e.type === 'tactic' && e.team === 0 && e.tick === tick)).toBe(true);
+    });
+});
+
+describe('Liga: o "Valendo" só passa quando a ordem entra', () => {
+    it('antes do tick da ordem vale a tática de antes; no tick dela, a nova', () => {
+        const orders = [
+            { tick: 100, tactic: 'offensive' as const },
+            { tick: 700, tactic: 'counter' as const },
+        ];
+        expect(tacticInForce(orders, 50, 'balanced')).toBe('balanced');
+        expect(tacticInForce(orders, 100, 'balanced')).toBe('offensive');
+        expect(tacticInForce(orders, 699, 'balanced')).toBe('offensive');
+        expect(tacticInForce(orders, 700, 'balanced')).toBe('counter');
     });
 });
