@@ -116,9 +116,14 @@ export function mergeSettings(
 /** Recordes nunca diminuem: junta pelo maior de cada contador. */
 export function mergeRecords(a: Records, b: Partial<Records> | undefined): Records {
     const out: Records = { ...a };
-    for (const [k, v] of Object.entries(b ?? {}) as [Exclude<keyof Records, 'routeLock'>, number | undefined][]) {
+    for (const [k, v] of Object.entries(b ?? {}) as [
+        Exclude<keyof Records, 'routeLock' | 'near'>,
+        number | undefined,
+    ][]) {
         if (typeof v === 'number') out[k] = Math.max(out[k] ?? 0, v);
     }
+    // "faltam N" já vistos: os dos dois lados (nenhum aparece de novo)
+    if (Array.isArray(b?.near)) out.near = [...new Set([...(a.near ?? []), ...b.near])];
     // Rota travada: vale a que andou mais (maior n); empate, o menor sal (os dois lados escolhem o mesmo)
     const [x, y] = [a.routeLock, b?.routeLock];
     if (x && y) out.routeLock = x.n !== y.n ? (x.n > y.n ? x : y) : x.salt <= y.salt ? x : y;
@@ -177,7 +182,10 @@ export function mergeSaves(
 
     const records = mergeRecords(local.records, cloud?.records);
     // a sequência de títulos em curso é a do lado que vale: perder num aparelho zera, e o maior dos dois a ressuscitava
-    if (k.records) records.streak = k.records.streak;
+    if (k.records) {
+        records.streak = k.records.streak;
+        records.winRun = k.records.winRun;
+    }
     const profileSrc = k.profile ?? o.profile;
     // o perfil é o de `keep`, mas treinadores e títulos liberados nos dois lados continuam liberados
     return withUnlocks({

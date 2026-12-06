@@ -231,7 +231,7 @@ export const profile = {
         more: 'Recordes',
         bestStreak: 'Títulos seguidos',
         score: '{a}x{b}',
-        note: 'Partidas e vitórias somam as copas e o Time Ultimate. Gols, só as copas.',
+        note: 'Partidas e vitórias somam as copas e o Time Ultimate. Gols do Time Ultimate, desde a 0.11.0.',
         split: 'Copas: {c} · Time Ultimate: {u}',
     },
     numbers: {

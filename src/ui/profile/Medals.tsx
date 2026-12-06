@@ -19,7 +19,7 @@ import {
 } from '../../store/medals';
 import { MISSIONS } from '../../store/missions';
 import { newsKey } from '../../store/news';
-import type { Profile } from '../../store/profile';
+import { careerWithUltimate, type Profile } from '../../store/profile';
 import { HudIcon } from '../components/MatchHud';
 import { Tip } from '../components/Tip';
 import { symbolArt } from './Crest';
@@ -61,10 +61,13 @@ const COLLECTION_GLYPH = Object.fromEntries(
 /** O save do jeito que as medalhas leem. */
 export function useMedalView(): MedalView {
     const base = useSaveView();
-    const career = useGame((s) => s.career);
+    const cups = useGame((s) => s.career);
+    const ultimate = useGame((s) => s.ultimate);
     const records = useGame((s) => s.records);
     const duels = useGame((s) => s.duels);
     const combos = useGame((s) => s.profile.combosFound);
+    // a carreira das medalhas soma o Time Ultimate (0.11.0), a mesma conta do Perfil e do `medalViewOf`
+    const career = useMemo(() => careerWithUltimate(cups, ultimate, records), [cups, ultimate, records]);
     return useMemo(() => ({ ...base, career, records, duels, combos }), [base, career, records, duels, combos]);
 }
 

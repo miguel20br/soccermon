@@ -3,7 +3,15 @@ import { CREST_SYMBOLS, isUnlocked, UNLOCK } from './club-kit';
 import type { PersistedSave } from './game-store';
 import { type MedalView, medalProgress } from './medals';
 import { DEFAULT_TITLE, earnedTitles, FREE_TRAINERS, MISSIONS, unlockedTrainers } from './missions';
-import { avatarOptions, GENERATIONS, hasSticker, kantoComplete, type Profile, topSeal } from './profile';
+import {
+    avatarOptions,
+    careerWithUltimate,
+    GENERATIONS,
+    hasSticker,
+    kantoComplete,
+    type Profile,
+    topSeal,
+} from './profile';
 
 /**
  * Selo NOVO do Perfil: uma chave por coisa ganha (treinador, título, degrau de medalha, coleção, peça do escudo,
@@ -79,7 +87,8 @@ export const medalViewOf = (s: PersistedSave): MedalView => ({
     records: s.records,
     dex: s.dex,
     moves: s.moves,
-    career: s.career,
+    // a carreira inteira: copas e Time Ultimate (partidas, vitórias e, desde a 0.11.0, gols)
+    career: s.ultimate ? careerWithUltimate(s.career, s.ultimate, s.records) : s.career,
     hall: s.hall ?? [],
     runs: [s.run, ...(s.parkedRuns ?? [])],
     done: new Set(s.profile.missionsDone),
