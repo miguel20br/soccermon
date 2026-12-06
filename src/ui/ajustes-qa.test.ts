@@ -41,6 +41,10 @@ describe('ajustes do QA da 0.10.0', () => {
         expect(rule(css, '.rh-mon:first-child .rh-star')).toContain('left: 0');
     });
 
+    it('selo "Craque" do prêmio do Time Ultimate: o craque fica no meio da quadra também deitado (568x320 cortava o selo)', () => {
+        expect(rule(src('./ultimate/ultimate.css'), '.ut-court .ut-star')).toContain('left: 50%');
+    });
+
     it('caixa de narração não encolhe (a quadra cede)', () => {
         expect(rule(src('./components/broadcast.css'), '.bt-box')).toContain('flex-shrink: 0');
     });

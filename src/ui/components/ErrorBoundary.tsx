@@ -3,6 +3,7 @@ import { reportError } from '../../analytics/track';
 import { t } from '../../i18n';
 import { useGame } from '../../store/game-store';
 import { FEEDBACK_URL } from '../links';
+import { isChunkError, OfflineNotice } from './AppNotice';
 
 /** Texto do erro para o jogador colar onde quiser (issue, Discussions, mensagem). */
 function crashReport(error: Error, stack: string | null): string {
@@ -76,6 +77,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, CrashState
     render() {
         const { error, copied } = this.state;
         if (!error) return this.props.children;
+        // sem rede quando um pedaço do jogo ia baixar: aviso curto com "Tentar de novo", não a tela de erro
+        if (isChunkError(error)) return <OfflineNotice />;
         return (
             <div className="app">
                 <div className="panel center crash-panel" role="alert">

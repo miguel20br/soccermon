@@ -9,10 +9,21 @@ export interface PatchNotes {
 
 export const PATCH_NOTES: PatchNotes[] = [
     {
-        version: '0.10.2',
-        date: '2026-12-14',
-        title: 'Animações de dupla e escudo do clube',
+        version: '0.11.0',
+        date: '2026-12-07',
+        title: 'Evento de Natal, contagem no fim da partida e Ditto disfarçado',
         sections: [
+            {
+                title: 'Natal (de 07/12 a 05/01)',
+                lines: [
+                    'Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair em qualquer Pokémon no draft, na recompensa e no Mercado da Copa e da Rota',
+                    'Cartas Evento de Natal jogam a partida de gorro, nos 151 Pokémon e em todas as animações (chute, passe, comemoração e fim de jogo)',
+                    'A arte das cartas Evento de Natal também tem gorro, nos 151 Pokémon e nos Shiny',
+                    'O pacote do Mercado é de tipo Gelo durante o evento',
+                    'A carta Evento de Natal aparece com o papel de presente vermelho também na escalação',
+                    'Prêmio novo: o presente cai, treme e abre, e o prêmio voa até a Loja, as Fichas ou o Perfil. O número de lá muda quando ele chega',
+                ],
+            },
             {
                 title: 'Fim da partida',
                 lines: [
@@ -34,14 +45,18 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'No intervalo, quem evoluiu no 1º tempo aparece com o nome novo',
                     'A dica do golpe máximo não abre mais no intervalo',
                     'Táticas com nome no feminino: Equilibrada e Ofensiva',
+                    'Bicuda do goleiro: a bola entra no gol sem desacelerar na frente da rede (antes ficava quase parada por 1 s)',
+                    'Em 8x, os lances de gol e os dribles caem pra 2x em vez de 1x: a partida em 8x leva bem menos tempo (em 4x e 2x continuam caindo pra 1x)',
+                    'Bicuda com som novo quando a bola bate na rede, e o chute ficou mais grave',
                 ],
             },
             {
-                title: 'Escudo do clube',
+                title: 'Equilíbrio',
                 lines: [
-                    'O uniforme saiu: o editor do clube ficou com o escudo (formato, símbolo e cor do símbolo)',
-                    'Anel embaixo dos Pokémon, placar e VERSUS na cor do clube',
-                    'Novos símbolos de escudo: Louros (medalha Vitórias bronze) e Medalha (medalha Campeão bronze), no lugar dos padrões de uniforme',
+                    'Time melhor pesa mais: a diferença de nota entre os times conta mais no resultado. Na Copa do Dia, cair na 1ª partida ficou mais raro (15% ⇒ 11% nas simulações)',
+                    'Pênaltis: o chute do cobrador e o goleiro pesam mais na cobrança',
+                    'Pressão final mais forte: do minuto 37 em diante, quem está perdendo sobe mais o time',
+                    'Time Ultimate: o rival fica 12 abaixo da média do seu time no Fácil (era 6), 4 abaixo no Normal (era igual), 5 acima no Difícil (era 4) e 8 acima no Mestre',
                 ],
             },
             {
@@ -53,6 +68,13 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'Ao ensinar uma MT, o "Pronto!" aparece numa caixa, e o título e o efeito do golpe não se repetem',
                     'Na troca do contratado, a vaga fica verde quando ele melhora a vaga e vermelha quando piora, com "fora" escrito quando ele joga fora de posição',
                     'Copa do Dia sem conta: a tela diz por que não entra no ranking e tem o botão de entrar com o Google',
+                    'Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)',
+                    'Monta pra mim: no fim do draft, os melhores ficam em quadra (o Zapdos 89 podia sobrar no banco com um 74 de titular)',
+                    'Botão Capitão na ficha de um titular da escalação',
+                    'No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time',
+                    'Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta',
+                    'A primeira Copa Relâmpago começa direto no capitão, no Losango. A formação pode ser trocada na escalação',
+                    'Copa e Rota: quem evoluiu e a carta Destaque aparecem entre o apito final e o Resultado. A carta vira, pisca e volta como a forma nova com os atributos subindo, e o craque leva o selo MVP. Tocar adianta. No Resultado fica uma linha só com os nomes',
                 ],
             },
             {
@@ -71,68 +93,7 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'Ver todas: a faixa sobe pela metade de baixo da tela e vira a grade do Clube, com filtro por posição e metal, e a quadra continua à vista em cima; escolheu a carta, ela voa pra vaga e a grade desce de volta',
                     'Toque ou clique marca a carta pra troca, e a carta marcada brilha; botão direito no PC (ou Shift+F10) e segurar o dedo no celular abrem um anel de ações em volta dela: Ver carta, Química, Capitão, Evoluir, Comparar, Trancar e Vender',
                     'Saíram as dicas fixas em volta da quadra do Elenco (a explicação fica no balão de ajuda)',
-                ],
-            },
-            {
-                title: 'Animações',
-                lines: [
-                    'O VERSUS sai abrindo pros lados e mostra a quadra, sem sumir de uma vez',
-                    'A narração, o aviso de cansaço, o pedido de tempo e as falas da evolução trocam com animação',
-                    'O botão de pular pro fim e o pedido de tempo saem encolhendo; o anel do golpe máximo nasce do botão',
-                    'Fim de jogo: o placar final sai com fade e a barra da copa desce no Resultado',
-                    'Pular a abertura do pacote faz o pacote estourar por cima das cartas',
-                    'Time Ultimate: os números das abas, a química e a nota da vaga contam até o valor novo, e as cartas guardadas voam até a aba Clube',
-                    'Walkout: a carta sobe girando e acende, sem aparecer de uma vez',
-                    'Reduzir movimento: as animações viram um fade curto, sem cortes',
-                ],
-            },
-            {
-                title: 'Outros',
-                lines: [
-                    'A neve de Natal passa atrás das cartas e dos botões',
-                    'O tradutor automático do navegador fica desligado no jogo (ele quebrava a tela do draft)',
-                    'Erro raro ao terminar o clipe da partida depois de sair dela',
-                    'Liga: a ordem dada na partida (tática, troca, pedido de tempo, golpe máximo, escanteio) vale a partir do próximo trecho de 2 minutos; um selo mostra o minuto em que ela entra, e dá pra desfazer até lá',
-                ],
-            },
-        ],
-    },
-    {
-        version: '0.10.1',
-        date: '2026-12-07',
-        title: 'Evento de Natal, Ditto disfarçado e loja no Duelo',
-        sections: [
-            {
-                title: 'Natal (de 07/12 a 05/01)',
-                lines: [
-                    'Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair em qualquer Pokémon no draft, na recompensa e no Mercado da Copa e da Rota',
-                    'Cartas Evento de Natal jogam a partida de gorro, nos 151 Pokémon e em todas as animações (chute, passe, comemoração e fim de jogo)',
-                    'A arte das cartas Evento de Natal também tem gorro, nos 151 Pokémon e nos Shiny',
-                    'O pacote do Mercado é de tipo Gelo durante o evento',
-                    'A carta Evento de Natal aparece com o papel de presente vermelho também na escalação',
-                    'Prêmio novo: o presente cai, treme e abre, e o prêmio voa até a Loja, as Fichas ou o Perfil. O número de lá muda quando ele chega',
-                ],
-            },
-            {
-                title: 'Cartas e pacotes',
-                lines: [
-                    'O Ditto sai do pacote disfarçado de outro Pokémon do mesmo metal, com os olhinhos de ponto do Ditto, e fica disfarçado até você tocar nele',
-                    'Carta Shiny, Destaque, Ícone ou Evento na recompensa da Copa ganha a mesma entrada do pacote do Mercado',
-                ],
-            },
-            {
-                title: 'Duelo',
-                lines: [
-                    'Melhor de 3 de draft com Mercado entre os jogos: as mesmas ofertas pros dois, ₽10 pra cada um (₽13 pra quem perdeu o jogo anterior) e o que sobrar não passa pro próximo',
-                    'O intervalo entre os jogos do melhor de 3 passou de 30 para 45 segundos',
-                    'No celular, os emotes ficam abertos embaixo das abas durante a partida (em tela baixa, continuam no botão)',
-                ],
-            },
-            {
-                title: 'Time Ultimate',
-                lines: [
-                    'Batalhas de Treinador: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa. No Normal, vitórias 31% ⇒ 43% e derrotas 52% ⇒ 40% nas simulações',
-                    'Difícil: o rival fica um ponto mais forte que antes (média do time dele +4 ⇒ +5 acima da sua). Com as duas mudanças, vitórias 22% ⇒ 35% e derrotas 64% ⇒ 45% nas simulações',
+                    'Batalhas de Treinador: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa',
                     'Os desafios de líder de ginásio continuam com o líder reagindo na beira da quadra',
                     'Aviso no canto da partida quando um gol seu avança o objetivo de gols ou a Evolução de quem marcou',
                     'Evoluir, Treinar ou Ver Evolução direto na ficha da carta do Clube',
@@ -171,23 +132,39 @@ export const PATCH_NOTES: PatchNotes[] = [
                 ],
             },
             {
-                title: 'Copa',
+                title: 'Cartas e pacotes',
                 lines: [
-                    'Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)',
-                    'Monta pra mim: no fim do draft, os melhores ficam em quadra (o Zapdos 89 podia sobrar no banco com um 74 de titular)',
-                    'Botão Capitão na ficha de um titular da escalação',
-                    'No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time',
-                    'Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta',
-                    'A primeira Copa Relâmpago começa direto no capitão, no Losango. A formação pode ser trocada na escalação',
-                    'Copa e Rota: quem evoluiu e a carta Destaque aparecem entre o apito final e o Resultado. A carta vira, pisca e volta como a forma nova com os atributos subindo, e o craque leva o selo MVP. Tocar adianta. No Resultado fica uma linha só com os nomes',
+                    'O Ditto sai do pacote disfarçado de outro Pokémon do mesmo metal, com os olhinhos de ponto do Ditto, e fica disfarçado até você tocar nele',
+                    'Carta Shiny, Destaque, Ícone ou Evento na recompensa da Copa ganha a mesma entrada do pacote do Mercado',
                 ],
             },
             {
-                title: 'Partida',
+                title: 'Escudo do clube',
                 lines: [
-                    'Bicuda do goleiro: a bola entra no gol sem desacelerar na frente da rede (antes ficava quase parada por 1 s)',
-                    'Em 8x, os lances de gol e os dribles caem pra 2x em vez de 1x: a partida em 8x leva bem menos tempo (em 4x e 2x continuam caindo pra 1x)',
-                    'Bicuda com som novo quando a bola bate na rede, e o chute ficou mais grave',
+                    'O uniforme saiu: o editor do clube ficou com o escudo (formato, símbolo e cor do símbolo)',
+                    'Anel embaixo dos Pokémon, placar e VERSUS na cor do clube',
+                    'Novos símbolos de escudo: Louros (medalha Vitórias bronze) e Medalha (medalha Campeão bronze), no lugar dos padrões de uniforme',
+                ],
+            },
+            {
+                title: 'Duelo',
+                lines: [
+                    'Melhor de 3 de draft com Mercado entre os jogos: as mesmas ofertas pros dois, ₽10 pra cada um (₽13 pra quem perdeu o jogo anterior) e o que sobrar não passa pro próximo',
+                    'O intervalo entre os jogos do melhor de 3 passou de 30 para 45 segundos',
+                    'No celular, os emotes ficam abertos embaixo das abas durante a partida (em tela baixa, continuam no botão)',
+                ],
+            },
+            {
+                title: 'Animações',
+                lines: [
+                    'O VERSUS sai abrindo pros lados e mostra a quadra, sem sumir de uma vez',
+                    'A narração, o aviso de cansaço, o pedido de tempo e as falas da evolução trocam com animação',
+                    'O botão de pular pro fim e o pedido de tempo saem encolhendo; o anel do golpe máximo nasce do botão',
+                    'Fim de jogo: o placar final sai com fade e a barra da copa desce no Resultado',
+                    'Pular a abertura do pacote faz o pacote estourar por cima das cartas',
+                    'Time Ultimate: os números das abas, a química e a nota da vaga contam até o valor novo, e as cartas guardadas voam até a aba Clube',
+                    'Walkout: a carta sobe girando e acende, sem aparecer de uma vez',
+                    'Reduzir movimento: as animações viram um fade curto, sem cortes',
                 ],
             },
             {
@@ -211,6 +188,19 @@ export const PATCH_NOTES: PatchNotes[] = [
                     'Quem ainda não terminou uma copa não vê a faixa do Desafio de Natal no Estádio',
                     'Dicas da primeira vez: o resto da tela fica escuro e só o botão da dica fica aceso',
                     'Reduzir movimento: o Escolher e o Contratar da recompensa pegam no primeiro toque',
+                ],
+            },
+            {
+                title: 'Outros',
+                lines: [
+                    'A neve de Natal passa atrás das cartas e dos botões',
+                    'O tradutor automático do navegador fica desligado no jogo (ele quebrava a tela do draft)',
+                    'Erro raro ao terminar o clipe da partida depois de sair dela',
+                    'Liga: a ordem dada na partida (tática, troca, pedido de tempo, golpe máximo, escanteio) vale a partir do próximo trecho de 2 minutos; um selo mostra o minuto em que ela entra, e dá pra desfazer até lá',
+                    'Jogo aberto em duas abas não apaga mais o progresso: a aba antiga para de salvar e mostra "Usar aqui"',
+                    'Sem internet ao abrir a partida ou o Time Ultimate: aviso de sem conexão com "Tentar de novo", no lugar da tela de erro',
+                    'Em 8x, tática, troca e tempo funcionam até o fim dos acréscimos',
+                    'Time Ultimate: o selo "Craque" do fim do jogo não fica mais cortado no celular deitado',
                 ],
             },
         ],
@@ -3481,10 +3471,21 @@ export const PATCH_NOTES: PatchNotes[] = [
 /** Notes in English (same versions; a version missing here falls back to Portuguese). */
 export const PATCH_NOTES_EN: PatchNotes[] = [
     {
-        version: '0.10.2',
-        date: '2026-12-14',
-        title: 'Duo animations and club crest',
+        version: '0.11.0',
+        date: '2026-12-07',
+        title: 'Christmas Event, end-of-match tally and Ditto in disguise',
         sections: [
+            {
+                title: 'Christmas (Dec 7 to Jan 5)',
+                lines: [
+                    'Christmas Event in place of the type week: Christmas Event cards can turn up on any Pokémon in the draft, the reward and the Market of the Cup and the Road',
+                    'Christmas Event cards play the match wearing a Santa hat, on all 151 Pokémon and in every animation (shot, pass, celebration and full time)',
+                    'The art on Christmas Event cards also has a Santa hat, on all 151 Pokémon and on Shinies',
+                    'The Market pack is Ice type during the event',
+                    'The Christmas Event card shows its red gift wrap in the lineup too',
+                    'New reward: the gift drops, shakes and opens, and the reward flies to the Store, your Coins or your Profile. The number there changes when it lands',
+                ],
+            },
             {
                 title: 'End of the match',
                 lines: [
@@ -3505,14 +3506,18 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'The text box under the court is bigger on phones and PC, and a missed move says whose it was ("Rhydon\'s attack missed!")',
                     'At half-time, a Pokémon that evolved in the 1st half shows its new name',
                     'The max move tip no longer opens at half-time',
+                    "Goalkeeper's Big Boot: the ball goes into the goal without slowing down in front of the net (it used to almost stop for 1 s)",
+                    'At 8x, goal chances and dribbles slow down to 2x instead of 1x: an 8x match takes much less time (at 4x and 2x they still slow down to 1x)',
+                    'Big Boot with a new sound when the ball hits the net, and a deeper kick sound',
                 ],
             },
             {
-                title: 'Club crest',
+                title: 'Balance',
                 lines: [
-                    'The kit is gone: the club editor now has the crest (shape, symbol and symbol color)',
-                    'Ring under the Pokémon, scoreboard and VERSUS in the club color',
-                    'New crest symbols: Laurels (Wins bronze medal) and Medal (Champion bronze medal), replacing the kit patterns',
+                    'The better team counts for more: the rating gap between teams weighs more on the result. In the Daily Cup, going out in the first match is rarer (15% ⇒ 11% in simulations)',
+                    "Penalties: the taker's shooting and the goalkeeper count for more",
+                    'Stronger final push: from minute 37 on, the team that is losing pushes up more',
+                    'Team Ultimate: the rival is 12 below your team average on Easy (was 6), 4 below on Normal (was even), 5 above on Hard (was 4) and 8 above on Master',
                 ],
             },
             {
@@ -3524,6 +3529,13 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'When teaching a TM, "Poof!" shows in a box, and the move title and effect are no longer repeated',
                     'When swapping in a signing, the slot turns green if he improves it and red if not, with "off" written when he plays out of position',
                     "Daily Cup without an account: the screen says why it isn't ranked and has the Sign in with Google button",
+                    "Corner taker picked from a list, with each player's passing (it used to be arrows)",
+                    'Build for me: at the end of the draft, the best players start on court (Zapdos 89 could be left on the bench with a 74 starting)',
+                    "Captain button on a starter's card sheet in the lineup",
+                    'In the draft, the next empty slot is already picked, with the 3 cards on screen. To switch slots, tap your team',
+                    'Under each draft card, the type synergy it forms with your team (e.g. +Flying ×2 +3%). On small phones it sits above the card',
+                    'The first Lightning Cup starts straight at the captain, in the Diamond. You can change the formation in the lineup',
+                    'Cup and Road: whoever evolved and the Star Player card show up between the final whistle and the Result. The card flips, flashes and comes back as the new form with the stats going up, and the star of the match gets the MVP stamp. Tap to speed it up. The Result keeps a single line with the names',
                 ],
             },
             {
@@ -3541,68 +3553,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     'See all: the strip rises over the bottom half of the screen and becomes your Club grid, with position and metal filters, while the court stays in view above; pick a card, it flies to the spot and the grid slides back down',
                     'Tap or click selects a card to swap, and the selected card glows; right-click on PC (or Shift+F10) and holding on mobile open a ring of actions around it: See card, Chemistry, Captain, Evolve, Compare, Lock and Sell',
                     'The fixed tips around the Squad court are gone (the help bubble still explains it)',
-                ],
-            },
-            {
-                title: 'Animations',
-                lines: [
-                    'The VERSUS screen opens to the sides and reveals the court instead of vanishing at once',
-                    'Commentary, the tired warning, the timeout and the evolution lines change with an animation',
-                    'The skip button and the used timeout shrink away; the max move ring grows out of the button',
-                    'Full time: the final score fades out and the cup bar slides down on the Result screen',
-                    'Skipping the pack opening makes the pack burst over the cards',
-                    'Team Ultimate: tab numbers, chemistry and slot ratings count up to the new value, and kept cards fly to the Club tab',
-                    'Walkout: the card rises spinning and lights up instead of popping in',
-                    'Reduce motion: animations become a short fade, with no cuts',
-                ],
-            },
-            {
-                title: 'Other',
-                lines: [
-                    'Christmas snow falls behind cards and buttons',
-                    "The browser's automatic translator is off in the game (it broke the draft screen)",
-                    'Rare error when finishing the match clip after leaving the match',
-                    'League: orders given during the match (tactic, sub, timeout, max move, corner) take effect from the next 2-minute stretch; a tag shows the minute they kick in, and you can undo them until then',
-                ],
-            },
-        ],
-    },
-    {
-        version: '0.10.1',
-        date: '2026-12-07',
-        title: 'Christmas Event, disguised Ditto and Duel shop',
-        sections: [
-            {
-                title: 'Christmas (Dec 7 to Jan 5)',
-                lines: [
-                    'Christmas Event in place of the type week: Christmas Event cards can turn up on any Pokémon in the draft, the reward and the Market of the Cup and the Road',
-                    'Christmas Event cards play the match wearing a Santa hat, on all 151 Pokémon and in every animation (shot, pass, celebration and full time)',
-                    'The art on Christmas Event cards also has a Santa hat, on all 151 Pokémon and on Shinies',
-                    'The Market pack is Ice type during the event',
-                    'The Christmas Event card shows its red gift wrap in the lineup too',
-                    'New reward: the gift drops, shakes and opens, and the reward flies to the Store, your Coins or your Profile. The number there changes when it lands',
-                ],
-            },
-            {
-                title: 'Cards and packs',
-                lines: [
-                    "Ditto comes out of the pack disguised as another Pokémon of the same metal, with Ditto's dot eyes, and stays disguised until you tap it",
-                    'A Shiny, Star Player, Icon or Event card in the Cup reward gets the same entrance as the Market pack',
-                ],
-            },
-            {
-                title: 'Duel',
-                lines: [
-                    'Draft best of 3 with a Market between games: the same offers for both, ₽10 each (₽13 for whoever lost the last game) and leftover ₽ does not carry over',
-                    'The break between best of 3 games went from 30 to 45 seconds',
-                    'On phones, emotes stay open under the tabs during the match (on short screens, they stay behind the button)',
-                ],
-            },
-            {
-                title: 'Team Ultimate',
-                lines: [
-                    'Trainer Battles: the rival no longer uses the coach (timeout, fly goalkeeper and max move) and plays with the crowd on your side, as in the Cup. On Normal, wins 31% ⇒ 43% and losses 52% ⇒ 40% in simulations',
-                    'Hard: the rival is one point stronger than before (their team average +4 ⇒ +5 above yours). With both changes, wins 22% ⇒ 35% and losses 64% ⇒ 45% in simulations',
+                    'Trainer Battles: the rival no longer uses the coach (timeout, fly goalkeeper and max move) and plays with the crowd on your side, as in the Cup',
                     'Gym Leader challenges still have the leader reacting from the touchline',
                     'A note in the corner of the match when your goal moves the goals objective or the Evolution of the scorer',
                     'Evolve, Train or See Evolution straight from the card sheet in the Club',
@@ -3641,23 +3592,39 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                 ],
             },
             {
-                title: 'Cup',
+                title: 'Cards and packs',
                 lines: [
-                    "Corner taker picked from a list, with each player's passing (it used to be arrows)",
-                    'Build for me: at the end of the draft, the best players start on court (Zapdos 89 could be left on the bench with a 74 starting)',
-                    "Captain button on a starter's card sheet in the lineup",
-                    'In the draft, the next empty slot is already picked, with the 3 cards on screen. To switch slots, tap your team',
-                    'Under each draft card, the type synergy it forms with your team (e.g. +Flying ×2 +3%). On small phones it sits above the card',
-                    'The first Lightning Cup starts straight at the captain, in the Diamond. You can change the formation in the lineup',
-                    'Cup and Road: whoever evolved and the Star Player card show up between the final whistle and the Result. The card flips, flashes and comes back as the new form with the stats going up, and the star of the match gets the MVP stamp. Tap to speed it up. The Result keeps a single line with the names',
+                    "Ditto comes out of the pack disguised as another Pokémon of the same metal, with Ditto's dot eyes, and stays disguised until you tap it",
+                    'A Shiny, Star Player, Icon or Event card in the Cup reward gets the same entrance as the Market pack',
                 ],
             },
             {
-                title: 'Match',
+                title: 'Club crest',
                 lines: [
-                    "Goalkeeper's Big Boot: the ball goes into the goal without slowing down in front of the net (it used to almost stop for 1 s)",
-                    'At 8x, goal chances and dribbles slow down to 2x instead of 1x: an 8x match takes much less time (at 4x and 2x they still slow down to 1x)',
-                    'Big Boot with a new sound when the ball hits the net, and a deeper kick sound',
+                    'The kit is gone: the club editor now has the crest (shape, symbol and symbol color)',
+                    'Ring under the Pokémon, scoreboard and VERSUS in the club color',
+                    'New crest symbols: Laurels (Wins bronze medal) and Medal (Champion bronze medal), replacing the kit patterns',
+                ],
+            },
+            {
+                title: 'Duel',
+                lines: [
+                    'Draft best of 3 with a Market between games: the same offers for both, ₽10 each (₽13 for whoever lost the last game) and leftover ₽ does not carry over',
+                    'The break between best of 3 games went from 30 to 45 seconds',
+                    'On phones, emotes stay open under the tabs during the match (on short screens, they stay behind the button)',
+                ],
+            },
+            {
+                title: 'Animations',
+                lines: [
+                    'The VERSUS screen opens to the sides and reveals the court instead of vanishing at once',
+                    'Commentary, the tired warning, the timeout and the evolution lines change with an animation',
+                    'The skip button and the used timeout shrink away; the max move ring grows out of the button',
+                    'Full time: the final score fades out and the cup bar slides down on the Result screen',
+                    'Skipping the pack opening makes the pack burst over the cards',
+                    'Team Ultimate: tab numbers, chemistry and slot ratings count up to the new value, and kept cards fly to the Club tab',
+                    'Walkout: the card rises spinning and lights up instead of popping in',
+                    'Reduce motion: animations become a short fade, with no cuts',
                 ],
             },
             {
@@ -3681,6 +3648,19 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
                     "Players who haven't finished a cup yet don't see the Christmas Challenge strip in the Stadium",
                     'First-time tips: the rest of the screen goes dark and only the button the tip points at stays lit',
                     'Reduce motion: Choose and Sign in the reward work on the first tap',
+                ],
+            },
+            {
+                title: 'Other',
+                lines: [
+                    'Christmas snow falls behind cards and buttons',
+                    "The browser's automatic translator is off in the game (it broke the draft screen)",
+                    'Rare error when finishing the match clip after leaving the match',
+                    'League: orders given during the match (tactic, sub, timeout, max move, corner) take effect from the next 2-minute stretch; a tag shows the minute they kick in, and you can undo them until then',
+                    'The game open in two tabs no longer wipes your progress: the old tab stops saving and shows "Use here"',
+                    'No internet when opening the match or Ultimate Team: a no-connection notice with "Try again" instead of the error screen',
+                    'At 8x, tactic, sub and timeout work until the end of stoppage time',
+                    'Ultimate Team: the end-of-game "Star" tag is no longer cut off on a phone held sideways',
                 ],
             },
         ],

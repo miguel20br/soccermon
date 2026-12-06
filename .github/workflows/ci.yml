@@ -65,7 +65,7 @@ jobs:
       # sem baixar navegador: o Chrome que já vem na máquina do GitHub
       - run: npm install --no-save playwright@1.64.1
       - run: SOCCERMON_SMOKE=1 npm run build:vite
-      - name: Fumaça (copa curta + páginas, 390 e 1440)
+      - name: Fumaça (copa curta, páginas, duas abas e sem rede; 390 e 1440)
         env:
           PW_CHANNEL: chrome
         run: |
@@ -78,6 +78,9 @@ jobs:
           for sz in 390x844 1440x900; do
             node scripts/smoke/fumaca.mjs copa http://localhost:4173 fumaca "$sz" || rc=1
             node scripts/smoke/fumaca.mjs paginas http://localhost:4173 fumaca "$sz" / '/?lab=golpes' $pages || rc=1
+            # duas abas (a velha só lê) e sem rede antes do pedaço da tela (aviso, não a tela de erro)
+            node scripts/smoke/fumaca.mjs abas http://localhost:4173 fumaca "$sz" || rc=1
+            node scripts/smoke/fumaca.mjs offline http://localhost:4173 fumaca "$sz" || rc=1
           done
           # resumo na página da rodada (o job não derruba o CI: continue-on-error)
           node -e "const fs=require('fs');for(const f of fs.readdirSync('fumaca').filter(f=>f.startsWith('res-'))){const r=JSON.parse(fs.readFileSync('fumaca/'+f));console.log('- '+f+': '+(r.fails.length?'FALHOU: '+r.fails.join('; '):'ok ('+r.oks.length+' passos)'))}" | tee -a "$GITHUB_STEP_SUMMARY"

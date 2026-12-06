@@ -1,6 +1,14 @@
 # Novidades
 
-## 0.10.2 · Animações de dupla e escudo do clube (2026-12-14)
+## 0.11.0 · Evento de Natal, contagem no fim da partida e Ditto disfarçado (2026-12-07)
+
+### Natal (de 07/12 a 05/01)
+- Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair em qualquer Pokémon no draft, na recompensa e no Mercado da Copa e da Rota
+- Cartas Evento de Natal jogam a partida de gorro, nos 151 Pokémon e em todas as animações (chute, passe, comemoração e fim de jogo)
+- A arte das cartas Evento de Natal também tem gorro, nos 151 Pokémon e nos Shiny
+- O pacote do Mercado é de tipo Gelo durante o evento
+- A carta Evento de Natal aparece com o papel de presente vermelho também na escalação
+- Prêmio novo: o presente cai, treme e abre, e o prêmio voa até a Loja, as Fichas ou o Perfil. O número de lá muda quando ele chega
 
 ### Fim da partida
 - Contagem depois do apito: o ₽ da Rota, as Fichas, a barra do passe e a Evolução do Time Ultimate sobem um de cada vez e vão pro lugar deles, antes do resultado
@@ -18,11 +26,15 @@
 - No intervalo, quem evoluiu no 1º tempo aparece com o nome novo
 - A dica do golpe máximo não abre mais no intervalo
 - Táticas com nome no feminino: Equilibrada e Ofensiva
+- Bicuda do goleiro: a bola entra no gol sem desacelerar na frente da rede (antes ficava quase parada por 1 s)
+- Em 8x, os lances de gol e os dribles caem pra 2x em vez de 1x: a partida em 8x leva bem menos tempo (em 4x e 2x continuam caindo pra 1x)
+- Bicuda com som novo quando a bola bate na rede, e o chute ficou mais grave
 
-### Escudo do clube
-- O uniforme saiu: o editor do clube ficou com o escudo (formato, símbolo e cor do símbolo)
-- Anel embaixo dos Pokémon, placar e VERSUS na cor do clube
-- Novos símbolos de escudo: Louros (medalha Vitórias bronze) e Medalha (medalha Campeão bronze), no lugar dos padrões de uniforme
+### Equilíbrio
+- Time melhor pesa mais: a diferença de nota entre os times conta mais no resultado. Na Copa do Dia, cair na 1ª partida ficou mais raro (15% ⇒ 11% nas simulações)
+- Pênaltis: o chute do cobrador e o goleiro pesam mais na cobrança
+- Pressão final mais forte: do minuto 37 em diante, quem está perdendo sobe mais o time
+- Time Ultimate: o rival fica 12 abaixo da média do seu time no Fácil (era 6), 4 abaixo no Normal (era igual), 5 acima no Difícil (era 4) e 8 acima no Mestre
 
 ### Copa
 - Eliminado nos pênaltis ou por 1 ou 2 gols: Revanche vira o botão principal, com Nova copa ao lado
@@ -31,6 +43,13 @@
 - Ao ensinar uma MT, o "Pronto!" aparece numa caixa, e o título e o efeito do golpe não se repetem
 - Na troca do contratado, a vaga fica verde quando ele melhora a vaga e vermelha quando piora, com "fora" escrito quando ele joga fora de posição
 - Copa do Dia sem conta: a tela diz por que não entra no ranking e tem o botão de entrar com o Google
+- Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)
+- Monta pra mim: no fim do draft, os melhores ficam em quadra (o Zapdos 89 podia sobrar no banco com um 74 de titular)
+- Botão Capitão na ficha de um titular da escalação
+- No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time
+- Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta
+- A primeira Copa Relâmpago começa direto no capitão, no Losango. A formação pode ser trocada na escalação
+- Copa e Rota: quem evoluiu e a carta Destaque aparecem entre o apito final e o Resultado. A carta vira, pisca e volta como a forma nova com os atributos subindo, e o craque leva o selo MVP. Tocar adianta. No Resultado fica uma linha só com os nomes
 
 ### Rota e Mercado
 - Mercado no celular em pé: contratações, pacote e item, e patrocínios um embaixo do outro, com rolagem pra baixo
@@ -43,45 +62,7 @@
 - Ver todas: a faixa sobe pela metade de baixo da tela e vira a grade do Clube, com filtro por posição e metal, e a quadra continua à vista em cima; escolheu a carta, ela voa pra vaga e a grade desce de volta
 - Toque ou clique marca a carta pra troca, e a carta marcada brilha; botão direito no PC (ou Shift+F10) e segurar o dedo no celular abrem um anel de ações em volta dela: Ver carta, Química, Capitão, Evoluir, Comparar, Trancar e Vender
 - Saíram as dicas fixas em volta da quadra do Elenco (a explicação fica no balão de ajuda)
-
-### Animações
-- O VERSUS sai abrindo pros lados e mostra a quadra, sem sumir de uma vez
-- A narração, o aviso de cansaço, o pedido de tempo e as falas da evolução trocam com animação
-- O botão de pular pro fim e o pedido de tempo saem encolhendo; o anel do golpe máximo nasce do botão
-- Fim de jogo: o placar final sai com fade e a barra da copa desce no Resultado
-- Pular a abertura do pacote faz o pacote estourar por cima das cartas
-- Time Ultimate: os números das abas, a química e a nota da vaga contam até o valor novo, e as cartas guardadas voam até a aba Clube
-- Walkout: a carta sobe girando e acende, sem aparecer de uma vez
-- Reduzir movimento: as animações viram um fade curto, sem cortes
-
-### Outros
-- A neve de Natal passa atrás das cartas e dos botões
-- O tradutor automático do navegador fica desligado no jogo (ele quebrava a tela do draft)
-- Erro raro ao terminar o clipe da partida depois de sair dela
-- Liga: a ordem dada na partida (tática, troca, pedido de tempo, golpe máximo, escanteio) vale a partir do próximo trecho de 2 minutos; um selo mostra o minuto em que ela entra, e dá pra desfazer até lá
-
-## 0.10.1 · Evento de Natal, Ditto disfarçado e loja no Duelo (2026-12-07)
-
-### Natal (de 07/12 a 05/01)
-- Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair em qualquer Pokémon no draft, na recompensa e no Mercado da Copa e da Rota
-- Cartas Evento de Natal jogam a partida de gorro, nos 151 Pokémon e em todas as animações (chute, passe, comemoração e fim de jogo)
-- A arte das cartas Evento de Natal também tem gorro, nos 151 Pokémon e nos Shiny
-- O pacote do Mercado é de tipo Gelo durante o evento
-- A carta Evento de Natal aparece com o papel de presente vermelho também na escalação
-- Prêmio novo: o presente cai, treme e abre, e o prêmio voa até a Loja, as Fichas ou o Perfil. O número de lá muda quando ele chega
-
-### Cartas e pacotes
-- O Ditto sai do pacote disfarçado de outro Pokémon do mesmo metal, com os olhinhos de ponto do Ditto, e fica disfarçado até você tocar nele
-- Carta Shiny, Destaque, Ícone ou Evento na recompensa da Copa ganha a mesma entrada do pacote do Mercado
-
-### Duelo
-- Melhor de 3 de draft com Mercado entre os jogos: as mesmas ofertas pros dois, ₽10 pra cada um (₽13 pra quem perdeu o jogo anterior) e o que sobrar não passa pro próximo
-- O intervalo entre os jogos do melhor de 3 passou de 30 para 45 segundos
-- No celular, os emotes ficam abertos embaixo das abas durante a partida (em tela baixa, continuam no botão)
-
-### Time Ultimate
-- Batalhas de Treinador: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa. No Normal, vitórias 31% ⇒ 43% e derrotas 52% ⇒ 40% nas simulações
-- Difícil: o rival fica um ponto mais forte que antes (média do time dele +4 ⇒ +5 acima da sua). Com as duas mudanças, vitórias 22% ⇒ 35% e derrotas 64% ⇒ 45% nas simulações
+- Batalhas de Treinador: o rival não usa mais o técnico (pedido de tempo, goleiro-linha e golpe máximo) e joga com a torcida a favor, como na Copa
 - Os desafios de líder de ginásio continuam com o líder reagindo na beira da quadra
 - Aviso no canto da partida quando um gol seu avança o objetivo de gols ou a Evolução de quem marcou
 - Evoluir, Treinar ou Ver Evolução direto na ficha da carta do Clube
@@ -118,19 +99,29 @@
 - Celular deitado: o Jogar da primeira vez cabe na tela sem rolar
 - Celular deitado: Objetivos aparece inteiro na barra da esquerda
 
-### Copa
-- Cobrador de escanteio escolhido numa lista, com o passe de cada um (antes eram setas)
-- Monta pra mim: no fim do draft, os melhores ficam em quadra (o Zapdos 89 podia sobrar no banco com um 74 de titular)
-- Botão Capitão na ficha de um titular da escalação
-- No draft, a próxima vaga vazia já vem escolhida, com as 3 cartas na tela. Pra trocar de vaga, toque no time
-- Embaixo de cada carta do draft, a sinergia de tipo que ela forma com o time (ex.: +Voador ×2 +3%). No celular pequeno ela fica em cima da carta
-- A primeira Copa Relâmpago começa direto no capitão, no Losango. A formação pode ser trocada na escalação
-- Copa e Rota: quem evoluiu e a carta Destaque aparecem entre o apito final e o Resultado. A carta vira, pisca e volta como a forma nova com os atributos subindo, e o craque leva o selo MVP. Tocar adianta. No Resultado fica uma linha só com os nomes
+### Cartas e pacotes
+- O Ditto sai do pacote disfarçado de outro Pokémon do mesmo metal, com os olhinhos de ponto do Ditto, e fica disfarçado até você tocar nele
+- Carta Shiny, Destaque, Ícone ou Evento na recompensa da Copa ganha a mesma entrada do pacote do Mercado
 
-### Partida
-- Bicuda do goleiro: a bola entra no gol sem desacelerar na frente da rede (antes ficava quase parada por 1 s)
-- Em 8x, os lances de gol e os dribles caem pra 2x em vez de 1x: a partida em 8x leva bem menos tempo (em 4x e 2x continuam caindo pra 1x)
-- Bicuda com som novo quando a bola bate na rede, e o chute ficou mais grave
+### Escudo do clube
+- O uniforme saiu: o editor do clube ficou com o escudo (formato, símbolo e cor do símbolo)
+- Anel embaixo dos Pokémon, placar e VERSUS na cor do clube
+- Novos símbolos de escudo: Louros (medalha Vitórias bronze) e Medalha (medalha Campeão bronze), no lugar dos padrões de uniforme
+
+### Duelo
+- Melhor de 3 de draft com Mercado entre os jogos: as mesmas ofertas pros dois, ₽10 pra cada um (₽13 pra quem perdeu o jogo anterior) e o que sobrar não passa pro próximo
+- O intervalo entre os jogos do melhor de 3 passou de 30 para 45 segundos
+- No celular, os emotes ficam abertos embaixo das abas durante a partida (em tela baixa, continuam no botão)
+
+### Animações
+- O VERSUS sai abrindo pros lados e mostra a quadra, sem sumir de uma vez
+- A narração, o aviso de cansaço, o pedido de tempo e as falas da evolução trocam com animação
+- O botão de pular pro fim e o pedido de tempo saem encolhendo; o anel do golpe máximo nasce do botão
+- Fim de jogo: o placar final sai com fade e a barra da copa desce no Resultado
+- Pular a abertura do pacote faz o pacote estourar por cima das cartas
+- Time Ultimate: os números das abas, a química e a nota da vaga contam até o valor novo, e as cartas guardadas voam até a aba Clube
+- Walkout: a carta sobe girando e acende, sem aparecer de uma vez
+- Reduzir movimento: as animações viram um fade curto, sem cortes
 
 ### Telas e menus
 - O botão voltar do celular fecha o menu de modos aberto pelo Estádio (antes saía do jogo), e o menu ganhou um botão de voltar
@@ -151,6 +142,16 @@
 - Quem ainda não terminou uma copa não vê a faixa do Desafio de Natal no Estádio
 - Dicas da primeira vez: o resto da tela fica escuro e só o botão da dica fica aceso
 - Reduzir movimento: o Escolher e o Contratar da recompensa pegam no primeiro toque
+
+### Outros
+- A neve de Natal passa atrás das cartas e dos botões
+- O tradutor automático do navegador fica desligado no jogo (ele quebrava a tela do draft)
+- Erro raro ao terminar o clipe da partida depois de sair dela
+- Liga: a ordem dada na partida (tática, troca, pedido de tempo, golpe máximo, escanteio) vale a partir do próximo trecho de 2 minutos; um selo mostra o minuto em que ela entra, e dá pra desfazer até lá
+- Jogo aberto em duas abas não apaga mais o progresso: a aba antiga para de salvar e mostra "Usar aqui"
+- Sem internet ao abrir a partida ou o Time Ultimate: aviso de sem conexão com "Tentar de novo", no lugar da tela de erro
+- Em 8x, tática, troca e tempo funcionam até o fim dos acréscimos
+- Time Ultimate: o selo "Craque" do fim do jogo não fica mais cortado no celular deitado
 
 ## 0.10.0.1 · Time Ultimate sem Pular e prêmio do Desafio de Natal (2026-12-04)
 

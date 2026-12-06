@@ -3,6 +3,8 @@
 //   node scripts/smoke/fumaca.mjs copa    <base> <pasta> <LxA>             copa curta: draft, 1ª partida, resultado
 //   node scripts/smoke/fumaca.mjs paginas <base> <pasta> <LxA> <url>...    print de cada página (url|seletor;seletor
 //                                                                          clica antes do print)
+//   node scripts/smoke/fumaca.mjs abas    <base> <pasta> <LxA>             duas abas: a velha só lê, "Usar aqui" troca
+//   node scripts/smoke/fumaca.mjs offline <base> <pasta> <LxA>             sem rede antes do pedaço do UT e da partida
 // Falha (código 1) com erro de página/console, HTTP >= 400, texto quebrado (undefined, NaN, chave de i18n) ou rolagem
 // lateral. Resultado em <pasta>/res-<copa|paginas>-<LxA>.json. Playwright: o pacote `playwright` se estiver instalado
 // (CI), senão o do cache do npx (env PLAYWRIGHT muda o caminho). PW_CHANNEL=chrome usa o Chrome do sistema (CI).
@@ -11,8 +13,8 @@ import fs from 'node:fs';
 const NPX_PLAYWRIGHT = '/home/bartolomeu/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs';
 const pw = await import(process.env.PLAYWRIGHT ?? 'playwright').catch(() => import(NPX_PLAYWRIGHT));
 const [cmd, base, dir, size, ...urls] = process.argv.slice(2);
-if (!['copa', 'paginas'].includes(cmd) || !size) {
-    console.error('uso: fumaca.mjs copa|paginas <base> <pasta> <LxA> [url...]');
+if (!['copa', 'paginas', 'abas', 'offline'].includes(cmd) || !size) {
+    console.error('uso: fumaca.mjs copa|paginas|abas|offline <base> <pasta> <LxA> [url...]');
     process.exit(2);
 }
 const [W, H] = size.split('x').map(Number);
@@ -23,19 +25,27 @@ const oks = [];
 const fails = [];
 const errors = new Set();
 
-const browser = await pw.chromium.launch({ headless: true, channel: process.env.PW_CHANNEL || undefined });
+const browser = await pw.chromium.launch({
+    headless: true,
+    channel: process.env.PW_CHANNEL || undefined,
+    // PW_EXEC: o binário do navegador (no PC, quando a versão do Playwright não bate com a do cache)
+    executablePath: process.env.PW_EXEC || undefined,
+});
 const mobile = W < 1000;
-const newPage = async () => {
-    const ctx = await browser.newContext({
-        viewport: { width: W, height: H },
-        locale: 'pt-BR',
-        hasTouch: mobile,
-        isMobile: mobile,
-    });
-    // balões do tutorial (Coach.tsx) cobrem a tela: a fumaça testa o jogo, então pula todos que aparecerem
-    await ctx.addInitScript(() => {
-        setInterval(() => document.querySelector('.coach-skip')?.click(), 300);
-    });
+// `ctx`: outra aba no mesmo navegador (o mesmo IndexedDB e o mesmo BroadcastChannel)
+const newPage = async (ctx = null) => {
+    if (!ctx) {
+        ctx = await browser.newContext({
+            viewport: { width: W, height: H },
+            locale: 'pt-BR',
+            hasTouch: mobile,
+            isMobile: mobile,
+        });
+        // balões do tutorial (Coach.tsx) cobrem a tela: a fumaça testa o jogo, então pula todos que aparecerem
+        await ctx.addInitScript(() => {
+            setInterval(() => document.querySelector('.coach-skip')?.click(), 300);
+        });
+    }
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.add(`pageerror: ${e.message}`));
     p.on('console', (m) => {
@@ -276,9 +286,96 @@ async function paginas() {
     }
 }
 
+const home = (p) =>
+    p
+        .getByRole('button', { name: /Nova copa|Jogar Copa/ })
+        .first()
+        .waitFor({ timeout: 30000 });
+
+/** Duas abas com o jogo: a que abriu antes para de gravar e avisa; "Usar aqui" passa a gravação pra ela. */
+async function abas() {
+    const a = await newPage();
+    await step(a, 'aba 1 abre', async () => {
+        await a.goto(`${base}/`, { waitUntil: 'load' });
+        await home(a);
+    });
+    const b = await newPage(a.context());
+    await step(b, 'aba 2 abre: a 1 só lê', async () => {
+        await b.goto(`${base}/`, { waitUntil: 'load' });
+        await home(b);
+        await a.locator('.app-notice').waitFor({ timeout: 8000 });
+        if (await vis(b, '.app-notice')) throw new Error('a aba nova também ficou só leitura');
+        await a.waitForTimeout(900);
+        await shot(a, 'abas-1-outra-aba');
+    });
+    await step(a, 'Usar aqui: a 1 volta a gravar e a 2 só lê', async () => {
+        await a.locator('.app-notice button').click();
+        await a.waitForLoadState('load');
+        await home(a);
+        await b.locator('.app-notice').waitFor({ timeout: 8000 });
+        if (await vis(a, '.app-notice')) throw new Error('a aba que tocou em Usar aqui continua só leitura');
+        await b.waitForTimeout(900);
+        await shot(b, 'abas-2-outra-aba');
+    });
+}
+
+/** A rede cai antes do pedaço da tela baixar: aviso de sem conexão com "Tentar de novo", nunca a tela de erro. */
+async function offline() {
+    const cut = (ctx, re) => ctx.route(re, (r) => r.abort('internetdisconnected'));
+    const noCrash = async (p) => {
+        await p.locator('.app-notice').waitFor({ timeout: 10000 });
+        if (await vis(p, '.crash-panel')) throw new Error('tela de erro genérica');
+    };
+    const p = await newPage();
+    const ctx = p.context();
+    await step(p, 'sem rede: entrada do Time Ultimate', async () => {
+        await cut(ctx, /\/bundle\/Ultimate-/);
+        await p.goto(`${base}/?lab=ultimate`, { waitUntil: 'load' });
+        await p.waitForTimeout(3000);
+        await p.locator('.mm-s-ultimate').first().click({ timeout: 15000 });
+        await p.waitForTimeout(900);
+        await ctx.setOffline(true);
+        await p.locator('.mm-play:not(.off)').first().click({ timeout: 15000 });
+        await noCrash(p);
+        await p.waitForTimeout(900);
+        await shot(p, 'offline-ut');
+    });
+    await step(p, 'Tentar de novo: sem rede fica no aviso; com rede recarrega', async () => {
+        await p.locator('.app-notice button').click();
+        await p.waitForTimeout(1500);
+        await noCrash(p);
+        await ctx.unroute(/\/bundle\/Ultimate-/);
+        await ctx.setOffline(false);
+        await p.locator('.app-notice button').click();
+        await p.waitForLoadState('load');
+        await p.waitForTimeout(3000);
+        if (await vis(p, '.app-notice')) throw new Error('o aviso continuou depois da rede voltar');
+    });
+    // uma partida em andamento no save; o jogo abre de novo e a rede cai antes do pedaço da partida
+    const q = await newPage();
+    await step(q, 'sem rede: Voltar pra partida', async () => {
+        await q.goto(`${base}/?demo=fim&res=vitoria`, { waitUntil: 'load' });
+        await q.locator('.btn.primary.wide').first().click({ timeout: 60000 });
+        await q.waitForTimeout(2500);
+        const ctx2 = q.context();
+        await q.close();
+        await cut(ctx2, /PhaserCanvas|phaser/i);
+        const r = await newPage(ctx2);
+        await r.goto(`${base}/`, { waitUntil: 'load' });
+        const back = r.getByRole('button', { name: /Voltar pra partida|Continuar/ }).first();
+        await back.waitFor({ timeout: 30000 });
+        await r.context().setOffline(true);
+        await back.click();
+        await noCrash(r);
+        await r.waitForTimeout(900);
+        await shot(r, 'offline-partida');
+    });
+}
+
 let code = 0;
-await (cmd === 'copa' ? copa() : paginas()).catch(() => {});
-if (errors.size) fails.push(...errors);
+await { copa, paginas, abas, offline }[cmd]().catch(() => {});
+// sem rede os pedidos falham por querer (o teste corta a rede): os erros de console não contam
+if (errors.size && cmd !== 'offline') fails.push(...errors);
 if (fails.length) code = 1;
 fs.writeFileSync(`${dir}/res-${cmd}-${size}.json`, JSON.stringify({ size, oks, fails }, null, 2));
 log('OK:', oks.join(' | '));
