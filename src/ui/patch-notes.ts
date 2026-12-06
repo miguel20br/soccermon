@@ -5360,6 +5360,155 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
         ],
     },
     {
+        version: '0.9.12',
+        date: '2026-10-22',
+        title: 'In time with the music',
+        sections: [
+            {
+                title: 'Music',
+                lines: [
+                    'The logo flashes on the SOC-CER-MON of every song, not just the Opening',
+                    'Draft cards flip on the beat',
+                ],
+            },
+        ],
+    },
+    {
+        version: '0.9.11',
+        date: '2026-10-22',
+        title: 'Music transitions and gym leader themes',
+        sections: [
+            {
+                title: 'Music',
+                lines: [
+                    'Moving on in the cup changes the music with a drum fill and a bridge',
+                    'Each bridge has the sound of the screen coming in',
+                    'The VERSUS comes in with a fill, a bridge and a cymbal',
+                    'Going back Home still changes only on the beat',
+                ],
+            },
+            {
+                title: 'Leaders',
+                lines: ['Erika, Koga, Sabrina, Blaine and Giovanni got their own theme before the match'],
+            },
+        ],
+    },
+    {
+        version: '0.9.10',
+        date: '2026-10-22',
+        title: 'Teams on the leaderboard and polish',
+        sections: [
+            {
+                title: 'Daily Cup',
+                lines: [
+                    "The leaderboard shows each trainer's team, with the captain marked",
+                    "The formation screen warns when the attempt won't count for the leaderboard",
+                ],
+            },
+            {
+                title: 'Indigo Road',
+                lines: [
+                    'A lost final shows as runner-up, and a second yellow as a red card',
+                    'Map sponsors with icon and name on phones',
+                    'The Road formation screen has a back button',
+                ],
+            },
+            {
+                title: 'Polish',
+                lines: [
+                    'The M key fires the max move',
+                    'The music volume no longer crackles when you change it',
+                    'In the Trophy room the speech bubble no longer covers the cups on phones',
+                    'A forgiven loss shows in yellow on the Home bar',
+                ],
+            },
+        ],
+    },
+    {
+        version: '0.9.9',
+        date: '2026-10-22',
+        title: 'Music on the beat and Android back button',
+        sections: [
+            {
+                title: 'Music',
+                lines: [
+                    'The Opening logo flashes on every SOC-CER-MON of the song',
+                    'The music changes screen on the beat',
+                    'Penalty shootouts have their own music until the deciding kick',
+                    'The Credits play "The last match"',
+                    'Lt. Surge got his own theme before the match',
+                    'The Final push holds the music until the whistle',
+                    'The comeback jingle on the scoreboard is gone',
+                ],
+            },
+            {
+                title: 'Mobile',
+                lines: [
+                    'The Android back button leaves the screen instead of closing the game',
+                    'Shorter Result and lineup, with parts that open and close',
+                    'In the portrait draft, your team slots stay fixed at the top',
+                ],
+            },
+        ],
+    },
+    {
+        version: '0.9.8',
+        date: '2026-10-22',
+        title: 'Quieter cries',
+        sections: [
+            {
+                title: 'Sound',
+                lines: [
+                    'Picking in the draft is now silent: only the music plays',
+                    'Pokémon cries are much quieter, behind the music',
+                ],
+            },
+        ],
+    },
+    {
+        version: '0.9.7',
+        date: '2026-10-22',
+        title: 'Music in the game and a Road with choices',
+        sections: [
+            {
+                title: 'Music',
+                lines: [
+                    'Original soundtrack on every screen: Opening, draft, lineup, Market, matches, Plateau and Trophy room',
+                    'Brock, Misty and Team Rocket have their own theme and match music',
+                    'Route 1, Mt. Moon and Cerulean play the region music on the map',
+                    'Turned the score around in the 2nd half? The comeback jingle plays',
+                    'Music volume in Settings (zero turns it off)',
+                ],
+            },
+            {
+                title: 'Indigo Road',
+                lines: [
+                    'The map now has real forks: almost every route has a choice',
+                    'Road trainers play with their type (the Bird Keeper has birds)',
+                    'Training with no one to evolve becomes Technique Training: pick an item or TM',
+                    'The Result shows the ₽ earned, and events say what happened',
+                    'Better map on phones, portrait and landscape',
+                    'Whoever goes out in the group no longer sees "Victory!"',
+                    'Anyone in the middle of a Road may see different rivals in the next spots',
+                ],
+            },
+            {
+                title: 'First time',
+                lines: [
+                    'Short tips show where to tap the first time in each mode; you can skip them and see them again in Help',
+                ],
+            },
+            {
+                title: 'Accessibility and fixes',
+                lines: [
+                    'The whole game works with the keyboard, with visible focus, and the max move tells the screen reader',
+                    '"Reroll" is the single name for drawing again',
+                    'The Duel got a header and a back button',
+                ],
+            },
+        ],
+    },
+    {
         version: '0.9.6',
         date: '2026-10-22',
         title: 'Touchline and stronger TMs',
