@@ -1,6 +1,7 @@
 import { abilityEffect, isStatusImmune } from './abilities';
 import { AGENCY, fxHas, fxTypeOf, inMaxZone, type MaxPiece, maxCharge, maxFxPieces, maxGraded } from './agency';
 import {
+    type Attributes,
     type AttrKey,
     aerialScore,
     computeAttributes,
@@ -381,8 +382,12 @@ function transformDittos(s: MatchState, candidates: PlayerState[]) {
             level: best.inst.level,
             moves: [...best.inst.moves],
             ability: best.inst.ability,
+            // carta = campo (achado M-10): a carta do Ditto mostra a Eviolite sem efeito (ele não evolui), então ela
+            // não vale na cópia que evolui; o item continua com ele em campo
+            item: p.inst.item === 'eviolite' ? null : p.inst.item,
         };
         const fresh = createPlayer(p.idx, p.team, p.slot, copy, p.role, bonusesOf(s, p.team));
+        fresh.item = p.item;
         fresh.origin = p.inst;
         fresh.name = p.name;
         fresh.pos = p.pos;
@@ -3379,6 +3384,19 @@ function halftimeSubs(s: MatchState) {
     refreshAuras(s);
 }
 
+/** Pênalti: quem bate (chute) contra o goleiro (atributo de goleiro), com tipo e sorte. */
+export const PENALTY = { base: 0.7, shot: 0.5, keep: 0.5, min: 0.35, max: 0.92 };
+export function penaltyGoalChance(
+    shooter: Pick<Attributes, 'shooting'>,
+    shooterTypes: readonly TypeName[],
+    gk: Pick<Attributes, 'goalkeeping'>,
+    gkTypes: readonly TypeName[],
+): number {
+    const typeEdge = typeMultiplier(shooterTypes, gkTypes) / typeMultiplier(gkTypes, shooterTypes);
+    const P = PENALTY;
+    return clamp((P.base + (P.shot * shooter.shooting) / 99 - (P.keep * gk.goalkeeping) / 99) * typeEdge, P.min, P.max);
+}
+
 function penaltyShootout(s: MatchState) {
     // os pênaltis são o trecho seguinte ao último do tempo normal
     enterSegment(s);
@@ -3392,13 +3410,7 @@ function penaltyShootout(s: MatchState) {
     const take = (team: 0 | 1) => {
         const shooter = takers[team][round % takers[team].length];
         const gk = gks[team === 0 ? 1 : 0];
-        const typeEdge = typeMultiplier(shooter.sp.types, gk.sp.types) / typeMultiplier(gk.sp.types, shooter.sp.types);
-        const pGoal = clamp(
-            (0.72 + (0.22 * shooter.attr.shooting) / 99 - (0.25 * gk.attr.goalkeeping) / 99) * typeEdge,
-            0.35,
-            0.92,
-        );
-        const scored = s.rng.chance(pGoal);
+        const scored = s.rng.chance(penaltyGoalChance(shooter.attr, shooter.sp.types, gk.attr, gk.sp.types));
         if (scored) score[team]++;
         s.tick += s.cfg.tickRate * 3;
         emit(s, {

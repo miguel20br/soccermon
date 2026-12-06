@@ -3,12 +3,15 @@ import { create } from 'zustand';
 import type { Position } from '../engine/attributes';
 import type { PokemonInstance } from '../engine/instance';
 import type { Translator } from '../i18n/react';
+import type { HudIconKind } from './components/MatchHud';
 
 export interface CardAction {
     label: string;
     primary?: boolean;
     /** Não dá agora: o botão fica, apagado, com o motivo no próprio texto. */
     disabled?: boolean;
+    /** O ícone no anel de ações da carta (Elenco do Time Ultimate). */
+    icon?: HudIconKind;
     onClick: () => void;
 }
 
@@ -72,5 +75,6 @@ export const showsMidEvo = (
 export const captainAction = (t: Translator['t'], on: boolean, give: () => void, locked = false): CardAction => ({
     label: on ? t('team.card.isCaptain') : t('team.card.makeCaptain'),
     disabled: on || locked,
+    icon: 'armband',
     onClick: give,
 });

@@ -160,6 +160,16 @@ describe('duelos (save v8)', () => {
         result: 'win',
     });
 
+    it('copa em andamento estragada (nuvem ou backup editado) sai; o resto do save fica (achado U-14)', () => {
+        const out = migrateSave(
+            { run: { seed: 'x', picks: 'nada' } as never, records: { cups: 3, titles: 1, perfect: 0 } },
+            SAVE_VERSION,
+        );
+        expect(out.run).toBeNull();
+        expect(out.records.cups).toBe(3);
+        expect(migrateSave({ run: 7 as never }, SAVE_VERSION).run).toBeNull();
+    });
+
     it('v7 sem histórico vira v8 com lista vazia; lista estragada também', () => {
         expect(migrateSave({}, 7).duels).toEqual([]);
         expect(migrateSave({ duels: 'x' } as never, 7).duels).toEqual([]);

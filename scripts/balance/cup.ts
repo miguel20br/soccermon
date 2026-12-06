@@ -1,15 +1,19 @@
 // Copa inteira como um jogador razoável. Uso: [RIVAL=0] [SPONSORS=a,b] [FROM=n (1ª copa por formação)] npx tsx cup.ts <shard> <nshards> <out> [cupsPorFormação]
+// Dificuldade (dificuldade.ts, 04/12/2026), só no script: DIF=-2,0,2,4 (força dos rivais por fase), CROWD=0.96,... (torcida
+// a favor por fase), VIDAS=1 (derrotas perdoadas: repete a fase com outra seed), VIDAS_FASE=0 (só nessa fase),
+// STRAT=aleatorio (escolhe ao acaso no 1 de 3, sem reroll: o jogador casual), PLAYER_COACH e as alavancas de motor do `applyKnobs`.
 import { writeFileSync } from 'node:fs';
 import type { Position } from '../../src/engine/attributes';
-import { buildCupOpponents, cupRival } from '../../src/engine/cup';
+import { buildCupOpponents, CLUBS, CROWD, cupRival, GYM_THEME_MIN } from '../../src/engine/cup';
 import { MOVES } from '../../src/engine/data';
-import { captainOptions, playerDraftOptions } from '../../src/engine/draft';
+import { aiDraftTeam, captainOptions, playerDraftOptions } from '../../src/engine/draft';
 import { evolutionTarget, evolveInstance, evoProgress } from '../../src/engine/evolution';
 import { FORMATIONS, type FormationId } from '../../src/engine/formations';
-import { ITEMS } from '../../src/engine/items';
+import { ITEMS, RIVAL_ITEM_IDS, TYPE_ITEM_FOR } from '../../src/engine/items';
 import { ratePlayer } from '../../src/engine/match-stats';
 import { everyoneIn, mvpScore } from '../../src/engine/mvp';
 import { rewardOptions } from '../../src/engine/rewards';
+import type { LeaderId } from '../../src/engine/rival-coach';
 import { packCards, shopOffers, winEarnings } from '../../src/engine/shop';
 import {
     DESTAQUE_LEVEL_UP_RATING,
@@ -19,12 +23,58 @@ import {
     weeklyEventType,
 } from '../../src/engine/specials';
 import { MAX_SPONSORS, SPONSOR_FAMILY } from '../../src/engine/sponsors';
-import { FUTSAL_5, type PokemonInstance, Rng, ratingAt, runMatch, slotAvg, type TeamSetup, viewInstance } from './lib';
+import { equipRivalTms, RIVAL_GYM_TM_MAX } from '../../src/engine/tm';
+import {
+    applyKnobs,
+    FUTSAL_5,
+    goalKinds,
+    type PokemonInstance,
+    Rng,
+    ratingAt,
+    runMatch,
+    slotAvg,
+    species,
+    type TeamSetup,
+    viewInstance,
+} from './lib';
+
+console.error(`motor: ${applyKnobs()}`);
+const DIF = process.env.DIF?.split(',').map(Number);
+const CROWDS = process.env.CROWD?.split(',').map(Number);
+const VIDAS = Number(process.env.VIDAS ?? 0);
+const VIDAS_FASE = process.env.VIDAS_FASE === undefined ? null : Number(process.env.VIDAS_FASE);
+
+/** `buildCupOpponents` com a força por fase do DIF (mesma ordem de sorteio: DIF=-2,0,2,4 dá os mesmos times). */
+function opponentsWith(seed: string, dif: number[]): TeamSetup[] {
+    const rng = new Rng(seed, 'cup');
+    const gyms = rng.shuffle(CLUBS.filter((c) => c.city !== 'Indigo Plateau'));
+    const clubs = [gyms[0], gyms[1], gyms[2], CLUBS[CLUBS.length - 1]];
+    return clubs.map((club, stage) => {
+        const d = aiDraftTeam(rng, dif[stage], club.types, club.formation, GYM_THEME_MIN, stage === 3);
+        const holders = rng.shuffle([...d.lineup]).slice(0, stage >= 3 ? 3 : 1);
+        for (const h of holders) {
+            const own = species(h.speciesId).types.flatMap((t) => TYPE_ITEM_FOR[t] ?? []);
+            h.item = rng.pick([...RIVAL_ITEM_IDS.filter((id) => ITEMS[id].kind !== 'type'), ...own]);
+        }
+        const tmRng = new Rng(seed, `cup-tm-${stage}`);
+        const gymTms = { left: RIVAL_GYM_TM_MAX };
+        return {
+            name: club.name,
+            lineup: equipRivalTms(tmRng, club.name, d.lineup, gymTms),
+            bench: equipRivalTms(tmRng, club.name, d.bench, gymTms),
+            tactic: club.tactic,
+            color: club.color,
+            formation: club.formation,
+            captainUid: d.captainUid,
+            crowd: CROWD,
+        };
+    });
+}
 
 const [shard, nshards] = [Number(process.argv[2]), Number(process.argv[3])];
 const out = process.argv[4];
 const PER = Number(process.argv[5]) || 300;
-const STRAT = process.argv[6] ?? 'nota';
+const STRAT = process.argv[6] ?? process.env.STRAT ?? 'nota';
 const evoScore = (o: PokemonInstance, role: Position | 'ANY') => {
     const t = evolutionTarget(o.speciesId, o.uid);
     const r = ratingAt(o, role).rating;
@@ -66,13 +116,17 @@ function cup(seed: string, formation: FormationId) {
     const capRec = mkRound(0, 'CAP', true, opts, capScore, () =>
         captainOptions(new Rng(seed, `captain-r${rerollsUsed + 1}`), new Set()).map((o) => rollSpecial(o, EVENT)),
     );
+    if (STRAT === 'aleatorio') rerolls = 0;
     if (capRec.best < REROLL_BELOW && rerolls > 0) {
         rerolls--;
         rerollsUsed++;
         opts = rollCap();
         capRec.rerolled = true;
     }
-    const cap = opts.reduce((b, o) => (capScore(o) > capScore(b) ? o : b));
+    const cap =
+        STRAT === 'aleatorio'
+            ? new Rng(seed, 'casual-cap').pick(opts)
+            : opts.reduce((b, o) => (capScore(o) > capScore(b) ? o : b));
     capRec.finalBest = capScore(cap);
     rounds.push(capRec);
     const capSlot = slots.findIndex((r) => ratingAt(cap, r).rating === capScore(cap));
@@ -103,14 +157,20 @@ function cup(seed: string, formation: FormationId) {
             o = roll(rerollsUsed);
             rec.rerolled = true;
         }
-        const pick = o.reduce((b, x) => (score(x) > score(b) ? x : b));
+        const pick =
+            STRAT === 'aleatorio'
+                ? new Rng(seed, `casual-${round}`).pick(o)
+                : o.reduce((b, x) => (score(x) > score(b) ? x : b));
         rec.finalBest = score(pick);
         rounds.push(rec);
         picks.push(pick);
         (slot.zone === 'l' ? lineup : bench)[slot.i] = pick.uid;
     }
 
-    const opponents = buildCupOpponents(seed);
+    const opponents = DIF ? opponentsWith(seed, DIF) : buildCupOpponents(seed);
+    if (CROWDS) opponents.forEach((o, k) => (o.crowd = CROWDS[k]));
+    let lives = VIDAS;
+    let retry = 0;
     const stages: object[] = [];
     let champion = false;
     let evolutions = 0;
@@ -133,13 +193,17 @@ function cup(seed: string, formation: FormationId) {
             captainUid,
             manualSubs: true,
             ...(sponsors.length && { sponsors: [...sponsors] }),
+            // PLAYER_COACH=misty: o robô com técnico IA (solta o golpe máximo, como quem aperta o botão)
+            ...(process.env.PLAYER_COACH && { coach: process.env.PLAYER_COACH as LeaderId }),
         };
         // o rival com o técnico IA da beira da quadra, como no jogo (0.9.6; RIVAL=0 tira)
         const opp = cupRival(opponents[stage], process.env.RIVAL !== '0');
         const eligible = team.lineup.filter(
             (p) => p.ability !== 'imposter' && evolutionTarget(p.speciesId, p.uid) !== null,
         ).length;
-        const m = runMatch(FUTSAL_5, team, opp, `${seed}-stage-${stage}`, { snapshots: false });
+        const m = runMatch(FUTSAL_5, team, opp, `${seed}-stage-${stage}${retry ? `-r${retry}` : ''}`, {
+            snapshots: false,
+        });
         const won = m.winner === 0;
         const evolved = new Map(
             m.events.flatMap((e) => (e.type === 'evolve' && e.team === 0 ? [[e.uid, e.into] as const] : [])),
@@ -200,7 +264,17 @@ function cup(seed: string, formation: FormationId) {
             oppEvo,
             destaque: !!destaqueUid,
             items: opp.lineup.filter((p) => p.item).length,
+            retry,
+            kinds: goalKinds(m, 0),
+            kindsOpp: goalKinds(m, 1),
         });
+        if (!won && lives > 0 && (VIDAS_FASE === null || VIDAS_FASE === stage)) {
+            lives--;
+            retry++;
+            stage--;
+            continue;
+        }
+        retry = 0;
         if (!won) break;
         if (stage === 3) {
             champion = true;

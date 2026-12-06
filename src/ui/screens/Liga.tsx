@@ -125,7 +125,13 @@ export function Liga() {
         }
         const [home, away] = ligaTeams(o.myTeam, o.ghostTeam);
         try {
-            const m = await simulateMatch(home, away, ligaMatchSeed(o.seed!), useLiga.getState().live?.orders ?? []);
+            const m = await simulateMatch(
+                home,
+                away,
+                ligaMatchSeed(o.seed!),
+                useLiga.getState().live?.orders ?? [],
+                o.seeds,
+            );
             setMatch(m);
             go('liga-match');
         } catch {
@@ -200,8 +206,8 @@ export function Liga() {
     const month = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'pt-BR', { month: 'long', timeZone: 'UTC' }).format(
         new Date(`${season}-15T12:00:00Z`),
     );
-    const ghost = open ? teamFromRecipe(open.ghostTeam, 'g') : null;
-    const myTeam = st?.team ? teamFromRecipe(st.team.team, 'm') : null;
+    const ghost = open ? teamFromRecipe(open.ghostTeam, '~g') : null;
+    const myTeam = st?.team ? teamFromRecipe(st.team.team, '~h') : null;
     const lastWon = result && result !== 'sending' ? result : null;
     const showGhost = !!open && !!ghost && !lastWon && result !== 'sending' && !finishError;
     // o capitão do fantasma do outro lado da quadra, à vista (sem rival sorteado, a silhueta)

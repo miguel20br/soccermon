@@ -117,6 +117,7 @@ export const liga = {
             sem_partida: 'Essa partida já foi encerrada.',
             ordens: 'O servidor não aceitou as ordens da partida.',
             precisa_conta: 'Entre com Google.',
+            fechada: 'A Liga ainda não abriu.',
             falhou: 'O servidor não respondeu. Tente de novo.',
         },
     },

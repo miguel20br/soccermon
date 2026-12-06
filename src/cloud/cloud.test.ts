@@ -23,6 +23,32 @@ const sb = vi.hoisted(() => {
                 upserts.push({ table, row });
                 return { error: null };
             },
+            // gravação condicional do save (U-01): insere só se não existe, atualiza só se `updated_at` bate
+            insert: (row: Record<string, unknown>) => ({
+                select: async () => {
+                    const uid = row.user_id as string;
+                    if (rows.has(uid)) return { data: null, error: { code: '23505' } };
+                    rows.set(uid, row as never);
+                    upserts.push({ table, row });
+                    return { data: [{ user_id: uid }], error: null };
+                },
+            }),
+            update: (patch: Record<string, unknown>) => ({
+                eq: (_c: string, uid: string) => ({
+                    gte: (_c2: string, from: string) => ({
+                        lt: (_c3: string, to: string) => ({
+                            select: async () => {
+                                const cur = rows.get(uid);
+                                const at = cur ? Date.parse(cur.updated_at) : Number.NaN;
+                                if (!(at >= Date.parse(from) && at < Date.parse(to))) return { data: [], error: null };
+                                rows.set(uid, { ...cur, ...patch } as never);
+                                upserts.push({ table, row: patch });
+                                return { data: [{ user_id: uid }], error: null };
+                            },
+                        }),
+                    }),
+                }),
+            }),
             select: () => ({
                 eq: (_col: string, uid: string) => ({
                     maybeSingle: async () => ({ data: rows.get(uid) ?? null, error: null }),
@@ -61,7 +87,7 @@ vi.stubGlobal('window', {
     clearTimeout: (id: number) => clearTimeout(id),
 });
 
-const { loadCloud, startCloudSync, cloudUserId } = await import('./cloud');
+const { loadCloud, startCloudSync, cloudUserId, tokenIssuedAt } = await import('./cloud');
 const { useGame, savePart, SAVE_VERSION } = await import('../store/game-store');
 const { newUltimate } = await import('../store/ultimate/ultimate');
 const { claim, useDesafio } = await import('./desafio');
@@ -137,5 +163,41 @@ describe('sincronização com a nuvem', () => {
         } finally {
             setUtNow(null);
         }
+    });
+    it('aba velha não sobrescreve a nuvem: a gravação vê que o celular subiu antes e junta (achado U-01)', async () => {
+        sb.signIn('conta-d');
+        await until(() => cloudUserId() === 'conta-d' && sb.rows.has('conta-d'));
+        await until(() => useGame.getState().ultimate.salt !== 'b' && saves().length > 0);
+        const before = saves().length;
+        // o celular joga e sobe: 9 copas e 7 partidas do Time Ultimate
+        const phone = savePart(useGame.getState());
+        const phoneAt = new Date(Date.now() + 60_000).toISOString();
+        sb.rows.set('conta-d', {
+            data: {
+                ...phone,
+                records: { ...phone.records, cups: 9 },
+                ultimate: { ...phone.ultimate, played: 7, wins: 7 },
+            },
+            updated_at: phoneAt,
+            version: SAVE_VERSION,
+        });
+        // a aba do PC (que não viu nada disso) mexe no save: antes subia por cima e o celular perdia tudo
+        const u = useGame.getState().ultimate;
+        useGame.setState({ ultimate: { ...u, fichas: u.fichas + 5 } });
+        await until(() => saves().length > before && sb.rows.get('conta-d')?.updated_at !== phoneAt);
+        const row = sb.rows.get('conta-d')!.data as ReturnType<typeof savePart>;
+        expect(row.records.cups).toBe(9);
+        expect(row.ultimate.played).toBe(7);
+        expect(useGame.getState().records.cups).toBe(9);
+        expect(Date.parse(sb.rows.get('conta-d')!.updated_at)).toBeGreaterThan(Date.parse(phoneAt));
+    });
+    it('hora do servidor sai do token da sessão (relógio do Time Ultimate, U-09)', () => {
+        const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+        expect(tokenIssuedAt(`${b64({ alg: 'HS256' })}.${b64({ iat: 1_765_000_000, sub: 'x' })}.sig`)).toBe(
+            1_765_000_000_000,
+        );
+        expect(tokenIssuedAt(undefined)).toBeNull();
+        expect(tokenIssuedAt('lixo')).toBeNull();
+        expect(tokenIssuedAt(`a.${b64({ iat: 'x' })}.c`)).toBeNull();
     });
 });

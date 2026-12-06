@@ -48,6 +48,11 @@ interface LigaState {
      * Pokédex marca como na Copa e no Duelo (seu lado jogou, o fantasma foi visto).
      */
     finish(m?: MatchResult): Promise<void>;
+    /**
+     * A tela chegou no minuto do trecho `k` (tick `tick`): manda as ordens até agora e recebe as seeds até ele
+     * (seed por trecho, achado M-01). false = não abriu (rede, servidor): a tela tenta de novo.
+     */
+    openSegment(k: number, tick: number): Promise<boolean>;
 }
 
 export const useLiga = create<LigaState>((set, get) => ({
@@ -80,6 +85,22 @@ export const useLiga = create<LigaState>((set, get) => ({
         }
         writeLive(null);
         set({ result: r });
+    },
+    openSegment: async (k, tick) => {
+        const { open, live } = get();
+        if (!open) return false;
+        if (open.seeds.length > k) return true;
+        const r = await league().liga<{ seeds: string[] }>('trecho', {
+            id: open.id,
+            k,
+            tick,
+            orders: live?.orders ?? [],
+            engine: ENGINE_VERSION,
+        });
+        if (isError(r) || !Array.isArray(r.seeds)) return false;
+        const now = get().open;
+        if (now?.id === open.id && r.seeds.length > now.seeds.length) set({ open: { ...now, seeds: r.seeds } });
+        return true;
     },
 }));
 

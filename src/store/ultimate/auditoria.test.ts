@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createInstance } from '../../engine/instance';
 import { Rng } from '../../engine/rng';
-import { setUtNow, utFloor, utNow, utSeen } from './clock';
+import { setUtNow, UT_AHEAD_MAX_MS, utCap, utFloor, utNow, utSeen } from './clock';
 import { UT_EPOCH } from './rules';
 import { mergeUltimate, metalPools, newUltimate, pickOptions, refill, type UtPick, ultimateOf } from './ultimate';
 
@@ -35,6 +35,20 @@ describe('relógio do Time Ultimate nunca volta', () => {
         expect(utFloor()).toBe(T + 2 * DAY);
     });
 
+    it('relógio adiantado de verdade não congela a conta: com a hora do servidor o piso desce até ela + 48 h (U-09)', () => {
+        const clock = vi.spyOn(Date, 'now').mockReturnValue(T + 30 * DAY);
+        expect(utNow()).toBe(T + 30 * DAY);
+        clock.mockReturnValue(T);
+        // relógio acertado: antes ficava 30 dias parado
+        expect(utNow()).toBe(T + 30 * DAY);
+        utCap(T);
+        expect(utNow()).toBe(T + UT_AHEAD_MAX_MS);
+        // servidor na frente do piso: nada muda (o piso só desce)
+        utCap(T + 90 * DAY);
+        expect(utNow()).toBe(T + UT_AHEAD_MAX_MS);
+        utSeen(0);
+    });
+
     it('a prévia (?utnow=) não prende o relógio no save', () => {
         vi.spyOn(Date, 'now').mockReturnValue(T);
         setUtNow(T + 20 * DAY);
@@ -50,6 +64,19 @@ describe('relógio do Time Ultimate nunca volta', () => {
         expect(mergeUltimate(a, b).played).toBe(5);
         const old = { ...a, epoch: UT_EPOCH - 1, gifts: ['natal-2026', 'desafio-natal-1'] };
         expect(ultimateOf(old)).toMatchObject({ played: 0, seen: T + DAY, gifts: ['natal-2026', 'desafio-natal-1'] });
+    });
+
+    it('juntar nuvem x aparelho conta Desafio entregue, e no empate fica o de relógio mais novo (achado A3 do UT)', () => {
+        const nuvem = { ...newUltimate('a', T), seen: T + DAY, played: 4, fichas: 320 };
+        // o aparelho entregou a faxina (Mini + Fichas): antes o empate dava a nuvem e o prêmio sumia
+        const faxina = { ...nuvem, sbc: { ...nuvem.sbc, n: 1, done: ['faxina'] }, fichas: 365, evMini: 1 };
+        expect(mergeUltimate(nuvem, faxina)).toMatchObject({ fichas: 365, evMini: 1 });
+        // só vendeu as repetidas (não conta no progresso): vale o que mexeu por último
+        const vendeu = { ...nuvem, fichas: 365, seen: T + 2 * DAY };
+        expect(mergeUltimate(nuvem, vendeu).fichas).toBe(365);
+        expect(mergeUltimate(vendeu, nuvem).fichas).toBe(365);
+        // empate de verdade: vale o `keep`
+        expect(mergeUltimate(nuvem, { ...nuvem, fichas: 1 }).fichas).toBe(320);
     });
 });
 

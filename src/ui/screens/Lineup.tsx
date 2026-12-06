@@ -357,6 +357,7 @@ export function LineupEditor({
     noSynergies,
     lying,
     quickPick,
+    quiet,
 }: {
     title: string;
     formation: FormationId;
@@ -418,6 +419,8 @@ export function LineupEditor({
     lying?: boolean;
     /** Time Ultimate: tática e formação fecham a folha ao escolher. */
     quickPick?: boolean;
+    /** Sem as dicas fixas da 1ª copa em volta da quadra (o Time Ultimate ensina no balão e no "?"). */
+    quiet?: boolean;
 }) {
     const [selected, setSelected] = useState<SlotRef | null>(null);
     const [detail, setDetail] = useState<string | null>(null);
@@ -430,7 +433,7 @@ export function LineupEditor({
     const [giving, setGiving] = useState<string | null>(null);
     const givingItem = giving ? byUid.get(giving)?.item : undefined;
     const boardRef = useRef<HTMLDivElement>(null);
-    const firstCup = useFirstCup();
+    const firstCup = useFirstCup() && !quiet;
     const { t, d, lang } = useT();
     const picks = [...lineup, ...bench].flatMap((u) => byUid.get(u) ?? []);
     const detailInst = byUid.get(detail ?? lineup[0]) ?? picks[0];

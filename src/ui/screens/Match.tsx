@@ -4,6 +4,7 @@ import { FUTSAL_5 } from '../../engine/config';
 import { clubLeader, cupRival } from '../../engine/cup';
 import { species } from '../../engine/data';
 import { viewInstance } from '../../engine/instance';
+import { LIGA_SEGMENTS, LIGA_SKIP_TICK, ligaSegmentDue } from '../../engine/league';
 import { cardAttributes } from '../../engine/modifiers';
 import type { MatchResult } from '../../engine/runners/batch-runner';
 import {
@@ -26,6 +27,7 @@ import { skinOf } from '../../game/skin';
 import { clubName, cupStageName, cupStageShort, formationText } from '../../i18n';
 import { rich, useT } from '../../i18n/react';
 import { ligaRun, useLiga } from '../../league/liga-store';
+import { holdTick } from '../../net/seal';
 import { PhaserGame } from '../../PhaserGame';
 import { lookOfCupClub, lookOfProfile, matchLooks } from '../../store/club-kit';
 import { coachSeen, relampagoJogoDue } from '../../store/coach';
@@ -494,6 +496,29 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, []);
+    // Liga, seed por trecho (achado M-01): o servidor abre o trecho k quando a tela chega no minuto 2k − 1, e a quadra
+    // para no fim do último trecho que a partida na tela já simulou com a seed dele
+    const ligaSeeds = useLiga((s) => s.open?.seeds.length ?? 0);
+    const [ligaSim, setLigaSim] = useState(() => (liga ? (useLiga.getState().open?.seeds.length ?? 0) : 0));
+    const [ligaRetry, setLigaRetry] = useState(0);
+    /** "Pular" na Liga: abre todos os trechos e pula quando a partida com todos chegar; nenhuma ordem nova depois. */
+    const [ligaSkip, setLigaSkip] = useState(false);
+    const ligaHook = useRef({ ask: () => {}, resim: () => {} });
+    useEffect(() => {
+        if (liga && sceneReady && match)
+            EventBus.emit('match:seg-hold', holdTick(match.snapshots, Math.min(ligaSeeds, ligaSim)));
+    }, [liga, sceneReady, match, ligaSeeds, ligaSim]);
+    useEffect(() => {
+        if (liga && sceneReady && !pending && ligaSeeds > ligaSim) ligaHook.current.resim();
+    }, [liga, sceneReady, pending, ligaSeeds, ligaSim]);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: confere a cada tick da tela (e de novo depois de uma falha)
+    useEffect(() => {
+        if (liga && sceneReady && !pending && !ligaSkip) ligaHook.current.ask();
+    }, [liga, sceneReady, pending, ligaSkip, clock.tick, ligaRetry]);
+    useEffect(() => {
+        if (ligaSkip && ligaSim >= LIGA_SEGMENTS) EventBus.emit('match:skip');
+    }, [ligaSkip, ligaSim]);
+    const ligaAsking = useRef(false);
     if (!run || !match || !sceneData || !opponent) return null;
 
     const lockedSetup = run.lockedTeam ? { ...run.lockedTeam, manualSubs: true } : playerTeam(run);
@@ -525,7 +550,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
      */
     const htTick = match.events.find((e) => e.type === 'halftime')?.tick;
     const sendOrder = async (make: (tick: number) => MatchOrder, at?: number) => {
-        if (locked) return;
+        if (locked || ligaSkip) return;
         // sempre depois da ordem anterior, para a ordem do motor bater com a da tela; no intervalo (e no pedido de
         // tempo) a partida está parada, então vale já no tick seguinte. `at`: tick fixo (ordem dos pênaltis, que
         // entra antes do apito final e não muda nada do jogo)
@@ -545,6 +570,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         setPending(true);
         setTacticError(null);
         EventBus.emit('match:hold', tick);
+        // Liga: só os trechos que o servidor já abriu (a tela para no fim do último)
+        const segmentSeeds = liga ? useLiga.getState().open?.seeds : undefined;
         try {
             const result = await simulateMatch(
                 lockedSetup,
@@ -552,8 +579,10 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                 ultimate ? opponent : cupRival(opponent, true),
                 `${run.seed}-stage-${run.stage}`,
                 schedule,
+                segmentSeeds,
             );
             if (!alive.current || useGame.getState().match?.seed !== seed) return;
+            if (liga) setLigaSim(segmentSeeds?.length ?? 0);
             setOrders(schedule);
             saveLive({ orders: schedule });
             latest.current = result;
@@ -566,6 +595,34 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         } finally {
             if (alive.current) setPending(false);
         }
+    };
+
+    ligaHook.current = {
+        ask: () => {
+            const k = Math.min(LIGA_SEGMENTS - 1, ligaSegmentDue(clock.minute));
+            if (k < ligaSeeds || ligaAsking.current) return;
+            // tick do pedido: o 1º snapshot com o relógio no minuto do trecho, já passado na tela (o servidor confere)
+            const at = match.snapshots.find((x) => ligaSegmentDue(x.minute) >= k)?.tick;
+            if (at === undefined || at > tickRef.current) return;
+            ligaAsking.current = true;
+            void useLiga
+                .getState()
+                .openSegment(k, at)
+                .then((ok) => {
+                    ligaAsking.current = false;
+                    if (!ok && alive.current) window.setTimeout(() => setLigaRetry((n) => n + 1), 2000);
+                });
+        },
+        resim: () => void resim(useLiga.getState().live?.orders ?? orders, Math.ceil(tickRef.current)),
+    };
+    const skipLiga = async () => {
+        if (ligaAsking.current) return;
+        ligaAsking.current = true;
+        const ok = await useLiga.getState().openSegment(LIGA_SEGMENTS - 1, LIGA_SKIP_TICK);
+        ligaAsking.current = false;
+        if (!alive.current) return;
+        if (ok) setLigaSkip(true);
+        else setTacticError(t('match.orderFailed'));
     };
 
     const changeCorner = (corner: CornerPlan) => {
@@ -1188,9 +1245,9 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                 <button
                                     type="button"
                                     className="bc-skip"
-                                    // no apito some encolhendo (exit-motion.ts), não seco
+                                    // no apito some junto da fileira (exit-motion.ts), não seco
                                     data-exit="shrink"
-                                    disabled={pending || !sceneReady}
+                                    disabled={pending || !sceneReady || ligaSkip}
                                     aria-label={t('match.skip')}
                                     title={t('match.skip')}
                                     onClick={() => {
@@ -1202,7 +1259,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                             speed: String(settings.speed),
                                             first_cup: useGame.getState().records.cups === 0,
                                         });
-                                        EventBus.emit('match:skip');
+                                        if (liga && ligaSeeds < LIGA_SEGMENTS) void skipLiga();
+                                        else EventBus.emit('match:skip');
                                     }}
                                 >
                                     <HudIcon kind="skip" />

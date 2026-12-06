@@ -155,8 +155,8 @@ export function Squad({ onPacks }: { onPacks: () => void }) {
         return {
             title: viewInstance(c).displayName,
             items: [
-                { label: t('ultimate.why.card'), onClick: () => see(c) },
-                ...(i >= 0 ? [{ label: t('ultimate.menu.chem'), onClick: () => setWhy(i) }] : []),
+                { label: t('ultimate.why.card'), icon: 'cards' as const, onClick: () => see(c) },
+                ...(i >= 0 ? [{ label: t('ultimate.menu.chem'), icon: 'max' as const, onClick: () => setWhy(i) }] : []),
                 ...card.actions(c, true),
             ],
         };
@@ -202,6 +202,7 @@ export function Squad({ onPacks }: { onPacks: () => void }) {
                 dimOf={lit.size ? (inst) => !lit.has(inst.uid) : undefined}
                 noSynergies
                 quickPick
+                quiet
                 lying={wide}
                 lead={
                     <>

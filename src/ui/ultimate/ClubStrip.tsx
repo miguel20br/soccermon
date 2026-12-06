@@ -1,4 +1,12 @@
-import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+    type CSSProperties,
+    type PointerEvent as ReactPointerEvent,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { viewInstance } from '../../engine/instance';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
@@ -6,14 +14,16 @@ import type { UltimateSave } from '../../store/ultimate/ultimate';
 import { usePixelFit } from '../ambientes/sprite-scale';
 import { CountText } from '../components/CountUp';
 import { cardLook } from '../components/FormationBoard';
+import { HudIcon } from '../components/MatchHud';
 import { cardArt } from '../components/PokeCard';
 import { TIP_PRESS_MS } from '../components/Tip';
-import { metalLabel } from '../rarity';
+import { METAL, metalLabel } from '../rarity';
 import { reduceMotionOn } from '../reduce-motion';
 import { useSwapMotion } from '../swap-motion';
 import { uiZoom } from '../ui-zoom';
-import { Chip, METALS, POSITIONS } from './Club';
+import { METALS, POSITIONS } from './Club';
 import { type ClubFilter, stripCards } from './club-pick';
+import { gridRect, withLeaving } from './elenco-layout';
 
 /** Quanto o dedo anda antes de virar arrasto. */
 const DRAG_PX = 8;
@@ -21,6 +31,16 @@ const DRAG_PX = 8;
 const EDGE_PX = 56;
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const NO_FILTER: ClubFilter = { pos: null, metal: null };
+/** Carta que sai da grade pelo filtro (o tempo da animação `ut-strip-out`). */
+const LEAVE_MS = 180;
+/** Subida e descida da grade. */
+const GRID_MS = 300;
+
+/** Onde termina a tela útil embaixo: a barra de abas (no celular deitado ela fica do lado). */
+const floorOf = () => {
+    const tabs = document.querySelector('.ut-tabs')?.getBoundingClientRect();
+    return tabs && tabs.top > window.innerHeight / 2 ? tabs.top : window.innerHeight;
+};
 
 /**
  * Nada teleporta: cada carta da troca sai de onde estava (`from`, a tela de antes) e desliza até o lugar novo; a que
@@ -55,9 +75,10 @@ function slotAt(x: number, y: number): HTMLElement | null {
 
 /**
  * A faixa do Clube embaixo da quadra (rola de lado), com o visual das vagas da prancheta. Com uma vaga marcada, as
- * cartas se ordenam por ela e cada uma mostra quanto a química do time muda. "Ver todas" abre a grade no lugar dela
- * (a faixa cresce e as cartas deslizam pra grade), com filtro por posição e metal. Tocar numa carta (ou arrastar até
- * uma vaga) chama `onTap`/`onDrop`; quem decide a troca é o Elenco.
+ * cartas se ordenam por ela e cada uma mostra quanto a química do time muda. "Ver todas" faz a faixa subir por cima da
+ * metade de baixo da tela e virar a grade do Clube (filtro por posição e metal), com a quadra e a vaga marcada à vista
+ * em cima; fechar desce de volta pra faixa. Tocar numa carta (ou arrastar até uma vaga) chama `onTap`/`onDrop`; quem
+ * decide a troca é o Elenco.
  */
 export function ClubStrip({
     u,
@@ -81,53 +102,128 @@ export function ClubStrip({
 }) {
     const { t, d } = useT();
     const [filter, setFilter] = useState(NO_FILTER);
-    const f = open ? filter : NO_FILTER;
+    // a grade na tela (fixa embaixo): aberta, ou descendo de volta pra faixa (`closing`)
+    const [up, setUp] = useState<{ left: number; top: number; width: number; height: number; hole: number } | null>(
+        null,
+    );
+    const [closing, setClosing] = useState(false);
+    const grid = !!up;
+    const f = grid ? filter : NO_FILTER;
     const list = useMemo(() => stripCards(u, slot, f), [u, slot, f]);
     const all = useMemo(() => stripCards(u, null).length, [u]);
+    // as que saíram pelo filtro ficam na tela até a animação de saída acabar
+    const [shown, setShown] = useState(list);
+    const [lastList, setLastList] = useState(list);
+    if (list !== lastList) {
+        setLastList(list);
+        setShown(
+            reduceMotionOn()
+                ? list
+                : withLeaving(
+                      shown.filter((x) => !('leaving' in x && x.leaving)),
+                      list,
+                      u.team.order,
+                  ),
+        );
+    }
+    useEffect(() => {
+        if (!shown.some((x) => 'leaving' in x && x.leaving)) return;
+        const id = window.setTimeout(() => setShown((s) => s.filter((x) => !('leaving' in x && x.leaving))), LEAVE_MS);
+        return () => clearTimeout(id);
+    }, [shown]);
     const box = useRef<HTMLElement>(null);
+    const hole = useRef<HTMLDivElement>(null);
     const scroller = useRef<HTMLDivElement>(null);
     const track = useRef<HTMLDivElement>(null);
     usePixelFit(track);
     // a ordem nova (outra vaga, filtro, faixa virando grade): as cartas deslizam, medidas na trilha (que rola junto)
-    useSwapMotion(track, `${list.map((x) => x.c.uid).join()}|${open}`);
-    // a faixa cresce até a grade (e encolhe de volta): a altura anda, a página não pula
-    const lastH = useRef(0);
-    const wasOpen = useRef(open);
+    useSwapMotion(
+        track,
+        `${shown
+            .filter((x) => !('leaving' in x && x.leaving))
+            .map((x) => x.c.uid)
+            .join()}|${grid}`,
+    );
+    // abriu: a página rola pra vaga marcada (ou a quadra) ficar no meio do que sobra em cima, e a faixa sobe até a grade
+    const from = useRef<DOMRect | null>(null);
     useLayoutEffect(() => {
         const el = box.current;
         if (!el) return;
-        const h = el.offsetHeight;
-        const from = lastH.current;
-        lastH.current = h;
-        if (wasOpen.current === open) return;
-        wasOpen.current = open;
-        if (!open) setFilter(NO_FILTER);
-        // aberta: depois de crescer, a grade sobe até a tela
-        const show = () => {
-            if (open) el.scrollIntoView({ block: 'nearest', behavior: reduceMotionOn() ? 'auto' : 'smooth' });
-        };
-        if (!from || from === h || !el.animate || reduceMotionOn()) {
-            show();
-            return;
+        if (open && !up) {
+            const r = el.getBoundingClientRect();
+            const z = uiZoom(el);
+            const at =
+                document.querySelector('.ut-panel .formation-board .slot.selected') ??
+                document.querySelector('.ut-panel .court');
+            const a = at?.getBoundingClientRect();
+            const g = gridRect(r, floorOf(), a ? (a.top + a.bottom) / 2 : null);
+            from.current = r;
+            setUp({
+                left: g.left / z,
+                top: g.top / z,
+                width: g.width / z,
+                height: g.height / z,
+                hole: el.offsetHeight,
+            });
+            setClosing(false);
+            if (g.scroll) window.scrollBy({ top: g.scroll, behavior: reduceMotionOn() ? 'auto' : 'smooth' });
+        } else if (!open && up && !closing) {
+            setClosing(true);
+            const done = () => {
+                setUp(null);
+                setClosing(false);
+                setFilter(NO_FILTER);
+            };
+            const r = el.getBoundingClientRect();
+            const h = hole.current?.getBoundingClientRect();
+            if (!h || !el.animate || reduceMotionOn()) return done();
+            const z = uiZoom(el);
+            // desce até a faixa (ou pra fora da tela, se ela está lá embaixo), encolhendo até a altura dela
+            const keep = Math.min(h.height, r.height);
+            const dy = Math.min(h.top - (r.bottom - keep), window.innerHeight - r.top) / z;
+            el.animate(
+                [
+                    { clipPath: 'inset(0 round 12px)', translate: '0 0' },
+                    { clipPath: `inset(${(r.height - keep) / z}px 0 0 0 round 12px)`, translate: `0 ${dy}px` },
+                ],
+                { duration: GRID_MS, easing: EASE },
+            ).finished.then(done, done);
         }
-        el.animate([{ height: `${from}px` }, { height: `${h}px` }], { duration: 280, easing: EASE }).finished.then(
-            show,
-            () => undefined,
-        );
-    });
+    }, [open, up, closing]);
+    // a grade fixa na tela: nasce de onde a faixa estava (sobe e cresce dela)
+    useLayoutEffect(() => {
+        const el = box.current;
+        const r0 = from.current;
+        if (!el || !up || closing || !r0) return;
+        from.current = null;
+        if (!el.animate || reduceMotionOn()) return;
+        const r = el.getBoundingClientRect();
+        const z = uiZoom(el);
+        const inset = Math.max(0, Math.min(r.height - 56 * z, r0.top - r.top)) / z;
+        el.animate([{ clipPath: `inset(${inset}px 0 0 0 round 12px)` }, { clipPath: 'inset(0 round 12px)' }], {
+            duration: GRID_MS,
+            easing: EASE,
+        });
+    }, [up, closing]);
+    // Esc fecha a grade (se o anel da carta não estiver aberto: ele fecha primeiro)
     useEffect(() => {
-        if (slot === null || open) return;
+        if (!open) return;
+        const key = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' && !document.querySelector('.ut-ring')) onAll(false);
+        };
+        window.addEventListener('keydown', key);
+        return () => window.removeEventListener('keydown', key);
+    }, [open, onAll]);
+    useEffect(() => {
+        if (slot === null || grid) return;
         const behavior = reduceMotionOn() ? 'auto' : 'smooth';
         scroller.current?.scrollTo({ left: 0, behavior });
         // celular: a faixa sobe até a tela (ficava embaixo da dobra), se a vaga marcada continuar à vista
         const r = scroller.current?.getBoundingClientRect();
         const at = document.querySelector('.ut-panel .formation-board .slot.selected')?.getBoundingClientRect();
-        // a barra de abas embaixo (no celular deitado ela fica do lado)
-        const tabs = document.querySelector('.ut-tabs')?.getBoundingClientRect();
-        const floor = tabs && tabs.top > window.innerHeight / 2 ? tabs.top : window.innerHeight;
-        const need = r ? r.bottom - (floor - 8) : 0;
+        const need = r ? r.bottom - (floorOf() - 8) : 0;
         if (r && at && need > 0 && at.top - need >= 0) window.scrollBy({ top: need, behavior });
-    }, [slot, open]);
+    }, [slot, grid]);
     // arrastar uma carta até a vaga: um fantasma segue o dedo. No toque, na faixa só o arrasto pra cima/baixo (de lado
     // rola a faixa) e na grade não tem (o dedo rola a grade); segurar parado é o menu da carta
     const drag = useRef<{
@@ -138,6 +234,8 @@ export function ClubStrip({
         t0: number;
         /** A rolagem da página no começo (a grade e a quadra não cabem juntas: o arrasto rola a página). */
         sy: number;
+        /** A grade aberta é fixa na tela: o fantasma não anda com a rolagem da página. */
+        fixed?: boolean;
         /** Onde o ponteiro está (a rolagem na borda continua com ele parado). */
         cx: number;
         cy: number;
@@ -147,8 +245,8 @@ export function ClubStrip({
         over?: HTMLElement | null;
     } | null>(null);
     const dragged = useRef(false);
-    const live = useRef({ onDrop, open });
-    live.current = { onDrop, open };
+    const live = useRef({ onDrop, open: grid });
+    live.current = { onDrop, open: grid };
     useEffect(() => {
         const end = (e: PointerEvent, ok: boolean) => {
             const dr = drag.current;
@@ -191,6 +289,7 @@ export function ClubStrip({
                 g.style.left = `${(a.left - o.left) / z}px`;
                 g.style.top = `${(a.top - o.top) / z}px`;
                 host.append(g);
+                dr.fixed = getComputedStyle(host).position === 'fixed';
                 dr.el.classList.add('lifted');
                 dr.ghost = g;
             }
@@ -211,7 +310,7 @@ export function ClubStrip({
         const follow = (dr: NonNullable<typeof drag.current>) => {
             if (!dr.ghost) return;
             const z = uiZoom(dr.ghost);
-            dr.ghost.style.translate = `${(dr.cx - dr.x) / z}px ${(dr.cy - dr.y + window.scrollY - dr.sy) / z}px`;
+            dr.ghost.style.translate = `${(dr.cx - dr.x) / z}px ${(dr.cy - dr.y + (dr.fixed ? 0 : window.scrollY - dr.sy)) / z}px`;
             const over = slotAt(dr.cx, dr.cy);
             if (over !== dr.over) {
                 dr.over?.classList.remove('drop');
@@ -251,94 +350,124 @@ export function ClubStrip({
     if (!all) return null;
     const set = (p: Partial<ClubFilter>) => setFilter({ ...filter, ...p });
     return (
-        <section ref={box} className={`panel ut-strip${open ? ' open' : ''}`} aria-label={t('ultimate.tabs.club')}>
-            <div className="ut-strip-head">
-                {open && (
-                    <div className="ut-strip-filters">
-                        <div className="bc-seg ut-pos-seg">
-                            {[null, ...POSITIONS].map((p) => (
-                                <button
-                                    type="button"
-                                    key={p ?? 'all'}
-                                    aria-pressed={filter.pos === p}
-                                    className={filter.pos === p ? 'on' : undefined}
-                                    onClick={() => set({ pos: p })}
-                                >
-                                    {p ? d.common.posShort[p] : t('ultimate.club.all')}
-                                </button>
-                            ))}
-                        </div>
-                        <div className="ut-chips">
-                            {METALS.map((m) => (
-                                <Chip
-                                    key={m}
-                                    on={filter.metal === m}
-                                    onClick={() => set({ metal: filter.metal === m ? null : m })}
-                                >
-                                    {metalLabel(m)}
-                                </Chip>
-                            ))}
-                        </div>
-                    </div>
-                )}
-                <button
-                    type="button"
-                    className="btn ghost small ut-strip-all"
-                    aria-expanded={open}
-                    onClick={() => onAll(!open)}
-                >
-                    {open ? t('ultimate.strip.less') : t('ultimate.strip.all', { n: all })}
-                </button>
-            </div>
-            <div className="ut-strip-scroll" ref={scroller}>
-                <div className="ut-strip-track" ref={track}>
-                    {list.map(({ c, r, chem }) => {
-                        const look = cardLook(c);
-                        const art = cardArt(c);
-                        const name = viewInstance(c).displayName;
-                        return (
+        <>
+            {/* a grade aberta sai do fluxo: o buraco guarda a altura da faixa (a página não pula) */}
+            {up && <div ref={hole} className="ut-strip-hole" style={{ height: up.hole }} />}
+            <section
+                ref={box}
+                className={`panel ut-strip${grid ? ' open' : ''}`}
+                aria-label={t('ultimate.tabs.club')}
+                style={up ? { left: up.left, top: up.top, width: up.width, height: up.height } : undefined}
+            >
+                <div className="ut-strip-head">
+                    {grid ? (
+                        <>
+                            <div className="bc-seg ut-pos-seg">
+                                {POSITIONS.map((p) => (
+                                    <button
+                                        type="button"
+                                        key={p}
+                                        aria-pressed={filter.pos === p}
+                                        className={filter.pos === p ? 'on' : undefined}
+                                        onClick={() => set({ pos: filter.pos === p ? null : p })}
+                                    >
+                                        {d.common.posShort[p]}
+                                    </button>
+                                ))}
+                            </div>
+                            <span className="ut-metals">
+                                {METALS.map((m) => (
+                                    <button
+                                        type="button"
+                                        key={m}
+                                        className={`ut-metal${filter.metal === m ? ' on' : ''}`}
+                                        style={{ '--m': METAL[m].color } as CSSProperties}
+                                        aria-pressed={filter.metal === m}
+                                        aria-label={metalLabel(m)}
+                                        title={metalLabel(m)}
+                                        onClick={() => set({ metal: filter.metal === m ? null : m })}
+                                    />
+                                ))}
+                            </span>
                             <button
-                                key={c.uid}
                                 type="button"
-                                data-uid={c.uid}
-                                className={`slot filled ${held === c.uid ? 'selected' : 'idle'} ${look.className}`}
-                                style={look.style}
-                                disabled={locked}
-                                aria-pressed={held === c.uid}
-                                aria-haspopup="menu"
-                                aria-keyshortcuts="Shift+F10"
-                                aria-label={`${name} ${r.display}${chem ? ` · ${t('ultimate.strip.chem', { n: chem > 0 ? `+${chem}` : chem })}` : ''}`}
-                                onPointerDown={(e) => down(e, c.uid)}
-                                onClick={() => {
-                                    if (!dragged.current) onTap(c.uid);
-                                    dragged.current = false;
-                                }}
+                                className="ut-strip-close"
+                                aria-expanded
+                                aria-label={t('ultimate.strip.less')}
+                                title={t('ultimate.strip.less')}
+                                onClick={() => onAll(false)}
                             >
-                                <img
-                                    className="pixel slot-pop"
-                                    src={art.src}
-                                    alt=""
-                                    draggable={false}
-                                    data-px="box"
-                                    data-pad={art.pad || undefined}
-                                />
-                                <span className="slot-name">{name}</span>
-                                <span className={`slot-rating ${r.fit}`}>
-                                    <CountText text={r.display} />
-                                    {r.fit === 'off' && <span className="slot-off">{t('team.board.off')}</span>}
-                                </span>
-                                {chem !== 0 && (
-                                    <span className={`ut-strip-chem ${chem > 0 ? 'up' : 'down'}`} aria-hidden>
-                                        <i />
-                                        {chem > 0 ? `+${chem}` : `−${-chem}`}
-                                    </span>
-                                )}
+                                <HudIcon kind="down" />
                             </button>
-                        );
-                    })}
-                    {!list.length && <small className="muted ut-strip-none">{t('ultimate.strip.none')}</small>}
+                        </>
+                    ) : (
+                        <button
+                            type="button"
+                            className="btn ghost small ut-strip-all"
+                            aria-expanded={false}
+                            onClick={() => onAll(true)}
+                        >
+                            {t('ultimate.strip.all', { n: all })}
+                        </button>
+                    )}
                 </div>
-            </div>
-        </section>
+                <div className="ut-strip-scroll" ref={scroller}>
+                    <div className="ut-strip-track" ref={track}>
+                        {shown.map((x) => {
+                            const { c, r, chem } = x;
+                            const leaving = 'leaving' in x && !!x.leaving;
+                            const look = cardLook(c);
+                            const art = cardArt(c);
+                            const name = viewInstance(c).displayName;
+                            return (
+                                <button
+                                    key={leaving ? `out-${c.uid}` : c.uid}
+                                    type="button"
+                                    data-uid={leaving ? undefined : c.uid}
+                                    className={`slot filled ${held === c.uid ? 'selected' : 'idle'} ${look.className}${leaving ? ' leaving' : ''}`}
+                                    style={look.style}
+                                    disabled={locked || leaving}
+                                    tabIndex={leaving ? -1 : undefined}
+                                    aria-hidden={leaving || undefined}
+                                    aria-pressed={held === c.uid}
+                                    aria-haspopup="menu"
+                                    aria-keyshortcuts="Shift+F10"
+                                    aria-label={`${name} ${r.display}${chem ? ` · ${t('ultimate.strip.chem', { n: chem > 0 ? `+${chem}` : chem })}` : ''}`}
+                                    onPointerDown={(e) => down(e, c.uid)}
+                                    onClick={() => {
+                                        if (!dragged.current) onTap(c.uid);
+                                        dragged.current = false;
+                                    }}
+                                >
+                                    <img
+                                        className="pixel slot-pop"
+                                        src={art.src}
+                                        alt=""
+                                        draggable={false}
+                                        data-px="box"
+                                        data-pad={art.pad || undefined}
+                                    />
+                                    {/* nome comprido (Charmander, Kangaskhan) num corpo menor, inteiro */}
+                                    <span className="slot-name" data-long={name.length >= 9 || undefined}>
+                                        {name}
+                                    </span>
+                                    <span className={`slot-rating ${r.fit}`}>
+                                        <CountText text={r.display} />
+                                        {r.fit === 'off' && <span className="slot-off">{t('team.board.off')}</span>}
+                                    </span>
+                                    {chem !== 0 && (
+                                        <span className={`ut-strip-chem ${chem > 0 ? 'up' : 'down'}`} aria-hidden>
+                                            <i />
+                                            {chem > 0 ? `+${chem}` : `\u2212${-chem}`}
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                        {!list.length && <small className="muted ut-strip-none">{t('ultimate.strip.none')}</small>}
+                    </div>
+                </div>
+            </section>
+        </>
     );
 }

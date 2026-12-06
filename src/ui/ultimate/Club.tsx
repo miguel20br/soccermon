@@ -384,6 +384,7 @@ export function useCardActions(onPlaced: () => void) {
                         ? t('ultimate.evo.afterMatch', { a: label })
                         : label,
             disabled: !!a.block,
+            icon: a.kind === 'train' ? 'dumbbell' : a.kind === 'view' ? 'sprout' : 'up',
             onClick: () => setEvo(c),
         };
     };
@@ -395,13 +396,20 @@ export function useCardActions(onPlaced: () => void) {
             ? [captainAction(t, c.uid === fieldCaptain(u.team), () => setTeam({ captainUid: c.uid }), !!u.live)]
             : []),
         evoChip(c),
-        { label: t('ultimate.club.compare'), onClick: () => setCompare(c) },
+        { label: t('ultimate.club.compare'), icon: 'chart', onClick: () => setCompare(c) },
         {
             label: u.locked.includes(c.uid) ? t('ultimate.club.unlock') : t('ultimate.club.lock'),
+            icon: 'lock',
             onClick: () => lock(c.uid),
         },
         ...(canSell(u, c.uid)
-            ? [{ label: t('ultimate.club.sell', { n: sellFichas(c) }), onClick: () => setSell(c) }]
+            ? [
+                  {
+                      label: t('ultimate.club.sell', { n: sellFichas(c) }),
+                      icon: 'coin' as const,
+                      onClick: () => setSell(c),
+                  },
+              ]
             : []),
     ];
     const sheets = (

@@ -12,6 +12,9 @@ export const ELO_START = 1000;
  */
 export const LIGA_OPENS_AT = Date.parse('2027-01-12T00:00:00-03:00');
 
+/** A Liga já abriu. A Edge Function `liga` confere com o relógio dela (achado U-05: mudar o relógio do aparelho abria). */
+export const ligaIsOpen = (now = Date.now(), opensAt = LIGA_OPENS_AT) => now >= opensAt;
+
 /** Quanto falta pra Liga abrir, em dias, horas e minutos; `null` = aberta. */
 export function ligaCountdown(now = Date.now(), opensAt = LIGA_OPENS_AT) {
     const left = opensAt - now;
