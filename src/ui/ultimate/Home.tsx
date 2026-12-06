@@ -6,6 +6,7 @@ import { useGame } from '../../store/game-store';
 import type { TrainerId } from '../../store/missions';
 import { clubColorHex, rivalColor } from '../../store/profile';
 import { heldPacks, useReveal } from '../../store/reveal';
+import { tallyCounts, utTallyKey } from '../../store/tally';
 import { chemistry, chemTotal } from '../../store/ultimate/chemistry';
 import { utNow } from '../../store/ultimate/clock';
 import { evoReady } from '../../store/ultimate/evolutions';
@@ -37,6 +38,7 @@ import { KantoBadge } from '../components/BadgeCase';
 import { PackArt } from '../components/CardPack';
 import { CountUp } from '../components/CountUp';
 import { HudIcon, type HudIconKind } from '../components/MatchHud';
+import { MatchReveal } from '../components/MatchReveal';
 import { Confetti } from '../components/ResultHero';
 import { beatTimes } from '../kit/beats';
 import { Beat, useCascade } from '../kit/Cascade';
@@ -87,8 +89,38 @@ export function Home({
 
     // o prêmio que voa pra Loja (RewardReveal) segura o número do bloco também, como o da aba: muda quando ele chega
     const held = useReveal((q) => heldPacks(q.queue));
+    const tally = useGame((s) => s.tally);
+    const homeName = useGame((s) => s.profile.clubName || 'Pallet FC');
+    const [, setCounted] = useState(0);
     const last = u.last && !u.last.seen ? u.last : null;
-    if (last) return <PostGame last={last} onGoals={() => onTab('goals')} onPacks={() => onTab('shop')} />;
+    if (last) {
+        // a contagem do fim (MatchCount) entre o apito e o prêmio: Fichas, passe, Evoluções, recordes e medalhas
+        const key = utTallyKey(u);
+        const count = tallyCounts(tally?.key === key ? tally : null);
+        if ((count.lead.length || count.tail.length) && utCounted !== key)
+            return (
+                <MatchReveal
+                    items={[]}
+                    lead={count.lead}
+                    tail={count.tail}
+                    near={tally?.near}
+                    score={last.score}
+                    names={[homeName, clubName(last.rival, lang)]}
+                    onDone={() => {
+                        utCounted = key;
+                        setCounted((n) => n + 1);
+                    }}
+                />
+            );
+        return (
+            <PostGame
+                last={last}
+                counted={utCounted === key}
+                onGoals={() => onTab('goals')}
+                onPacks={() => onTab('shop')}
+            />
+        );
+    }
 
     const byUid = new Map(u.cards.map((c) => [c.uid, c]));
     const lineup = u.team.order.slice(0, STARTERS).flatMap((x) => byUid.get(x) ?? []);
@@ -499,6 +531,9 @@ function BlockBar({ n, of }: { n: number; of: number }) {
     );
 }
 
+/** A partida do UT cuja contagem já passou (voltar pro prêmio não conta de novo; o prêmio não repete o que ela mostrou). */
+let utCounted: string | null = null;
+
 /** Do pós-jogo: tempo entre as batidas (ms) e o teto da festa toda (menus-fc-e-aclamados.md, direção B). */
 const POST_MS = { fichas: 400, pass: 450, line: 250, prize: 400, max: 3000 };
 
@@ -509,7 +544,18 @@ const POST_MS = { fichas: 400, pass: 450, line: 250, prize: 400, max: 3000 };
  * um e, por último, o que a partida deu. Prêmio espera o Resgatar (aqui ou nos Pendentes); resgatado, o pacote vai pra
  * Meus pacotes ("+2 em Meus pacotes"): Continuar é o principal e nada empurra pra abrir (ultimate-fc.md, 09/11).
  */
-function PostGame({ last, onGoals, onPacks }: { last: UltimateLast; onGoals: () => void; onPacks: () => void }) {
+function PostGame({
+    last,
+    counted,
+    onGoals,
+    onPacks,
+}: {
+    last: UltimateLast;
+    /** A contagem do fim já mostrou as Fichas e o passe (MatchCount): aqui não repete (ADR 0010). */
+    counted: boolean;
+    onGoals: () => void;
+    onPacks: () => void;
+}) {
     const { t, tn, d, lang } = useT();
     const reward = useReward();
     const evo = useGame((s) => s.ultimate.evos.some(evoReady));
@@ -530,9 +576,12 @@ function PostGame({ last, onGoals, onPacks }: { last: UltimateLast; onGoals: () 
     const got = packs.mini + packs.big + packs.picks;
     const hasPacks = got > 0;
     const extra = !!(last.badge && last.gym) || !!last.ornament;
+    // contados no fim: as Fichas e os pontos do passe já voaram (sobra só o aviso de teto, que a contagem não mostra)
+    const fichasOn = !counted || !last.fichas;
+    const passOn = last.pass !== undefined && !(counted && last.pass);
     const raw = [
-        POST_MS.fichas,
-        ...(last.pass !== undefined ? [POST_MS.pass] : []),
+        ...(fichasOn ? [POST_MS.fichas] : []),
+        ...(passOn ? [POST_MS.pass] : []),
         ...[...objectives, ...firsts].map(() => POST_MS.line),
         ...(extra ? [POST_MS.prize] : []),
         ...(hasPacks ? [POST_MS.prize] : []),
@@ -598,21 +647,23 @@ function PostGame({ last, onGoals, onPacks }: { last: UltimateLast; onGoals: () 
                         {t('ultimate.result.pens', { a: last.shootout[0], b: last.shootout[1] })}
                     </small>
                 )}
-                <Beat on={c.step > n++} className="ut-gain">
-                    <HudIcon kind="coin" />
-                    <CountUp
-                        from={0}
-                        to={c.step >= n ? last.fichas : 0}
-                        skip={c.skipped}
-                        ms={600}
-                        format={(x) => t('ultimate.result.gain', { n: x })}
-                    />
-                </Beat>
+                {fichasOn && (
+                    <Beat on={c.step > n++} className="ut-gain">
+                        <HudIcon kind="coin" />
+                        <CountUp
+                            from={0}
+                            to={c.step >= n ? last.fichas : 0}
+                            skip={c.skipped}
+                            ms={600}
+                            format={(x) => t('ultimate.result.gain', { n: x })}
+                        />
+                    </Beat>
+                )}
                 {/* partida mais barata paga 10: 0 é o teto do dia (MATCH_FICHAS_DAY_MAX), senão "+0 Fichas" parece bug */}
                 {last.fichas === 0 && (
                     <small className="ut-extra ut-fichas-cap">{t('ultimate.result.fichasCap')}</small>
                 )}
-                {last.pass !== undefined && (
+                {passOn && (
                     <Beat on={c.step > n++}>
                         <small className="ut-extra">
                             <HudIcon kind="crown" />

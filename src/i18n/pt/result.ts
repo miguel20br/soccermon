@@ -47,6 +47,25 @@ export const result = {
         chipEvo: '{name} evoluiu',
         chipStar: 'Destaque: {name}',
     },
+    /** A contagem do fim da partida (MatchCount.tsx): títulos curtos, um número por vez. */
+    count: {
+        label: 'O que a partida deu',
+        money: 'Prêmio',
+        fichas: 'Fichas',
+        pass: 'Passe',
+        evo: 'Evolução',
+        record: 'Novo recorde!',
+        medal: 'Medalha nova!',
+        near: '{medal} {tier}: falta {n}|{medal} {tier}: faltam {n}',
+        records: {
+            bestMargin: 'Maior goleada',
+            bestGoals: 'Mais gols numa partida',
+            bestMonGoals: 'Mais gols de um Pokémon',
+            bestWinRun: 'Vitórias seguidas',
+            bestUpset: 'Maior zebra',
+            bestComeback: 'Maior virada',
+        } as Record<string, string>,
+    },
     mvp: 'Craque da partida',
     rows: {
         possession: 'Posse de bola',

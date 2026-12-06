@@ -4,6 +4,7 @@ import { useT } from '../../i18n/react';
 import { duelWins as duelWinsOf } from '../../store/duels';
 import { useGame } from '../../store/game-store';
 import { careerWithUltimate, clubColorHex, favoriteSpecies, playedCount } from '../../store/profile';
+import { BEST_IDS } from '../../store/tally';
 import { BELT_STEPS, bestTitle, cupMetal, TITLE_STEPS, tierMetal, titlesByMode } from '../../store/trophies';
 import { speciesCard } from '../components/EvoChain';
 import { FutCard } from '../components/FutCard';
@@ -30,7 +31,7 @@ export function useMyNumbers() {
     const ultimate = useGame((s) => s.ultimate);
     const records = useGame((s) => s.records);
     const hall = useGame((s) => s.hall);
-    const career = useMemo(() => careerWithUltimate(cups, ultimate), [cups, ultimate]);
+    const career = useMemo(() => careerWithUltimate(cups, ultimate, records), [cups, ultimate, records]);
     const titles = Math.max(records.titles, hall.length);
     const pct = career.matches ? Math.round((career.wins / career.matches) * 100) : 0;
     return { career, cups, records, titles, pct };
@@ -85,7 +86,8 @@ export function MyStats() {
     const loc = lang === 'pt' ? 'pt-BR' : 'en-US';
     const per = (n: number) =>
         t('profile.stats.perGame', {
-            n: (n / Math.max(1, cups.matches)).toLocaleString(loc, {
+            // gols do UT só desde a 0.11.0: divide pelas partidas que eles cobrem (`utTracked`)
+            n: (n / Math.max(1, cups.matches + (records.utTracked ?? 0))).toLocaleString(loc, {
                 minimumFractionDigits: 1,
                 maximumFractionDigits: 1,
             }),
@@ -191,6 +193,18 @@ export function MyStats() {
                 <Big v={career.shootoutWins} label={t('profile.numbers.shootoutWins')} />
                 <Big v={playedCount(dex)} label={t('profile.card.played')} />
             </div>
+            {/* recordes de partida (0.11.0, tally.ts): só os que já têm marca */}
+            {BEST_IDS.some((id) => records[id]) && (
+                <div className="pf-career wide three">
+                    {BEST_IDS.filter((id) => records[id]).map((id) => (
+                        <Big
+                            key={id}
+                            v={id === 'bestMargin' || id === 'bestUpset' ? `+${records[id]}` : (records[id] ?? 0)}
+                            label={d.result.count.records[id]}
+                        />
+                    ))}
+                </div>
+            )}
 
             {hall.length > 0 && (
                 <>

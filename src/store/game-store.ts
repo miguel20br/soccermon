@@ -98,7 +98,7 @@ import {
 } from './long-events';
 import { activeTitle, activeTrainer, matchView, newMissions, stageView } from './missions';
 import { isNatalCup, NATAL_TITLE, natalCupWon, natalOpponents } from './natal-cup';
-import { withSeenBaseline } from './news';
+import { medalViewOf, withSeenBaseline } from './news';
 import {
     type Career,
     clubColorHex,
@@ -132,10 +132,13 @@ import { ACE_ROUND_UP, casaOf, prizeItem } from './rota-map';
 import { safeStorage } from './save-health';
 import { screenTransition } from './screen-transition';
 import { combosFoundOf, freshCombos } from './secret-links';
+import { buildTally, cupTallyKey, type EvoCount, matchFacts, seedBests, type Tally, utTallyKey } from './tally';
 import { dailyTitlesOf } from './trophies';
 import { sbcDeliver, sbcPlace, sbcRemove } from './ultimate/challenges';
 import { utFloor, utNow, utSeen } from './ultimate/clock';
 import { draftClose, draftEnter, draftPick } from './ultimate/draft';
+import { evoGoalsNeed } from './ultimate/evolutions';
+import { PASS_STEP } from './ultimate/rules';
 import {
     bridgePays,
     buyCard,
@@ -158,6 +161,7 @@ import {
     setMember,
     startEvo,
     swapPending,
+    teamAverage,
     toggleLock,
     type UltimateLive,
     type UltimateSave,
@@ -457,6 +461,27 @@ export interface Records {
     /** Vitórias no Duelo (o histórico guarda só os 30 últimos; a medalha Duelista conta por aqui). */
     duelWins?: number;
     /**
+     * Recordes de partida (0.11.0, `tally.ts`; Copa, Rota e Time Ultimate): maior goleada, mais gols, mais gols de um
+     * Pokémon, vitórias seguidas (`winRun` é a de agora), maior zebra (força do rival − a sua) e maior virada.
+     */
+    bestMargin?: number;
+    bestGoals?: number;
+    bestMonGoals?: number;
+    bestWinRun?: number;
+    bestUpset?: number;
+    bestComeback?: number;
+    winRun?: number;
+    /** "Faltam N" de medalha já mostrados (`medalha:degrau`): cada um aparece uma vez. */
+    near?: string[];
+    /**
+     * Gols do Time Ultimate (desde a 0.11.0; antes o UT não guardava) e as partidas que eles cobrem: somam na carreira
+     * das medalhas e do Perfil (`careerWithUltimate`). Partidas e vitórias do UT já vêm do próprio UT.
+     */
+    utGoalsFor?: number;
+    utGoalsAgainst?: number;
+    utPens?: number;
+    utTracked?: number;
+    /**
      * Rota Índigo: a seed vem de `rota-<salt>-<n>`. `n` só sobe quando a Rota termina (título ou eliminação), então
      * abandonar e recomeçar traz a mesma Rota (docs/planos/rota-pre-evolucoes.md).
      */
@@ -568,6 +593,8 @@ export interface GameStore {
     discoverCombos(ids: readonly string[]): void;
     /** As descobertas da última partida (não persistida: o aviso é só na tela de resultado). */
     combosFresh: string[];
+    /** A contagem do fim da última partida (tally.ts; não persistida: a contagem é só na hora). */
+    tally: Tally | null;
     go(screen: Screen): void;
     newRun(teamName?: string, seed?: string, daily?: string, mode?: CupMode, rematchOf?: RunState): void;
     /** Revanche: copa Relâmpago nova (chave e seed novas) com o elenco, a formação e o capitão da que caiu, sem draft. */
@@ -1300,7 +1327,8 @@ export function migrateSave(old: Partial<PersistedSave>, version: number): Persi
     return withUnlocks({
         run: dia.run,
         settings,
-        records,
+        // 0.11.0: recordes de partida nascem dos placares do Hall (tally.ts)
+        records: seedBests(records, hall),
         profile,
         dex,
         moves: old.moves ?? {},
@@ -1501,19 +1529,76 @@ export const useGame = create<GameStore>()(
                     });
                 },
                 ultimateFinish: (m) => {
-                    const u = getState().ultimate;
+                    const before = getState();
+                    const u = before.ultimate;
                     if (!u.live) return;
-                    getState().recordDuelDex(m, 0);
-                    // Álbum da Pokédex: a edição de cada carta do modo que jogou (como na Copa)
-                    const squad = [...u.live.home.lineup, ...u.live.home.bench];
+                    const live = u.live;
+                    const ultimate = finishMatch(u, m, utNow());
+                    // partida normal (o Draft do UT tem a campanha dele): o painel do prêmio é desta partida
+                    const last = !live.draft && ultimate.played > u.played ? ultimate.last : null;
+                    const won = last ? last.outcome === 'win' : m.winner === 0;
+                    // Pokédex: a partida conta como na Copa (jogos, gols e vitórias de cada espécie: selos Folha e Holo;
+                    // 0.11.0, antes só marcava "jogou"); o rival fica visto
+                    const lines = dexLines(m, 0);
+                    const squad = [...live.home.lineup, ...live.home.bench];
                     const dex = recordEditions(
-                        getState().dex,
-                        dexLines(m, 0).flatMap((l) => {
+                        recordMatchInDex(before.dex, lines, won),
+                        lines.flatMap((l) => {
                             const card = playedLine(l) && squad.find((p) => p.uid === l.uid);
                             return card ? [[l.speciesId, editionBits(card)] as [number, number]] : [];
                         }),
                     );
-                    setState({ dex, ultimate: finishMatch(getState().ultimate, m, utNow()) });
+                    if (!last) return setState({ dex, ultimate });
+                    // gols do UT na carreira das medalhas e do Perfil (a prévia, temporada 0, fica fora como as partidas)
+                    const r = before.records;
+                    const counted = u.season >= 1;
+                    const records = counted
+                        ? {
+                              ...r,
+                              utGoalsFor: (r.utGoalsFor ?? 0) + m.score[0],
+                              utGoalsAgainst: (r.utGoalsAgainst ?? 0) + m.score[1],
+                              utPens: (r.utPens ?? 0) + (won && m.shootout ? 1 : 0),
+                              utTracked: (r.utTracked ?? 0) + 1,
+                          }
+                        : r;
+                    setState({ dex, ultimate, records });
+                    // a contagem do fim: Fichas, a barra do passe, as Evoluções que andaram, recordes e medalhas
+                    const card = new Map(ultimate.cards.map((c) => [c.uid, c]));
+                    const evos = ultimate.evos.flatMap((e): EvoCount[] => {
+                        const was = u.evos.find((b) => b.uid === e.uid && b.step === e.step);
+                        const c = card.get(e.uid);
+                        if (!was || !c || e.prog.goals <= was.prog.goals) return [];
+                        const of = evoGoalsNeed(e);
+                        return [
+                            {
+                                uid: e.uid,
+                                speciesId: c.speciesId,
+                                shiny: !!c.shiny,
+                                role: e.role,
+                                from: was.prog.goals,
+                                to: e.prog.goals,
+                                of,
+                            },
+                        ];
+                    });
+                    const pass = last.pass
+                        ? { from: u.pass.pts, to: ultimate.pass.pts, step: PASS_STEP, marks: last.marks ?? [] }
+                        : undefined;
+                    const after = getState();
+                    const t = buildTally(
+                        utTallyKey(ultimate),
+                        after.records,
+                        matchFacts(m, won, playerLines(m), [teamAverage(live.home), teamAverage(live.rival)]),
+                        medalViewOf(before),
+                        medalViewOf(after),
+                        last.fichas > 0 || !!pass || evos.length > 0,
+                        {
+                            ...(last.fichas > 0 && { fichas: last.fichas }),
+                            ...(pass && { pass }),
+                            ...(evos.length && { evos: evos.slice(0, 2) }),
+                        },
+                    );
+                    setState({ records: t.records, tally: t.tally });
                 },
                 ultimateQuickSell: (uids) => setState({ ultimate: quickSell(getState().ultimate, uids) }),
                 ultimateUndoSell: () => setState({ ultimate: undoSell(getState().ultimate) }),
@@ -1575,6 +1660,7 @@ export const useGame = create<GameStore>()(
                 match: null,
                 unlockQueue: [],
                 combosFresh: [],
+                tally: null,
 
                 go: (screen) => setState({ screen }),
 
@@ -1865,6 +1951,7 @@ export const useGame = create<GameStore>()(
                     const { run, records, career, moves } = getState();
                     // só registra partidas da fase atual de uma run em escalação (evita resultado "fantasma")
                     if (run?.status !== 'lineup' || run.results.some((r) => r.stage === run.stage)) return;
+                    const before = getState();
                     const won = m.winner === 0;
                     // carta Destaque (só na vitória: na eliminação a copa acaba e a carta não teria onde jogar).
                     // O craque vira Destaque; se já é, sobe de nível jogando muito (nota 8+, até o 3); senão o
@@ -2176,6 +2263,18 @@ export const useGame = create<GameStore>()(
                         // a tela de prêmio mostra o título na volta pra Home (RewardReveal)
                         pushReveals([{ item: { kind: 'title', id: NATAL_TITLE }, source: { kind: 'natalCup' } }]);
                     }
+                    // a contagem do fim (tally.ts): recordes e medalhas desta partida, com o save de antes e o de agora
+                    const mine = run.lockedTeam ?? playerTeam(run);
+                    const after = getState();
+                    const t = buildTally(
+                        cupTallyKey(next),
+                        after.records,
+                        matchFacts(m, won, lines, [teamAverage(mine), teamAverage(run.opponents[run.stage])]),
+                        medalViewOf(before),
+                        medalViewOf(after),
+                        evolved.size > 0 || !!destaqueUid || (isLong(run) && won),
+                    );
+                    setState({ records: t.records, tally: t.tally });
                 },
 
                 markParaded: () => {
@@ -2587,7 +2686,14 @@ export const useGame = create<GameStore>()(
                 const dex = backfillEditions(markEvolvedPlayed(p.dex ?? {}, runs), p.hall ?? [], runs, false);
                 // álbum de cartas: o fichário da 0.8.8 vira álbum; o save de antes dele ganha as copas guardadas e o Hall
                 const binder = binderOf(p);
-                const next = withUnlocks({ ...p, dex, binder, ultimate: ultimateOf(p.ultimate) });
+                const next = withUnlocks({
+                    ...p,
+                    dex,
+                    binder,
+                    ultimate: ultimateOf(p.ultimate),
+                    // save da versão de agora não passa pelo `migrate`: os recordes de partida nascem aqui (tally.ts)
+                    ...(p.records && { records: seedBests(p.records, p.hall ?? []) }),
+                });
                 // as que saíram agora ganham o aviso (na Home)
                 const fresh = (next.profile.missionsDone ?? []).slice(p.profile.missionsDone?.length ?? 0);
                 return { ...current, ...next, unlockQueue: [...current.unlockQueue, ...fresh] };

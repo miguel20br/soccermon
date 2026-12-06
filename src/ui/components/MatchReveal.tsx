@@ -8,6 +8,7 @@ import { specialBonus } from '../../engine/specials';
 import { playCry, playSfx } from '../../game/audio';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
+import type { CountItem, MedalNear } from '../../store/tally';
 import { MomentStage } from '../kit/MomentStage';
 import { Burst, coinLadder, useBeats } from '../kit/moment-fx';
 import { editionLabel } from '../rarity';
@@ -15,6 +16,7 @@ import { ratingAt } from '../rating';
 import { reduceMotionOn } from '../reduce-motion';
 import { CountUp } from './CountUp';
 import { FutCard } from './FutCard';
+import { CountPocket, CountStep, NearLine } from './MatchCount';
 import { HudIcon } from './MatchHud';
 import { MvpStamp } from './PokeCard2';
 import './match-reveal.css';
@@ -117,7 +119,8 @@ const short = (name: string) =>
         .toUpperCase();
 
 /**
- * Entre o apito e o Resultado (E-02, ADR 0010), na Copa e na Rota: cada evolução e a carta Destaque da partida, uma
+ * Entre o apito e o Resultado (E-02, ADR 0010), na Copa, na Rota e no Time Ultimate: a contagem do que a partida deu
+ * (MatchCount: ₽ ou Fichas, passe, Evolução do UT), cada evolução e a carta Destaque, e por fim recorde e medalha, uma
  * por vez. A carta chega de costas e vira; a que evoluiu pisca em branco acelerando (o ritmo do Game Boy) e volta como
  * a forma nova, com os ▲ entrando e a nota contando; a do craque leva o selo MVP caindo como carimbo. Tocar adianta pro
  * fim da batida e depois pra próxima; a última tem o "Ver resultado". Reduzir movimento: cada uma já nasce no fim.
@@ -127,11 +130,19 @@ const LEAVE_MS = 300;
 
 export function MatchReveal({
     items,
+    lead = [],
+    tail = [],
+    near,
     score,
     names,
     onDone,
 }: {
     items: readonly MatchRevealItem[];
+    /** A contagem (MatchCount): o que a partida pagou vem antes das cartas; recorde e medalha, depois. */
+    lead?: readonly CountItem[];
+    tail?: readonly CountItem[];
+    /** O "faltam N" de uma medalha, discreto, embaixo do botão do fim. */
+    near?: MedalNear | null;
     score: readonly [number, number];
     names: readonly [string, string];
     onDone: () => void;
@@ -139,7 +150,16 @@ export function MatchReveal({
     const { t } = useT();
     const [i, setI] = useState(0);
     const [leaving, setLeaving] = useState(false);
-    const last = i >= items.length - 1;
+    const steps: ({ card: MatchRevealItem } | { count: CountItem; k: number })[] = [
+        ...lead.map((count, k) => ({ count, k })),
+        ...items.map((card) => ({ card })),
+        ...tail.map((count, k) => ({ count, k: lead.length + k })),
+    ];
+    const pocket = [...lead, ...tail];
+    // o chip k do bolso acende quando o número dele já voou (a contagem passou dele)
+    const pocketOn = (k: number) => (k < lead.length ? k : items.length + k) < i;
+    const last = i >= steps.length - 1;
+    const step = steps[i];
     // a última carta não corta seco pro Resultado: ela encolhe e desce pro chip onde fica, e o palco apaga (ADR 0004)
     const next = () => {
         if (!last) return setI(i + 1);
@@ -149,7 +169,10 @@ export function MatchReveal({
         window.setTimeout(onDone, LEAVE_MS);
     };
     return (
-        <MomentStage label={t('result.reveal.label')} className={`mr-stage${leaving ? ' is-leaving' : ''}`}>
+        <MomentStage
+            label={t(items.length ? 'result.reveal.label' : 'result.count.label')}
+            className={`mr-stage${leaving ? ' is-leaving' : ''}`}
+        >
             <div className="mr-score" role="img" aria-label={`${names[0]} ${score[0]} x ${score[1]} ${names[1]}`}>
                 <b>{short(names[0])}</b>
                 <span className="cb-num">{score[0]}</span>
@@ -157,12 +180,27 @@ export function MatchReveal({
                 <span className="cb-num">{score[1]}</span>
                 <b>{short(names[1])}</b>
             </div>
-            <Reveal key={i} item={items[i]} last={last} onNext={next} />
+            <CountPocket items={pocket} on={pocketOn} />
+            {'card' in step ? (
+                <Reveal key={i} item={step.card} last={last} onNext={next} near={last ? near : null} />
+            ) : (
+                <CountStep key={i} item={step.count} pocket={step.k} last={last} onNext={next} near={near} />
+            )}
         </MomentStage>
     );
 }
 
-function Reveal({ item, last, onNext }: { item: MatchRevealItem; last: boolean; onNext: () => void }) {
+function Reveal({
+    item,
+    last,
+    onNext,
+    near,
+}: {
+    item: MatchRevealItem;
+    last: boolean;
+    onNext: () => void;
+    near?: MedalNear | null;
+}) {
     const { t } = useT();
     const evo = item.kind === 'evo';
     const { beat, past, to } = useBeats(evo ? EVO : STAR);
@@ -286,6 +324,7 @@ function Reveal({ item, last, onNext }: { item: MatchRevealItem; last: boolean; 
                         {last ? t('result.reveal.go') : t('common.ui.continue')}
                     </button>
                 )}
+                {shown && last && <NearLine near={near} />}
             </div>
         </div>
     );

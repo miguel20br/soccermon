@@ -19,6 +19,7 @@ import { dailyNumber } from '../../store/daily';
 import { lineupPosition, useGame } from '../../store/game-store';
 import { cupLength, foulOf, isLong, nextCupMode, rematchFirst } from '../../store/long-cup';
 import { rivalColor } from '../../store/profile';
+import { cupTallyKey, tallyCounts } from '../../store/tally';
 import { lineupFact } from '../coach-tips';
 import { Bracket, bracketRivals, bracketYou } from '../components/Bracket';
 import { ChampionView } from '../components/ChampionView';
@@ -30,7 +31,7 @@ import { HudIcon, type HudIconKind } from '../components/MatchHud';
 import { MatchReveal, type MatchRevealItem, matchReveals } from '../components/MatchReveal';
 import { CupGoalCard, MomentsButton } from '../components/Moments';
 import { cardSprite } from '../components/PokeCard';
-import { type HeroStat, ResultHero } from '../components/ResultHero';
+import { gainParts, type HeroStat, ResultHero, rotaGain } from '../components/ResultHero';
 import { feedback } from '../feedback';
 import { Tip, tipSeq } from '../help/Tip';
 import { Sheet } from '../kit/Sheet';
@@ -86,7 +87,7 @@ let sadSeed: string | null = null;
 let revealSeen: string | null = null;
 
 export function Result() {
-    const { run: liveRun, match: liveMatch, advance, newRun, go } = useGame();
+    const { run: liveRun, match: liveMatch, advance, newRun, go, tally } = useGame();
     const held = useHeldPair(liveRun, liveMatch);
     const run = held?.run;
     const match = held?.match;
@@ -128,11 +129,20 @@ export function Result() {
     const stageResult = run.results.find((r) => r.stage === run.stage);
     // entre o apito e o Resultado (E-02): cada evolução e a carta Destaque, uma vez por partida; no Resultado fica o chip
     const reveals = matchReveals(match, run.picks, stageResult?.destaqueUid, (uid) => lineupPosition(run, uid));
-    const revealKey = `${run.seed}:${run.stage}:${run.results.length}`;
-    if (reveals.length && revealSeen !== revealKey)
+    const revealKey = cupTallyKey(run);
+    // a contagem do fim (MatchCount): o ₽ da Rota, os recordes e as medalhas desta partida, junto com as cartas
+    const gain = rotaGain(run, match);
+    const count = tallyCounts(
+        tally?.key === revealKey ? tally : null,
+        gain && { n: gain.total, sub: gainParts(gain, t).join(' · ') },
+    );
+    if ((reveals.length || count.lead.length || count.tail.length) && revealSeen !== revealKey)
         return (
             <MatchReveal
                 items={reveals}
+                lead={count.lead}
+                tail={count.tail}
+                near={tally?.key === revealKey ? tally.near : null}
                 score={match.score}
                 names={names}
                 onDone={() => {
@@ -378,6 +388,7 @@ export function Result() {
                     opponent={opponent}
                     names={names}
                     mvpUid={ourStar?.uid ?? null}
+                    gainCounted={revealSeen === revealKey && count.lead.some((c) => c.kind === 'money')}
                     foul={foul && <FoulCard kind={foul} remaining={cupLength(run) - run.results.length} />}
                     actions={actions}
                     links={links}

@@ -167,6 +167,15 @@ export function runDevDemo() {
         return;
     started = true;
     const store = useGame.getState();
+    // &contagem=1 (com qualquer demo de partida): recordes e carreira na beira, pra contagem do fim estourar recorde e
+    // medalha (Partidas e Vitórias no bronze) e mostrar o "faltam N" do Artilheiro (0.11.0, tally.ts)
+    if (q0Of().get('contagem') === '1') {
+        const r = store.records;
+        useGame.setState({
+            records: { ...r, bestGoals: 1, bestMargin: 1, bestMonGoals: 1, bestWinRun: 1, winRun: 1 },
+            career: { matches: 9, wins: 4, losses: 5, shootoutWins: 0, goalsFor: 85, goalsAgainst: 30 },
+        });
+    }
     // ?demo=draft[&fase=capitao|vaga|opcoes]: o draft da Copa Relâmpago (formação em carrossel, 1 de 3)
     if (demo === 'draft') {
         const fase = new URLSearchParams(window.location.search).get('fase');
@@ -2102,7 +2111,8 @@ function demoUtGoals(clube: boolean) {
     const rng = new Rng('ut-meta', 'demo');
     const cards = [25, 6, 9, 68, 94, 65, 130].map((id) => createInstance(id, rng));
     let u = newUltimate('ut-meta', now);
-    u = { ...u, cards, team: fillTeam(u.team, cards) };
+    // a temporada de agora (senão a virada zera o modo ao abrir, e a prévia não conta no Perfil)
+    u = { ...u, cards, team: fillTeam(u.team, cards), season: seasonN(utNow()) };
     if (clube) {
         const more = [1, 4, 7, 26, 59, 62, 76, 95, 106, 107, 115, 131, 143].map((id) => createInstance(id, rng));
         // a temporada de agora (senão a virada zera o modo ao abrir)

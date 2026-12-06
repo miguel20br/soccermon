@@ -386,18 +386,29 @@ export function ultimateTally(u: UtTally): { played: number; wins: number; losse
     };
 }
 
+/** Gols do Time Ultimate desde a 0.11.0 (em `Records`; antes o UT não guardava). */
+export interface UtGoals {
+    utGoalsFor?: number;
+    utGoalsAgainst?: number;
+    utPens?: number;
+}
+
 /**
- * Os números do Perfil (decisão 4a da revisão dos menus, 26/11): partidas e vitórias somam as copas e o Time Ultimate,
- * pra quem só joga o UT não ver "0 partidas". Só exibição: missão, medalha e nível continuam lendo `career`. Gols e
- * pênaltis ficam só das copas (o UT não guarda). Derrotas somam só enquanto se sabe todas (`lossesKnown`).
+ * A carreira inteira (decisão 4a da revisão dos menus, 26/11; 0.11.0): partidas e vitórias somam as copas e o Time
+ * Ultimate, pra quem só joga o UT não ver "0 partidas", e os gols e pênaltis do UT entram desde a 0.11.0 (`g`). Vale no
+ * Perfil e nas medalhas; missão e nível continuam lendo `career` (só copas). Derrotas somam só enquanto se sabe todas
+ * (`lossesKnown`).
  */
-export function careerWithUltimate(c: Career, u: UtTally): Career & { lossesKnown: boolean } {
+export function careerWithUltimate(c: Career, u: UtTally, g: UtGoals = {}): Career & { lossesKnown: boolean } {
     const ut = ultimateTally(u);
     return {
         ...c,
         matches: c.matches + ut.played,
         wins: c.wins + ut.wins,
         losses: c.losses + (ut.losses ?? 0),
+        shootoutWins: c.shootoutWins + (g.utPens ?? 0),
+        goalsFor: c.goalsFor + (g.utGoalsFor ?? 0),
+        goalsAgainst: c.goalsAgainst + (g.utGoalsAgainst ?? 0),
         lossesKnown: ut.losses !== null,
     };
 }

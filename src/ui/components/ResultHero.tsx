@@ -56,6 +56,20 @@ export function Confetti({ count }: { count: number }) {
  * Topo da tela de resultado: título grande (VITÓRIA / CAMPEÕES / FIM DA LINHA), placar com os dois times,
  * o seu time comemorando (o craque com estrela), o caminho da copa e quem vem pela frente.
  */
+/** Rota: o ₽ que a vitória acabou de render (fora da Rota, no título ou fora no grupo: null). */
+export function rotaGain(run: RunState, match: Pick<MatchResult, 'score' | 'winner'>) {
+    const groupOut = isLong(run) && run.status === 'eliminated' && isGroupStage(run.stage);
+    return isLong(run) && match.winner === 0 && run.status !== 'champion' && !groupOut
+        ? longWinGain(match.score, run.sponsors, jogoPays(run), run.results.at(-1)?.bonus)
+        : null;
+}
+
+/** As partes do ₽ da vitória ("Vitória +5 · Gols +3"). */
+export const gainParts = (gain: NonNullable<ReturnType<typeof rotaGain>>, t: ReturnType<typeof useT>['t']) =>
+    (['win', 'goals', 'clean', 'bonus', 'prize', 'rocket'] as const).flatMap((k) =>
+        gain[k] > 0 ? [`${t(`shop.earned.${k}`)} +${gain[k]}`] : [],
+    );
+
 /** Eliminado: o time desmaia (PMD Faint; quem não tem, deita pra dormir). */
 const FAINT: ('Faint' | 'Sleep')[] = ['Faint', 'Sleep'];
 
@@ -70,7 +84,10 @@ export function ResultHero({
     links,
     foul,
     duel,
+    gainCounted = false,
 }: {
+    /** O ₽ da vitória da Rota já passou na contagem do fim (MatchCount): aqui não repete (ADR 0010). */
+    gainCounted?: boolean;
     /** Duelo: sem copa (nem caminho, nem próximo rival); o título, o lado e as cores vêm daqui. */
     duel?: { side: 0 | 1; stage: string; title: string; sub: string; colors: [number, number] };
     run?: RunState;
@@ -150,16 +167,9 @@ export function ResultHero({
     const subRepeats =
         sub === (duel ? duel.stage : run && champion ? cupStageName(run, run.stage) : null) ||
         (barShown && !!run && (sub === cupStageName(run, run.stage) || sub === d.common.stageWon[run.stage]));
-    // Rota: o ₽ que a vitória acabou de render (o mapa só mostra o total)
-    const gain =
-        run && isLong(run) && !duel && won && !champion && !groupOut
-            ? longWinGain(match.score, run.sponsors, jogoPays(run), run.results.at(-1)?.bonus)
-            : null;
-    const gainParts = gain
-        ? (['win', 'goals', 'clean', 'bonus', 'prize', 'rocket'] as const).flatMap((k) =>
-              gain[k] > 0 ? [`${t(`shop.earned.${k}`)} +${gain[k]}`] : [],
-          )
-        : [];
+    // Rota: o ₽ que a vitória acabou de render (o mapa só mostra o total); contado no fim (MatchCount), não repete
+    const gain = run && !duel && !gainCounted ? rotaGain(run, match) : null;
+    const parts = gain ? gainParts(gain, t) : [];
     // Noite Neon: como no placar da partida, uma estrela por gol de vantagem, até 5
     const margin = match.score[side] - match.score[1 - side];
     const stars = neonOn ? Math.max(0, Math.min(5, margin)) : 0;
@@ -250,7 +260,7 @@ export function ResultHero({
             {gain && (
                 <div className="rh-gain">
                     <b>+{t('shop.money', { n: gain.total })}</b>
-                    <small>{gainParts.join(' · ')}</small>
+                    <small>{parts.join(' · ')}</small>
                 </div>
             )}
             {foul}

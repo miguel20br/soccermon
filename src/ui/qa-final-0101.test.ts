@@ -81,8 +81,9 @@ describe('consertos do QA de 05/12 (o coordenador decidiu)', () => {
         const home = src('./ultimate/Home.tsx');
         expect(home).toContain('const held = useReveal((q) => heldPacks(q.queue));');
         expect(home).toContain('const packs = Math.max(0, stackCount(u, now) - held);');
-        // o hook antes do `return` da tela pós-jogo (regra dos hooks)
-        expect(home.indexOf('const held = useReveal')).toBeLessThan(home.indexOf('if (last) return <PostGame'));
+        // o hook antes do `return` da tela pós-jogo (regra dos hooks; desde a 0.11.0 a contagem vem antes do prêmio)
+        expect(home.indexOf('if (last) {')).toBeGreaterThan(-1);
+        expect(home.indexOf('const held = useReveal')).toBeLessThan(home.indexOf('if (last) {'));
     });
 
     it('Reduzir movimento: o pacote não espera ficar à vista, então o botão invisível de pular não cobre o Escolher', () => {

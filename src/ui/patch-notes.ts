@@ -14,6 +14,15 @@ export const PATCH_NOTES: PatchNotes[] = [
         title: 'Animações de dupla e escudo do clube',
         sections: [
             {
+                title: 'Fim da partida',
+                lines: [
+                    'Contagem depois do apito: o ₽ da Rota, as Fichas, a barra do passe e a Evolução do Time Ultimate sobem um de cada vez e vão pro lugar deles, antes do resultado',
+                    'Recordes pessoais: maior goleada, mais gols numa partida, mais gols de um Pokémon, vitórias seguidas, maior zebra e maior virada. O recorde batido aparece na contagem e fica em Seus números, no Perfil',
+                    'Medalha que sobe de degrau aparece na contagem, e quando falta pouco pro próximo degrau uma linha avisa (uma vez)',
+                    'Partidas, vitórias e gols do Time Ultimate contam nas medalhas, e quem joga no Time Ultimate soma partidas e gols pros selos Folha e Holo da Pokédex',
+                ],
+            },
+            {
                 title: 'Partida',
                 lines: [
                     'Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!"), com a câmera chegando perto na batida',
@@ -3476,6 +3485,15 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
         date: '2026-12-14',
         title: 'Duo animations and club crest',
         sections: [
+            {
+                title: 'End of the match',
+                lines: [
+                    'Tally after the final whistle: Indigo Road ₽, Coins, the season pass bar and Ultimate Team Evolutions go up one at a time and fly to where they belong, before the result',
+                    'Personal records: biggest win, most goals in a match, most goals by one Pokémon, wins in a row, biggest upset and biggest comeback. A broken record shows up in the tally and stays in Your numbers, on the Profile',
+                    'A medal that reaches a new tier shows up in the tally, and when the next tier is close a line tells you (once)',
+                    'Ultimate Team matches, wins and goals count for medals, and Pokémon that play in Ultimate Team add matches and goals to their Leaf and Holo seals in the Pokédex',
+                ],
+            },
             {
                 title: 'Match',
                 lines: [
