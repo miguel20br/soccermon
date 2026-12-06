@@ -3495,10 +3495,13 @@
    e dentro cobria o nome no 320) */
 .ut-panel .formation-board .proj-badge {
     /* na altura do Pokémon (no meio encostava no nome) e só 8 px pra fora (mais que isso entrava na vaga vizinha) */
-    top: 36%;
+    top: 34%;
     left: -8px;
     right: auto;
     translate: 0 -50%;
+    /* mais baixinha: no celular deitado a vaga é curta e a nota encostava no nome */
+    padding: 0 5px;
+    line-height: 14px;
     z-index: 2;
 }
 /* o chip Carta (abre o anel da carta marcada) no tamanho de um chip, também no celular deitado (crescia com a tela) */
