@@ -73,7 +73,9 @@ function team(picks: PokemonInstance[]): TeamSetup {
 /** A mesma conta do store depois da partida (recordResult): evoluiu segue evoluído; a pedra guarda carga. */
 function afterMatch(picks: PokemonInstance[], m: ReturnType<typeof runMatch>): PokemonInstance[] {
     const lines = playerLines(m);
-    const evolved = new Map(m.events.flatMap((e) => (e.type === 'evolve' && e.team === 0 ? [[e.uid, e] as const] : [])));
+    const evolved = new Map(
+        m.events.flatMap((e) => (e.type === 'evolve' && e.team === 0 ? [[e.uid, e] as const] : [])),
+    );
     return picks.map((p) => {
         const evo = evolved.get(p.uid);
         if (evo) return { ...evolveInstance(p, evo.into, evo.role), evo: 0 };
@@ -110,7 +112,9 @@ function run(i: number, plan: Plan) {
 }
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
-console.log(`Pedra x${EVERSTONE.factor} (teto ${EVERSTONE.maxCharge}) · Eviolite x${EVIOLITE.factor} · N=${N} Rotas de ${RIVAL.length}`);
+console.log(
+    `Pedra x${EVERSTONE.factor} (teto ${EVERSTONE.maxCharge}) · Eviolite x${EVIOLITE.factor} · N=${N} Rotas de ${RIVAL.length}`,
+);
 console.log(['plano', 'vit. 1-7', 'vit. final', 'título*', 'nota portador fim', 'carga solta', 'evoluiu'].join('\t'));
 const base: Record<string, number[]> = {};
 for (const plan of PLANS) {

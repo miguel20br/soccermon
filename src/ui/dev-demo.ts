@@ -422,7 +422,9 @@ export function runDevDemo() {
         store.newRun('Demo FC', 'eviolite');
         const run = useGame.getState().run!;
         const rng = new Rng('eviolite', 'demo');
-        const lineup = [95, 7, 5, 25, 74].map((id) => createInstance(id, rng));
+        // com a Pedra Eterna, um Haunter no lugar do Charmander (quem ainda evolui)
+        const ids = q0Of().get('item') === 'everstone' ? [95, 7, 93, 25, 74] : [95, 7, 5, 25, 74];
+        const lineup = ids.map((id) => createInstance(id, rng));
         const bench = [10, 92].map((id) => createInstance(id, rng));
         useGame.setState({
             run: {
@@ -445,7 +447,8 @@ export function runDevDemo() {
                     },
                 ],
                 rewards: [
-                    { kind: 'item', item: 'eviolite' },
+                    // `&item=everstone`: a Pedra Eterna no lugar (bandeira ?pedra=1)
+                    { kind: 'item', item: q0Of().get('item') ?? 'eviolite' },
                     { kind: 'pokemon', inst: createInstance(133, rng), from: null },
                     { kind: 'item', item: 'leftovers' },
                 ],
