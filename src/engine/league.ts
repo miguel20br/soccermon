@@ -1,8 +1,8 @@
-import { FUTSAL_5, SEGMENT_MINUTES } from './config';
+import { FUTSAL_5, SEGMENT_MINUTES, SHOOTOUT_SEGMENT } from './config';
 import { type DuelTeamRecipe, teamFromRecipe } from './duel-validate';
-import { minuteOf } from './match';
+import { segmentOf } from './match';
 import { LiveRunner, validOrder } from './runners/live-runner';
-import type { MatchOrder, TeamSetup } from './state';
+import { isAgencyOrder, type MatchOrder, type TeamSetup } from './state';
 
 /**
  * Partida da Liga contra um time fantasma: o seu time (receita) contra o time salvo de outro jogador, comandado pela
@@ -42,42 +42,70 @@ export interface LigaScore {
 }
 
 /**
- * Seed por trecho (achado M-01/U-04, 04/12/2026): com a seed inteira na mão, o cliente testava ordens de enfeite em
- * casa (um pedido de tempo re-sorteia o resto da partida) e mandava só a que ganhava. Agora a partida tem uma seed
- * por trecho de 2 minutos (`segmentSeeds` do motor, como o Duelo), e o servidor só abre a do trecho k quando a tela
- * chega no minuto 2k − 1 (`trecho`), guardando o tick desse pedido e as ordens até ali. Ordem decidida depois de
- * ver a seed não mexe em nada antes do tick em que ela foi aberta: dá pra prever no máximo até o fim do trecho aberto.
+ * Seed por trecho (achado M-01/U-04, 04/12/2026): a partida tem uma seed por trecho de 2 minutos (`segmentSeeds` do
+ * motor, como o Duelo) e uma só dos pênaltis (`SHOOTOUT_SEGMENT`), e o servidor abre a do trecho k quando a tela chega
+ * no minuto 2k − 1 (`trecho`).
+ *
+ * Ordem com atraso (Opção 1 do Miguel, 05/12/2026): quem tinha a seed do trecho aberto testava ordens em casa e mandava
+ * só a que dava o melhor saldo nele (1/10 → 10/10 vitórias). Agora toda ordem só vale a partir do começo do primeiro
+ * trecho ainda fechado (a trava, `ligaLockTick`), cuja seed ninguém sabe quando ela é dada: de 1 a 3 minutos de jogo
+ * depois. A ordem dos pênaltis pesa só na disputa (trecho 21): muda até o servidor abrir a seed dela, que a tela pede
+ * depois do painel da ordem.
  */
-export const LIGA_SEGMENTS = 21;
-/** Trecho cuja seed a tela pode pedir no minuto `minute` (meio trecho antes de ele começar; 20 = pênaltis). */
+export const LIGA_SEGMENTS = SHOOTOUT_SEGMENT + 1;
+/** Trecho cuja seed a tela pode pedir no minuto `minute` (meio trecho antes de ele começar; no máximo o 20). */
 export const ligaSegmentDue = (minute: number) =>
-    Math.min(LIGA_SEGMENTS - 1, Math.max(0, Math.floor((minute + 1) / SEGMENT_MINUTES)));
-/** Pedido de seed guardado no servidor: trecho aberto e o tick da tela no pedido. */
+    Math.min(SHOOTOUT_SEGMENT - 1, Math.max(0, Math.floor((minute + 1) / SEGMENT_MINUTES)));
+/** Pedido de seed guardado no servidor: o trecho aberto e a trava das ordens mandadas com ele. */
 export interface LigaTrecho {
     k: number;
+    /** Começo do 1º trecho que estava fechado quando as ordens do pedido foram dadas (elas só valem dali pra frente). */
     tick: number;
 }
-/** "Pular": abre todas as seeds e congela todas as ordens (nenhuma ordem nova vale depois). */
-export const LIGA_SKIP_TICK = 1_000_000;
+/** Tick da disputa de pênaltis nas travas: depois de qualquer tick de jogo (a ordem dos pênaltis só pesa nela). */
+export const LIGA_PEN_TICK = 1_000_000;
+/** Onde a ordem pesa: a dos pênaltis, na disputa; as outras, no tick dela. */
+export const ligaOrderTick = (o: MatchOrder) => (isAgencyOrder(o) && o.kind === 'penalties' ? LIGA_PEN_TICK : o.tick);
 
-/** As ordens novas (`next`) não mudam nada antes de `since` em relação às já mandadas (`prev`). */
-export const ligaSamePast = (prev: readonly MatchOrder[], next: readonly MatchOrder[], since: number) =>
-    JSON.stringify(prev.filter((o) => o.tick < since)) === JSON.stringify(next.filter((o) => o.tick < since));
+/** As ordens novas (`next`) não mudam nada antes da trava `lock` em relação às já mandadas (`prev`). */
+export const ligaSamePast = (prev: readonly MatchOrder[], next: readonly MatchOrder[], lock: number) =>
+    JSON.stringify(prev.filter((o) => ligaOrderTick(o) < lock)) ===
+    JSON.stringify(next.filter((o) => ligaOrderTick(o) < lock));
+
+/** Trava com os trechos 0..n−1 abertos: o começo do trecho n (`start(n)`), os pênaltis ou nunca (tudo aberto). */
+const lockOf = (start: (k: number) => number | undefined, n: number) =>
+    n >= LIGA_SEGMENTS ? Number.POSITIVE_INFINITY : n === SHOOTOUT_SEGMENT ? LIGA_PEN_TICK : (start(n) ?? Infinity);
 
 /**
- * Pedidos de seed que a partida de verdade confirma: tick e trecho subindo, e cada um feito com o relógio já no
- * minuto em que aquele trecho abre (`minutes[i]` = minuto no tick do pedido `i`, da `simulateLiga`).
+ * Trava da tela com `n` seeds abertas: o 1º snapshot do trecho n na partida simulada com elas (o mesmo ponto em que a
+ * quadra para esperando a seed dele). Snapshot a cada 2 ticks: fica no começo do trecho ou 1 tick depois, nunca antes.
  */
-export function ligaTrechosOk(trechos: readonly LigaTrecho[], minutes: readonly number[]): boolean {
-    return trechos.every(
-        (t, i) =>
-            (i === 0 || (t.k > trechos[i - 1].k && t.tick >= trechos[i - 1].tick)) && ligaSegmentDue(minutes[i]) >= t.k,
+export const ligaLockTick = (snaps: readonly { tick: number; minute: number }[], n: number) =>
+    lockOf((k) => snaps.find((x) => Math.floor(x.minute / SEGMENT_MINUTES) >= k)?.tick, n);
+
+/** `trecho`: o servidor abre o trecho k com as ordens `orders`, que a tela deu com a trava `lock`. */
+export function ligaTrechoOk(
+    list: readonly LigaTrecho[],
+    committed: readonly MatchOrder[],
+    k: number,
+    lock: number,
+    orders: readonly MatchOrder[],
+): boolean {
+    const last = list.at(-1);
+    return (
+        Number.isInteger(k) &&
+        k > (last?.k ?? 0) &&
+        k < LIGA_SEGMENTS &&
+        Number.isInteger(lock) &&
+        lock >= (last?.tick ?? 0) &&
+        lock <= LIGA_PEN_TICK &&
+        ligaSamePast(committed, orders, lock)
     );
 }
 
 /**
  * A partida inteira, sem quadra (o que a Edge Function roda: ~0,5 s de CPU). `seeds`: a seed de cada trecho;
- * `probes`: ticks em que se quer o minuto do relógio (`minutes`; tick que a partida não alcança = 40').
+ * `starts[k]`: o tick em que o trecho k começa (0–20, pelo relógio).
  */
 export function simulateLiga(
     mine: DuelTeamRecipe,
@@ -85,18 +113,37 @@ export function simulateLiga(
     seed: string,
     seeds: readonly string[],
     orders: MatchOrder[],
-    probes: readonly number[] = [],
-): LigaScore & { minutes: number[] } {
+): LigaScore & { starts: number[] } {
     const [home, away] = ligaTeams(mine, ghost);
     const runner = new LiveRunner(FUTSAL_5, home, away, ligaMatchSeed(seed), orders, seeds);
     const s = runner.state;
-    const end = FUTSAL_5.displayHalfMinutes * 2;
-    const minutes = probes.map((t) => (t <= 0 ? 0 : end));
+    const starts = [0];
     while (!runner.finished && s.tick < 200_000) {
         runner.step();
-        probes.forEach((t, i) => {
-            if (t === s.tick) minutes[i] = minuteOf(s);
-        });
+        while (starts.length <= segmentOf(s)) starts.push(s.tick);
     }
-    return { score: [s.score[0], s.score[1]], shootout: s.shootout, winner: s.winner, minutes };
+    return { score: [s.score[0], s.score[1]], shootout: s.shootout, winner: s.winner, starts };
+}
+
+/**
+ * `resultado`: refaz a partida com todas as seeds e confere que nenhuma ordem mexeu num trecho já aberto: cada trava
+ * mandada (`list[i].tick`) não fica antes do começo do trecho que ela diz, e as ordens finais só mudam depois da
+ * última. A partida refeita com as ordens finais é igual às antigas até cada trava, então os começos dela valem. null
+ * = recusa.
+ */
+export function ligaResultado(
+    mine: DuelTeamRecipe,
+    ghost: DuelTeamRecipe,
+    seed: string,
+    seeds: readonly string[],
+    list: readonly LigaTrecho[],
+    committed: readonly MatchOrder[],
+    orders: MatchOrder[],
+): LigaScore | null {
+    const r = simulateLiga(mine, ghost, seed, seeds, orders);
+    const lock = (n: number) => lockOf((k) => r.starts[k], n);
+    const ok =
+        list.every((t, i) => t.tick >= lock((i ? list[i - 1].k : 0) + 1)) &&
+        ligaSamePast(committed, orders, lock((list.at(-1)?.k ?? 0) + 1));
+    return ok ? { score: r.score, shootout: r.shootout, winner: r.winner } : null;
 }

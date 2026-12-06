@@ -4,7 +4,7 @@ import { FUTSAL_5 } from '../../engine/config';
 import { clubLeader, cupRival } from '../../engine/cup';
 import { species } from '../../engine/data';
 import { viewInstance } from '../../engine/instance';
-import { LIGA_SEGMENTS, LIGA_SKIP_TICK, ligaSegmentDue } from '../../engine/league';
+import { LIGA_PEN_TICK, LIGA_SEGMENTS, ligaLockTick, ligaOrderTick, ligaSegmentDue } from '../../engine/league';
 import { cardAttributes } from '../../engine/modifiers';
 import type { MatchResult } from '../../engine/runners/batch-runner';
 import {
@@ -27,7 +27,6 @@ import { skinOf } from '../../game/skin';
 import { clubName, cupStageName, cupStageShort, formationText } from '../../i18n';
 import { rich, useT } from '../../i18n/react';
 import { ligaRun, useLiga } from '../../league/liga-store';
-import { holdTick } from '../../net/seal';
 import { PhaserGame } from '../../PhaserGame';
 import { lookOfCupClub, lookOfProfile, matchLooks } from '../../store/club-kit';
 import { coachSeen, relampagoJogoDue } from '../../store/coach';
@@ -504,10 +503,23 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     const [ligaRetry, setLigaRetry] = useState(0);
     /** "Pular" na Liga: abre todos os trechos e pula quando a partida com todos chegar; nenhuma ordem nova depois. */
     const [ligaSkip, setLigaSkip] = useState(false);
+    /** Pedido de trecho no ar: ordem nova espera (a trava dela muda quando ele volta). */
+    const [ligaAsk, setLigaAsk] = useState(false);
+    /** Painel da ordem dos pênaltis resolvido: a tela pede a seed da disputa (trecho 21). */
+    const [penDone, setPenDone] = useState(false);
     const ligaHook = useRef({ ask: () => {}, resim: () => {} });
     useEffect(() => {
-        if (liga && sceneReady && match)
-            EventBus.emit('match:seg-hold', holdTick(match.snapshots, Math.min(ligaSeeds, ligaSim)));
+        if (!liga || !sceneReady || !match) return;
+        const n = Math.min(ligaSeeds, ligaSim);
+        // tempo normal todo aberto e empate: para no apito final (o painel da ordem dos pênaltis) até a seed da disputa
+        const ft = match.events.find((e) => e.type === 'fulltime')?.tick;
+        const hold =
+            n === LIGA_SEGMENTS - 1
+                ? match.shootout && ft !== undefined
+                    ? ft + 1
+                    : Number.POSITIVE_INFINITY
+                : ligaLockTick(match.snapshots, n);
+        EventBus.emit('match:seg-hold', hold);
     }, [liga, sceneReady, match, ligaSeeds, ligaSim]);
     useEffect(() => {
         if (liga && sceneReady && !pending && ligaSeeds > ligaSim) ligaHook.current.resim();
@@ -515,7 +527,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     // biome-ignore lint/correctness/useExhaustiveDependencies: confere a cada tick da tela (e de novo depois de uma falha)
     useEffect(() => {
         if (liga && sceneReady && !pending && !ligaSkip) ligaHook.current.ask();
-    }, [liga, sceneReady, pending, ligaSkip, clock.tick, ligaRetry]);
+    }, [liga, sceneReady, pending, ligaSkip, clock.tick, ligaRetry, penDone]);
     useEffect(() => {
         if (ligaSkip && ligaSim >= LIGA_SEGMENTS) EventBus.emit('match:skip');
     }, [ligaSkip, ligaSim]);
@@ -532,15 +544,21 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     // ordens com folga antes do apito final da partida que está valendo (com os acréscimos): a ordem tem que cair
     // antes dele, senão nunca entraria no motor (e gastaria uma troca à toa). Antes era "minuto + folga < 39'": em 8x a
     // folga dá ~1,8 min e tudo travava a partir do 37', e nos acréscimos (Pressão final) nada funcionava (Miguel, 04/12)
+    // Liga (Opção 1, 05/12/2026): a ordem só vale do começo do 1º trecho ainda fechado, cuja seed ninguém sabe (a
+    // partida da tela já tem todos os abertos; sem pedido no ar; com o tempo normal todo aberto, só a dos pênaltis)
+    const ligaLock = liga ? ligaLockTick(match.snapshots, ligaSeeds) : 0;
+    const ligaReady = !liga || (!ligaAsk && ligaSim >= ligaSeeds && ligaSeeds < LIGA_SEGMENTS - 1);
     const canChangeTactic =
+        ligaReady &&
         !locked &&
         sceneReady &&
         !pending &&
         !ended &&
         !fulltime &&
         orderFits(clock.tick, leadTicks, match?.events ?? []);
-    // o golpe máximo vale no quadro da tela (`maxOrderTick`, sem folga): vale até o apito, acréscimos incluídos
-    const canMax = !locked && sceneReady && !pending && !ended && !fulltime;
+    // o golpe máximo vale no quadro da tela (`maxOrderTick`, sem folga): vale até o apito, acréscimos incluídos. Na
+    // Liga ele arma no próximo trecho, como as outras ordens
+    const canMax = liga ? canChangeTactic : !locked && sceneReady && !pending && !ended && !fulltime;
 
     const setSpeed = (speed: PlaybackSpeed) => {
         updateSettings({ speed });
@@ -553,7 +571,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
      */
     const htTick = match.events.find((e) => e.type === 'halftime')?.tick;
     const sendOrder = async (make: (tick: number) => MatchOrder, at?: number) => {
-        if (locked || ligaSkip) return;
+        // Liga: com um pedido de trecho no ar, a trava ainda é a de antes dele (a ordem cairia num trecho aberto)
+        if (locked || ligaSkip || ligaAsking.current) return;
         // sempre depois da ordem anterior, para a ordem do motor bater com a da tela; no intervalo (e no pedido de
         // tempo) a partida está parada, então vale já no tick seguinte. `at`: tick fixo (ordem dos pênaltis, que
         // entra antes do apito final e não muda nada do jogo)
@@ -563,7 +582,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                 : timeoutAt !== null
                   ? timeoutAt + 1
                   : Math.ceil(tickRef.current + leadTicks);
-        const tick = at ?? Math.max(base, (orders.at(-1)?.tick ?? 0) + 1);
+        const tick = at ?? Math.max(base, ligaLock, (orders.at(-1)?.tick ?? 0) + 1);
+        if (!Number.isFinite(tick)) return;
         await resim([...orders, make(tick)], tick);
     };
 
@@ -600,32 +620,52 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         }
     };
 
+    /** Pede o trecho k mandando as ordens até agora e a trava delas (`ligaLock`); a partida da tela tem que estar em dia. */
+    const askLiga = async (k: number) => {
+        if (ligaAsking.current || ligaSim < ligaSeeds) return null;
+        ligaAsking.current = true;
+        setLigaAsk(true);
+        const ok = await useLiga.getState().openSegment(k, ligaLock);
+        ligaAsking.current = false;
+        if (alive.current) setLigaAsk(false);
+        return ok;
+    };
     ligaHook.current = {
         ask: () => {
-            const k = Math.min(LIGA_SEGMENTS - 1, ligaSegmentDue(clock.minute));
-            if (k < ligaSeeds || ligaAsking.current) return;
-            // tick do pedido: o 1º snapshot com o relógio no minuto do trecho, já passado na tela (o servidor confere)
-            const at = match.snapshots.find((x) => ligaSegmentDue(x.minute) >= k)?.tick;
-            if (at === undefined || at > tickRef.current) return;
-            ligaAsking.current = true;
-            void useLiga
-                .getState()
-                .openSegment(k, at)
-                .then((ok) => {
-                    ligaAsking.current = false;
-                    if (!ok && alive.current) window.setTimeout(() => setLigaRetry((n) => n + 1), 2000);
-                });
+            // os pênaltis (21) só depois do painel da ordem deles; os outros, meio trecho antes de começarem
+            const k = ligaSeeds === LIGA_SEGMENTS - 1 ? (penDone ? ligaSeeds : -1) : ligaSegmentDue(clock.minute);
+            if (k < ligaSeeds) return;
+            void askLiga(k).then((ok) => {
+                if (ok === false && alive.current) window.setTimeout(() => setLigaRetry((n) => n + 1), 2000);
+            });
         },
         resim: () => void resim(useLiga.getState().live?.orders ?? orders, Math.ceil(tickRef.current)),
     };
     const skipLiga = async () => {
-        if (ligaAsking.current) return;
-        ligaAsking.current = true;
-        const ok = await useLiga.getState().openSegment(LIGA_SEGMENTS - 1, LIGA_SKIP_TICK);
-        ligaAsking.current = false;
-        if (!alive.current) return;
+        const ok = await askLiga(LIGA_SEGMENTS - 1);
+        if (!alive.current || ok === null) return;
         if (ok) setLigaSkip(true);
         else setTacticError(t('match.orderFailed'));
+    };
+    // ordens dadas que ainda não foram com um pedido de trecho: valem no próximo e dá pra desfazer até ele abrir
+    const ligaPending =
+        liga && !ended && !fulltime
+            ? orders.filter((o) => ligaOrderTick(o) >= ligaLock && ligaOrderTick(o) < LIGA_PEN_TICK)
+            : [];
+    // o selo fica até a ordem entrar na quadra (já mandada, sem o Desfazer); o minuto é o da última que vai entrar
+    const ligaWaiting =
+        liga && !ended && !fulltime
+            ? orders.filter((o) => ligaOrderTick(o) > clock.tick && ligaOrderTick(o) < LIGA_PEN_TICK)
+            : [];
+    const ligaAtTick = ligaWaiting.at(-1)?.tick ?? 0;
+    const ligaAt = Math.floor(match.snapshots.find((x) => x.tick >= ligaAtTick)?.minute ?? 0);
+    const undoLiga = () => {
+        const last = ligaPending.at(-1);
+        if (last && ligaReady && !pending && !ligaAsking.current)
+            resim(
+                orders.filter((o) => o !== last),
+                last.tick,
+            );
     };
 
     const changeCorner = (corner: CornerPlan) => {
@@ -664,6 +704,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     // chutava antes e o lance passava; a quadra espera a partida nova; é um lance, não um plano). O toque que chega com
     // a hora já passada (o capitão chutou ou perdeu a bola entre o quadro e o dedo) não manda nada
     const sendMax = (q: MaxGrade) => {
+        // Liga: o golpe arma no começo do próximo trecho (a hora do toque de agora já tem seed aberta)
+        if (liga) return void sendOrder((tick) => ({ tick, team: 0, kind: 'max', q }));
         const at = maxOrderTick(tickRef.current);
         if (maxCueAt(match, setups, 0, at, true)) sendOrder((tick) => ({ tick, team: 0, kind: 'max', q }), at);
     };
@@ -837,6 +879,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
             // no intervalo o Substituir mora no painel do intervalo (antes aparecia duas vezes); no ?lab=hud, no Trocar
             onSub={halftime || hud ? undefined : () => openBoard(tired ? tiredSlot.uid : undefined)}
             tired={tired}
+            delayed={liga}
         />
     );
     const tactics = (
@@ -868,6 +911,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     };
     const resumeFromPens = () => {
         setPenPick(null);
+        // Liga: a ordem dos pênaltis está decidida; agora sai a seed da disputa
+        if (liga) setPenDone(true);
         // no celular, o "Manter ordem" fica embaixo da dobra: a quadra volta pra tela antes da disputa
         scoreboardRef.current?.scrollIntoView({ block: 'nearest', behavior: reduceMotionOn() ? 'auto' : 'smooth' });
         EventBus.emit('match:resume');
@@ -1030,6 +1075,23 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         <CharangaCue events={match.events} tick={clock.tick} setups={setups} colors={colors} />
                         {goalTracks.length > 0 && (
                             <GoalCue match={match} tick={clock.tick} tracks={goalTracks} uidAt={uidAt} />
+                        )}
+                        {/* Liga: a ordem dada só vale no próximo trecho; o selo fica na quadra (no celular a folha da
+                            Tática cobre o painel) com o minuto em que ela entra, e o Desfazer até o trecho dela abrir */}
+                        {ligaWaiting.length > 0 && (
+                            <div className="liga-pending" data-exit="shrink">
+                                <span>{t('liga.pending', { min: ligaAt })}</span>
+                                {ligaPending.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={undoLiga}
+                                        disabled={!ligaReady || pending}
+                                        data-exit="shrink"
+                                    >
+                                        {t('liga.undo')}
+                                    </button>
+                                )}
+                            </div>
                         )}
                         <MaxLevelCue
                             events={match.events}

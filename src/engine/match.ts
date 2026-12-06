@@ -10,7 +10,7 @@ import {
     sizePercentile,
 } from './attributes';
 import type { Command } from './commands';
-import { type MatchConfig, segmentTicks } from './config';
+import { type MatchConfig, SHOOTOUT_SEGMENT, segmentTicks } from './config';
 import { MOVES, species, type TypeName } from './data';
 import { dpow } from './dmath';
 import { compressed, eff, fatigueFactor, finalPressureTeam, isIncapacitated, TACTIC_MODS } from './effective';
@@ -640,7 +640,8 @@ export function segmentOf(s: MatchState): number {
 function enterSegment(s: MatchState) {
     if (!s.segmentSeeds) return;
     const k = segmentOf(s);
-    if (k === s.segment) return;
+    // `<=`: depois da seed própria dos pênaltis (SHOOTOUT_SEGMENT) o relógio ainda diz trecho 20
+    if (k <= s.segment) return;
     s.segment = k;
     const seed = s.segmentSeeds[k];
     if (seed !== undefined) s.rng = new Rng(seed, 'match');
@@ -3398,8 +3399,13 @@ export function penaltyGoalChance(
 }
 
 function penaltyShootout(s: MatchState) {
-    // os pênaltis são o trecho seguinte ao último do tempo normal
+    // os pênaltis são o trecho seguinte ao último do tempo normal; a Liga dá a eles uma seed só deles
     enterSegment(s);
+    const pens = s.segmentSeeds?.[SHOOTOUT_SEGMENT];
+    if (pens !== undefined) {
+        s.segment = SHOOTOUT_SEGMENT;
+        s.rng = new Rng(pens, 'match');
+    }
     const takers = ([0, 1] as const).map((t) => penaltyTakers(s, t));
     const gks = [0, 1].map(
         (t) => s.players.find((p) => p.team === t && p.role === 'GK') ?? s.players.find((p) => p.team === t)!,

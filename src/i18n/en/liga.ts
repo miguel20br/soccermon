@@ -5,6 +5,9 @@ export const liga: typeof pt = {
     ranking: 'Ranking',
     retry: 'Try again',
     stageShort: 'LEAGUE',
+    /** Ordem dada na partida: só vale no começo do 1º trecho ainda fechado (selo com o minuto e desfazer). */
+    pending: "Kicks in next stretch · {min}'",
+    undo: 'Undo',
     home: {
         dailyTag: 'Daily Cup',
         dailyLine: 'The same cup for everyone today',

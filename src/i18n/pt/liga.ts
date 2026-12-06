@@ -4,6 +4,9 @@ export const liga = {
     ranking: 'Ranking',
     retry: 'Tentar de novo',
     stageShort: 'LIGA',
+    /** Ordem dada na partida: só vale no começo do 1º trecho ainda fechado (selo com o minuto e desfazer). */
+    pending: "Vale no próximo trecho · {min}'",
+    undo: 'Desfazer',
     home: {
         dailyTag: 'Copa do Dia',
         dailyLine: 'A mesma copa pra todo mundo hoje',

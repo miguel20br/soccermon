@@ -3622,6 +3622,45 @@ button,
     color: #c9ffd0;
     font-size: 13px;
 }
+/* Liga: ordem dada que só vale no próximo trecho (selo pequeno na quadra, com o minuto em que entra e o desfazer) */
+.liga-pending {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100% - 12px);
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 2px dashed var(--yellow);
+    background: rgba(20, 26, 51, 0.88);
+    color: var(--yellow);
+    font-size: 12px;
+    animation: row-in var(--dur-ui) var(--ease-out) backwards;
+}
+/* Noite Neon: as estrelas de procurado moram no mesmo canto */
+.wanted-hud ~ .liga-pending {
+    top: 34px;
+}
+.liga-pending button {
+    /* toque de 44 px sem engordar o selo */
+    min-height: 44px;
+    margin: -8px -8px -8px 0;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.liga-pending button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
 /* intervalo: o técnico decide antes do 2º tempo */
 .ht-panel {
     display: grid;

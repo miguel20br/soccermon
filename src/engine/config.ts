@@ -132,6 +132,11 @@ export const FUTSAL_5: MatchConfig = {
  * 20' (40'), então os do 1º tempo caem no trecho 10 e os do 2º no 20, junto dos pênaltis.
  */
 export const SEGMENT_MINUTES = 2;
+/**
+ * Seed só dos pênaltis (Liga, 05/12/2026): com `segmentSeeds[21]`, a disputa sorteia com ela em vez de continuar a do
+ * trecho 20. O servidor da Liga só abre essa seed depois da ordem dos pênaltis; o Duelo (21 seeds) segue igual.
+ */
+export const SHOOTOUT_SEGMENT = 21;
 export const segmentTicks = (cfg: MatchConfig) =>
     Math.round(((SEGMENT_MINUTES * cfg.halfSeconds) / cfg.displayHalfMinutes) * cfg.tickRate);
 
