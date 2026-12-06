@@ -123,6 +123,60 @@ do presente (D20) entra já na 0.10.1.
   antes de mexer · M · direto
 - **Inglês:** en-US começa copa 41% contra 60% do pt-BR; revisar a 1ª tela e o draft em inglês · M · direto
 
+## 0.11.0 (seg 07/12, 18h): 0.10.1 + 0.10.2 juntas (decisão de 06/12)
+
+Tudo das seções 0.10.1 e 0.10.2 acima, mais o que entrou depois (05–06/12): presente do Ditto com 18 gracinhas;
+1º acesso do UT com o pacote na quadra (E-05); prêmio que voa pro destino (E-08); evolução e Destaque entre o apito e o
+Resultado (E-02); fim de jogo sem trava (`orderFits`); replay do gol em modo TV; Elenco do UT com faixa, Ver todas e
+anel de ícones; equilíbrio (COMPRESS 0,46, pênaltis com peso, Pressão final mais alta, UT Fácil −12 / Normal −4);
+onda 1 do "tudo se move" e Reduzir movimento como fade; detector de cortes e lint visual no CI (ADRs 0010 e 0011).
+Na noite de 06/12, o máximo do que segue que fechar testado (o resto vai pras 0.11.x semanais):
+- Liga: ordem ao vivo vale no próximo trecho (fecha o ataque ganancioso) · Motor
+- Otimização onda 1 (draft sem engasgo, enfeites e animações baratas, pausar fora da tela, 1ª tela antes)
+- Contagem no fim da partida + recordes pessoais + medalha que vira momento + UT contando no Perfil (engajamento)
+- Prêmio exato no mapa da Rota (estratégia 1)
+- Atrás de bandeira, ligados só com o ok do Miguel nos números: Pedra Eterna, Ginásio com regra, Berries, XP do
+  treinador e Dias de jogo
+- Tática cinza nos acréscimos em 8x (a folga da ordem)
+
+## Pesquisas de 05–06/12 (relatórios em ~/Vídeos/soccermon-postar/, aprovados por inteiro em 06/12)
+
+**Engajamento** (`engajamento/RELATORIO.md`) · ondas: 0.11 contagem/recordes/medalha/UT no Perfil · 0.11.1 XP do
+treinador por XP em todo modo (20 jogar, 15 vitória, 3 gol; nível n custa 100 + 40·(n−1); substitui o nível de
+missões) e Dias de jogo (ciclo de 7, 1ª partida do dia 2x XP, 7º dia Pacote Grande, Descanso) · 0.11.2 divisões do UT
+(10, +30/+10/−10, nunca cai; substitui Normal/Difícil/Mestre, Fácil vira Amistoso), Copa da Semana do UT (chave de 4,
+regra da semana, taça na Sala) e metas da semana sorteadas · fev+: maestria por Pokémon (só na Pokédex primeiro), Nível
+do Clube (coleção), placar semanal entre amigos, Ascensão na Rota.
+
+**Estratégia** (`estrategia/RELATORIO.md`, GIFs aprovados em 06/12) · ordem: prêmio exato no mapa → Pedra Eterna
+(segura a evolução e guarda carga, +1/partida até +3 ao tirar; ocupa a vaga de item) → Academia Juvenil (patrocínio:
++4 pra quem ainda evolui, choca com o Clube Formador) → Ginásio com regra à vista 2 casas antes (Misty chuva: Água +20%,
+Fogo −20%; Koga veneno em dobro…) → Berries de uso único no pedido de tempo (Sitrus fôlego, Liechi chute +15%, Salac
+velocidade +15%; 2 vagas na Mochila) → Sino Calmante → Confronto na prancheta (ver os 5 do rival, escolher 5 de 7) →
+Cansaço entre jogos → Marcação individual. "Evolução na mão" fica de fora (a Pedra dá o controle). Números são chute:
+simular e jogar na prévia antes.
+
+**Otimização e QA** (`otimizacao-qa/RELATORIO.md`) · ondas: 1 (0.11) sem mudar visual · 2 partida: Phaser 87% do custo
+(menos troca de textura, BitmapText, Graphics cacheado, modo 30 fps no celular fraco: mostrar antes), meta < 30% das
+partidas com fps mínimo < 30 · 3 carregamento: CSS por tela, game-store mais leve, 1ª pintura ~2 s · 4 orçamento de
+desempenho no CI. QA: robô aleatório no CI, testes por propriedade (fast-check) no motor/economia/save, comparação de
+prints com a main, roteiro de QA por agente + 15 min do Miguel no celular antes do "pode subir", stats 24 h/72 h depois.
+
+**Fluidez** (`revisao-fluidez/RELATORIO.md`) · feitos: E-02, E-05, E-08, replay TV · fila: intervalo com 1 decisão
+(~75 → ~15 palavras), cartão do apito virando o Resultado, "Resgatar tudo" em baú, Pendentes do UT compactos, Natal
+dentro do ambiente, Formação e Tática na quadra, Resultado com pódio, Campeão (6.779 px), Início do UT como arena,
+Pick do 1º craque logo depois dos pacotes, 1 bolinha por tela. Conversar: draft com 1 toque, Trocar na quadra.
+
+**Tudo se move** (`docs/planos/nada-teleporta.md`, detector `npm run teleporte`) · onda 1 feita (15 itens) · o resto
+do mapa em ondas, a lista `scripts/teleporte-conhecidos.json` só diminui; lint visual (letra < 12 px, sobreposição,
+toque < 44 px, texto cortado, palavras fixas > 12) também.
+
+**Dificuldade** (`dificuldade/RELATORIO.md`, `DEPOIS.md`) · feito na 0.11 · depois: medir no ar com os eventos do UT
+e rever o UT quando as divisões entrarem.
+
+**Elenco do UT** · pendentes: rótulo curto embaixo do ícone do anel enquanto segura (celular); anel na beirada do 320
+cobrindo vagas vizinhas; painel de Química com texto fixo.
+
 ## Grandes (2027)
 
 | # | O quê | Tam. | Nota |
