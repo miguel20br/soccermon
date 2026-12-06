@@ -209,7 +209,9 @@ function Side({
                         <div className="vsp-who">{label}</div>
                         <div className="vsp-name">{name}</div>
                         <div className="vsp-meta">
-                            {formationText(formationOf(team.formation).id).name} · {d.common.tactic[team.tactic]}
+                            {/* a formação inteira numa linha ("Losango (1-2-1)" não quebra no hífen) */}
+                            <span className="vsp-form">{formationText(formationOf(team.formation).id).name}</span> ·{' '}
+                            {d.common.tactic[team.tactic]}
                         </div>
                         {/* treinador e vitrine: soltos na grade (deitado e PC), numa linha só no celular em pé */}
                         <div className="vsp-coachrow">

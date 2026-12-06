@@ -270,7 +270,9 @@ export function Ticker({ lines, colors }: { lines: (CommentLine & { id: number }
                 </div>
             ) : (
                 <div className="bc-ticker">
-                    <span className="txt muted">{t('match.feedEmpty')}</span>
+                    <span className="txt muted" aria-busy="true">
+                        {t('match.feedEmpty')}
+                    </span>
                 </div>
             )}
         </div>
@@ -685,7 +687,11 @@ export function MatchFeed({ lines, colors }: { lines: (CommentLine & { id: numbe
     const { t } = useT();
     return (
         <div className="feed" aria-live="polite">
-            {lines.length === 0 && <span className="muted">{t('match.feedEmpty')}</span>}
+            {lines.length === 0 && (
+                <span className="muted" aria-busy="true">
+                    {t('match.feedEmpty')}
+                </span>
+            )}
             {lines.map((l) => (
                 <div
                     key={l.id}

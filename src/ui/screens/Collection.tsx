@@ -56,7 +56,13 @@ export function Collection() {
             </div>
             <div role="tabpanel" id={`col-panel-${tab}`} aria-labelledby={`col-tab-${tab}`}>
                 {tab === 'golpedex' ? (
-                    <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
+                    <Suspense
+                        fallback={
+                            <p className="muted" aria-busy="true">
+                                {t('common.ui.loading')}
+                            </p>
+                        }
+                    >
                         <MoveLab bare onExit={() => go(backTarget('collection') ?? 'home')} />
                     </Suspense>
                 ) : tab === 'sinergias' ? (

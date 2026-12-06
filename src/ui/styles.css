@@ -1953,6 +1953,8 @@ button,
 .reward-bar {
     zoom: var(--k-big, 1);
     --gz: calc(var(--ui-zoom, 1) * var(--k-big, 1));
+    /* o Mercado abre a recompensa depois do "Carregando…": a barra entra com fade, não aparece seca */
+    animation: row-in var(--dur-ui) var(--ease-out) backwards;
 }
 /* Rota: o Pular mostra o que dá (etiqueta estilo Balatro); a etiqueta entra com um pulo curto a cada tela */
 .reward-skip {
@@ -4539,6 +4541,15 @@ button,
 .st-tabs {
     border-radius: 6px;
     overflow: hidden;
+}
+/* 4 abas no 320 (66 px cada): o "Jogadores" precisa da largura toda, sem os 2 px de cada lado e sem a reticência
+   (sobrava fração de pixel e virava "Jogador…") */
+.st-tabs.bc-tabs button {
+    padding-inline: 0;
+}
+.st-tabs.bc-tabs button span {
+    overflow: visible;
+    text-overflow: clip;
 }
 .st-legend {
     display: flex;
@@ -8494,6 +8505,10 @@ body {
     flex-wrap: wrap;
     gap: 4px;
     padding: 4px 0;
+}
+/* a linha quebra: as sinergias do time cabem com a letra mínima (12 px) */
+.syn-row .link-chip {
+    font-size: 12px;
 }
 .syn-chip {
     background: rgba(255, 255, 255, 0.07);

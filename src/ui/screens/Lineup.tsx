@@ -174,6 +174,7 @@ export function Lineup() {
                                 className="btn primary wide"
                                 onClick={play}
                                 disabled={loading || !!outStarter}
+                                aria-busy={loading}
                                 aria-describedby={outStarter ? 'lineup-play-why' : undefined}
                             >
                                 <i className="cb-shine" aria-hidden />

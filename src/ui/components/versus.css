@@ -176,12 +176,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+/* no 320 a formação e a tática não cabem numa linha: quebra em duas em vez de cortar ("Equilibr…") */
 .vsp-meta {
     font-size: clamp(12px, 2.8vmin, 14px);
     color: rgba(255, 255, 255, 0.72);
+    text-wrap: balance;
+}
+.vsp-form {
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 /* escudo: borda clara + miolo na cor do clube, com a sigla */

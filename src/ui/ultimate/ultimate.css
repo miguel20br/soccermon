@@ -2913,6 +2913,7 @@
     }
 }
 .ut-pick-back {
+    position: relative;
     align-self: start;
     padding: 0;
     border: 0;
@@ -2920,6 +2921,12 @@
     background: none;
     cursor: pointer;
     transition: transform 160ms var(--ease-out);
+}
+/* no 320 com 5 cartas o verso tem 43 px: a área de toque passa um pouco das bordas (44+, transparente) */
+.ut-pick-back::before {
+    content: "";
+    position: absolute;
+    inset: 0 -3px;
 }
 .ut-pick-face:not(.up) > .ut-pick-back:active {
     transform: translateY(2px);

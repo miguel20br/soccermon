@@ -349,7 +349,9 @@ export function Daily() {
                 {!leagueOnline() ? (
                     <p className="lg-hint">{t('liga.daily.rankingOff')}</p>
                 ) : rows === 'loading' ? (
-                    <p className="lg-hint">{t('common.ui.loading')}</p>
+                    <p className="lg-hint" aria-busy="true">
+                        {t('common.ui.loading')}
+                    </p>
                 ) : rows === 'error' || rows === null ? (
                     <p className="lg-hint">{t('liga.daily.rankingError')}</p>
                 ) : rows.length === 0 ? (

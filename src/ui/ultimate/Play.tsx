@@ -180,6 +180,7 @@ export function Play({ onPacks }: { onPacks: () => void }) {
                         type="button"
                         className="btn primary big wide ut-go"
                         disabled={busy}
+                        aria-busy={busy}
                         onClick={() => void kick()}
                     >
                         <i className="cb-shine" aria-hidden />
@@ -214,6 +215,7 @@ export function Play({ onPacks }: { onPacks: () => void }) {
                             type="button"
                             className="btn primary big wide ut-go"
                             disabled={busy || !!u.live}
+                            aria-busy={busy}
                             onClick={start}
                         >
                             <i className="cb-shine" aria-hidden />

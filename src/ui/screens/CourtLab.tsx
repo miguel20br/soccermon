@@ -77,7 +77,9 @@ export function CourtLab({ onExit }: { onExit: () => void }) {
                                 {imgs[club.leader] ? (
                                     <img src={imgs[club.leader]} alt={lab.alt.replace('{club}', clubName(club.name))} />
                                 ) : (
-                                    <span className="muted">{t('common.ui.loading')}</span>
+                                    <span className="muted" aria-busy="true">
+                                        {t('common.ui.loading')}
+                                    </span>
                                 )}
                             </div>
                             <header>

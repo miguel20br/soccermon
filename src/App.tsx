@@ -330,7 +330,13 @@ export default function App() {
         };
         return (
             <div className="app">
-                <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
+                <Suspense
+                    fallback={
+                        <p className="muted" aria-busy="true">
+                            {t('common.ui.loading')}
+                        </p>
+                    }
+                >
                     <CardGallery onExit={exit} />
                 </Suspense>
                 <CardModal />
@@ -357,7 +363,13 @@ export default function App() {
                 lab === 'menu-modos' ||
                 lab === 'titulos' ||
                 lab === 'gorro' ? (
-                    <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
+                    <Suspense
+                        fallback={
+                            <p className="muted" aria-busy="true">
+                                {t('common.ui.loading')}
+                            </p>
+                        }
+                    >
                         {lab === 'golpes' ? (
                             <MoveLab onExit={exit} />
                         ) : lab === 'emotes' ? (
@@ -385,7 +397,13 @@ export default function App() {
                         )}
                     </Suspense>
                 ) : (
-                    <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
+                    <Suspense
+                        fallback={
+                            <p className="muted" aria-busy="true">
+                                {t('common.ui.loading')}
+                            </p>
+                        }
+                    >
                         <PositionLab onExit={exit} />
                     </Suspense>
                 )}
@@ -467,7 +485,13 @@ export default function App() {
                 </>
             )}
             {/* telas do pedaço à parte (src/ui/telas.ts): quase sempre já baixadas, senão o aviso de carregando */}
-            <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
+            <Suspense
+                fallback={
+                    <p className="muted" aria-busy="true">
+                        {t('common.ui.loading')}
+                    </p>
+                }
+            >
                 {screen === 'draft' && <Draft />}
                 {screen === 'lineup' && <Lineup />}
                 {screen === 'match' && <Match />}
@@ -487,7 +511,13 @@ export default function App() {
                 {screen === 'liga' && <Liga />}
                 {screen === 'liga-match' && <Match liga />}
                 {screen === 'ultimate' && (
-                    <Suspense fallback={<p className="muted">{t('common.ui.loading')}</p>}>
+                    <Suspense
+                        fallback={
+                            <p className="muted" aria-busy="true">
+                                {t('common.ui.loading')}
+                            </p>
+                        }
+                    >
                         <Ultimate />
                     </Suspense>
                 )}

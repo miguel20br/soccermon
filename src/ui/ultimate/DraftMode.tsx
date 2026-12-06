@@ -267,6 +267,7 @@ function Games({ run, kick }: { run: DraftRun; kick: ReturnType<typeof useKick> 
                     type="button"
                     className="btn primary big wide ut-go"
                     disabled={kick.busy}
+                    aria-busy={kick.busy}
                     onClick={live ? resume : start}
                 >
                     <i className="cb-shine" aria-hidden />
