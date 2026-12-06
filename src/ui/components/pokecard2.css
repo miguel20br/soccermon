@@ -3662,6 +3662,55 @@ button.pc2.pc2-fx:hover {
     }
 }
 
+/* Pedra Eterna valendo (bandeira): nota e atributos com o brilho frio da pedra, sem a faixa de luz da Eviolite */
+.m-stats .m-mod.stone {
+    background: #56708e;
+}
+.m-ovr.stone,
+.m-stats.stone b {
+    color: #1e2a3a;
+    filter: drop-shadow(0 0 0.12em rgb(150 190 230 / 55%));
+}
+/* selo da pedra: cadeado + gomos da carga (o cheio acende quando entra; Reduzir movimento vira fade, reduce-motion-fade.ts) */
+.m-stone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.18em;
+    margin-top: 0.2em;
+    padding: 0.12em 0.3em 0.12em 0.2em;
+    border-radius: 0.35em;
+    background: #3b4b60;
+    color: #e8f0fa;
+    box-shadow: 0 0.1em 0 rgba(0, 0, 0, 0.4);
+}
+.m-stone svg {
+    width: 0.85em;
+    height: 0.85em;
+    fill: currentColor;
+}
+.m-stone i {
+    width: 0.42em;
+    height: 0.42em;
+    transform: rotate(45deg);
+    border: 0.08em solid #9fb3cc;
+    border-radius: 0.06em;
+    transition:
+        background-color 0.25s ease-out,
+        box-shadow 0.25s ease-out;
+}
+.m-stone i.on {
+    border-color: #f1e9ff;
+    background: #c7a6ff;
+    box-shadow: 0 0 0.3em rgb(199 166 255 / 80%);
+    animation: stone-gomo 0.3s ease-out backwards;
+}
+@keyframes stone-gomo {
+    from {
+        transform: rotate(45deg) scale(0.3);
+        opacity: 0;
+    }
+}
+
 /* galeria: proposta do selo de carreira na carta (só aqui; nada liga fora da ?cards=1) */
 .cg-seal-intro {
     margin: 4px 0 10px;

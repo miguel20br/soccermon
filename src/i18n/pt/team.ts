@@ -99,6 +99,7 @@ export const team = {
         editionAria: ', edição {label}',
         evoAria: ', evolui pra {name} e vira {r}',
         evoTitle: 'Se evoluir, vira {name} com {r} nessa vaga',
+        stoneTitle: 'Pedra Eterna: evolução segurada, {n} de {max} partidas guardadas',
         evoTitlePos: 'Se evoluir, vira {name} com {r} de {pos}',
         evoPeek: 'Evoluído ({name})',
         positions: 'Posições',

@@ -256,6 +256,8 @@ export interface PlayerState {
     captain: boolean;
     /** Já evoluiu nesta partida (no máximo uma vez por partida). */
     evolved: boolean;
+    /** A Pedra Eterna já segurou a evolução dele nesta partida (o momento sai uma vez só). */
+    stoneHeld?: boolean;
     /** Leech Seed: perde fôlego aos poucos para quem plantou. */
     seeded: { by: number; timer: number } | null;
     /** Substitute: segundos em que o boneco ainda aguenta um golpe/carrinho. */
@@ -485,8 +487,22 @@ export type MatchEvent = MatchEventBase &
         | { type: 'ability'; by: number; ability: string; target: number | null; blocked?: boolean }
         | { type: 'transform'; by: number; into: number; target: number }
         | { type: 'combo'; by: number; partner: number; link: string }
-        /** `role`: a vaga em que ele evoluiu (a forma nova herda como secundária). */
-        | { type: 'evolve'; by: number; team: 0 | 1; uid: string; from: number; into: number; role: Position }
+        /** `role`: a vaga em que ele evoluiu (a forma nova herda como secundária); `held`: carga da Pedra Eterna solta. */
+        | {
+              type: 'evolve';
+              by: number;
+              team: 0 | 1;
+              uid: string;
+              from: number;
+              into: number;
+              role: Position;
+              held?: number;
+          }
+        /**
+         * A Pedra Eterna segurou a evolução de `by` (a barra passou do limite); `charge`: a carga depois desta partida
+         * (`gained`: esta partida somou um gomo; falso com a carga já no teto).
+         */
+        | { type: 'evolveHeld'; by: number; team: 0 | 1; uid: string; charge: number; gained: boolean }
         /** O boneco do Substitute aguentou o golpe/carrinho no lugar de `by`. */
         | { type: 'decoy'; by: number; attacker: number }
         /** Haze: tirou status e reforços de quem estava em volta. */

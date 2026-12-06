@@ -391,7 +391,10 @@ export const common: typeof pt = {
         lumberry: 'Blocks the first status from a rival in the match.',
         kingsrock: 'Damaging moves that hit have a 30% chance to stun the rival for 0.7 s.',
         eviolite: 'Pokémon that can still evolve get +30% to every stat.',
+        everstone:
+            'Holds back evolution: +10% to everything. Each match held becomes +1 to everything when it evolves (up to +3).',
     },
+    itemName: { everstone: 'Everstone' },
     typeItemDesc: '{type}-type moves become 20% stronger.',
     size: { Pequeno: 'Small', Médio: 'Medium', Grande: 'Large', Gigante: 'Huge' },
     body: {
@@ -484,6 +487,7 @@ export const common: typeof pt = {
         ability: '{name}: {attr} {pct}',
         choiceBand: 'Choice Band: Shooting +15% (1st move only)',
         eviolite: 'Eviolite: {pct} to everything',
+        everstone: 'Everstone: {pct} to everything',
         fairy: 'Charm (Fairy): +8%',
         captain: 'Captain: +3%',
         captainSame: 'Same type as captain: {pct}',

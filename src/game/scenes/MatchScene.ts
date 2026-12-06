@@ -3,7 +3,7 @@ import { AGENCY, fxTypeOf, maxCharge } from '../../engine/agency';
 import { computeAttributes, type Position } from '../../engine/attributes';
 import { FUTSAL_5 } from '../../engine/config';
 import { ABILITIES, MOVES, species } from '../../engine/data';
-import { ITEMS } from '../../engine/items';
+import { EVERSTONE, ITEMS } from '../../engine/items';
 import { LINKS } from '../../engine/links';
 import { maxFxType } from '../../engine/match';
 import { moveProfile } from '../../engine/moves';
@@ -577,6 +577,8 @@ const MAX_FX_RECIPE: Record<string, string> = {
     Dragon: 'dragonrage',
     Fairy: 'lovelykiss',
 };
+/** Textura da Pedra Eterna (só carrega com alguém segurando ela). */
+const STONE_KEY = 'item-everstone';
 /** O que o modo "Lances" mostra em 1x. */
 const HIGHLIGHT = new Set([
     'shot',
@@ -719,6 +721,8 @@ interface ZoneView {
 
 interface PlayerView {
     speciesId: number;
+    /** Carga da Pedra Eterna que sobe ("+2") quando a forma nova aparece. */
+    heldPop?: number;
     /** Folha do sprite em campo (espécie, ou a shiny de verdade: animation-manager `skinOf`). */
     skin: number;
     team: 0 | 1;
@@ -1064,6 +1068,9 @@ export class MatchScene extends Phaser.Scene {
         for (const id of [...this.allSpecies(), ...this.ceremonySpecies()]) preloadSpecies(this, id);
         // Natal: o gorro (o mesmo dos treinadores e do logo) no time campeão, na foto do título
         if (natalOn && this.md.ceremony) this.load.image('gorro', 'assets/ui/gorro.png');
+        // Pedra Eterna (atrás de bandeira): o sprite do item, só se alguém em campo segura
+        if ((this.md.setups ?? []).some((t) => [...t.lineup, ...t.bench].some((p) => p.item === 'everstone')))
+            this.load.image(STONE_KEY, 'assets/items/everstone.png');
         // gorro das cartas Evento de Natal: onde fica a cabeça em cada quadro (só com carta de Natal em campo)
         if ((this.md.setups ?? []).some((t) => [...t.lineup, ...t.bench].some(isNatalCard)))
             this.load.json(GORRO_JSON, GORRO_URL);
@@ -4440,6 +4447,8 @@ export class MatchScene extends Phaser.Scene {
                 const ready = this.textures.exists(atlasKey(skin));
                 if (ready) createSpeciesAnims(this, skin);
                 const newName = view.name === species(e.from).name ? species(e.into).name : view.name;
+                // a carga da Pedra Eterna sobe da cabeça quando a forma nova aparece (finishEvolution)
+                if (e.held && !silent) view.heldPop = e.held;
                 // a tela cheia ("Parabéns!") é só do seu time; a do rival é na quadra, curta e com faixa própria
                 let how = evolutionView(view.team, this.mine, silent, ready);
                 // replay: nada de tela cheia (não tem quem feche); a sua evolução sai na quadra, como a do rival
@@ -4449,6 +4458,7 @@ export class MatchScene extends Phaser.Scene {
                 else this.finishEvolution(view, e.into, newName);
             }
         }
+        if (e.type === 'evolveHeld' && !silent) this.stoneHold(e.by, e.charge, e.gained);
         // Ditto vira a cópia; ao vivo quem troca é a animação de Transformar (pisca em branco antes, ver abaixo)
         if (e.type === 'transform' && silent) this.becomeCopy(e.by, e.into, e.target);
         if (e.type === 'showdown') this.startShowdown(e, silent);
@@ -5415,6 +5425,102 @@ export class MatchScene extends Phaser.Scene {
         });
     }
 
+    /**
+     * A Pedra Eterna segura a evolução (conceito aprovado em 05/12): a luz da evolução começa em volta dele, a pedra
+     * aparece em cima, brilha e segura, a luz se apaga e o gomo da carga acende ("+1 guardado"). A quadra espera o
+     * momento. Reduzir movimento: a pedra e os gomos só aparecem e somem (fade), sem a luz crescendo.
+     */
+    private stoneHold(idx: number, charge: number, gained: boolean) {
+        const view = this.players[idx];
+        if (!view || !this.textures.exists(STONE_KEY)) return;
+        const sp = view.sprite;
+        const still = !!this.md.reduceMotion;
+        const total = still ? 1400 : 2100;
+        this.holdReal = Math.max(this.holdReal, this.time.now + total);
+        this.battleBox.push(tr('battle.stoneHeld', { x: view.name }));
+        const s = Math.min(this.uiScale, 2);
+        const head = () => ({ x: sp.x, y: sp.y - 46 * s });
+        const parts: Phaser.GameObjects.GameObject[] = [];
+        // a luz da evolução começando (a mesma cor da barra de evolução) e o branco piscando no sprite
+        if (!still) {
+            playSfx('status');
+            const glow = this.add
+                .circle(sp.x, sp.y - 14, 20, 0xb98cff, 0.6)
+                .setBlendMode(Phaser.BlendModes.ADD)
+                .setDepth(sp.depth - 0.1)
+                .setScale(0.4);
+            parts.push(glow);
+            this.tweens.add({
+                targets: glow,
+                scale: 1.7,
+                duration: 520,
+                ease: 'Sine.easeOut',
+                onUpdate: () => glow.setPosition(sp.x, sp.y - 14).setDepth(sp.depth - 0.1),
+            });
+            sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+            this.time.delayedCall(160, () => sp.setTintMode(Phaser.TintModes.MULTIPLY).clearTint());
+            this.time.delayedCall(320, () => sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL));
+            // a pedra segura: a luz se apaga e o branco sai
+            this.time.delayedCall(560, () => {
+                sp.setTintMode(Phaser.TintModes.MULTIPLY).clearTint();
+                this.tweens.add({ targets: glow, scale: 0.3, alpha: 0, duration: 380, ease: 'Cubic.easeIn' });
+            });
+        }
+        // a pedra num disco escuro com aro, em cima da cabeça, e os gomos da carga ao lado
+        const at = head();
+        const disc = this.add.circle(0, 0, 13 * s, 0x1b2233, 0.92).setStrokeStyle(2 * s, 0xd8e2f0);
+        const stone = this.add.image(0, 0, STONE_KEY).setScale(0.75 * s);
+        const gems = Array.from({ length: EVERSTONE.maxCharge }, (_, i) =>
+            this.add
+                .rectangle(20 * s + i * 9 * s, 0, 5 * s, 5 * s, i < charge - (gained ? 1 : 0) ? 0xc7a6ff : 0x2a3346)
+                .setStrokeStyle(1.2 * s, i < charge ? 0xf1e9ff : 0x9fb3cc)
+                .setAngle(45),
+        );
+        const box = this.add
+            .container(at.x, at.y, [disc, stone, ...gems])
+            .setDepth(9000)
+            .setAlpha(0);
+        parts.push(box);
+        const delay = still ? 0 : 420;
+        box.setScale(still ? 1 : 0.4);
+        this.tweens.add({
+            targets: box,
+            alpha: 1,
+            scale: 1,
+            delay,
+            duration: still ? 120 : 280,
+            ease: 'Back.easeOut',
+            onUpdate: () => box.setPosition(sp.x, sp.y - 46 * s),
+        });
+        // a pedra brilha quando segura (aro acende) e o gomo novo acende
+        this.time.delayedCall(delay + (still ? 200 : 520), () => {
+            disc.setStrokeStyle(2.5 * s, 0xfff4c2);
+            if (!still)
+                this.tweens.add({ targets: stone, scale: 0.95 * s, duration: 160, yoyo: true, ease: 'Sine.easeOut' });
+            if (gained) {
+                const gem = gems[charge - 1];
+                gem.setFillStyle(0xc7a6ff);
+                if (!still) {
+                    gem.setScale(0.2);
+                    this.tweens.add({ targets: gem, scale: 1.3, duration: 220, yoyo: true, ease: 'Back.easeOut' });
+                }
+                this.popText(idx, tr('battle.stoneSaved'), '#ffd54a', 24, 1300);
+            }
+        });
+        // tudo apaga junto no fim do momento
+        this.time.delayedCall(total - 260, () =>
+            this.tweens.add({
+                targets: box,
+                alpha: 0,
+                duration: 260,
+                onUpdate: () => box.setPosition(sp.x, sp.y - 46 * s),
+                onComplete: () => {
+                    for (const p of parts) p.destroy();
+                },
+            }),
+        );
+    }
+
     private onEvolutionDone() {
         const done = this.evoQueue.shift();
         this.evoTimer?.remove();
@@ -5430,6 +5536,10 @@ export class MatchScene extends Phaser.Scene {
         view.captain = captain;
         if (captain) view.label.setText(`C·${newName}`).setColor('#ffd447');
         this.refreshTint(view);
+        if (view.heldPop) {
+            this.popText(this.players.indexOf(view), `+${view.heldPop}`, '#c7a6ff', 24, 1500);
+            view.heldPop = undefined;
+        }
     }
 
     private highlight(kind: MatchHighlight['kind'], view: PlayerView) {

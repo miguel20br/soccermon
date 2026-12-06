@@ -6,7 +6,7 @@ import { clubLeader, cupRival } from '../engine/cup';
 import { isMatchKind, matchIndexOfRow } from '../engine/cup-map';
 import { SPECIES, species } from '../engine/data';
 import { aiDraftTeam } from '../engine/draft';
-import type { Stone } from '../engine/evolution';
+import { EVO_THRESHOLD, type Stone } from '../engine/evolution';
 import { FORMATIONS, type FormationId } from '../engine/formations';
 import { createInstance, type PokemonInstance, viewInstance } from '../engine/instance';
 import { inMaxZoneOf } from '../engine/match';
@@ -130,6 +130,7 @@ export function runDevDemo() {
         demo !== 'evento' &&
         demo !== 'centro' &&
         demo !== 'pedra' &&
+        demo !== 'pedra-eterna' &&
         demo !== 'grupo' &&
         demo !== 'rota-fim' &&
         demo !== 'fora' &&
@@ -1527,6 +1528,43 @@ export function runDevDemo() {
             },
             screen: 'lineup',
         });
+        return;
+    }
+    // ?demo=pedra-eterna: Haunter com a Pedra Eterna e a barra cheia (1 guardada): a pedra segura a evolução na quadra.
+    // `&final=1`: tirou a pedra com 2 guardadas, ele evolui com a carga (+2)
+    if (demo === 'pedra-eterna') {
+        const final = q0Of().get('final') === '1';
+        for (let k = 0; k < 120; k++) {
+            store.newRun('Demo FC', `eterna${k}`);
+            const run = useGame.getState().run!;
+            const rng = new Rng(`eterna${k}`, 'demo');
+            const lineup = [74, 67, 64, 93, 25].map((id) => createInstance(id, rng));
+            const haunter = lineup[3];
+            lineup[3] = final
+                ? { ...haunter, evo: EVO_THRESHOLD, held: 2 }
+                : { ...haunter, evo: EVO_THRESHOLD, held: 1, item: 'everstone' };
+            const ready = {
+                ...run,
+                formation: '1-2-1' as const,
+                picks: lineup,
+                lineup: lineup.map((p) => p.uid),
+                bench: [],
+                captainUid: lineup[4].uid,
+                draftRound: 7,
+                status: 'lineup' as const,
+            };
+            const r = runMatch(FUTSAL_5, playerTeam(ready), ready.opponents[0], `${ready.seed}-stage-0`, {
+                snapshots: false,
+            });
+            const hit = r.events.find(
+                (e) => (e.type === 'evolveHeld' || e.type === 'evolve') && e.team === 0 && e.uid === haunter.uid,
+            );
+            if (hit && hit.tick < 1600) {
+                useGame.setState({ run: ready, screen: 'lineup' });
+                console.info(`[demo] copa ${ready.seed}: ${hit.type} do Haunter no tick ${hit.tick}`);
+                return;
+            }
+        }
         return;
     }
     if (demo === 'evolucao') {

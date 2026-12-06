@@ -3,7 +3,7 @@ import { type Attributes, type AttrKey, type Position, positionFactor } from './
 import { ABILITIES, MOVES, species } from './data';
 import { evolutionTarget } from './evolution';
 import { evolutionBonus, instanceBase, instancePositions, type PokemonInstance } from './instance';
-import { EVIOLITE, ITEMS } from './items';
+import { EVERSTONE, EVIOLITE, ITEMS } from './items';
 import { computeLinks, linkFactor } from './links';
 import { moveProfile } from './moves';
 import { specialBonus } from './specials';
@@ -136,6 +136,14 @@ export function attributeModifiers(inst: PokemonInstance, ctx: TeamContext = {})
             ref: 'eviolite',
             attrs: 'all',
             factor: EVIOLITE.factor,
+        });
+    if (inst.item === 'everstone' && evolutionTarget(inst.speciesId, inst.uid) !== null)
+        mods.push({
+            source: 'item',
+            label: `Pedra Eterna: ${pct(EVERSTONE.factor)} em tudo`,
+            ref: 'everstone',
+            attrs: 'all',
+            factor: EVERSTONE.factor,
         });
     // Encanto das fadas: os poucos Fada da Gen 1 são fracos de base
     if (sp.types.includes('Fairy'))

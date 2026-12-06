@@ -2,7 +2,7 @@ import type { TypeName } from './data';
 import { SPECIES, species } from './data';
 import { draftOptions } from './draft';
 import { type PokemonInstance, viewInstance } from './instance';
-import { ITEM_IDS, ITEMS, TYPE_ITEM_FOR } from './items';
+import { ITEM_IDS, ITEMS, rotaItemIds, TYPE_ITEM_FOR } from './items';
 import { Rng } from './rng';
 import { NATAL_EVENT, rollSpecial } from './specials';
 import { has, SPONSOR_FAMILY, SPONSOR_IDS, type SponsorId } from './sponsors';
@@ -176,7 +176,8 @@ export function shopOffers({
     const typed = [...new Set(team.flatMap((p) => species(p.speciesId).types))]
         .map((t) => TYPE_ITEM_FOR[t])
         .filter((id) => id && !owned.has(id));
-    const general = ITEM_IDS.filter((id) => ITEMS[id].kind !== 'type' && !owned.has(id));
+    // Rota: com a bandeira, a Pedra Eterna entra no sorteio (`rotaItemIds`); sem ela, o pool de sempre
+    const general = (long ? rotaItemIds() : ITEM_IDS).filter((id) => ITEMS[id].kind !== 'type' && !owned.has(id));
     const pool = typed.length && rng.chance(0.5) ? typed : general.length ? general : ITEM_IDS;
     const gear: ShopOffer = { kind: 'item', item: rng.pick(pool), price: PRICES.item };
 

@@ -103,6 +103,8 @@ export const battle = {
     evolved: 'Parabéns! {x} evoluiu pra {y}!',
     evolvingRival: 'O quê? {x} deles está evoluindo!',
     evolvedRival: 'Cuidado! {x} deles evoluiu pra {y}!',
+    stoneHeld: 'A Pedra Eterna segurou a evolução de {x}!',
+    stoneSaved: '+1 guardado',
     /** Traços de golpe (evento 'trait'): texto que sobe da cabeça. */
     pop: {
         crit: 'CRÍTICO!',

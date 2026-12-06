@@ -27,7 +27,15 @@ import {
     playerDraftOptions,
     ROUTE_START_BANNED,
 } from '../engine/draft';
-import { evolutionTarget, evolveInstance, evoProgress, evoThreshold, type Stone } from '../engine/evolution';
+import {
+    evolutionTarget,
+    evolveInstance,
+    evoProgress,
+    evoThreshold,
+    holdCharge,
+    holdsEvolution,
+    type Stone,
+} from '../engine/evolution';
 import { DEFAULT_FORMATION, type FormationId, formationOf } from '../engine/formations';
 import type { PokemonInstance } from '../engine/instance';
 import { createInstance, viewInstance } from '../engine/instance';
@@ -1985,11 +1993,13 @@ export const useGame = create<GameStore>()(
                         else {
                             // barra de evolução da copa: soma o que ele fez nesta partida (quem ainda pode evoluir)
                             const line = lines.find((l) => l.team === 0 && l.uid === p.uid && l.minutes > 0);
-                            if (line && evolutionTarget(p.speciesId, p.uid) !== null)
-                                out = {
-                                    ...out,
-                                    evo: Math.round(evoProgress(p, line.stats, line.role as Position) * 10) / 10,
-                                };
+                            if (line && evolutionTarget(p.speciesId, p.uid) !== null) {
+                                const evo = Math.round(evoProgress(p, line.stats, line.role as Position) * 10) / 10;
+                                // Pedra Eterna: a barra para no limite e a partida guardada vira carga
+                                out = holdsEvolution(p)
+                                    ? holdCharge(out, evo, evoThreshold(run.sponsors))
+                                    : { ...out, evo };
+                            }
                         }
                         if (p.uid === destaqueUid)
                             out = {
