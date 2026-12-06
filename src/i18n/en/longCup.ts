@@ -62,7 +62,7 @@ export const longCup: typeof pt = {
     prizeDesc: {
         pokemon: 'Pick 1 of 3 from their team.',
         tm: 'Pick 1 of 3 TMs.',
-        itemPin: 'Pick 1 of 3 items. This one is set; the other 2 are rolled on the spot.',
+        itemPin: '+2 rolled when you win.',
         item: "Pick 1 of 3 items, the path's type first.",
         money: 'The win pays double ₽.',
         moneyRival: 'The win pays double ₽.',

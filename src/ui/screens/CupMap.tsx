@@ -502,11 +502,11 @@ export function CupMap() {
                                                 />
                                             )}
                                             {n.stone && <StoneMark stone={n.stone} className="cm-node-stone" />}
-                                            {gift && (
-                                                <img className="pixel cm-node-gift" src={itemSprite(gift)} alt="" />
-                                            )}
                                             {/* o Jogo mostra o prêmio no lugar do nome; as casas abertas, os tipos do caminho */}
                                             <span className="cm-label">
+                                                {gift && (
+                                                    <img className="pixel cm-node-gift" src={itemSprite(gift)} alt="" />
+                                                )}
                                                 {n.prize === 'pedra' && n.stone
                                                     ? t(`longCup.stoneShort.${n.stone}`)
                                                     : n.prize && house === 'jogo'
@@ -670,6 +670,7 @@ function NodeSheet({
             )}
             {house === 'jogo' && node.prize && node.prize !== 'pedra' && (
                 <p className="cm-prize">
+                    {gift && <img className="pixel cm-prize-item" src={itemSprite(gift)} alt="" />}
                     <b>
                         {t('longCup.prizeLabel')}: {gift ? itemName(gift) : t(`longCup.prize.${node.prize}`)}
                     </b>{' '}

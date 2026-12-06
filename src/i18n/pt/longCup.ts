@@ -63,7 +63,7 @@ export const longCup = {
     prizeDesc: {
         pokemon: 'Escolha 1 de 3 do time dele.',
         tm: 'Escolha 1 de 3 MTs.',
-        itemPin: 'Escolha 1 de 3 itens. Este já está definido; os outros 2 saem na hora.',
+        itemPin: '+2 sorteados ao vencer.',
         item: 'Escolha 1 de 3 itens, os do tipo do caminho primeiro.',
         money: 'O ₽ da vitória vem em dobro.',
         moneyRival: 'O ₽ da vitória vem em dobro.',

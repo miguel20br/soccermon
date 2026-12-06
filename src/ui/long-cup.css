@@ -2341,16 +2341,14 @@
     top: 8px;
     right: calc(50% + 16px);
 }
-/* o item que o Jogo de prêmio dá: o sprite flutua no topo do círculo (ADR 0011: entra animado, flutua de leve) */
+/* o item que o Jogo de prêmio dá: o sprite no rótulo, antes do nome (em cima do círculo cobria o nome da casa de
+   cima; dos lados ficam o capitão do rival e a pedra). ADR 0011: entra animado, flutua de leve */
 .cm-node .cm-node-gift {
-    position: absolute;
-    /* em cima do círculo, no meio: dos lados ficam o capitão do rival e a pedra */
-    top: -11px;
-    left: 50%;
-    margin-left: -13px;
-    z-index: 3;
-    width: 26px;
-    height: 26px;
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    margin: -6px 2px -6px -4px;
+    vertical-align: middle;
     image-rendering: pixelated;
     pointer-events: none;
     filter: drop-shadow(0 2px 0 rgb(0 0 0 / 45%));
@@ -2379,6 +2377,14 @@
 }
 :root[data-reduce-motion="true"] .cm-node .cm-node-gift {
     animation: cm-fade-in 240ms var(--ease-out) backwards;
+}
+/* o mesmo sprite na ficha, ao lado do nome do prêmio */
+.cm-prize-item {
+    width: 24px;
+    height: 24px;
+    vertical-align: middle;
+    margin-right: 4px;
+    image-rendering: pixelated;
 }
 /* as ligações que dá pra tomar agora: no mapa largo as linhas se cruzam em X, então a de agora fica acesa */
 .cm-lines line.live {
