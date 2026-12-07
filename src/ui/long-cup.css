@@ -198,7 +198,8 @@
     border-radius: 3px;
     background: rgb(0 0 0 / 72%);
     color: #fff;
-    font-size: 10px;
+    font-size: 12px;
+    line-height: 1.15;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -465,7 +466,7 @@
         min-height: 34px;
         padding: 4px 6px;
         gap: 4px;
-        font-size: 11px;
+        font-size: 12px;
     }
 }
 
@@ -608,11 +609,12 @@
     top: 2px;
     /* por cima do cenário da borda */
     z-index: 2;
-    padding: 3px 7px 2px;
+    padding: 2px 7px 1px;
     border-radius: 4px;
     background: var(--bc-ink);
     color: #fff;
-    font-size: 10px;
+    font-size: 12px;
+    line-height: 1.2;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -802,7 +804,7 @@
     border-radius: 4px;
     background: var(--bc-ink);
     color: var(--red);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -1040,7 +1042,7 @@
 .gp-row.gp-head {
     min-height: 26px;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -1082,7 +1084,7 @@
     gap: 6px;
     margin-top: 8px;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 .gp-days {
     display: grid;
@@ -1103,7 +1105,7 @@
 }
 .gp-day-tag {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -1130,7 +1132,7 @@
 }
 .gp-pen {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 @media (prefers-reduced-motion: reduce) {
     .cm-node-rival {
@@ -1673,7 +1675,7 @@
     border-radius: 4px;
     background: var(--bc-ink);
     color: var(--yellow);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
     box-shadow: var(--lift-1);
@@ -2287,7 +2289,7 @@
     }
     .tr-sign {
         padding: 2px 5px;
-        font-size: 10px;
+        font-size: 12px;
     }
     .tr-mat {
         width: 60px;
@@ -2326,11 +2328,11 @@
 .cm-w4 .cm-node > .hud-icon {
     width: 20px;
     height: 20px;
-    padding: 7px;
+    padding: 6px;
 }
 .cm-w4 .cm-label {
     padding: 0 3px;
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 0.02em;
 }
 .cm-w4 .cm-node-rival {
@@ -2430,7 +2432,7 @@
         padding: 10px;
     }
     .cm-w4 .cm-label {
-        font-size: 10px;
+        font-size: 12px;
     }
 }
 
@@ -2655,7 +2657,7 @@
     place-items: center;
     font-family: "Galmuri11", monospace;
     font-weight: 700;
-    font-size: max(10px, calc(var(--ep) * 5));
+    font-size: max(12px, calc(var(--ep) * 5));
     line-height: 1;
     text-align: center;
     text-transform: uppercase;
@@ -2684,7 +2686,7 @@
 }
 .cm-legend-title {
     margin: 0 4px 4px;
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--muted);
@@ -2733,7 +2735,7 @@
     padding: 5px;
 }
 .cm-map.cm-tight .cm-label {
-    font-size: 9px;
+    font-size: 12px;
 }
 .cm-map.cm-tight .cm-node {
     gap: 1px;

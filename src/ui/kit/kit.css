@@ -955,7 +955,7 @@
     place-items: center;
     color: #fff;
     font-family: "Galmuri11", monospace;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1;
     text-shadow: var(--k-out-1);
@@ -967,7 +967,7 @@
     min-width: 3.2em;
     text-align: right;
     font-family: "Galmuri11", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--text);
     font-variant-numeric: tabular-nums;

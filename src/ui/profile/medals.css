@@ -116,7 +116,7 @@
 }
 .md-steps i {
     font-style: normal;
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1;
     padding: 3px 5px 2px;
     border-radius: 3px;
@@ -190,7 +190,7 @@
     align-content: center;
 }
 .md-slot small {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.25;
     overflow-wrap: anywhere;
 }

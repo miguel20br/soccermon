@@ -434,7 +434,7 @@ export function DuelDraft({ s, role }: { s: Shared; role: Role }) {
                     emptyLabel={t('duel.draft.empty')}
                     stateOf={stateOf}
                     footer={
-                        <p className="muted center" style={{ fontSize: 11, marginBottom: 0 }}>
+                        <p className="muted center" style={{ fontSize: 12, marginBottom: 0 }}>
                             {disputa && view !== role
                                 ? t('duel.draft.rivalCount', { name: rival, n: rivalCount })
                                 : t('duel.draft.boardHint')}
@@ -590,7 +590,7 @@ export function DuelPreview({ s, role }: { s: Shared; role: Role }) {
                                 </button>
                             ))}
                         </div>
-                        <p className="muted" style={{ fontSize: 11 }}>
+                        <p className="muted" style={{ fontSize: 12 }}>
                             {t('team.lineup.oppLine', {
                                 formation: formationText(rivalTeam.formation ?? '1-2-1', lang).name,
                                 tactic: d.common.tactic[rivalTeam.tactic],

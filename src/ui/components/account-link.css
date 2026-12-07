@@ -36,7 +36,7 @@
 }
 .link-side h3 {
     margin: 0;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--muted);
@@ -63,7 +63,7 @@
     color: var(--muted);
 }
 .link-cup .link-cup-label {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--yellow);
@@ -101,7 +101,7 @@
     width: min(320px, 100%);
 }
 .link-hint {
-    font-size: 11px;
+    font-size: 12px;
 }
 
 /* celular em pé: os dois lados um embaixo do outro */
@@ -206,7 +206,7 @@
     overflow-wrap: anywhere;
 }
 .parked-row .pr-label {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--yellow);

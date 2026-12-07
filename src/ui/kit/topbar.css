@@ -289,7 +289,7 @@
 }
 .res-of {
     margin-left: -3px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .res-chip {
@@ -376,7 +376,7 @@
     }
     .res-of {
         margin-left: -4px;
-        font-size: 10px;
+        font-size: 12px;
     }
     .res-xp {
         min-width: 44px;

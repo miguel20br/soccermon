@@ -170,7 +170,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -1506,7 +1506,7 @@
     transition: border-color var(--dur-ui) var(--ease-out);
 }
 .hs-plate small {
-    font-size: max(11px, calc(var(--mi) * 4));
+    font-size: max(12px, calc(var(--mi) * 4));
     color: var(--yellow);
 }
 .hs:hover .hs-plate {
@@ -1602,7 +1602,7 @@
 }
 .amb-tile small {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .amb-tile.bc-tile small {
@@ -2027,7 +2027,7 @@
 }
 .ar-neon small {
     font-family: "Galmuri11", monospace;
-    font-size: max(10px, calc(var(--mi) * 5));
+    font-size: max(12px, calc(var(--mi) * 5));
     letter-spacing: 2px;
     color: #c9f6ff;
     text-shadow: 0 0 4px #4fd8ff;
@@ -2049,7 +2049,7 @@
     color: #3a2a1a;
     box-shadow: 0 2px 0 rgb(0 0 0 / 35%);
     font-family: "Galmuri11", monospace;
-    font-size: 10px;
+    font-size: 12px;
     font-style: normal;
     font-weight: 700;
     letter-spacing: 0;
@@ -2104,7 +2104,7 @@
     height: 1em;
 }
 .ar-liga small {
-    font-size: max(11px, calc(var(--mi) * 5.5));
+    font-size: max(12px, calc(var(--mi) * 5.5));
     font-weight: 700;
     color: var(--text);
 }
@@ -2289,7 +2289,7 @@
     background: #f8f8f0;
     border: var(--mi) solid #1d1d2c;
     font-family: "Galmuri11", monospace;
-    font-size: max(10px, calc(var(--mi) * 6));
+    font-size: max(12px, calc(var(--mi) * 6));
     font-style: normal;
     font-weight: 700;
     line-height: 1.2;
@@ -2373,10 +2373,10 @@
     .amb-tile b,
     .amb-tiles.three .amb-tile b {
         white-space: normal;
-        font-size: 11px;
+        font-size: 12px;
     }
     .amb-tile small {
-        font-size: 10px;
+        font-size: 12px;
     }
 }
 /* celular pequeno em pé: a fala do Carvalho sai, e o quadro mostra 2 missões */
@@ -2620,7 +2620,7 @@
     left: 2px;
     bottom: 0;
     font-family: "Galmuri11", monospace;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1;
     color: #f4f1e6;
@@ -3071,7 +3071,7 @@
     border-radius: 2px;
     box-shadow: 0 2px 0 rgb(0 0 0 / 35%);
     font-family: "Galmuri11", monospace;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1.15;
     text-align: center;
@@ -3542,7 +3542,7 @@
 }
 .es-pill-txt small {
     margin-top: 3px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .es-pill-caret {

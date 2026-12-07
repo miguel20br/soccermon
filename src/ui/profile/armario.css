@@ -296,7 +296,7 @@
 }
 .pf-level-prize > small {
     grid-area: lbl;
-    font-size: 10px;
+    font-size: 12px;
     text-transform: uppercase;
 }
 .pf-level-art {
@@ -474,7 +474,7 @@
         height: 20px;
     }
     .pf-shorts .pf-short b {
-        font-size: 11px;
+        font-size: 12px;
     }
 }
 
@@ -608,7 +608,7 @@
 }
 .pf-ed .pf-ed-tabs button {
     padding-inline: 0;
-    font-size: 10px;
+    font-size: 12px;
 }
 /* coluna do tamanho do rótulo: no 320 "Personagem" não corta (as curtas cedem espaço) */
 .pf-ed .pf-ed-tabs {
@@ -799,13 +799,13 @@
 .tp-step b {
     max-width: 100%;
     overflow: hidden;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.2;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 .tp-step small {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
 }
 .tp-step.done small {
@@ -826,7 +826,7 @@
     border-radius: 4px;
     background: var(--yellow);
     color: var(--bc-ink);
-    font-size: 9px;
+    font-size: 12px;
     font-style: normal;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -902,7 +902,7 @@
     padding: 6px 2px;
 }
 .pf-fig-grid .pf-trainer b {
-    font-size: 11px;
+    font-size: 12px;
     max-width: 100%;
     /* nome comprido ("Blue (Campeão)", "Tenente Surge") quebra em 2 linhas centralizadas, entre palavras */
     overflow: hidden;
@@ -965,7 +965,7 @@
     white-space: nowrap;
 }
 .pf-num-sub {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--text);
     opacity: 0.8;
 }
@@ -997,7 +997,7 @@
     text-shadow: 0 3px 0 var(--bc-ink);
 }
 .pf-mine-pct-lbl {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -1045,7 +1045,7 @@
     color: var(--muted);
 }
 .pf-modes span {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.2;
     color: var(--muted);
 }
@@ -1149,7 +1149,7 @@
     opacity: 0.6;
 }
 .pf-trarity {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;

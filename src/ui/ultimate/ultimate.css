@@ -89,7 +89,7 @@
 
 /* o rótulo do pacote acompanha a largura dele (6,4cqw) mas não desce de 9 px (o "PACOTE MINI" ficava em 6 px) */
 .ut .cpack-label {
-    font-size: max(9px, 6.4cqw);
+    font-size: max(12px, 6.4cqw);
     letter-spacing: 0.06em;
 }
 /* pacote fechado */
@@ -252,7 +252,7 @@
     border-left: 3px solid var(--mc, transparent);
 }
 .ut-chip small {
-    font-size: 11px;
+    font-size: 12px;
     opacity: 0.75;
 }
 .ut-chip-price {
@@ -509,7 +509,7 @@
 }
 .ut-seg small {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     opacity: 0.8;
 }
 .ut-pick-list {
@@ -554,7 +554,7 @@
     font-size: 13px;
 }
 .ut-chem-players li > small {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .ut-chem-players li > span {
@@ -574,7 +574,7 @@
 }
 .ut-off {
     font-style: normal;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--red);
 }
 .ut-chem-on {
@@ -625,7 +625,7 @@
 .ut-reset {
     margin-left: auto;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0;
     text-transform: none;
     color: var(--muted);
@@ -676,7 +676,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--yellow);
 }
 .ut-goal-list li.done {
@@ -748,7 +748,7 @@
 }
 .ut-grp-n {
     grid-area: n;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
 }
@@ -828,7 +828,7 @@
     position: relative;
     display: block;
     padding: 0 8px;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 14px;
     color: #fff;
     /* contorno inteiro: o número passa por cima do verde (branco sobre verde sem contorno não lê) */
@@ -919,7 +919,7 @@
         padding-inline: 0;
     }
     .ut .k-tabs > [role="tab"] {
-        font-size: 11px;
+        font-size: 12px;
         letter-spacing: -0.8px;
         padding-inline: 0;
         min-width: 0;
@@ -1016,7 +1016,7 @@
     border-radius: 8px;
     color: var(--muted);
     text-align: center;
-    font-size: 11px;
+    font-size: 12px;
 }
 .ut-pass-lock .hud-icon {
     width: 22px;
@@ -1045,7 +1045,7 @@
     color: var(--muted);
 }
 .ut-pass-info small {
-    font-size: 11px;
+    font-size: 12px;
 }
 .ut-pass-done {
     display: flex;
@@ -1156,7 +1156,7 @@
 .ut-mk-lbl {
     max-width: 100%;
     overflow: hidden;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 14px;
     color: var(--text);
     text-overflow: ellipsis;
@@ -1173,7 +1173,7 @@
     min-height: 0;
     height: 26px;
     padding: 0 4px;
-    font-size: 11px;
+    font-size: 12px;
 }
 /* a barrinha do marco da vez (os pontos até ele) */
 .ut-mk-bar {
@@ -1247,7 +1247,7 @@
     white-space: nowrap;
 }
 .ut-gym-list small {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .ut-gym-list small.ok {
@@ -1462,7 +1462,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -1473,7 +1473,7 @@
         padding: 0;
     }
     .ut-tab-lbl {
-        letter-spacing: 0;
+        letter-spacing: -1px;
     }
 }
 /* tem coisa pra resolver ali */
@@ -1499,7 +1499,7 @@
     background: var(--red);
     color: #fff;
     font-family: "Galmuri11", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-style: normal;
     font-weight: 700;
     line-height: 1;
@@ -2234,7 +2234,7 @@
     background: var(--yellow);
     color: var(--bc-ink, #111);
     font-family: "Galmuri11", monospace;
-    font-size: 10px;
+    font-size: 12px;
     font-style: normal;
     font-weight: 700;
     letter-spacing: 1px;
@@ -2356,7 +2356,7 @@
 }
 .ut-home .ut-block > small,
 .ut-home .ut-timer {
-    font-size: 11px;
+    font-size: 12px;
 }
 .ut-b-ovr {
     display: flex;
@@ -2369,7 +2369,7 @@
     line-height: 1;
 }
 .ut-b-club .ut-b-ovr small {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .ut-block > .ut-b-pick {
@@ -2841,7 +2841,7 @@
     border-radius: 6px;
     background: var(--bc-ink);
     color: var(--text);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -3060,7 +3060,7 @@
     border-radius: 4px;
     background: var(--bc-ink);
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 /* o "por que" do titular (painel da direita no PC, folha no celular) */
 .ut-why {
@@ -3193,7 +3193,7 @@
     height: 30px;
 }
 .ut-strip .slot .slot-name {
-    font-size: 10px;
+    font-size: 12px;
 }
 .ut-strip .slot.lifted {
     opacity: 0.35;
@@ -3336,7 +3336,7 @@
 }
 /* nome comprido num corpo menor, inteiro (cortava em "Charmand…") */
 .ut-strip .slot .slot-name[data-long] {
-    font-size: 8.5px;
+    font-size: 12px;
     letter-spacing: -0.2px;
     text-overflow: clip;
 }
@@ -3385,7 +3385,7 @@
     border-radius: 999px;
     background: rgb(10 14 30 / 88%);
     color: #fff;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.4;
     white-space: nowrap;
     overflow: hidden;
@@ -3653,7 +3653,7 @@
     border-radius: 6px;
     background: var(--green, #3ecf6e);
     color: #06210f;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -3799,7 +3799,7 @@
     padding: 1px 6px;
     border-radius: 5px;
     background: var(--bc-ink);
-    font-size: 10px;
+    font-size: 12px;
     font-style: normal;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -3850,7 +3850,7 @@
     border-color: var(--line);
 }
 .ut-draft-team .ut-sbc-slot small {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
 }
 .ut-draft-team .ut-sbc-slot.is-next,

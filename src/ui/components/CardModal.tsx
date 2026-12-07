@@ -210,7 +210,7 @@ function CardBody({
                         <TypeBadge key={t} type={t} />
                     ))}
                 </div>
-                <div className="muted center" style={{ fontSize: 11 }}>
+                <div className="muted center" style={{ fontSize: 12 }}>
                     {t('team.modal.dexLine', {
                         id: String(sp.id).padStart(3, '0'),
                         tier: d.common.tier[sp.tier],

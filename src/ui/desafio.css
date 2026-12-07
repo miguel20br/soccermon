@@ -95,7 +95,7 @@
     border-radius: 3px;
     background: var(--yellow);
     color: var(--bc-ink);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     line-height: 1.2;
@@ -119,9 +119,16 @@
     min-height: 1em;
     overflow: hidden;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+/* 320: "Entre com Google pra participar" a 12 px não cabe numa linha: quebra em vez de cortar */
+@media (max-width: 359px) {
+    .dn-strip-mine {
+        white-space: normal;
+        line-height: 1.15;
+    }
 }
 /* Estádio: com cara do letreiro (fundo do LED, texto âmbar e a grade de pontos por cima) */
 .dn-strip.is-led {
@@ -150,7 +157,7 @@
         font-size: 12px;
     }
     .dn-strip.is-led .dn-tease-txt b {
-        font-size: 11px;
+        font-size: 12px;
     }
 }
 @keyframes dn-in {
@@ -263,7 +270,7 @@
 }
 .dn-step-info > small {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -276,7 +283,7 @@
 }
 .dn-step-prize small {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 .dn-step-goal {
     display: grid;
@@ -296,7 +303,7 @@
     border-radius: 4px;
     background: var(--bc-ink);
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -391,7 +398,7 @@
     border: 2px solid var(--bc-edge);
     border-radius: 4px;
     background: var(--bc-ink);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     text-align: center;
     line-height: 1.2;

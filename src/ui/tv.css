@@ -53,7 +53,7 @@
     background: var(--red-dark, var(--red));
     color: #fff;
     font:
-        700 11px / 1 "Galmuri11",
+        700 12px / 1 "Galmuri11",
         monospace;
     letter-spacing: 0.08em;
 }
@@ -88,7 +88,7 @@
     padding: 0 7px;
     background: var(--yellow);
     color: var(--cb-ink);
-    font-size: 11px;
+    font-size: 12px;
 }
 .mm-tvs .mm-slice .tv-soon .mm-soon > b {
     display: flex;
@@ -138,7 +138,7 @@
     }
     .mm-tvs .mm-slice .tv-soon .mm-soon > span {
         padding: 0 4px;
-        font-size: 10px;
+        font-size: 12px;
     }
     .mm-tvs .mm-slice .tv-soon .mm-soon > b {
         padding: 0 5px;

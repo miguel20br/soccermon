@@ -60,7 +60,7 @@
     font-size: 13px;
 }
 .vt-obj small {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -142,7 +142,7 @@
     border-radius: 4px;
     background: var(--cb-ink);
     color: var(--yellow);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
@@ -240,12 +240,12 @@
 }
 .vt-formations .fi-tags {
     gap: 0 4px;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.25;
 }
 .vt-formations .fi-tags b {
     display: inline;
-    font-size: 11px;
+    font-size: 12px;
 }
 .vt-formations .fi-tags > .hud-icon {
     display: none;
@@ -253,6 +253,9 @@
 .vt-formations .fi-edge {
     width: 18px;
     height: 18px;
+}
+.vt-locked-note {
+    animation: row-in var(--dur-ui) var(--ease-out) both;
 }
 /* trocar de tática ou de escanteio troca a frase com fade */
 .vt-fade {
@@ -270,7 +273,7 @@
 }
 .corner-taker h3 {
     margin: 0;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 400;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -426,12 +429,17 @@
         height: 22px;
     }
     .vt .formation-board .slot .pos-badge {
-        padding: 0 4px;
-        font-size: 9px;
+        padding: 0 3px;
+        font-size: 12px;
         line-height: 1.3;
     }
+    /* o selo da posição a 12 px chega na quina: o capitão sai um pouco mais pra fora pra não cobrir a letra */
+    .vt .formation-board .slot .captain-badge {
+        top: -9px;
+        right: -12px;
+    }
     .vt .formation-board .slot .slot-name {
-        font-size: 10px;
+        font-size: 12px;
     }
     .vt .formation-board .slot .slot-item,
     .vt .formation-board .slot .slot-evo {
@@ -455,22 +463,24 @@
         width: 62px;
         min-height: 0;
         padding: 2px 1px 3px;
+        gap: 0;
     }
+    /* letra de 12 px: o sprite cede a altura pra uma vaga não passar em cima da outra */
     .vt .formation-board .slot img {
-        height: 24px;
+        height: 16px;
     }
     .vt .formation-board .slot .pos-badge {
         padding: 0 3px;
-        font-size: 9px;
-        line-height: 1.2;
+        font-size: 12px;
+        line-height: 1.1;
     }
     .vt .formation-board .slot .slot-name {
-        font-size: 9px;
-        line-height: 1.2;
+        font-size: 12px;
+        line-height: 1.1;
     }
     .vt .formation-board .slot .slot-rating {
-        font-size: 10px;
-        line-height: 1.2;
+        font-size: 12px;
+        line-height: 1.1;
     }
     .vt .formation-board .slot .slot-item,
     .vt .formation-board .slot .slot-evo {
@@ -582,7 +592,7 @@
     text-align: right;
 }
 .ut-slot-pos {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.5px;
     color: var(--muted);

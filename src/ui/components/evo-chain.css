@@ -33,7 +33,7 @@
     background: var(--bg-2);
     color: var(--text);
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     text-align: center;
     transition:
@@ -60,7 +60,7 @@
     font-size: 15px;
 }
 .evo-chain-ovr small {
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 0.02em;
 }
 .evo-chain-mon:has(.evo-chain-ovr) {
@@ -76,7 +76,7 @@
     white-space: nowrap;
 }
 .evo-chain-how {
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 400;
     line-height: 1.2;
     color: var(--muted);
