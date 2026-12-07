@@ -488,7 +488,7 @@ export function GainTarget({
                 // na prancheta: toca em quem sai do banco / em quem segura o item; se ele já tem item, toca em quem
                 // fica com o antigo (ou descarta). As cartas que podem ser escolhidas acendem, as outras apagam.
                 <div className="panel reward-pick" data-exit>
-                    {/* "Entregar pra…" → "Pra quem vai a X?": o título novo entra com fade (k-swap) */}
+                    {/* "Entregar pra quem?" → "Pra quem vai a X?": o título novo entra com fade (k-swap) */}
                     <h2 key={passing ? 'pass' : 'pick'} className="k-swap">
                         {passing
                             ? t('reward.passTitle', { item: itemName(holding!.item!) })

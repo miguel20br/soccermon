@@ -44,7 +44,7 @@ export const reward = {
     item: 'Item',
     swapWhich: 'Trocar por quem?',
     swapOrEmpty: 'Na vaga ou no lugar de alguém?',
-    giveTo: 'Entregar pra…',
+    giveTo: 'Entregar pra quem?',
     itemGoesToNew: ' ({item} vai pro reforço)',
     replacesItem: ' (troca a {item})',
     passesItem: ' (depois você escolhe pra quem vai a {item})',

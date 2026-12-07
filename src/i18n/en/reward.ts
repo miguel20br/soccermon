@@ -39,7 +39,7 @@ export const reward: typeof pt = {
     item: 'Item',
     swapWhich: 'Swap for whom?',
     swapOrEmpty: 'The open spot or swap someone?',
-    giveTo: 'Give to…',
+    giveTo: 'Give it to whom?',
     itemGoesToNew: ' ({item} goes to the new player)',
     replacesItem: ' (replaces {item})',
     passesItem: ' (then choose who gets {item})',
