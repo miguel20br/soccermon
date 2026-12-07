@@ -886,6 +886,12 @@ button.sp-slot:hover {
         overflow-x: auto;
         scrollbar-width: none;
     }
+    /* o cartão do item e da MT cresce com o texto, como no PC: na proporção da carta (111 px no 390) a 4ª linha
+       ("Guarda +1 por partida." da Pedra Eterna) saía cortada no meio; a página rola pra baixo, a altura sobra */
+    .shop-rack .reward-pick3 .item-card {
+        aspect-ratio: auto;
+        min-height: calc(var(--fut-w) * 1.41);
+    }
     /* as contratações são 2: cartas maiores que as 3 do pacote, item e MT */
     .shop-rack .shop-shelf:first-child .fut-wrap {
         --fut-w: min(calc((100 * var(--vw) - 56px) / 2.3), 170px);

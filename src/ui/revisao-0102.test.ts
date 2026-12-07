@@ -44,6 +44,12 @@ describe('revisão geral: consertos de tela da 0.10.2', () => {
         );
     });
 
+    it('QA 0.11.0: no celular em pé o cartão do item cresce com o texto (a 4ª linha da Pedra Eterna saía cortada)', () => {
+        expect(src('./shop.css')).toMatch(
+            /@media \(max-width: 700px\) and \(orientation: portrait\) \{[\s\S]*?\.shop-rack \.reward-pick3 \.item-card \{\s*aspect-ratio: auto;\s*min-height: calc\(var\(--fut-w\) \* 1\.41\);/,
+        );
+    });
+
     it('A-03: a dica do golpe máximo espera a bola rolar (não abre no intervalo)', () => {
         expect(src('./screens/Match.tsx')).toMatch(
             /!halftime &&\s*\(!jogoFirst[\s\S]{0,120}pause=\{maxBusy \|\| !!halftime\}/,
