@@ -1106,7 +1106,11 @@ export function runDevDemo() {
                 (t) =>
                     leftAt(fc, t) <= 4 &&
                     r.events.some(
-                        (e) => e.type === 'goal' && e.tick === t && e.team === 0 && (decide ? e.score[0] - e.score[1] === 2 : e.score[0] - e.score[1] <= 1),
+                        (e) =>
+                            e.type === 'goal' &&
+                            e.tick === t &&
+                            e.team === 0 &&
+                            (decide ? e.score[0] - e.score[1] === 2 : e.score[0] - e.score[1] <= 1),
                     ),
             );
             if (gol ? !golden : !tight(r.score)) continue;
