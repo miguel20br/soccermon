@@ -317,7 +317,12 @@ function audit(mobile) {
         const fs = Math.round(Number.parseFloat(cs.fontSize) * (el.currentCSSZoom ?? 1) * 100) / 100;
         // a carta (.pc2) é um objeto desenhado inteiro, com a escala de letra decidida na galeria ?cards=1 (visual de
         // carta é com o Miguel): a mesma carta em cada tela não é um achado novo por tela
-        if (fs < 12 && !el.closest('.pc2')) push('letra pequena', el, `${fs}px "${t.slice(0, 24)}"`);
+        // as exceções do piso de 12 px marcadas no CSS (comentário "exceção do piso", letra-minima.test.ts): o "C" do
+        // capitão no círculo e a vaga do Vestiário no celular baixo, que a 12 px não cabem (QA 0.11.1)
+        const piso = el.matches(
+            '.slot .captain-badge, .vt .formation-board .slot :is(.pos-badge, .slot-name, .slot-rating)',
+        );
+        if (fs < 12 && !el.closest('.pc2') && !piso) push('letra pequena', el, `${fs}px "${t.slice(0, 24)}"`);
         // 1. texto cortado: o próprio texto passa da caixa (reticências do text-overflow), uma caixa de cima que corta
         // (overflow hidden) o esconde, ou a reticência veio escrita no texto
         let cut =
