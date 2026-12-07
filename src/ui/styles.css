@@ -1556,12 +1556,13 @@ button,
         text-transform: uppercase;
     }
     /* capitão na quina, fora do selo da posição (no celular "Goleiro" ocupa a largura toda) */
+    /* exceção do piso de 12 px (QA 0.11.1): o "C" é símbolo num círculo de 16 px; a 12 px ele não cabia e virava um "r" */
     .slot .captain-badge {
         top: -8px;
         right: -8px;
         width: 16px;
         height: 16px;
-        font-size: 12px;
+        font-size: 10px; /* exceção do piso */
         box-shadow: 0 0 0 2px #0e1430;
     }
     .bench .slot {
@@ -7877,7 +7878,7 @@ body {
     right: -7px;
     width: 15px;
     height: 15px;
-    font-size: 12px;
+    font-size: 9px; /* exceção do piso: o "C" no círculo de 15 px */
 }
 .prancheta .bench {
     gap: 6px;

@@ -69,4 +69,12 @@ describe('letra mínima de 12 px no CSS', () => {
             /@media \(max-width: 480px\) \{\s+\.ut-tab \{\s+padding: 0;\s+\}\s+\.ut-tab-lbl \{\s+letter-spacing: 0;/,
         );
     });
+
+    it('o "C" do capitão na vaga fica no tamanho que cabe no círculo (a 12 px virava um "r" no celular)', () => {
+        const css = readFileSync('src/ui/styles.css', 'utf8');
+        expect(css).toMatch(
+            /\.slot \.captain-badge \{\s+top: -8px;\s+right: -8px;\s+width: 16px;\s+height: 16px;\s+font-size: 10px;/,
+        );
+        expect(css).toMatch(/\.prancheta \.slot \.captain-badge \{[^}]*font-size: 9px;/);
+    });
 });
