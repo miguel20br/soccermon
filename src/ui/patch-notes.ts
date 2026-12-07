@@ -9,6 +9,31 @@ export interface PatchNotes {
 
 export const PATCH_NOTES: PatchNotes[] = [
     {
+        version: '0.11.1',
+        date: '2026-12-14',
+        title: 'Pedra Eterna na Rota, XP na Liga e partida mais leve',
+        sections: [
+            {
+                title: 'Rota e Liga',
+                lines: [
+                    'A Pedra Eterna agora pode sair no prêmio de item da Rota e no item marcado no mapa, quando o time tem alguém que ainda evolui',
+                    'O item a mais do Laboratório de Cinnabar não repete mais o item marcado no mapa',
+                    'As partidas da Liga dão XP do treinador, como os outros modos',
+                ],
+            },
+            {
+                title: 'Desempenho e telas',
+                lines: [
+                    'A partida ficou mais leve no celular, sem mudar nada na tela',
+                    'Textos pequenos ficaram maiores em todo o jogo',
+                    'Escalação com o celular deitado: as vagas ficaram mais largas e os nomes não cortam mais',
+                    'Carta com selo de edição jogando fora da posição mostra a nota em laranja, sem cobrir o selo',
+                    'Textos em inglês da 1ª tela, do tutorial e da recompensa revisados',
+                ],
+            },
+        ],
+    },
+    {
         version: '0.11.0',
         date: '2026-12-07',
         title: 'Evento de Natal, XP do treinador e contagem final',
@@ -3486,6 +3511,31 @@ export const PATCH_NOTES: PatchNotes[] = [
 
 /** Notes in English (same versions; a version missing here falls back to Portuguese). */
 export const PATCH_NOTES_EN: PatchNotes[] = [
+    {
+        version: '0.11.1',
+        date: '2026-12-14',
+        title: 'Everstone on the Road, XP in the League and a lighter match',
+        sections: [
+            {
+                title: 'Road and League',
+                lines: [
+                    'The Everstone can now show up in the Road item prize and as the item marked on the map, when your team has someone who can still evolve',
+                    'The Cinnabar Lab extra item no longer repeats the item marked on the map',
+                    'League matches give trainer XP, like the other modes',
+                ],
+            },
+            {
+                title: 'Performance and screens',
+                lines: [
+                    'Matches run lighter on phones, with nothing changed on screen',
+                    'Small text is bigger across the game',
+                    'Lineup with the phone sideways: slots are wider and names no longer get cut',
+                    'A card with an edition badge playing out of position shows its rating in orange, without covering the badge',
+                    'English text on the first screen, the tutorial and the reward screen reviewed',
+                ],
+            },
+        ],
+    },
     {
         version: '0.11.0',
         date: '2026-12-07',

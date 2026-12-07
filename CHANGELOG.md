@@ -1,5 +1,19 @@
 # Novidades
 
+## 0.11.1 · Pedra Eterna na Rota, XP na Liga e partida mais leve (2026-12-14)
+
+### Rota e Liga
+- A Pedra Eterna agora pode sair no prêmio de item da Rota e no item marcado no mapa, quando o time tem alguém que ainda evolui
+- O item a mais do Laboratório de Cinnabar não repete mais o item marcado no mapa
+- As partidas da Liga dão XP do treinador, como os outros modos
+
+### Desempenho e telas
+- A partida ficou mais leve no celular, sem mudar nada na tela
+- Textos pequenos ficaram maiores em todo o jogo
+- Escalação com o celular deitado: as vagas ficaram mais largas e os nomes não cortam mais
+- Carta com selo de edição jogando fora da posição mostra a nota em laranja, sem cobrir o selo
+- Textos em inglês da 1ª tela, do tutorial e da recompensa revisados
+
 ## 0.11.0 · Evento de Natal, XP do treinador e contagem final (2026-12-07)
 
 ### Natal (de 07/12 a 05/01)
