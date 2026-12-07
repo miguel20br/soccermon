@@ -162,9 +162,12 @@
 .lv-shine {
     inset: max(4px, 6%);
 }
-/* no metal claro o número contorna na tinta escura */
+/* no metal claro o número contorna na tinta escura; no miolo vermelho e branco do Mestre, contorno grosso */
 .res-lv:not(.lv-star-0) .cb-num {
     --ol: var(--cb-ink);
+}
+.lv-star-5 .cb-num {
+    text-shadow: var(--k-out-2);
 }
 .lv-badge,
 .lv-crown {
