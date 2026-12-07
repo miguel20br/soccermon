@@ -144,7 +144,7 @@ Aprovadas pelo Miguel ("1a a 9a"); **cada tarefa é avaliada por si**, não é a
 
 ## Estado atual (14/12/2026, v0.11.1)
 
-No ar: 0.11.1 (14/12): Pedra Eterna na Rota, XP na Liga, partida mais leve; 0.11.0 (07/12): Natal até 05/01, XP do treinador, contagem do fim. Motor 36 (e a `liga`). Backlog: [backlog.md](docs/planos/backlog.md). Histórico: [historico.md](docs/planos/historico.md); índice: `node scripts/indice.mjs`.
+No ar: 0.11.1 (14/12). Natal até 05/01. Motor 36 (e a `liga`). Backlog: [backlog.md](docs/planos/backlog.md). Histórico: [historico.md](docs/planos/historico.md); índice: `node scripts/indice.mjs`.
 ## Armadilhas (o porquê de cada uma)
 
 - **Motor sem `Math.random()`/`Date`:** quebra o Duelo, a Liga e os replays (mesma seed tem que dar a mesma partida). Use o `Rng` do estado. Resultado mudou? Suba `ENGINE_VERSION`.
