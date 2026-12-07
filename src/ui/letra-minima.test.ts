@@ -62,4 +62,11 @@ describe('letra mínima de 12 px no CSS', () => {
         const css = readFileSync('src/ui/styles.css', 'utf8');
         expect(css).toMatch(/\.slot:has\(\.slot-edition\) \.slot-off \{\s+display: none;/);
     });
+
+    it('a aba Objetivos do Time Ultimate cabe no 390 (a 12 px cortava em "OBJETIV…")', () => {
+        const css = readFileSync('src/ui/ultimate/ultimate.css', 'utf8');
+        expect(css).toMatch(
+            /@media \(max-width: 480px\) \{\s+\.ut-tab \{\s+padding: 0;\s+\}\s+\.ut-tab-lbl \{\s+letter-spacing: 0;/,
+        );
+    });
 });

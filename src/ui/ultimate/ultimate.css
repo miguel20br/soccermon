@@ -1467,6 +1467,15 @@
     letter-spacing: 0.5px;
     text-transform: uppercase;
 }
+/* celular em pé: a 12 px "OBJETIVOS" cortava em "OBJETIV…" na aba de 75 px do 390; sem o espaço entre letras cabe */
+@media (max-width: 480px) {
+    .ut-tab {
+        padding: 0;
+    }
+    .ut-tab-lbl {
+        letter-spacing: 0;
+    }
+}
 /* 320: "OBJETIVOS" inteiro na aba de 64 px (sem o espaçamento entre letras) */
 @media (max-width: 359px) {
     .ut-tab {
