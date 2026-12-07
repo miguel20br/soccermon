@@ -1,7 +1,8 @@
-// Trailer da 0.11.0 (cena.html), versão frenética em cima da trilha (scripts/musica/pecas/trailer-011.mjs, 172 BPM):
-// vista de cima, sprites da quadra ampliados sem suavizar, corte seco na batida. O Tauros faz o gol, a porta "0.11"
-// bate três vezes (com o close na cara dele), estoura e cospe a atualização na quadra: cada parte entra com o nome
-// carimbado e fica, até a manada de Tauros atropelar todo mundo. Tudo sai de `draw(t)`, sem relógio.
+// Trailer da 0.11.0 (cena.html): a família do Tauros, em cima da trilha (scripts/musica/pecas/trailer-011.mjs,
+// 172 BPM, um corte por batida). O Tauros passa o Natal sozinho no ginásio chutando a bola na parede; batem na porta;
+// é a família, que veio passar o Natal com ele, e cada parente trouxe um presente: uma novidade da versão, com o nome
+// carimbado. No fim jogam todos juntos e o gol tem torcida. Vista de cima, sprites da quadra ampliados sem suavizar,
+// caixinha de fala no estilo PMD. Tudo sai de `draw(t)`, sem relógio, pra gravar quadro a quadro.
 import { gorroQuadra } from '../../src/game/gorro-quadra';
 import { gorroRects } from '../../src/ui/ambientes/gorro-pixel';
 
@@ -13,7 +14,7 @@ const BAR = (60 / 172) * 4;
 const BEAT = BAR / 4;
 /** Tempo do compasso `b` + `beats` batidas. */
 const at = (b: number, beats = 0) => b * BAR + beats * BEAT;
-export const DURATION = 19.6;
+export const DURATION = 35;
 
 // ------------------------------------------------------------------ mídia
 type Frame = { x: number; y: number; w: number; h: number };
@@ -57,6 +58,9 @@ const rnd = (i: number) => {
     const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
     return s - Math.floor(s);
 };
+/** Linha da folha PMD pra quem anda de (x0, y0) pra (x1, y1): 0 baixo, 2 direita, 4 cima, 6 esquerda. */
+const rowOf = (x0: number, y0: number, x1: number, y1: number) =>
+    (Math.round((Math.atan2(x1 - x0, y1 - y0) / (Math.PI * 2)) * 8) + 8) % 8;
 
 const lo = document.createElement('canvas');
 lo.width = WW;
@@ -105,9 +109,10 @@ function buildStage() {
     r(GOAL_X - 26, 46, 2, 26, '#fff');
     r(GOAL_X + 24, 46, 2, 26, '#fff');
     r(GOAL_X - 26, 46, 52, 2, '#fff');
-    // a porta: moldura, luz atrás, placa
+    // a porta: moldura, luz atrás
     r(DOOR.x - 26, 16, 52, 54, '#0c1028');
     r(DOOR.x - 24, 18, 48, 52, '#ffe9a8');
+    // a guirlanda em cima da porta (a família chegou)
     r(DOOR.x - 22, 1, 44, 14, '#0c1028');
     r(DOOR.x - 21, 2, 42, 12, '#ffcb05');
     r(DOOR.x - 20, 3, 40, 10, '#1c2452');
@@ -118,25 +123,24 @@ function rect(x: number, y: number, w: number, h: number, c: string) {
     L.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-/** Folhas da porta: tremem e estufam na batida, voam no estouro. */
-function door(t: number, open: number, shake: number, bulge: number) {
-    if (open >= 1) return;
+/** Folhas da porta: tremem a cada toque, abrem pros lados na surpresa. */
+function door(t: number, open: number, shake: number) {
     const sh = Math.round(Math.sin(t * 90) * shake);
     for (const side of [-1, 1]) {
-        const x0 = DOOR.x + (side < 0 ? -24 : 0) + side * open * 260 + sh;
-        const y0 = 18 + open * 140 - Math.round(bulge * 2);
-        const w = 24 + Math.round(bulge * 2);
-        rect(x0 - (side < 0 ? Math.round(bulge * 2) : 0), y0, w, 52, '#7a4426');
-        rect(x0 + 2, y0 + 3, w - 4, 21, '#8e5530');
-        rect(x0 + 2, y0 + 28, w - 4, 21, '#8e5530');
-        rect(x0 + (side < 0 ? w - 5 : 3), y0 + 26, 2, 4, '#ffcb05');
+        const w = Math.round(24 * (1 - open * 0.85));
+        const x0 = side < 0 ? DOOR.x - 24 + sh : DOOR.x + 24 - w + sh;
+        rect(x0, 18, w, 52, '#7a4426');
+        if (w > 6) {
+            rect(x0 + 2, 21, w - 4, 21, '#8e5530');
+            rect(x0 + 2, 46, w - 4, 21, '#8e5530');
+            rect(side < 0 ? x0 + w - 5 : x0 + 3, 44, 2, 4, '#ffcb05');
+        }
     }
-    // luz vazando pelas frestas
-    if (shake > 0 || bulge > 0) for (let i = 0; i < 6; i++) rect(DOOR.x - 1 + sh, 20 + i * 8, 2, 5, '#fff3c0');
+    if (shake > 0) for (let i = 0; i < 6; i++) rect(DOOR.x - 1 + sh, 20 + i * 8, 2, 5, '#fff3c0');
 }
 
 /** Sprite da quadra com o pé em (x, y), `h` de altura no ar e o gorro de Natal no quadro certo. */
-function sprite(id: number, anim: string, row: number, i: number, x: number, y: number, h = 0, gorro = true) {
+function sprite(id: number, anim: string, row: number, i: number, x: number, y: number, h = 0) {
     const s = sheets.get(id)!;
     const r = s.n[`${anim}/${row}`] ? row : 0;
     const n = s.n[`${anim}/${r}`] ?? 1;
@@ -149,7 +153,7 @@ function sprite(id: number, anim: string, row: number, i: number, x: number, y: 
     L.ellipse(Math.round(x), Math.round(y) + 2, Math.max(5, f.w / 5) * (1 - clamp(h / 120) * 0.5), 3, 0, 0, Math.PI * 2);
     L.fill();
     L.drawImage(s.img, f.x, f.y, f.w, f.h, dx, dy, f.w, f.h);
-    const gq = gorro ? gorroQuadra(gorroData, id, anim, r, k) : null;
+    const gq = gorroQuadra(gorroData, id, anim, r, k);
     if (gq) {
         const { rects } = gorroRects(gq.tipo, gq.flip);
         for (const q of rects) {
@@ -186,202 +190,171 @@ function present(x: number, y: number, h: number, c: string, open: number) {
     rect(X + 4, ly - 3, 2, 4, '#ffcb05');
 }
 
-// ------------------------------------------------------------------ roteiro (na batida da trilha)
-// A história: o Tauros sozinho no ginásio no Natal faz o gol e ninguém comemora (o Snorlax dorme, uma palma solitária).
-// A porta bate, ele se assusta; ela estoura e a atualização atropela ele de tudo que é jeito. A manada que chega na
-// subida de tom é a família dele: cercam ele, ele sorri, todo mundo comemora junto ("E MUITO MAIS!").
+// ------------------------------------------------------------------ roteiro (compassos da trilha)
 const T = {
-    kick: at(0, 2.6),
-    goal: at(1),
-    lonely: at(1, 2),
-    clap: at(1, 3),
-    bangs: [at(2), at(3), at(4)],
-    faces: [
-        [at(2, 1.3), at(3), 'face-surprised'],
-        [at(3, 1.3), at(4), 'face-teary'],
-        [at(10), at(10, 1.5), 'face-joyous'],
-    ] as [number, number, string][],
-    burst: at(5),
-    parts: [
-        { name: 'CARTAS DE NATAL', at: at(5), y: 430, rot: -0.07 },
-        { name: 'XP DO TREINADOR', at: at(6), y: 640, rot: 0.04 },
-        { name: 'PRESENTES', at: at(7), y: 430, rot: 0.05 },
-        { name: 'TOCA AQUI!', at: at(7, 3), y: 1380, rot: -0.06 },
-        { name: 'SKYLAB', at: at(8, 2), y: 430, rot: 0.07 },
-        { name: 'MANADA DE TAUROS', at: at(9), y: 1380, rot: -0.04 },
-    ],
-    family: at(10),
-    more: at(10, 1.5),
-    black: at(11),
-    logo: at(11, 1),
-    hook: [at(11, 1), at(11, 1.75), at(11, 2.5)],
+    alone: 0,
+    sad: [at(2), at(4)] as const,
+    knocks: [at(4), at(4, 0.75), at(5), at(5, 0.75)],
+    scared: [at(4, 1.5), at(5)] as const,
+    who: [at(5, 1.5), at(6)] as const,
+    surprise: at(6),
+    joy: [at(7), at(7, 2)] as const,
+    gifts: [8, 10, 12, 14, 16].map((b) => at(b)),
+    turn: at(18),
+    party: at(19),
+    goal: at(21),
+    more: at(21, 1),
+    black: at(22),
+    logo: at(22, 1),
+    hook: [at(22, 1), at(22, 1.75), at(22, 2.5)],
 };
-const partEnd = (i: number) => (T.parts[i + 1]?.at ?? T.family) - 0.02;
 
-// quem a porta cospe: id, quando, onde cai, e a estrela (XP)
-type Cast = { id: number; t0: number; x: number; y: number; lv?: number };
-const CARTAS = [25, 4, 7, 1, 133, 39, 52, 35, 37, 16, 19, 79];
-const XP: [number, number][] = [
-    [94, 10],
-    [54, 20],
-    [26, 30],
-    [150, 50],
-    [6, 40],
-    [9, 20],
-    [113, 10],
-    [149, 50],
+// o Tauros (o nosso) e a família: todos Tauros de gorro, cada um no seu lugar em volta dele
+const HERO = { x: 130, y: 262 };
+const ALONE = { x: 62, y: 150 };
+type Rel = { x: number; y: number };
+const FAM: Rel[] = [
+    { x: 96, y: 226 }, // 0 mãe
+    { x: 166, y: 226 }, // 1 vovô
+    { x: 70, y: 290 }, // 2 primo
+    { x: 192, y: 290 }, // 3 prima
+    { x: 92, y: 352 }, // 4 tio (embaixo)
+    { x: 122, y: 360 }, // 5 tio (o que sobe)
+    { x: 164, y: 334 }, // 6 irmãzinha
+    { x: 44, y: 240 }, // 7 primo de longe
+    { x: 218, y: 250 }, // 8 tia
 ];
-const CAST: Cast[] = [
-    ...CARTAS.map((id, i) => ({
-        id,
-        t0: T.parts[0].at + 0.05 + i * 0.07,
-        x: 40 + (i % 6) * 34 + rnd(i) * 10,
-        y: 120 + Math.floor(i / 6) * 50 + rnd(i + 5) * 16,
-    })),
-    ...XP.map(([id, lv], i) => ({
-        id,
-        t0: T.parts[1].at + 0.05 + i * 0.09,
-        x: 40 + (i % 4) * 56 + rnd(i + 20) * 12,
-        y: 230 + Math.floor(i / 4) * 52 + rnd(i + 25) * 12,
-        lv,
-    })),
+/** Cada presente: quem dá (índice em FAM), nome na caixinha, a fala e a novidade. */
+const GIFTS = [
+    { who: 0, name: 'MÃE', line: 'Abre, filho!', feature: 'CARTAS DE NATAL', c: '#d6283c' },
+    { who: 1, name: 'VOVÔ', line: 'Pra você subir de nível!', feature: 'XP DO TREINADOR', c: '#2f8a4a' },
+    { who: 2, name: 'PRIMOS', line: 'Toca aqui, primo!', feature: 'TOCA AQUI!', c: '#5ab0ff' },
+    { who: 4, name: 'TIOS', line: 'Olha essa, sobrinho!', feature: 'SKYLAB', c: '#b07ce8' },
+    { who: 6, name: 'IRMÃZINHA', line: 'Tem presente pra todo mundo!', feature: 'PRESENTES', c: '#d6283c' },
 ];
-const GIFTS = Array.from({ length: 16 }, (_, i) => ({
-    x: 30 + (i % 8) * 28 + rnd(i) * 8,
-    y: 175 + Math.floor(i / 8) * 175 + rnd(i + 3) * 30,
-    t0: T.parts[2].at + (i % 8) * 0.045 + Math.floor(i / 8) * 0.18,
+const giftSpot = (g: (typeof GIFTS)[number]) => {
+    const r = FAM[g.who];
+    return { x: lerp(HERO.x, r.x, 0.5), y: lerp(HERO.y, r.y, 0.5) + 6 };
+};
+// a chuva de presentes da irmãzinha
+const RAIN = Array.from({ length: 16 }, (_, i) => ({
+    x: 30 + (i % 8) * 28 + rnd(i) * 10,
+    y: 120 + Math.floor(i / 8) * 230 + rnd(i + 3) * 60,
+    d: i * 0.05,
     c: ['#d6283c', '#2f8a4a', '#5ab0ff', '#b07ce8'][i % 4],
 }));
+// a festa: o time sobe a quadra em bando, com o nosso Tauros levando a bola
+const LANES = [-56, -30, 30, 56, -44, 44, -70, 70, 0];
+const partyY = (t: number) => lerp(440, 120, easeOut(seg(t, T.party, at(20, 3))));
 
-// o Tauros fugindo do caos: onde ele está em cada trecho (e o presente que cai na cabeça dele)
-const HOME = { x: 130, y: 336 };
-const PATH: [number, number, number][] = [
-    [T.burst + 0.15, GOAL_X - 4, 196],
-    [at(6), 92, 262],
-    [at(7), 62, 300],
-    [at(7, 3), 62, 300],
-    [at(8), HOME.x, HOME.y],
-];
-const HEAD_GIFT = at(7, 1);
-const BONK = at(8, 3);
-function taurosAt(t: number) {
-    if (t < at(0, 2.4)) return { x: GOAL_X - 4, y: lerp(330, 196, easeOut(seg(t, 0, at(0, 2.4)))), anim: 'Walk', row: 4, moving: true };
-    if (t < T.burst + 0.15) return { x: GOAL_X - 4, y: 196, anim: '', row: 0, moving: false };
-    for (let k = 1; k < PATH.length; k++) {
-        const [t0, x0, y0] = PATH[k - 1];
-        const [t1, x1, y1] = PATH[k];
-        if (t < t1) {
-            const v = seg(t, t0, t1);
-            const moving = x0 !== x1 || y0 !== y1;
-            const ang = Math.atan2(x1 - x0, y1 - y0);
-            const row = (Math.round((ang / (Math.PI * 2)) * 8) + 8) % 8;
-            return { x: lerp(x0, x1, v), y: lerp(y0, y1, v), anim: 'Walk', row, moving };
-        }
+/** Onde o nosso Tauros está e o que ele faz. */
+function hero(t: number) {
+    if (t < T.surprise) {
+        // chuta a bola na parede: a bola bate no muro na batida par ("tum") e ele chuta na ímpar
+        const b = Math.floor(t / BEAT);
+        const kicking = b % 2 === 1 && (t / BEAT) % 1 < 0.5 && t < at(4);
+        if (t >= T.who[0]) return { x: ALONE.x, y: ALONE.y, anim: 'Idle', row: 2, i: Math.floor(t * 8) };
+        if (t >= at(4)) return { x: ALONE.x, y: ALONE.y, anim: 'Hurt', row: 0, i: Math.floor(t * 6) };
+        return { x: ALONE.x, y: ALONE.y, anim: kicking ? 'Shoot' : 'Idle', row: 4, i: Math.floor(((t / BEAT) % 1) * 10) };
     }
-    return { x: HOME.x, y: HOME.y, anim: '', row: 0, moving: false };
+    if (t < T.joy[0]) {
+        const v = seg(t, T.surprise + BEAT, T.joy[0]);
+        return {
+            x: lerp(ALONE.x, HERO.x, v),
+            y: lerp(ALONE.y, HERO.y, v),
+            anim: v > 0 && v < 1 ? 'Walk' : 'Hurt',
+            row: rowOf(ALONE.x, ALONE.y, HERO.x, HERO.y),
+            i: Math.floor(t * 18),
+        };
+    }
+    if (t >= T.party) {
+        const y = partyY(t);
+        if (t >= T.goal) return { x: HERO.x, y, anim: 'Hop', row: 0, i: Math.floor(t * 14) };
+        if (t >= at(20, 2.6)) return { x: HERO.x, y, anim: 'Shoot', row: 4, i: Math.floor((t - at(20, 2.6)) * 18) };
+        return { x: HERO.x, y, anim: 'Walk', row: 4, i: Math.floor(t * 22) };
+    }
+    return { x: HERO.x, y: HERO.y, anim: 'Hop', row: 0, i: Math.floor(t * 12) };
 }
 
-// a família: chega pela esquerda na subida de tom e fecha a roda em volta dele
-const HERD = Array.from({ length: 16 }, (_, i) => {
-    const a = (i / 16) * Math.PI * 2;
-    const r = 30 + (i % 2) * 16;
-    return { x: HOME.x + Math.cos(a) * r, y: HOME.y + Math.sin(a) * r * 0.6, d: rnd(i + 9) * 0.3 };
-});
-const HERD_SPEED = 300;
-const herdT0 = (h: (typeof HERD)[number]) => T.parts[5].at + h.d;
-/** Quando a família passa por (x, y) correndo: quem está no caminho pula. */
-function trampled(x: number, y: number) {
-    let best = HERD[0];
-    for (const h of HERD) if (Math.abs(h.y - y) < Math.abs(best.y - y)) best = h;
-    if (x > best.x) return Number.POSITIVE_INFINITY;
-    return herdT0(best) + (x + 60) / HERD_SPEED;
-}
-
-/** Arremessado pela porta: voa em arco girando (Hurt), quica e fica pulando; a família passando joga pro alto. */
-function launched(t: number, id: number, t0: number, x1: number, y1: number, lv?: number) {
-    const u = t - t0;
-    if (u < 0) return null;
-    const fly = 0.42;
-    let x = x1;
-    let y = y1;
-    let h = 0;
-    let anim = 'Hop';
-    let i = Math.floor((u - fly) * 14 + id);
-    if (u < fly) {
-        const v = u / fly;
-        x = lerp(DOOR.x, x1, v);
-        y = lerp(DOOR.y - 6, y1, v);
-        h = Math.sin(v * Math.PI) * (50 + rnd(id) * 30);
-        anim = 'Hurt';
-        i = Math.floor(u * 20);
-    } else if (u < fly + 0.18) {
-        h = Math.sin(((u - fly) / 0.18) * Math.PI) * 8;
+/** Onde cada parente está: entra pela porta na surpresa, fica no lugar, e na festa sobe a quadra em bando. */
+function relative(t: number, k: number) {
+    const r = FAM[k];
+    const t0 = T.surprise + 0.05 + k * 0.08;
+    if (t < t0) return null;
+    if (t >= T.party) {
+        const y = partyY(t) + 20 + (k % 3) * 14;
+        const x = HERO.x + LANES[k];
+        if (t >= T.goal) return { x, y, anim: 'Hop', row: 0, i: Math.floor(t * 14 + k), h: 0 };
+        return { x, y, anim: 'Walk', row: 4, i: Math.floor(t * 22 + k), h: 0 };
     }
-    const tr = trampled(x1, y1);
-    if (t > tr && t < tr + 0.6) {
-        h = Math.sin(((t - tr) / 0.6) * Math.PI) * 55;
-        anim = 'Hurt';
-        i = Math.floor((t - tr) * 20);
-    }
-    // a festa no fim: todo mundo pulando na batida
-    if (t >= T.family) h = Math.abs(Math.sin(((t - T.family) / BEAT) * Math.PI + id)) * 14;
-    return { z: y, draw: () => sprite(id, anim, 0, i, x, y, h), lv };
+    const v = clamp((t - t0) / 0.9);
+    if (v < 1)
+        return {
+            x: lerp(DOOR.x, r.x, v),
+            y: lerp(DOOR.y, r.y, v),
+            anim: 'Walk',
+            row: rowOf(DOOR.x, DOOR.y, r.x, r.y),
+            i: Math.floor(t * 20 + k),
+            h: 0,
+        };
+    return { x: r.x, y: r.y, anim: 'Idle', row: rowOf(r.x, r.y, HERO.x, HERO.y), i: Math.floor(t * 8 + k), h: 0 };
 }
 
 // ------------------------------------------------------------------ câmera: um enquadramento por trecho, corte seco
-// `rot`: câmera torta; `sway`: ela balança pro outro lado a cada batida; `panels`: a tela em 3 quadrinhos
 type View = { x: number; y: number; S: number };
-type Shot = View & { t: number; to?: View; rot?: number; sway?: boolean; panels?: View[] };
+type Shot = View & { t: number; to?: View; rot?: number };
+const g0 = (p: number) => T.gifts[p];
+const mid = (p: number) => {
+    const s = giftSpot(GIFTS[p]);
+    return { x: s.x, y: s.y - 10 };
+};
 const SHOTS: Shot[] = [
-    { t: 0, x: GOAL_X, y: 250, S: 6.5, to: { x: GOAL_X, y: 175, S: 7 } },
-    { t: T.goal, x: GOAL_X, y: 150, S: 7.5, to: { x: GOAL_X, y: 150, S: 8 } },
-    { t: T.lonely, x: 130, y: 250, S: 3.6, to: { x: 130, y: 250, S: 3.5 } },
-    { t: T.bangs[0], x: DOOR.x, y: 105, S: 7.5, rot: -0.06 },
-    { t: T.bangs[1], x: DOOR.x, y: 80, S: 9.5, rot: 0.08 },
-    { t: T.bangs[2], x: DOOR.x, y: 62, S: 12, to: { x: DOOR.x, y: 55, S: 14 }, rot: -0.1 },
-    { t: T.burst, x: 170, y: 200, S: 6, to: { x: 150, y: 220, S: 5.6 }, sway: true },
-    {
-        t: T.parts[1].at,
-        x: 130,
-        y: 260,
-        S: 6,
-        panels: [
-            { x: 52, y: 245, S: 8 },
-            { x: 70, y: 275, S: 9 },
-            { x: 200, y: 290, S: 8 },
-        ],
-    },
-    { t: T.parts[2].at, x: 130, y: 250, S: 4.6 },
-    { t: HEAD_GIFT, x: 62, y: 285, S: 11, to: { x: 62, y: 285, S: 12 }, rot: 0.1 },
-    { t: T.parts[3].at, x: 130, y: 330, S: 8, to: { x: 130, y: 325, S: 9 } },
-    { t: T.parts[4].at, x: 105, y: 315, S: 7.5, to: { x: 110, y: 320, S: 8.5 }, sway: true },
-    { t: T.parts[5].at, x: 95, y: 330, S: 7.5, to: { x: 90, y: 330, S: 8.5 }, sway: true },
-    { t: at(9, 2), x: 130, y: 320, S: 4.6, to: { x: 130, y: 320, S: 4.3 } },
-    { t: T.more, x: 130, y: 300, S: 3.8, to: { x: 130, y: 300, S: 3.6 } },
+    { t: 0, x: ALONE.x + 10, y: 150, S: 6, to: { x: ALONE.x + 10, y: 140, S: 7 } },
+    { t: at(2), x: ALONE.x, y: 120, S: 8, to: { x: ALONE.x, y: 115, S: 8.6 } },
+    { t: T.knocks[0], x: DOOR.x, y: 70, S: 9, rot: -0.05 },
+    { t: T.knocks[2], x: DOOR.x, y: 60, S: 11.5, rot: 0.06 },
+    { t: T.who[0], x: 120, y: 120, S: 6, to: { x: 130, y: 115, S: 6.4 } },
+    { t: T.surprise, x: 150, y: 190, S: 5, to: { x: 140, y: 230, S: 4.7 } },
+    { t: T.joy[1], x: HERO.x, y: 280, S: 4.8, to: { x: HERO.x, y: 280, S: 5.2 } },
+    // cada presente: os dois no compasso A, a novidade no compasso B
+    ...GIFTS.flatMap((_, p) => {
+        const m = mid(p);
+        const feature: View[] = [
+            { x: HERO.x, y: 250, S: 7.5 },
+            { x: HERO.x, y: 240, S: 9 },
+            { x: HERO.x, y: 300, S: 7.5 },
+            { x: 96, y: 320, S: 7.5 },
+            { x: 130, y: 250, S: 4.4 },
+        ];
+        const f = feature[p];
+        return [
+            { t: g0(p), x: m.x, y: m.y, S: 8.5, to: { x: m.x, y: m.y, S: 9.2 }, rot: p % 2 ? 0.04 : -0.04 },
+            { t: g0(p) + BAR, ...f, to: { ...f, S: f.S * 1.06 } },
+        ];
+    }),
+    { t: T.turn, x: 130, y: 280, S: 4.6, to: { x: 130, y: 300, S: 4.4 } },
 ];
 function shot(t: number) {
     let k = 0;
     for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i].t) k = i;
     const s = SHOTS[k];
-    const end = SHOTS[k + 1]?.t ?? DURATION;
+    const end = SHOTS[k + 1]?.t ?? T.party;
     const u = easeOut(seg(t, s.t, end));
     const to = s.to ?? s;
-    const beat = Math.floor((t - s.t) / BEAT);
-    const rot = (s.rot ?? 0) + (s.sway ? (beat % 2 ? 0.07 : -0.07) : 0);
-    return {
-        x: lerp(s.x, to.x, u),
-        y: lerp(s.y, to.y, u),
-        S: lerp(s.S, to.S, u),
-        rot,
-        panels: s.panels,
-        t0: s.t,
-    };
+    let v = { x: lerp(s.x, to.x, u), y: lerp(s.y, to.y, u), S: lerp(s.S, to.S, u), rot: s.rot ?? 0 };
+    // a festa: a câmera acompanha o bando subindo e abre no gol
+    if (t >= T.party) {
+        const y = partyY(t);
+        v = { x: 130, y: y - 10, S: 5.4, rot: Math.floor((t - T.party) / BEAT) % 2 ? 0.05 : -0.05 };
+        if (t >= T.goal) v = { x: 130, y: 170, S: lerp(5, 4.4, seg(t, T.goal, T.black)), rot: 0 };
+    }
+    return v;
 }
 /** Soco de zoom na batida: cresce 8% no tempo forte e volta em 1/3 de batida. */
-function punch(t: number, from: number, to: number) {
-    if (t < from || t > to) return 1;
-    const b = ((t - from) / BEAT) % 1;
-    return 1 + 0.08 * Math.max(0, 1 - b / 0.3);
+function punch(t: number) {
+    if (t < T.surprise || t >= T.black) return 1;
+    const b = ((t - T.surprise) / BEAT) % 1;
+    return 1 + 0.06 * Math.max(0, 1 - b / 0.3);
 }
 
 // ------------------------------------------------------------------ texto por cima (1080x1920)
@@ -408,6 +381,7 @@ function flash(a: number) {
     O.fillStyle = `rgb(255 255 255 / ${a * 0.85})`;
     O.fillRect(0, 0, OW, OH);
 }
+/** Nome carimbado: entra grande e bate no lugar, com a faixa vermelha e amarela. */
 function stamp(text: string, u: number, y: number, rot: number, big = false) {
     const v = clamp(u / 0.12);
     const sc = lerp(2.6, 1, easeOut(v)) * (u > 0.12 && u < 0.2 ? 1.06 : 1);
@@ -428,375 +402,97 @@ function stamp(text: string, u: number, y: number, rot: number, big = false) {
     label(text, 0, 0, size, big ? '#ffcb05' : '#fff');
     O.restore();
 }
-
-// ------------------------------------------------------------------ o quadro
-export function draw(t: number) {
-    O.setTransform(1, 0, 0, 1, 0, 0);
-    if (t >= T.black) return endCard(t);
-
-    L.imageSmoothingEnabled = false;
-    L.drawImage(bg, 0, 0);
-    const bang = T.bangs.findIndex((b) => t >= b && t < b + 0.3);
-    const bangAmt = bang >= 0 ? 1 - (t - T.bangs[bang]) / 0.3 : 0;
-    const roll = seg(t, at(4, 1), T.burst);
-    door(t, t >= T.burst ? clamp((t - T.burst) / 0.35) : 0, bangAmt * (1 + bang) + roll * 2.5, roll * 2 + bangAmt);
-
-    const items: { z: number; draw: () => { x: number; top: number } | undefined; lv?: number }[] = [];
-    // o Tauros: chuta, comemora sozinho, se assusta, foge do caos levando tudo na cabeça, e a família chega
-    const tp = taurosAt(t);
-    let hurtH = 0;
-    if (t > HEAD_GIFT && t < HEAD_GIFT + 0.4) hurtH = 0;
-    if (t > BONK && t < BONK + 0.4) hurtH = Math.sin(((t - BONK) / 0.4) * Math.PI) * 16;
-    items.push({
-        z: tp.y,
-        draw: () => {
-            const i = Math.floor(t * 16);
-            if (t < at(0, 2.4)) return sprite(128, 'Walk', 4, i, tp.x, tp.y);
-            if (t < T.goal + 0.2) return sprite(128, 'Shoot', 4, Math.floor((t - at(0, 2.4)) * 18), tp.x, tp.y);
-            if (t < T.bangs[0]) return sprite(128, 'Hop', 4, Math.floor((t - T.goal) * 14), tp.x, tp.y);
-            if (t < T.burst + 0.15) return sprite(128, 'Hurt', 0, Math.floor(t * 5), tp.x, tp.y);
-            // levou o presente na cabeça, foi esmagado no "toca aqui", tomou a bolada do Skylab
-            const hit =
-                (t > HEAD_GIFT && t < at(7, 3)) || (t > at(8) && t < at(8, 1.5)) || (t > BONK && t < BONK + 0.5);
-            if (hit) return sprite(128, 'Hurt', 0, Math.floor(t * 8), tp.x, tp.y, hurtH);
-            if (t >= T.family) return sprite(128, 'Hop', 0, Math.floor(t * 14), tp.x, tp.y);
-            if (t >= T.parts[5].at) return sprite(128, 'Idle', 6, Math.floor(t * 8), tp.x, tp.y);
-            return sprite(128, tp.moving ? 'Walk' : 'Hurt', tp.row, Math.floor(t * 20), tp.x, tp.y);
-        },
-    });
-    // a caixa que cai na cabeça dele
-    if (t > HEAD_GIFT - 0.22 && t < at(7, 3)) {
-        const u = t - (HEAD_GIFT - 0.22);
-        const h = u < 0.22 ? 30 + 200 * (1 - u / 0.22) ** 2 : 30 + Math.abs(Math.sin((u - 0.22) * 12)) * 4;
-        items.push({
-            z: 300.2,
-            draw: () => {
-                present(62, 300, h, '#d6283c', 0);
-                return undefined;
-            },
-        });
+/** Gorro em cima de um retrato PMD (40x40) desenhado em (X, Y) com largura w. */
+function gorroRetrato(X: number, Y: number, w: number) {
+    const { rects, w: gw } = gorroRects('grande', false);
+    const px = (w / 40) * 0.9;
+    const gx = X + w / 2 - (gw * px) / 2;
+    const gy = Y - 6 * px;
+    for (const q of rects) {
+        O.fillStyle = q.c;
+        O.fillRect(gx + q.x * px, gy + q.y * px, q.w * px + 1, px + 1);
     }
-    const bu = seg(t, T.kick, T.goal);
-    const by = t < T.kick ? 186 : lerp(186, 58, bu);
-    if (t < T.goal + 0.5)
-        items.push({
-            z: by,
-            draw: () => {
-                ball(lerp(GOAL_X, GOAL_X + 8, bu), by, Math.sin(bu * Math.PI) * 10);
-                return undefined;
-            },
-        });
-    // o goleiro rival: Snorlax, dormindo (nem viu o gol)
-    if (t < T.burst) items.push({ z: 78, draw: () => sprite(143, 'Idle', 0, Math.floor(t * 3), GOAL_X + 10, 78, 0, false) });
-
-    // a atualização, arremessada pela porta
-    for (const c of CAST) {
-        const it = launched(t, c.id, c.t0, c.x, c.y, c.lv);
-        if (it) items.push(it);
-    }
-    // presentes chovem do alto, quicam, tremem e abrem
-    for (const g of GIFTS) {
-        const u = t - g.t0;
-        if (u < 0) continue;
-        const fall = 0.22;
-        let h =
-            u < fall
-                ? 260 * (1 - u / fall) ** 2
-                : Math.abs(Math.sin((u - fall) * 14)) * 7 * Math.max(0, 1 - (u - fall) / 0.4);
-        const tr = trampled(g.x, g.y);
-        if (t > tr && t < tr + 0.5) h = Math.sin(((t - tr) / 0.5) * Math.PI) * 40;
-        const sh = u > 0.55 && u < 0.8 ? Math.round(Math.sin(u * 90)) : 0;
-        items.push({
-            z: g.y,
-            draw: () => {
-                present(g.x + sh, g.y, h, g.c, clamp((u - 0.8) / 0.12));
-                return undefined;
-            },
-        });
-    }
-    // toca aqui: Nidorino e Nidorina disparam um pro outro e batem a mão... com o Tauros no meio
-    const toca = T.parts[3].at;
-    for (const [id, from, side] of [
-        [33, -20, -1],
-        [30, 280, 1],
-    ] as const) {
-        const u = t - toca;
-        if (u < -0.05) continue;
-        const v = clamp(u / BEAT);
-        const x = lerp(from, HOME.x + side * 15, easeOut(v));
-        const y = HOME.y + 1;
-        const h = t >= T.family ? Math.abs(Math.sin(((t - T.family) / BEAT) * Math.PI)) * 14 : v >= 1 ? Math.abs(Math.sin((u - BEAT) * 10)) * 6 : 0;
-        items.push({
-            z: y,
-            draw: () => sprite(id, v < 1 ? 'Walk' : 'Hop', side < 0 ? 2 : 6, Math.floor(u * 20), x, y, h),
-        });
-    }
-    // skylab: Hitmonlee sobe nas costas do Hitmonchan e chuta do alto... a bola acerta o Tauros
-    const sky = T.parts[4].at;
-    if (t >= sky - 0.4) {
-        const u = t - sky;
-        const party = t >= T.family ? Math.abs(Math.sin(((t - T.family) / BEAT) * Math.PI + 1)) * 14 : 0;
-        items.push({ z: 300, draw: () => sprite(107, 'Idle', 0, Math.floor(t * 8), 80, 300, party) });
-        const up = clamp((u + 0.2) / 0.3);
-        const h = (up < 1 ? Math.sin(up * Math.PI * 0.8) * 40 + up * 10 : 20) + party;
-        items.push({
-            z: 300.5,
-            draw: () =>
-                sprite(106, u < 0.15 ? 'Hop' : u < 0.55 ? 'Shoot' : 'Hop', 0, Math.floor(Math.max(0, u) * 18), lerp(110, 80, up), 300.5, h),
-        });
-        const k0 = sky + 0.25;
-        if (t > k0 && t < BONK + 0.4) {
-            const v = seg(t, k0, BONK);
-            const bx = t < BONK ? lerp(80, HOME.x, v) : HOME.x + (t - BONK) * 160;
-            const byy = t < BONK ? lerp(300, HOME.y, v) : HOME.y - (t - BONK) * 60;
-            const bh = t < BONK ? lerp(30, 22, v) : 22 + Math.sin(((t - BONK) / 0.4) * Math.PI) * 30;
-            items.push({
-                z: byy + 0.3,
-                draw: () => {
-                    ball(bx, byy, bh);
-                    return undefined;
-                },
-            });
-        }
-    }
-    // a família: corre da esquerda e fecha a roda em volta dele
-    for (const [i, h] of HERD.entries()) {
-        const u = t - herdT0(h);
-        if (u < 0) continue;
-        const x0 = -60;
-        const dur = (h.x - x0) / HERD_SPEED;
-        const arrived = u >= dur;
-        const x = arrived ? h.x : x0 + u * HERD_SPEED;
-        const jump = t >= T.family ? Math.abs(Math.sin(((t - T.family) / BEAT) * Math.PI + i)) * 16 : 0;
-        items.push({
-            z: h.y,
-            draw: () =>
-                arrived
-                    ? sprite(128, 'Hop', x < HOME.x ? 2 : 6, Math.floor(u * 14 + i), x, h.y, jump)
-                    : sprite(128, 'Walk', 2, Math.floor(u * 24 + i), x, h.y),
-        });
-    }
-
-    items.sort((a, b) => a.z - b.z);
-    const heads: { x: number; top: number; lv: number }[] = [];
-    for (const it of items) {
-        const r = it.draw();
-        if (r && it.lv) heads.push({ ...r, lv: it.lv });
-    }
-
-    // ---- câmera: enquadramento do trecho, soco na batida, tremida, câmera torta ou quadrinhos
-    const c = shot(t);
-    let S = c.S * punch(t, T.burst, T.family);
-    // no gol, cada nota do SOC-CER-MON chega mais perto
-    if (t >= T.goal && t < T.lonely)
-        for (const [k, row] of [0, 3, 6].entries()) if (t >= T.goal + (row / 16) * BAR) S = c.S * (1 + 0.07 * (k + 1));
-    let shake = 0;
-    if (t >= T.goal && t < T.goal + 0.35) shake = 4;
-    if (bang >= 0) shake = Math.max(shake, (2 + bang * 2) * bangAmt);
-    shake = Math.max(shake, roll * 4);
-    if (t >= T.burst && t < T.burst + 0.5) shake = Math.max(shake, 6 * (1 - (t - T.burst) / 0.5));
-    if (t > HEAD_GIFT && t < HEAD_GIFT + 0.25) shake = Math.max(shake, 5);
-    if (t >= T.parts[5].at && t < T.family) shake = Math.max(shake, 3);
-    O.fillStyle = '#080a1a';
-    O.fillRect(0, 0, OW, OH);
-    if (c.panels) {
-        // XP: três quadrinhos, um por batida, cada um com um enquadramento
-        const ph = OH / 3;
-        c.panels.forEach((v, k) => {
-            if (t < c.t0 + k * BEAT) return;
-            O.save();
-            O.translate(0, k * ph);
-            O.beginPath();
-            O.rect(10, 10, OW - 20, ph - 20);
-            O.clip();
-            const sc = v.S * (1 + 0.15 * Math.max(0, 1 - (t - c.t0 - k * BEAT) / 0.15));
-            view(t, v.x, v.y, sc, OW, ph, 0, heads);
-            O.restore();
-            O.strokeStyle = '#ffcb05';
-            O.lineWidth = 10;
-            O.strokeRect(10, k * ph + 10, OW - 20, ph - 20);
-        });
-    } else {
-        O.save();
-        O.translate(OW / 2, OH / 2);
-        O.rotate(c.rot);
-        O.translate(-OW / 2, -OH / 2);
-        const cover = 1 + Math.abs(c.rot) * 2.4;
-        view(t, c.x + Math.sin(t * 83) * shake, c.y + Math.cos(t * 71) * shake, S * cover, OW, OH, bangAmt, heads);
-        O.restore();
-    }
-    overlays(t, c, S, bang, bangAmt);
 }
-
-/** Desenha o mundo visto de (x, y) com zoom S numa área w×h a partir de (0, 0), e o que vai por cima dele. */
-function view(
-    t: number,
-    x: number,
-    y: number,
-    S: number,
-    w: number,
-    h: number,
-    bangAmt: number,
-    heads: { x: number; top: number; lv: number }[],
-) {
-    const cw = w / S;
-    const ch = h / S;
-    const sx0 = clamp(x - cw / 2, -40, WW + 40 - cw);
-    const sy0 = clamp(y - ch / 2, -60, WH + 20 - ch);
+/** Caixinha de fala no estilo PMD: retrato com gorro, nome em cima e o texto sendo digitado. */
+function dialog(t: number, t0: number, t1: number, name: string, face: string, text: string) {
+    if (t < t0 || t >= t1) return;
+    const u = t - t0;
+    const a = clamp(u / 0.08) * clamp((t1 - t) / 0.08);
+    O.save();
+    O.globalAlpha = a;
+    const X = 40;
+    const Y = 1300;
+    const W = OW - 80;
+    const H = 250;
+    O.fillStyle = 'rgb(14 20 48 / 94%)';
+    O.fillRect(X, Y, W, H);
+    O.strokeStyle = '#fff';
+    O.lineWidth = 8;
+    O.strokeRect(X + 4, Y + 4, W - 8, H - 8);
+    // retrato
+    const img = imgs.get(face)!;
+    const P = 200;
     O.imageSmoothingEnabled = false;
-    O.drawImage(lo, sx0, sy0, cw, ch, 0, 0, w, h);
-    const toOut = (px: number, py: number) => [(px - sx0) * S, (py - sy0) * S] as const;
-    // de noite, antes do estouro: o ginásio escuro com um foco no Tauros (e na porta, quando ela bate)
-    if (t < T.burst) {
-        const tp = taurosAt(t);
-        const [fx, fy] = t < T.bangs[0] ? toOut(tp.x, tp.y - 14) : toOut(DOOR.x, 44);
-        const r = (t < T.bangs[0] ? 46 : 60) * S;
-        const g = O.createRadialGradient(fx, fy, r * 0.35, fx, fy, r);
-        g.addColorStop(0, 'rgb(4 6 20 / 0)');
-        g.addColorStop(1, 'rgb(4 6 20 / 0.78)');
-        O.fillStyle = g;
-        O.fillRect(0, 0, w, h);
-        // o Snorlax dormindo
-        const [zx, zy] = toOut(GOAL_X + 18, 50);
-        const zu = (t * 1.2) % 1;
-        O.globalAlpha = 1 - zu;
-        label('z', zx + zu * 6 * S, zy - zu * 14 * S, 6 * S, '#fff');
-        O.globalAlpha = 1;
+    O.fillStyle = '#0e1430';
+    O.fillRect(X + 22, Y + 25, P, P);
+    O.drawImage(img, X + 22, Y + 25, P, P);
+    gorroRetrato(X + 22, Y + 25, P);
+    O.strokeStyle = '#ffcb05';
+    O.lineWidth = 6;
+    O.strokeRect(X + 22, Y + 25, P, P);
+    // nome
+    O.font = '700 46px Galmuri11';
+    const nw = O.measureText(name).width + 40;
+    O.fillStyle = '#ffcb05';
+    O.fillRect(X + 22, Y - 40, nw, 64);
+    O.fillStyle = '#0e1430';
+    O.textAlign = 'left';
+    O.textBaseline = 'middle';
+    O.fillText(name, X + 42, Y - 6);
+    // texto digitado (30 letras por segundo), quebrando a linha
+    const shown = text.slice(0, Math.floor(u * 30));
+    O.font = '700 56px Galmuri11';
+    O.fillStyle = '#fff';
+    const words = shown.split(' ');
+    let line = '';
+    let ly = Y + 80;
+    for (const w of words) {
+        const tryLine = line ? `${line} ${w}` : w;
+        if (O.measureText(tryLine).width > W - P - 90 && line) {
+            O.fillText(line, X + P + 50, ly);
+            line = w;
+            ly += 72;
+        } else line = tryLine;
     }
-    // placa "0.11"
-    if (t < T.burst + 0.4) {
-        const [px, py] = toOut(DOOR.x + Math.sin(t * 90) * bangAmt, 8);
-        label('0.11', px, py, 8.5 * S, '#ffcb05', '#0c1028');
-    }
-    // estrelas na mão de quem tem XP
-    O.imageSmoothingEnabled = true;
-    for (const hd of heads) {
-        const img = imgs.get(`lv${hd.lv}`)!;
-        const [px, py] = toOut(hd.x, hd.top + 8);
-        const sw = 26 * S;
-        O.drawImage(img, px - sw / 2, py - sw, sw, sw);
-    }
-    // linhas de velocidade saindo da porta no estouro
-    if (t >= T.burst && t < T.burst + 0.6) {
-        const [dx, dy] = toOut(DOOR.x, 44);
-        const a = 1 - (t - T.burst) / 0.6;
-        O.save();
-        O.translate(dx, dy);
-        O.fillStyle = `rgb(255 245 200 / ${0.6 * a})`;
-        for (let k = 0; k < 28; k++) {
-            O.rotate((Math.PI * 2) / 28);
-            O.fillRect(120 + (t - T.burst) * 2400, -5, 500, 10);
-        }
-        O.restore();
-    }
-    // toca aqui: o estalo (bem em cima do Tauros)
-    {
-        const u = t - (T.parts[3].at + BEAT);
-        if (u > 0 && u < 0.4) {
-            const [px, py] = toOut(HOME.x, HOME.y - 18);
-            O.fillStyle = `rgb(255 255 255 / ${1 - u / 0.4})`;
-            O.save();
-            O.translate(px, py);
-            for (let k = 0; k < 10; k++) {
-                O.rotate((Math.PI * 2) / 10);
-                O.fillRect(40 + u * 900, -10, 140, 20);
-            }
-            O.restore();
-        }
-    }
-    // pancadas no Tauros: estrelinhas de tonto
-    for (const hit of [HEAD_GIFT, at(8), BONK]) {
-        const u = t - hit;
-        if (u < 0 || u > 0.6) continue;
-        const tp = taurosAt(t);
-        const [px, py] = toOut(tp.x, tp.y - 34);
-        for (let k = 0; k < 3; k++) {
-            const a = u * 9 + (k * Math.PI * 2) / 3;
-            label('*', px + Math.cos(a) * 12 * S, py + Math.sin(a) * 4 * S, 7 * S, '#ffcb05');
-        }
-    }
-    // presentes abrindo: brilho
-    for (const g of GIFTS) {
-        const u = t - g.t0 - 0.8;
-        if (u < 0 || u > 0.35) continue;
-        const [px, py] = toOut(g.x, g.y - 14);
-        O.fillStyle = `rgb(255 230 120 / ${0.85 * (1 - u / 0.35)})`;
-        O.beginPath();
-        O.arc(px, py, (4 + u * 40) * S, 0, Math.PI * 2);
-        O.fill();
-    }
+    O.fillText(line, X + P + 50, ly);
+    O.restore();
 }
-
-/** O que vai por cima da tela inteira: neve, cartas, estrela grande, clarões, BAM, closes e nomes. */
-function overlays(t: number, c: ReturnType<typeof shot>, S: number, bang: number, bangAmt: number) {
-    void c;
-    void S;
-    void bangAmt;
-    // neve depois do estouro
-    if (t >= T.burst) snow(t - T.burst);
-    // cartas de Natal voando pra câmera
-    for (const [i, key] of ['card0', 'card1', 'card2'].entries()) {
-        const u = t - (T.parts[0].at + 0.1 + i * BEAT);
-        if (u < 0 || u > 1.1) continue;
-        const img = imgs.get(key);
-        if (!img) continue;
-        const side = i - 1;
-        const v = easeOut(clamp(u / 0.35));
-        const fall = clamp((u - 0.6) / 0.5);
-        const [dx, dy] = [880, 300];
-        const x = lerp(dx, OW / 2 + side * 300, v) + fall * side * 300;
-        const y = lerp(dy, 900, v) + fall ** 2 * 1400;
-        const w = lerp(60, 430, v);
-        O.save();
-        O.translate(x, y);
-        O.rotate(side * 0.18 + side * fall * 0.8);
-        O.drawImage(img, -w / 2, -w * 0.7, w, (w * img.height) / img.width);
-        O.restore();
+/** Close na cara do Tauros (retrato PMD com gorro). */
+function face(t: number, t0: number, t1: number, key: string, warm: boolean) {
+    if (t < t0 || t >= t1) return;
+    const u = t - t0;
+    const img = imgs.get(key)!;
+    O.fillStyle = warm ? '#c8501e' : '#0e1430';
+    O.fillRect(0, 0, OW, OH);
+    O.save();
+    O.translate(OW / 2, OH / 2);
+    O.fillStyle = warm ? 'rgb(255 220 120 / 30%)' : 'rgb(255 255 255 / 12%)';
+    for (let k = 0; k < 40; k++) {
+        O.rotate((Math.PI * 2) / 40);
+        O.fillRect(320 + ((k * 53 + u * 1600) % 360), -4, 700, 8);
     }
-    // XP: a estrela grande sobe do 40 pro 50
-    {
-        const u = t - (T.parts[1].at + BEAT * 2.6);
-        if (u > 0 && u < BEAT * 1.4) {
-            const img = imgs.get(u < BEAT * 0.6 ? 'lv40' : 'lv50')!;
-            const pop = u > BEAT * 0.6 && u < BEAT * 0.9 ? 1.25 : 1;
-            const w = 560 * backOut(clamp(u / 0.12)) * pop;
-            O.globalAlpha = clamp((BEAT * 1.4 - u) / 0.08);
-            O.drawImage(img, OW / 2 - w / 2, 860 - w / 2, w, w);
-            O.globalAlpha = 1;
-        }
-    }
-    // impacto: quadro invertido e clarão no gol e no estouro
-    for (const hit of [T.goal, T.burst]) {
-        if (t >= hit && t < hit + 1 / 15) invert();
-        else if (t >= hit && t < hit + 0.25) flash(1 - (t - hit) / 0.25);
-    }
-    // BAM
-    if (bang >= 0) {
-        const u = t - T.bangs[bang];
-        O.save();
-        O.translate(OW / 2 + [-200, 230, 0][bang], [1250, 1150, 1400][bang]);
-        O.rotate([-0.12, 0.1, -0.05][bang]);
-        const sc = (1 + 0.5 * (1 - clamp(u / 0.12))) * [1, 1.2, 1.5][bang];
-        O.scale(sc, sc);
-        label('BAM!', 0, 0, 150, '#fff');
-        O.restore();
-    }
-    face(t);
-    // a palma solitária
-    if (t >= T.clap && t < T.clap + 0.6) {
-        O.globalAlpha = 1 - (t - T.clap) / 0.6;
-        label('clap.', OW / 2 + 160, 820, 56, '#cfd6ff');
-        O.globalAlpha = 1;
-    }
-    // o nome de cada parte, carimbado
-    for (const [i, p] of T.parts.entries()) {
-        const u = t - p.at;
-        if (u < 0 || t > partEnd(i)) continue;
-        stamp(p.name, u, p.y, p.rot);
-    }
-    if (t >= T.more) stamp('E MUITO MAIS!', t - T.more, 1380, -0.05, true);
+    O.restore();
+    const w = 1000 * lerp(1.05, 1.15, u / (t1 - t0));
+    const sh = u < 0.15 ? Math.sin(u * 140) * 16 : 0;
+    const X = OW / 2 - w / 2 + sh;
+    const Y = OH / 2 - w / 2 - 60;
+    O.imageSmoothingEnabled = false;
+    O.drawImage(img, X, Y, w, w);
+    gorroRetrato(X, Y, w);
+    O.strokeStyle = '#0e1430';
+    O.lineWidth = 24;
+    O.strokeRect(X, Y, w, w);
 }
-
 function snow(u: number) {
     for (let i = 0; i < 110; i++) {
         const x = (((rnd(i) * OW + Math.sin(u * 2 + i) * 30) % OW) + OW) % OW;
@@ -807,40 +503,233 @@ function snow(u: number) {
     }
 }
 
-/** Close na cara do Tauros (retrato PMD com gorro): susto depois da 1ª batida, choro depois da 2ª, alegria quando a família chega. */
-function face(t: number) {
-    for (const [a, b, key] of T.faces) {
-        if (t < a || t >= b) continue;
-        const u = t - a;
-        const img = imgs.get(key)!;
-        O.fillStyle = key === 'face-joyous' ? '#c8501e' : '#0e1430';
-        O.fillRect(0, 0, OW, OH);
-        O.save();
-        O.translate(OW / 2, OH / 2);
-        O.fillStyle = key === 'face-joyous' ? 'rgb(255 220 120 / 30%)' : 'rgb(255 255 255 / 12%)';
-        for (let k = 0; k < 40; k++) {
-            O.rotate((Math.PI * 2) / 40);
-            O.fillRect(320 + ((k * 53 + u * 1600) % 360), -4, 700, 8);
-        }
-        O.restore();
-        const w = 1000 * lerp(1.05, 1.15, u / (b - a));
-        const sh = u < 0.15 ? Math.sin(u * 140) * 16 : 0;
-        const X = OW / 2 - w / 2 + sh;
-        const Y = OH / 2 - w / 2 - 60;
-        O.imageSmoothingEnabled = false;
-        O.drawImage(img, X, Y, w, w);
-        const { rects, w: gw } = gorroRects('grande', false);
-        const px = (w / 40) * 0.9;
-        const gx = X + w / 2 - (gw * px) / 2;
-        const gy = Y - 6 * px;
-        for (const q of rects) {
-            O.fillStyle = q.c;
-            O.fillRect(gx + q.x * px, gy + q.y * px, q.w * px + 1, px + 1);
-        }
-        O.strokeStyle = '#0e1430';
-        O.lineWidth = 24;
-        O.strokeRect(X, Y, w, w);
+// ------------------------------------------------------------------ o quadro
+type Item = { z: number; draw: () => { x: number; top: number } | undefined; lv?: number };
+export function draw(t: number) {
+    O.setTransform(1, 0, 0, 1, 0, 0);
+    if (t >= T.black) return endCard(t);
+
+    L.imageSmoothingEnabled = false;
+    L.drawImage(bg, 0, 0);
+    const knock = T.knocks.findIndex((k) => t >= k && t < k + 0.2);
+    door(t, clamp((t - T.surprise) / 0.25), knock >= 0 ? 1.5 : 0);
+
+    const items: Item[] = [];
+    const add = (z: number, draw: Item['draw'], lv?: number) => items.push({ z, draw, lv });
+
+    // o nosso Tauros (com a estrela do vovô depois que ganhou)
+    const h = hero(t);
+    const starLv = t >= g0(1) + BAR + BEAT ? 10 : t >= g0(1) + BAR ? 5 : 0;
+    add(h.y, () => sprite(128, h.anim, h.row, h.i, h.x, h.y), starLv || undefined);
+    // a bola: na parede, sozinho; na festa, no pé dele até o gol
+    if (t < at(4)) {
+        const p = (t / BEAT) % 2;
+        const by = p < 1 ? lerp(76, ALONE.y - 6, p) : lerp(ALONE.y - 6, 76, p - 1);
+        add(by, () => {
+            ball(ALONE.x + 2, by, 4);
+            return undefined;
+        });
+    } else if (t >= T.party && t < T.goal + 0.3) {
+        const shotT = at(20, 2.9);
+        const y = t < shotT ? partyY(t) - 12 : lerp(partyY(shotT) - 12, 58, seg(t, shotT, T.goal));
+        add(y, () => {
+            ball(HERO.x + (t < shotT ? Math.sin(t * 20) * 3 : 0), y, t < shotT ? 0 : 6);
+            return undefined;
+        });
     }
+    // a família
+    FAM.forEach((_, k) => {
+        const r = relative(t, k);
+        if (!r) return;
+        // os primos e os tios fazem a novidade deles no compasso B do presente
+        if (t < T.party) {
+            const tocaB = g0(2) + BAR;
+            if ((k === 2 || k === 3) && t >= tocaB) {
+                const v = clamp((t - tocaB) / BEAT);
+                const side = k === 2 ? -1 : 1;
+                const x = lerp(FAM[k].x, HERO.x + side * 12, easeOut(v));
+                const y = lerp(FAM[k].y, HERO.y + 34, easeOut(v));
+                add(y, () => sprite(128, v < 1 ? 'Walk' : 'Hop', side < 0 ? 2 : 6, Math.floor(t * 20), x, y));
+                return;
+            }
+            const skyB = g0(3) + BAR;
+            if (k === 5 && t >= skyB - 0.1) {
+                const u = t - skyB;
+                const up = clamp((u + 0.1) / 0.3);
+                const hh = up < 1 ? Math.sin(up * Math.PI * 0.8) * 34 + up * 14 : 18;
+                const x = lerp(FAM[5].x, FAM[4].x, up);
+                add(FAM[4].y + 0.5, () =>
+                    sprite(128, u < 0.2 ? 'Hop' : u < 0.7 ? 'Shoot' : 'Hop', 4, Math.floor(Math.max(0, u) * 16), x, FAM[4].y, hh),
+                );
+                return;
+            }
+        }
+        add(r.y, () => sprite(128, r.anim, r.row, r.i, r.x, r.y, r.h));
+    });
+    // os presentes: caem entre o parente e ele, tremem e abrem no "plim"
+    GIFTS.forEach((g, p) => {
+        const u = t - g0(p);
+        if (u < -0.2 || t >= T.turn) return;
+        const s = giftSpot(g);
+        const fall = 0.2;
+        const hh = u < 0 ? 200 * (-u / 0.2) : u < fall ? Math.abs(Math.sin(u * 16)) * 6 : 0;
+        const sh = u > BEAT && u < BEAT * 2 ? Math.round(Math.sin(u * 90)) : 0;
+        add(s.y, () => {
+            present(s.x + sh, s.y, hh, g.c, clamp((u - BEAT * 2) / 0.1));
+            return undefined;
+        });
+    });
+    // skylab: a bola do chute do alto vai pro gol
+    const skyK = g0(3) + BAR + 0.35;
+    if (t > skyK && t < skyK + 0.6) {
+        const v = seg(t, skyK, skyK + 0.4);
+        const y = lerp(FAM[4].y - 4, 60, v);
+        add(y, () => {
+            ball(lerp(FAM[4].x, GOAL_X, v), y, lerp(30, 8, v));
+            return undefined;
+        });
+    }
+    // a chuva de presentes da irmãzinha
+    const rain0 = g0(4) + BAR;
+    if (t >= rain0 && t < T.party) {
+        const s = giftSpot(GIFTS[4]);
+        for (const [i, r] of RAIN.entries()) {
+            const u = t - rain0 - r.d;
+            if (u < 0) continue;
+            const v = clamp(u / 0.45);
+            const x = lerp(s.x, r.x, v);
+            const y = lerp(s.y, r.y, v);
+            const hh = Math.sin(v * Math.PI) * 60;
+            add(y, () => {
+                present(x, y, hh, r.c, clamp((u - 0.6 - i * 0.02) / 0.1));
+                return undefined;
+            });
+        }
+    }
+
+    items.sort((a, b) => a.z - b.z);
+    const heads: { x: number; top: number; lv: number }[] = [];
+    for (const it of items) {
+        const r = it.draw();
+        if (r && it.lv) heads.push({ ...r, lv: it.lv });
+    }
+
+    // ---- câmera
+    const c = shot(t);
+    const S = c.S * punch(t);
+    let shake = knock >= 0 ? 3 : 0;
+    if (t >= T.surprise && t < T.surprise + 0.4) shake = 5;
+    if (t >= T.goal && t < T.goal + 0.4) shake = 5;
+    O.fillStyle = '#080a1a';
+    O.fillRect(0, 0, OW, OH);
+    O.save();
+    O.translate(OW / 2, OH / 2);
+    O.rotate(c.rot);
+    O.translate(-OW / 2, -OH / 2);
+    const cover = 1 + Math.abs(c.rot) * 2.4;
+    const SS = S * cover;
+    const cw = OW / SS;
+    const ch = OH / SS;
+    const sx0 = clamp(c.x - cw / 2 + Math.sin(t * 83) * shake, -40, WW + 40 - cw);
+    const sy0 = clamp(c.y - ch / 2 + Math.cos(t * 71) * shake, -60, WH + 20 - ch);
+    O.imageSmoothingEnabled = false;
+    O.drawImage(lo, sx0, sy0, cw, ch, 0, 0, OW, OH);
+    const toOut = (x: number, y: number) => [(x - sx0) * SS, (y - sy0) * SS] as const;
+    // sozinho e no escuro até a surpresa: um foco no Tauros (na porta, quando batem)
+    if (t < T.surprise) {
+        const onDoor = t >= T.knocks[0] && t < T.who[0];
+        const [fx, fy] = onDoor ? toOut(DOOR.x, 44) : toOut(ALONE.x, ALONE.y - 20);
+        const r = (onDoor ? 50 : 52) * SS;
+        const g = O.createRadialGradient(fx, fy, r * 0.35, fx, fy, r);
+        g.addColorStop(0, 'rgb(4 6 20 / 0)');
+        g.addColorStop(1, 'rgb(4 6 20 / 0.8)');
+        O.fillStyle = g;
+        O.fillRect(0, 0, OW, OH);
+    }
+    // estrela do XP em cima dele
+    O.imageSmoothingEnabled = true;
+    for (const hd of heads) {
+        const img = imgs.get(`lv${hd.lv}`)!;
+        const [px, py] = toOut(hd.x, hd.top + 6);
+        const pop = hd.lv === 10 && t < g0(1) + BAR + BEAT + 0.15 ? 1.3 : 1;
+        const w = 22 * SS * pop;
+        O.drawImage(img, px - w / 2, py - w, w, w);
+    }
+    // brilho de presente abrindo
+    const glows: [number, number, number][] = GIFTS.map((g, p) => {
+        const s = giftSpot(g);
+        return [g0(p) + BEAT * 2, s.x, s.y - 12];
+    });
+    for (const [i, r] of RAIN.entries()) glows.push([rain0 + r.d + 0.6 + i * 0.02, r.x, r.y - 12]);
+    for (const [g, x, y] of glows) {
+        const u = t - g;
+        if (u < 0 || u > 0.35 || t >= T.turn) continue;
+        const [px, py] = toOut(x, y);
+        O.fillStyle = `rgb(255 230 120 / ${0.85 * (1 - u / 0.35)})`;
+        O.beginPath();
+        O.arc(px, py, (6 + u * 50) * SS, 0, Math.PI * 2);
+        O.fill();
+    }
+    // toca aqui: o estalo
+    {
+        const u = t - (g0(2) + BAR + BEAT);
+        if (u > 0 && u < 0.4) {
+            const [px, py] = toOut(HERO.x, HERO.y + 20);
+            O.fillStyle = `rgb(255 255 255 / ${1 - u / 0.4})`;
+            O.save();
+            O.translate(px, py);
+            for (let k = 0; k < 10; k++) {
+                O.rotate((Math.PI * 2) / 10);
+                O.fillRect(40 + u * 900, -10, 140, 20);
+            }
+            O.restore();
+        }
+    }
+    // TOC na porta
+    if (knock >= 0) {
+        const [px, py] = toOut(DOOR.x + (knock % 2 ? 14 : -14), 30);
+        label('TOC', px, py, 110, '#fff');
+    }
+    O.restore();
+
+    if (t >= T.surprise) snow(t - T.surprise);
+    // a carta de Natal do Tauros sai do presente da mãe e vem pra câmera
+    {
+        const u = t - (g0(0) + BAR);
+        const img = imgs.get('tauros0');
+        if (u > 0 && u < BAR && img) {
+            const v = backOut(clamp(u / 0.3));
+            const w = 600 * v;
+            O.save();
+            O.translate(OW / 2, 900);
+            O.rotate(-0.06 + Math.sin(u * 4) * 0.03);
+            O.imageSmoothingEnabled = true;
+            O.drawImage(img, -w / 2, (-w * img.height) / img.width / 2, w, (w * img.height) / img.width);
+            O.restore();
+        }
+    }
+
+    // impacto: surpresa e gol
+    for (const hit of [T.surprise, T.goal]) {
+        if (t >= hit && t < hit + 1 / 15) invert();
+        else if (t >= hit && t < hit + 0.25) flash(1 - (t - hit) / 0.25);
+    }
+    // closes na cara dele
+    face(t, T.scared[0], T.scared[1], 'face-surprised', false);
+    face(t, T.joy[0], T.joy[1], 'face-joyous', true);
+    // falas
+    dialog(t, T.sad[0], T.sad[1], 'TAUROS', 'face-sad', 'Natal sozinho de novo...');
+    dialog(t, T.who[0], T.who[1], 'TAUROS', 'face-surprised', 'Quem é?');
+    GIFTS.forEach((g, p) => {
+        dialog(t, g0(p) + 0.05, g0(p) + BAR, g.name, 'face-happy', g.line);
+    });
+    // os carimbos: SURPRESA!, cada novidade, E MUITO MAIS!
+    if (t >= T.surprise && t < T.joy[0]) stamp('SURPRESA!', t - T.surprise, 520, -0.06, true);
+    GIFTS.forEach((g, p) => {
+        const u = t - (g0(p) + BAR);
+        if (u >= 0 && u < BAR - 0.02) stamp(g.feature, u, 430, p % 2 ? 0.05 : -0.05);
+    });
+    if (t >= T.more) stamp('E MUITO MAIS!', t - T.more, 520, -0.05, true);
 }
 
 /** Uma batida de tela preta, e o logo bate com o SOC-CER-MON. */
@@ -877,19 +766,23 @@ function endCard(t: number) {
     O.drawImage(logo, 540 - lw / 2, 600 - (lw * logo.height) / logo.width / 2, lw, (lw * logo.height) / logo.width);
     if (t >= T.hook[1]) label('ATUALIZAÇÃO', 540, 1000, 96 * (t < T.hook[1] + 0.08 ? 1.2 : 1), '#fff');
     if (t >= T.hook[2]) label('DE NATAL', 540, 1120, 96 * (t < T.hook[2] + 0.08 ? 1.2 : 1), '#ffcb05');
-    if (t >= at(12)) label('soccermon.com', 540, 1290, 64, '#fff');
+    if (t >= at(23)) label('soccermon.com', 540, 1290, 64, '#fff');
     snow(u);
-    // o Tauros e o Pikachu com a estrela 50, embaixo
-    if (t >= at(12)) {
-        const v = t - at(12);
+    // a família inteira pulando embaixo, o nosso com a estrela
+    if (t >= at(23)) {
+        const v = t - at(23);
         L.clearRect(0, 0, WW, WH);
-        sprite(128, 'Hop', 0, Math.floor(v * 12), 40, 60);
-        const p = sprite(25, 'Hop', 0, Math.floor(v * 12 + 3), 100, 60);
+        const xs = [20, 50, 80, 110, 140];
+        let hero = { x: 0, top: 0 };
+        xs.forEach((x, k) => {
+            const r = sprite(128, 'Hop', 0, Math.floor(v * 12 + k * 3), x, 60);
+            if (k === 2) hero = r;
+        });
         O.imageSmoothingEnabled = false;
-        O.drawImage(lo, 0, 10, 140, 70, 540 - 490, 1430, 980, 490);
+        O.drawImage(lo, 0, 10, 160, 70, 540 - 480, 1500, 960, 420);
         O.imageSmoothingEnabled = true;
-        const star = imgs.get('lv50')!;
-        O.drawImage(star, 540 - 490 + p.x * 7 - 65, 1430 + (p.top - 10) * 7 - 110, 130, 130);
+        const star = imgs.get('lv10')!;
+        O.drawImage(star, 540 - 480 + hero.x * 6 - 50, 1500 + (hero.top - 10) * 6 - 84, 100, 100);
     }
 }
 
@@ -897,15 +790,15 @@ async function init() {
     await document.fonts.load('700 40px Galmuri11');
     gorroData = await fetch('/assets/field/gorro.json').then((r) => r.json());
     buildStage();
-    const ids = new Set([128, 143, 106, 107, 33, 30, ...CAST.map((c) => c.id)]);
-    await Promise.all([...ids].map(loadSheet));
+    await loadSheet(128);
     const named: [string, string][] = [
         ['logo', '/assets/ui/logo.svg'],
+        ['face-sad', '/assets/portraits/128-sad.png'],
         ['face-surprised', '/assets/portraits/128-surprised.png'],
-        ['face-teary', '/assets/portraits/128-teary.png'],
         ['face-joyous', '/assets/portraits/128-joyous.png'],
+        ['face-happy', '/assets/portraits/128-happy.png'],
+        ['tauros0', './midia/tauros0.png'],
         ...[5, 10, 20, 30, 40, 50].map((l) => [`lv${l}`, `./midia/lv${l}.png`] as [string, string]),
-        ...['card0', 'card1', 'card2'].map((c) => [c, `./midia/${c}.png`] as [string, string]),
     ];
     await Promise.all(named.map(([k, src]) => loadImg(src).then((i) => imgs.set(k, i)).catch(() => undefined)));
     draw(Number(new URLSearchParams(location.search).get('t')) || 0);

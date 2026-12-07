@@ -18,6 +18,21 @@ const c = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleF
 await c.goto(`http://localhost:${P}/?demo=draft&fase=opcoes&natal=1`);
 await c.waitForTimeout(5000);
 await c.addStyleTag({ content: '[class*=coach]{display:none!important}' });
+// as 3 opções viram Tauros de Natal (o presente da mãe no trailer): mesmo módulo do jogo pelo servidor do Vite
+await c.evaluate(async () => {
+    const { useGame } = await import('/src/store/game-store.ts');
+    const { createInstance } = await import('/src/engine/instance.ts');
+    const { Rng } = await import('/src/engine/rng.ts');
+    const run = useGame.getState().run;
+    const rng = new Rng('trailer-tauros', 'demo');
+    useGame.setState({
+        run: {
+            ...run,
+            options: run.options.map((o, i) => ({ ...createInstance(128, rng), uid: `tauros-${i}`, special: o.special })),
+        },
+    });
+});
+await c.waitForTimeout(1500);
 // a carta é o maior elemento com o nome do Pokémon e os atributos (VEL) dentro, mais estreito que 400 px
 const n = await c.evaluate(() => {
     const els = [...document.querySelectorAll('*')].filter((e) => {
@@ -35,5 +50,5 @@ const n = await c.evaluate(() => {
     return tops.length;
 });
 console.log('cartas', n);
-for (let i = 0; i < Math.min(n, 3); i++) await c.locator(`[data-carta="${i}"]`).screenshot({ path: `${out}card${i}.png`, omitBackground: true });
+for (let i = 0; i < Math.min(n, 3); i++) await c.locator(`[data-carta="${i}"]`).screenshot({ path: `${out}tauros${i}.png`, omitBackground: true });
 await b.close();
