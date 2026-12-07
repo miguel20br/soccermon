@@ -1041,6 +1041,8 @@ export class MatchScene extends Phaser.Scene {
     private textRes = 2;
     private readonly ellRes = () => this.textRes;
     private court!: Phaser.GameObjects.Image;
+    /** O que é fixo na quadra (faixa da torcida, placas): vai na textura dela (drawCourt). */
+    private courtDecor?: (g: Phaser.GameObjects.Graphics) => void;
     private courtRes = 2;
     /** Objetos levados pro pixel inteiro neste quadro e a posição de antes (voltam depois do desenho). */
     private readonly snapped: { o: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text; x: number; y: number }[] = [];
@@ -1176,12 +1178,22 @@ export class MatchScene extends Phaser.Scene {
             this.frameLocked() || this.cer ? cam : zoomTo(1 + (zoom - 1) * this.zoomDamp, ...rest);
         cam.pan = (x, y, ...rest) => (this.frameLocked() || this.cer ? cam : pan(x, y, ...rest));
 
-        this.court = drawCourt(this, this.md.court ? COURTS[this.md.court] : undefined, 2, neonOn && !this.md.noNeon);
+        const decor: ((g: Phaser.GameObjects.Graphics) => void)[] = [];
         for (const team of [0, 1] as const) {
             const text = this.md.banners?.[team];
-            if (text) drawBanner(this, team, text, this.md.colors[team], bannerInk(this.md.colors[team]));
+            if (text) decor.push(drawBanner(this, team, text, this.md.colors[team], bannerInk(this.md.colors[team])));
         }
-        if (this.md.boards?.length) drawBoards(this, this.md.boards);
+        if (this.md.boards?.length) decor.push(drawBoards(this, this.md.boards));
+        this.courtDecor = (g) => {
+            for (const paint of decor) paint(g);
+        };
+        this.court = drawCourt(
+            this,
+            this.md.court ? COURTS[this.md.court] : undefined,
+            2,
+            neonOn && !this.md.noNeon,
+            this.courtDecor,
+        );
         if (natalOn && !this.md.reduceMotion) this.snowfall();
         ensureBallTexture(this);
         this.natalUids = new Set(
@@ -1738,6 +1750,7 @@ export class MatchScene extends Phaser.Scene {
                     this.md.court ? COURTS[this.md.court] : undefined,
                     this.courtRes,
                     neonOn && !this.md.noNeon,
+                    this.courtDecor,
                 );
             }
         }

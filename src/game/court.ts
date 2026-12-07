@@ -14,12 +14,22 @@ export const toPx = (x: number, y: number) => ({ x: MARGIN + x * PPM, y: MARGIN 
 /**
  * Quadra da partida: o Graphics (~26 mil comandos) vira textura uma vez e entra como imagem; desenhado direto, o
  * Phaser refazia a malha dele em todo quadro (~30% da thread com CPU 4x). A textura tem `res` px por px do jogo
- * (`courtRes`: o dobro no mínimo, pros zooms dos lances, até 1.6, continuarem nítidos; 3 com o canvas a 3).
+ * (`courtRes`: o dobro no mínimo, pros zooms dos lances, até 1.6, continuarem nítidos; 3 com o canvas a 3). `decor`
+ * desenha por cima, na mesma textura, o que é fixo na quadra (faixa da torcida, placas: `drawBanner`, `drawBoards`).
  */
-export function drawCourt(scene: Phaser.Scene, theme: CourtTheme = WOOD, res = 2, neon = neonOn) {
+export function drawCourt(
+    scene: Phaser.Scene,
+    theme: CourtTheme = WOOD,
+    res = 2,
+    neon = neonOn,
+    decor?: (g: Phaser.GameObjects.Graphics) => void,
+) {
     const key = 'court-baked';
     const bake = () => {
-        const g = courtGraphics(scene, theme, neon).setScale(res);
+        const g = courtGraphics(scene, theme, neon);
+        // o pano da faixa e as placas (`decor`) por cima, na mesma textura: Graphics à parte refaziam a malha em todo quadro
+        decor?.(g);
+        g.setScale(res);
         if (scene.textures.exists(key)) scene.textures.remove(key);
         scene.textures
             .addDynamicTexture(key, GAME_W * res, GAME_H * res)
@@ -157,11 +167,14 @@ function natalLights(g: Phaser.GameObjects.Graphics, b: { x: number; y: number; 
     }
 }
 
+type Paint = (g: Phaser.GameObjects.Graphics) => void;
+
 /**
  * Faixa da torcida (pano com dois paus) na beira de cima da quadra, no meio da metade do time (o time 0 defende a
- * esquerda). Grande o bastante pra ler a 390 px: ocupa a margem e a sobra do piso, sem passar da linha lateral.
+ * esquerda). Grande o bastante pra ler a 390 px: ocupa a margem e a sobra do piso, sem passar da linha lateral. Cria o
+ * texto e devolve o desenho do pano, que vai na textura da quadra (`drawCourt`, `decor`).
  */
-export function drawBanner(scene: Phaser.Scene, team: 0 | 1, text: string, color: number, ink: number) {
+export function drawBanner(scene: Phaser.Scene, team: 0 | 1, text: string, color: number, ink: number): Paint {
     const h = 34;
     const y = 8;
     const half = (L * PPM) / 2;
@@ -178,40 +191,38 @@ export function drawBanner(scene: Phaser.Scene, team: 0 | 1, text: string, color
     label.setScale(Math.min(1, (w - 16) / label.width));
     const x = MARGIN + team * half + (half - w) / 2;
     label.setPosition(x + w / 2, y + h / 2 + 1);
-    const g = scene.add.graphics().setDepth(-999);
-    g.fillStyle(0x2b1a0e, 1)
-        .fillRect(x - 4, y - 3, 4, h + 8)
-        .fillRect(x + w, y - 3, 4, h + 8);
-    // pano: bordas em onda e dobras
-    const n = 14;
-    // fillPoints só lê x e y (o tipo pede Vector2)
-    type Pts = Phaser.Math.Vector2[];
-    const pts: { x: number; y: number }[] = [];
-    for (let i = 0; i <= n; i++) pts.push({ x: x + (i * w) / n, y: y + Math.sin(i * 0.9 + team * 2) * 1.6 });
-    for (let i = n; i >= 0; i--) pts.push({ x: x + (i * w) / n, y: y + h + Math.sin(i * 0.9 + team * 2 + 1) * 1.6 });
-    g.fillStyle(0x000000, 0.35).fillPoints(pts.map((p) => ({ x: p.x, y: p.y + 3 })) as Pts, true);
-    g.fillStyle(color, 1).fillPoints(pts as Pts, true);
-    for (let i = 1; i < 6; i++) g.fillStyle(0x000000, 0.1).fillRect(x + (i * w) / 6 - 3, y, 6, h);
+    return (g) => {
+        g.fillStyle(0x2b1a0e, 1)
+            .fillRect(x - 4, y - 3, 4, h + 8)
+            .fillRect(x + w, y - 3, 4, h + 8);
+        // pano: bordas em onda e dobras
+        const n = 14;
+        // fillPoints só lê x e y (o tipo pede Vector2)
+        type Pts = Phaser.Math.Vector2[];
+        const pts: { x: number; y: number }[] = [];
+        for (let i = 0; i <= n; i++) pts.push({ x: x + (i * w) / n, y: y + Math.sin(i * 0.9 + team * 2) * 1.6 });
+        for (let i = n; i >= 0; i--)
+            pts.push({ x: x + (i * w) / n, y: y + h + Math.sin(i * 0.9 + team * 2 + 1) * 1.6 });
+        g.fillStyle(0x000000, 0.35).fillPoints(pts.map((p) => ({ x: p.x, y: p.y + 3 })) as Pts, true);
+        g.fillStyle(color, 1).fillPoints(pts as Pts, true);
+        for (let i = 1; i < 6; i++) g.fillStyle(0x000000, 0.1).fillRect(x + (i * w) / 6 - 3, y, 6, h);
+    };
 }
 
 /**
  * Placas de patrocínio (Patrocínios da copa, src/engine/sponsors.ts) na beira de cima da metade do rival (na Copa o
- * rival não tem faixa): cor da marca, nome curto em branco e um brilho de LED. Ficam embaixo dos jogadores.
+ * rival não tem faixa): cor da marca, nome curto em branco e um brilho de LED. Ficam embaixo dos jogadores. Cria os
+ * nomes e devolve o desenho das placas, que vai na textura da quadra (`drawCourt`, `decor`).
  */
-export function drawBoards(scene: Phaser.Scene, boards: readonly { text: string; color: number }[]) {
+export function drawBoards(scene: Phaser.Scene, boards: readonly { text: string; color: number }[]): Paint {
     const h = 34;
     const y = 8;
     const half = (L * PPM) / 2;
     const gap = 10;
     const w = Math.min(200, (half - 20 - gap * (boards.length - 1)) / boards.length);
     const x0 = MARGIN + half + (half - (w * boards.length + gap * (boards.length - 1))) / 2;
-    const g = scene.add.graphics().setDepth(-999);
     boards.forEach((b, i) => {
         const x = x0 + i * (w + gap);
-        g.fillStyle(0x000000, 0.4).fillRect(x, y + 3, w, h);
-        g.fillStyle(b.color, 1).fillRect(x, y, w, h);
-        g.fillStyle(0xffffff, 0.2).fillRect(x, y, w, 5);
-        g.fillStyle(0x000000, 0.2).fillRect(x, y + h - 5, w, 5);
         const label = scene.add
             .text(x + w / 2, y + h / 2 + 1, b.text, {
                 fontFamily: 'Galmuri11, monospace',
@@ -224,6 +235,14 @@ export function drawBoards(scene: Phaser.Scene, boards: readonly { text: string;
             .setDepth(-998);
         label.setScale(Math.min(1, (w - 12) / label.width));
     });
+    return (g) =>
+        boards.forEach((b, i) => {
+            const x = x0 + i * (w + gap);
+            g.fillStyle(0x000000, 0.4).fillRect(x, y + 3, w, h);
+            g.fillStyle(b.color, 1).fillRect(x, y, w, h);
+            g.fillStyle(0xffffff, 0.2).fillRect(x, y, w, 5);
+            g.fillStyle(0x000000, 0.2).fillRect(x, y + h - 5, w, 5);
+        });
 }
 
 /** Área do futsal: dois quartos de círculo de 6 m a partir das traves, unidos por um segmento. */
