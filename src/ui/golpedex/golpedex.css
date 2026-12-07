@@ -158,7 +158,7 @@
 }
 .gdx-seg small {
     font-weight: 400;
-    font-size: 10px;
+    font-size: 12px;
     opacity: 0.8;
 }
 /* o mesmo seletor da partida (.bc-seg): o escolhido em azul (o dourado cheio é só do JOGAR) */
@@ -313,7 +313,7 @@ button.gdx-cell:hover {
     grid-column: 1 / -1;
 }
 .gdx-num {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
     letter-spacing: 0.5px;
 }
@@ -324,7 +324,7 @@ button.gdx-cell:hover {
     overflow-wrap: break-word;
 }
 .gdx-name small {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
 }
 .gdx-sig {
@@ -363,7 +363,7 @@ button.gdx-cell:hover {
     border-radius: 8px;
     background: var(--bg-2);
     color: var(--text);
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
 }
 .gdx-mon:hover:not(:disabled) {
@@ -382,7 +382,7 @@ button.gdx-cell:hover {
     white-space: nowrap;
 }
 .gdx-mon small {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
 }
 .gdx-mon small.full {
@@ -532,7 +532,7 @@ button.gdx-cell:hover {
     border-radius: 4px;
     background: var(--yellow);
     color: #141a33;
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 800;
     line-height: 13px;
 }
@@ -555,7 +555,7 @@ button.gdx-cell:hover {
     border-radius: 6px;
     background: rgb(14 20 48 / 55%);
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 /* o palco do golpe fica pronto depois da aba abrir: a descrição entra com fade (nada aparece de repente) */
 .ml-info {

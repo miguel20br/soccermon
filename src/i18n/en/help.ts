@@ -337,7 +337,7 @@ export const help: typeof pt = {
         label: 'Tutorial tip',
         intro: [
             'First time? Start with the Lightning Cup: 4 games, about 10 minutes.',
-            'Help and the rules live in Settings.',
+            'Help and the rules are in Settings.',
         ],
         rota: [
             'Tap a lit node, then Go.',
@@ -347,9 +347,9 @@ export const help: typeof pt = {
         rotaGrupo: ['Losing here costs no card.'],
         rotaNova: ['New: Indigo Road, a long cup through the Kanto gyms.'],
         relampago: ['4-game knockout: lose and you are out.'],
-        relampagoDraft: ['The next slot is already lit. To switch slots, tap your team.'],
+        relampagoDraft: ['The next slot is already lit. To pick a different one, tap it on your team.'],
         relampagoVestiario: ['Tap two to swap. The bracket opens from the rival poster.'],
-        relampagoJogo: ['Change tactics and make subs. Busy players evolve.'],
+        relampagoJogo: ['Change tactics and make subs. Players who play well evolve.'],
         duelo: ['Join without an account. Then you create the room and send the link.'],
         dueloSala: ['Under Rules: speed, length and Best of 3.', 'Create the room and send the link to your friend.'],
         dia: ['Same draft and same rivals for everyone today.', 'Only the first attempt counts for the ranking.'],

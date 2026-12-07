@@ -275,6 +275,16 @@ img.ce-mini,
 .muted {
     color: var(--muted);
 }
+/* o <small> do navegador (0,83 em) caía abaixo de 12 px: o piso de letra do jogo vale pra ele também */
+small {
+    font-size: max(12px, 0.83em);
+}
+/* 320: "50 · fora" a 12 px não cabe em nenhuma vaga (cortava em "· ···"): fica só a nota, o laranja já diz que está fora */
+@media (max-width: 359px) and (orientation: portrait) {
+    .slot .slot-off {
+        display: none;
+    }
+}
 .center {
     text-align: center;
 }
@@ -307,7 +317,7 @@ img.ce-mini,
     text-align: center;
 }
 .disclaimer {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     max-width: 640px;
     margin: 0 auto;
@@ -323,7 +333,7 @@ img.ce-mini,
     display: inline-block;
     padding: 1px 8px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: #fff;
     text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
@@ -339,7 +349,7 @@ img.ce-mini,
     border-radius: 5px;
     background: #0e1430;
     color: var(--yellow);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -381,7 +391,7 @@ img.ce-mini,
 }
 .card-dex {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 .card-ovr {
     text-align: center;
@@ -406,12 +416,12 @@ img.ce-mini,
     transform-origin: center bottom;
 }
 .card-natural {
-    font-size: 10px;
+    font-size: 12px;
     color: #ff9b7a;
     margin-top: 3px;
 }
 .tier-label {
-    font-size: 10px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 1px;
     color: var(--tier, var(--muted));
@@ -432,7 +442,7 @@ img.ce-mini,
     grid-template-columns: 74px 1fr 24px;
     gap: 6px;
     align-items: center;
-    font-size: 11px;
+    font-size: 12px;
 }
 .attr .bar {
     height: 6px;
@@ -454,7 +464,7 @@ img.ce-mini,
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 11px;
+    font-size: 12px;
     background: rgba(0, 0, 0, 0.2);
     border-radius: 6px;
     padding: 3px 6px;
@@ -464,7 +474,7 @@ img.ce-mini,
     text-overflow: ellipsis;
 }
 .ability {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .ability b {
@@ -622,7 +632,7 @@ img.ce-mini,
     z-index: 1;
 }
 .slot .slot-name {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
@@ -630,7 +640,7 @@ img.ce-mini,
     max-width: 100%;
 }
 .slot .slot-rating {
-    font-size: 11px;
+    font-size: 12px;
 }
 .slot .warn {
     color: #ff9b7a;
@@ -651,7 +661,7 @@ img.ce-mini,
     gap: 8px;
 }
 .tactic-desc {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 /* caminho da copa numa faixa de placar: cada fase com o risco da cor do resultado embaixo */
@@ -670,7 +680,7 @@ img.ce-mini,
     border-radius: 4px;
     background: var(--bc-ink-2);
     box-shadow: inset 0 -3px 0 var(--c);
-    font-size: 11px;
+    font-size: 12px;
 }
 .cup-step.now {
     --c: var(--yellow);
@@ -839,7 +849,7 @@ img.ce-mini,
     padding-bottom: 0;
     background: none;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     cursor: default;
@@ -863,7 +873,7 @@ img.ce-mini,
 }
 .tp-name small {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 .tp-name em {
     color: #ff9b7a;
@@ -910,7 +920,7 @@ img.ce-mini,
     align-items: center;
     gap: 4px 10px;
     margin-top: 4px;
-    font-size: 11px;
+    font-size: 12px;
 }
 .tp-sub {
     display: inline-flex;
@@ -1054,7 +1064,7 @@ button,
     flex-wrap: wrap;
 }
 .pos-chip {
-    font-size: 10px;
+    font-size: 12px;
     padding: 1px 6px;
     border-radius: 5px;
     background: rgba(255, 255, 255, 0.08);
@@ -1094,14 +1104,14 @@ button,
     margin-right: 6px;
     width: 18px;
     height: 18px;
-    font-size: 10px;
+    font-size: 12px;
     vertical-align: middle;
 }
 .card-item {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: 12px;
     color: #7dff8a;
 }
 .card-item img {
@@ -1114,7 +1124,7 @@ button,
     border: 1px dashed var(--line);
     border-radius: 6px;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     padding: 6px;
     cursor: pointer;
 }
@@ -1216,7 +1226,7 @@ button,
 }
 .slot .slot-empty {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     padding: 12px 0;
 }
 .slot img.ghost {
@@ -1399,14 +1409,14 @@ button,
     z-index: 2;
     padding: 0 5px 0 2px;
     border: 2px solid #0e1430;
-    font-size: 11px;
+    font-size: 12px;
 }
 .slot .fit-badge img {
     width: 12px;
     height: 12px;
 }
 .fit-badge.full {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 .reward-open-hint,
@@ -1528,12 +1538,16 @@ button,
     .slot img {
         height: 32px;
     }
-    .slot .slot-name {
-        font-size: 11px;
+    /* letra de 12 px na vaga: o sprite cede 4 px de altura pra Fixo e Goleiro não se tocarem na prancheta do celular */
+    .formation-board .slot img {
+        height: 34px;
     }
-    /* a posição é etiqueta: 10 px em caixa alta */
+    .slot .slot-name {
+        font-size: 12px;
+    }
+    /* a posição é etiqueta: 12 px em caixa alta */
     .slot .pos-badge {
-        font-size: 10px;
+        font-size: 12px;
         text-transform: uppercase;
     }
     /* capitão na quina, fora do selo da posição (no celular "Goleiro" ocupa a largura toda) */
@@ -1542,7 +1556,7 @@ button,
         right: -8px;
         width: 16px;
         height: 16px;
-        font-size: 10px;
+        font-size: 12px;
         box-shadow: 0 0 0 2px #0e1430;
     }
     .bench .slot {
@@ -1858,7 +1872,7 @@ button,
     right: -4px;
     background: var(--red);
     color: #fff;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px 0 0 4px;
@@ -1895,7 +1909,7 @@ button,
     background: rgba(10, 14, 34, 0.93);
     color: var(--text);
     text-align: left;
-    font-size: 11px;
+    font-size: 12px;
 }
 .peek-title {
     color: var(--yellow);
@@ -1930,7 +1944,7 @@ button,
 .peek-hint {
     margin-top: auto;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     text-align: center;
 }
 
@@ -2020,7 +2034,7 @@ button,
     font-size: clamp(12px, calc(var(--fut-w) * 0.085), 16px);
 }
 .reward-pick3 .tier-label {
-    font-size: 10px;
+    font-size: 12px;
 }
 .reward-pick3 .tactic-desc {
     display: -webkit-box;
@@ -2091,7 +2105,7 @@ button,
     }
     .reward-pick3 .reward-sp .sp-fam {
         padding-inline: 5px;
-        font-size: 9px;
+        font-size: 12px;
         letter-spacing: 0.5px;
     }
     /* "Departa-mentos" com hífen (onde o navegador sabe a língua); só no nome, que tem as palavras compridas */
@@ -2102,7 +2116,7 @@ button,
         hyphenate-limit-chars: 10 4 4;
     }
     .reward-pick3 .reward-sp .sp-desc {
-        font-size: 11px;
+        font-size: 12px;
     }
     .reward-pick3 .reward-sp :is(.sp-plate b, .sp-name, .sp-desc) {
         max-width: 100%;
@@ -2255,7 +2269,7 @@ button,
         display: none;
     }
     .reward-pick3 .tm-learners {
-        font-size: 10px;
+        font-size: 12px;
     }
 }
 /* 320: a MT do tamanho das outras (o texto, uma palavra por linha, esticava a carta e o Escolher dela caía atrás da
@@ -2408,7 +2422,7 @@ button,
     padding: 6px 4px;
     border-radius: 8px;
     border: 2px solid var(--line);
-    font-size: 11px;
+    font-size: 12px;
 }
 .pos-row b {
     font-size: 18px;
@@ -2567,7 +2581,7 @@ button,
     transform: scale(1.2) scaleX(-1);
 }
 .vs-mon-name {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
@@ -2575,7 +2589,7 @@ button,
     max-width: 100%;
 }
 .vs-mon-pos {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
 }
 .vs-c {
@@ -2589,7 +2603,7 @@ button,
     place-items: center;
     background: var(--yellow);
     color: #2a2a2a;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     z-index: 1;
 }
@@ -2597,7 +2611,7 @@ button,
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     opacity: 0.85;
 }
@@ -2705,7 +2719,7 @@ button,
         height: 44px;
     }
     .vs-mon-name {
-        font-size: 10px;
+        font-size: 12px;
     }
     .vs-bench img {
         height: 28px;
@@ -2761,7 +2775,7 @@ button,
     right: 10px;
     background: var(--yellow);
     color: #222;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -2771,7 +2785,7 @@ button,
     height: 18px;
     border-radius: 4px;
     overflow: hidden;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: #111;
 }
@@ -2797,7 +2811,7 @@ button,
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    font-size: 11px;
+    font-size: 12px;
     margin-top: -6px;
 }
 .lab-legend i {
@@ -2831,7 +2845,7 @@ button,
     font-size: 24px;
 }
 .lab-delta {
-    font-size: 11px;
+    font-size: 12px;
 }
 .lab-delta.up {
     color: var(--green);
@@ -2853,7 +2867,7 @@ button,
     grid-template-columns: 28px minmax(0, 1fr) auto 26px;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
     padding: 1px 2px;
     border-radius: 4px;
 }
@@ -2923,7 +2937,7 @@ button,
     border-color: #e0b13a;
 }
 .pr-card .pc2 {
-    font-size: 11px;
+    font-size: 12px;
 }
 .pr-body {
     display: grid;
@@ -2945,7 +2959,7 @@ button,
     gap: 4px;
 }
 .pr-cat {
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 8px;
     border-radius: 999px;
     background: var(--bg-2);
@@ -3038,7 +3052,7 @@ button,
     color: #f4eaff;
     border-radius: 999px;
     padding: 2px 8px;
-    font-size: 11px;
+    font-size: 12px;
     white-space: nowrap;
 }
 .link-chip b {
@@ -3094,7 +3108,7 @@ button,
     align-items: center;
     justify-content: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
     margin-bottom: 4px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3213,7 +3227,7 @@ button,
     font-size: 13px;
 }
 .fut-full small {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text);
     opacity: 0.8;
 }
@@ -3385,7 +3399,7 @@ button,
     display: grid;
     place-items: center;
     border-radius: 50%;
-    font-size: 10px;
+    font-size: 12px;
     color: #fff;
     border: 1px solid #fff;
     text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
@@ -3517,7 +3531,7 @@ button,
     text-overflow: ellipsis;
 }
 .mh-team {
-    font-size: clamp(10px, calc(1.2 * var(--vw)), 13px);
+    font-size: clamp(12px, calc(1.2 * var(--vw)), 13px);
     opacity: 0.85;
     white-space: nowrap;
     overflow: hidden;
@@ -3621,8 +3635,8 @@ button,
     border-radius: 4px;
     background: var(--team);
     color: #fff;
-    --gs: clamp(11px, calc(1.6 * var(--vw)), 15px);
-    font-size: var(--gfs, clamp(11px, calc(1.6 * var(--vw)), 15px));
+    --gs: clamp(12px, calc(1.6 * var(--vw)), 15px);
+    font-size: var(--gfs, clamp(12px, calc(1.6 * var(--vw)), 15px));
     text-transform: uppercase;
 }
 .mh-rivalEvolve .mh-name {
@@ -3959,7 +3973,7 @@ button,
 .ht-subs h3 {
     margin: 0 0 4px;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 1px;
     text-transform: uppercase;
 }
@@ -4180,7 +4194,7 @@ button,
     background: var(--line);
 }
 .ml-style {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .ml-mark.ok {
@@ -4281,7 +4295,7 @@ button,
 }
 .evo-text small {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     text-align: right;
 }
 .evo-stats {
@@ -4373,7 +4387,7 @@ button,
 .attr-mod {
     font-style: normal;
     font-weight: 700;
-    font-size: 11px;
+    font-size: 12px;
 }
 .attr-mod .hud-icon {
     width: 1.1em;
@@ -4441,7 +4455,7 @@ button,
     background: linear-gradient(90deg, #7a5cff, #e8e8ff);
 }
 .inspect-note {
-    font-size: 11px;
+    font-size: 12px;
     text-align: center;
 }
 /* selo "Jogo aéreo" (disputa no alto do escanteio) */
@@ -4451,7 +4465,7 @@ button,
     padding: 2px 8px;
     border: 2px solid var(--line);
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     text-align: center;
 }
 .inspect-aerial.high {
@@ -4477,7 +4491,7 @@ button,
     font-size: 18px;
 }
 .inspect-stats span {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .inspect-moves {
@@ -4516,7 +4530,7 @@ button,
 }
 .inspect-h3-hint {
     margin-left: 8px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 400;
 }
 .inspect-move span {
@@ -5178,7 +5192,7 @@ button,
     border-radius: 999px;
     background: #ffd447;
     color: #2a2000;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -5238,7 +5252,7 @@ button,
 /* 320 px: "Cinnabar" inteiro numa linha (antes quebrava "Cinnaba / r") */
 @media (max-width: 360px) {
     .rh-team {
-        font-size: 11px;
+        font-size: 12px;
     }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -5437,7 +5451,7 @@ button,
     margin-bottom: 4px;
     padding: 2px 10px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     text-align: center;
 }
@@ -6055,7 +6069,7 @@ button,
     border-radius: 6px;
     background: var(--yellow);
     color: #1c2447;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
 }
 .ce-timeline {
@@ -6117,7 +6131,7 @@ button,
 }
 .ce-tl-ht {
     grid-column: 2;
-    font-size: 11px;
+    font-size: 12px;
 }
 .ce-moves {
     width: min(460px, 100%);
@@ -6295,7 +6309,7 @@ button,
     background: var(--red);
     border: 2px solid #fff;
     font-style: normal;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -6493,7 +6507,7 @@ button,
     gap: 10px;
 }
 .cr-hint {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .cr-skip svg {
@@ -6577,7 +6591,7 @@ button,
         width: 84px;
     }
     .formation-board .slot img {
-        height: 28px;
+        height: 24px;
     }
     /* a prancheta da recompensa mora numa folha que rola: na quadra do tamanho da tela (216 px) as vagas se cruzavam
        (a de cima cobria as alas e a nota projetada); aqui ela fica larga o bastante pras 4 linhas de vagas */
@@ -7039,7 +7053,7 @@ p.muted.center a {
 }
 /* nome no card da quadra: 11 px no mínimo (abaixo disso não se lê); o comprido corta com reticências */
 .slot .slot-name {
-    font-size: 11px;
+    font-size: 12px;
 }
 /* gols da campanha: rival com nome longo quebra em vez de cortar */
 .ce-tl-label small {
@@ -7836,7 +7850,7 @@ body {
     display: none;
 }
 .prancheta .slot .slot-rating {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.1;
     padding-inline: 3px;
     /* o respiro da vaga aqui é de 2px */
@@ -7858,7 +7872,7 @@ body {
     right: -7px;
     width: 15px;
     height: 15px;
-    font-size: 9px;
+    font-size: 12px;
 }
 .prancheta .bench {
     gap: 6px;
@@ -7907,7 +7921,7 @@ body {
     font-weight: 700;
 }
 .pr-hint {
-    font-size: 11px;
+    font-size: 12px;
     text-align: center;
 }
 /* mudança de prancheta: formação e Confirmar/Desfazer em cima da quadra */
@@ -8193,7 +8207,7 @@ body {
     font-size: 14px;
 }
 .door small {
-    font-size: 11px;
+    font-size: 12px;
 }
 .door-count {
     margin-left: auto;
@@ -8388,14 +8402,14 @@ body {
     height: 16px;
 }
 .slot-out b {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     white-space: nowrap;
 }
 .slot-out small {
     color: #fff;
-    font-size: 10px;
+    font-size: 12px;
     white-space: nowrap;
 }
 .slot-out.why-creche {
@@ -8512,7 +8526,7 @@ body {
     border-radius: 999px;
     background: var(--yellow);
     color: #2b2100;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.06em;
     white-space: nowrap;
@@ -8541,7 +8555,7 @@ body {
     height: 26px;
 }
 .champ-x {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1;
     color: var(--muted);
 }
@@ -8586,7 +8600,7 @@ body {
 }
 .cl-row.cl-labels {
     background: none;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 .cl-row img {

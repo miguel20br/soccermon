@@ -336,6 +336,7 @@
     z-index: 4;
 }
 .sl-side {
+    animation: row-in var(--dur-ui) var(--ease-out) both;
     position: absolute;
     /* abaixo da faixa da torcida (o pano ocupa os 8% de cima da quadra) */
     top: calc(8% + 6px);
@@ -361,7 +362,7 @@
     background: var(--bc-ink);
     border-left: 4px solid var(--tc);
     color: var(--text);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.5px;
     text-transform: uppercase;
 }
@@ -394,7 +395,7 @@
 }
 .sl-timeout span {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 @keyframes sl-pop {
     from {
@@ -507,7 +508,7 @@
     line-height: 1;
 }
 .sl-pen-shot small {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1;
     letter-spacing: 0.5px;
 }
@@ -653,7 +654,7 @@
         border-width: 2px;
         border-radius: 22px;
         box-shadow: 0 3px 0 var(--bc-ink);
-        font-size: 11px;
+        font-size: 12px;
     }
     .sl-cue .sl-ring-at {
         --ring-d: 30px;

@@ -206,7 +206,7 @@ export function Lineup() {
                                 <SponsorSlots sponsors={run.sponsors} />
                             </div>
                         )}
-                        {locked && <p className="tactic-desc">{t('team.lineup.lockedNote')}</p>}
+                        {locked && <p className="tactic-desc vt-locked-note">{t('team.lineup.lockedNote')}</p>}
                         {error && <p className="error-text">{error}</p>}
                     </div>
                 }
@@ -788,7 +788,7 @@ export function LineupEditor({
                         }
                         footer={
                             firstCup && (
-                                <p className="muted center" style={{ fontSize: 11, marginBottom: 0 }}>
+                                <p className="muted center" style={{ fontSize: 12, marginBottom: 0 }}>
                                     {t('team.lineup.subHint')}
                                 </p>
                             )

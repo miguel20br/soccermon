@@ -64,7 +64,7 @@
     background: #c9a24a;
     color: #2a1d12;
     font-family: "Galmuri11", monospace;
-    font-size: clamp(8px, calc(1.6 * var(--vw)), 12px);
+    font-size: clamp(12px, calc(1.6 * var(--vw)), 12px);
     line-height: 1;
     box-shadow: 0 1px 0 #7a5a1a;
 }

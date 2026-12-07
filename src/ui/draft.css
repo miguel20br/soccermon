@@ -454,7 +454,7 @@
 @container (max-width: 110px) {
     .draft-pick3 .option-syn .link-chip {
         padding-inline: 3px;
-        font-size: 9px;
+        font-size: 12px;
     }
 }
 @container (max-width: 90px) {
@@ -509,7 +509,7 @@
     .draft-pick3 .option-links .link-chip {
         white-space: nowrap;
         padding-inline: 3px;
-        font-size: 9px;
+        font-size: 12px;
     }
     /* a faixa do time só mostra onde a carta cai: sem rótulo, nome nem nota (encolhida, o texto de 9 px encavalava e,
        deitado, o Fixo cobria o Goleiro); tocar nela abre o time inteiro com tudo escrito */
@@ -556,7 +556,7 @@
     line-height: 1.1;
 }
 .draft-pick3 .option-max small {
-    font-size: 9px;
+    font-size: 12px;
     opacity: 0.7;
 }
 .draft-pick3 .option-max b {
@@ -569,7 +569,7 @@
         text-align: center;
     }
     .draft-pick3 .option-max b {
-        font-size: 11px;
+        font-size: 12px;
     }
 }
 /* tela baixa em pé (320x568): sem os pontinhos e a frase do capitão, e o golpe máximo numa linha, pra não ficar atrás da barra de baixo */
@@ -625,7 +625,7 @@
         font-size: 0;
     }
     .draft-pick3 .option-links .link-chip {
-        font-size: 11px;
+        font-size: 12px;
     }
 }
 @property --dp-room {
@@ -701,10 +701,28 @@
     --gz: calc(var(--ui-zoom, 1) * var(--k-big, 1));
 }
 
-/* a quadra do draft encolhe por zoom (useFitBoard): o texto das vagas compensa pra ficar com pelo menos 9 px na tela */
+/* a quadra do draft encolhe por zoom (useFitBoard): o texto das vagas compensa pra ficar com pelo menos 12 px na tela */
 :is(.draft-board, .dp-fit) .slot.slot :is(.slot-name, .slot-rating, .slot-empty) {
-    font-size: max(11px, calc(9px / var(--fit, 1)));
+    font-size: max(12px, calc(12px / var(--fit, 1)));
 }
 :is(.draft-board, .dp-fit) .slot.slot .pos-badge {
-    font-size: max(10px, calc(9px / var(--fit, 1)));
+    font-size: max(12px, calc(12px / var(--fit, 1)));
+}
+/* "65 · fora" a 12 px não quebra em duas linhas (o selo e a nota se sobrepunham); no 320 não cabe e fica só a nota */
+:is(.draft-board, .dp-fit) .slot.slot .slot-rating {
+    white-space: nowrap;
+}
+@media (max-width: 359px) and (orientation: portrait) {
+    :is(.draft-board, .dp-fit) .slot.slot .slot-off {
+        display: none;
+    }
+}
+/* a quadra encolhe por zoom e a letra não (piso de 12 px na tela): o sprite cede altura pra uma vaga não cobrir a outra */
+@media (max-height: 600px) {
+    :is(.draft-board, .dp-fit) .slot.slot img {
+        height: 10px;
+    }
+    :is(.draft-board, .dp-fit) .slot.slot .slot-off {
+        display: none;
+    }
 }

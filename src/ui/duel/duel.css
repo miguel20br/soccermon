@@ -335,7 +335,7 @@ button.sb-title:hover {
     height: 34px;
 }
 .duel-strip-mon b {
-    font-size: 11px;
+    font-size: 12px;
 }
 .duel-strip-mon.empty {
     min-height: 50px;
@@ -403,7 +403,7 @@ button.sb-title:hover {
     .duel-title,
     .sb-title {
         white-space: normal;
-        font-size: 10px;
+        font-size: 12px;
         line-height: 1.2;
         border-radius: 10px;
         padding: 1px 6px;
@@ -704,7 +704,7 @@ button.sb-title:hover {
     border-radius: 4px;
     border: 1px solid var(--muted);
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 400;
     vertical-align: 2px;
 }
@@ -999,7 +999,7 @@ button.sb-title:hover {
     }
 }
 .duel-stage .duel-peer-who small {
-    font-size: 11px;
+    font-size: 12px;
 }
 /* no celular os cartões são estreitos: o nome quebra em 2 linhas e o "Sem conta" desce, em vez de cortar o nome e
    esconder o selo */
@@ -1071,7 +1071,7 @@ button.sb-title:hover {
 .duel-shop-row .item-card {
     flex: 1;
     min-height: 0;
-    font-size: 11px;
+    font-size: 12px;
 }
 .duel-shop-who {
     display: grid;

@@ -39,7 +39,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1;
     color: var(--muted);
@@ -76,7 +76,7 @@
     border-radius: 6px;
 }
 .al-cell small {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
 }
@@ -91,7 +91,7 @@
     border-radius: 4px;
     background: var(--yellow);
     color: var(--bc-ink);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1;
     box-shadow: 0 2px 0 #000;
@@ -316,12 +316,12 @@
 }
 .al-ph span {
     margin-left: auto;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 .al-folio {
     grid-row: 4;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     text-align: right;
     opacity: 0.6;
@@ -399,7 +399,7 @@
 }
 .al-print small {
     max-width: 100%;
-    font-size: clamp(10px, 11cqi, 13px);
+    font-size: clamp(12px, 11cqi, 13px);
     font-weight: 700;
     color: rgba(14, 20, 48, 0.55);
     white-space: nowrap;
@@ -755,7 +755,7 @@
     border-radius: 6px;
     background: var(--yellow);
     color: var(--bc-ink);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 @keyframes al-fan-in {
@@ -835,7 +835,7 @@
     border-radius: 4px;
     background: var(--panel-2);
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     font-style: normal;
 }
 .al-versions small {
@@ -844,7 +844,7 @@
     gap: 3px;
     margin-left: auto;
     color: var(--yellow);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 .al-versions small svg {

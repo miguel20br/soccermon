@@ -7,7 +7,7 @@ export const home: typeof pt = {
     eventWeek: '{type}-type week',
     eventEspecial: 'Outlaw Week',
     live: 'LIVE',
-    tagline: 'Build your team from the 151 of Kanto and win the Futsal Cup.',
+    tagline: 'Draft a team from the original 151 Pokémon and win the Futsal Cup.',
     confirmYes: 'Yes, start a new one',
     newTitle: 'Start a new cup?',
     newText: 'The {team} cup will be erased.',

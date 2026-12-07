@@ -66,7 +66,7 @@
     border-radius: 4px;
     background: var(--bc-ink);
     color: var(--fam);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     line-height: 14px;
@@ -87,7 +87,7 @@
     padding-top: 4px;
     width: 86%;
     border-top: 1px dashed currentColor;
-    font-size: 10px;
+    font-size: 12px;
     opacity: 0.7;
 }
 /* pacote de tipo na vitrine usa .sp-desc no fundo escuro */
@@ -395,7 +395,7 @@ button.sp-slot:hover {
     border-radius: 3px;
     background: rgb(0 0 0 / 55%);
     color: #fff;
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -472,7 +472,7 @@ button.sp-slot:hover {
     color: #1a2a12;
 }
 .sp-price.lack {
-    font-size: 11px;
+    font-size: 12px;
     color: #6b6b6b;
 }
 .sp-price .hud-icon {
@@ -647,7 +647,7 @@ button.sp-slot:hover {
     height: auto;
 }
 .shop-rack .shop-pack-offer .sp-desc {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.25;
 }
 .shop-rack .shop-buy {
@@ -715,7 +715,7 @@ button.sp-slot:hover {
     height: 30px;
 }
 .shop-sponsor-rail .sp-plate b {
-    font-size: 11px;
+    font-size: 12px;
 }
 .shop-sponsor-rail .sp-contract {
     justify-items: start;
@@ -763,7 +763,19 @@ button.sp-slot:hover {
         display: none;
     }
     .shop-sponsor-rail .sp-desc {
-        font-size: 11px;
+        font-size: 12px;
+    }
+    /* "Novas ofertas" + "GRÁTIS" a 12 px não cabiam na linha: o botão aperta o respiro */
+    .shop-reroll {
+        gap: 3px;
+        padding-inline: 6px;
+    }
+    .shop-reroll .hud-icon {
+        display: none;
+    }
+    .sp-ribbon {
+        padding-inline: 4px;
+        letter-spacing: 0;
     }
 }
 /* na prateleira o contrato fica só com o preço (a regra das vagas mora na sheet) e a placa sem a fita */

@@ -21,7 +21,7 @@
     border-radius: 5px;
     background: var(--yellow);
     color: var(--bc-ink, #1c1c28);
-    font-size: 11px;
+    font-size: 12px;
     text-align: center;
 }
 /* as mesmas cores do botão: N1 amarelo, N2 laranja, N3 vermelho do tipo forte */
@@ -77,7 +77,7 @@
 }
 .mx-legend .tactic-desc {
     margin: 6px 0 0;
-    font-size: 11px;
+    font-size: 12px;
 }
 @keyframes mx-in {
     from {

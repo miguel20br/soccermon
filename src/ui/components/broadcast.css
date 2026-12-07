@@ -154,8 +154,9 @@
     line-height: 1.1;
 }
 .bc-half {
+    animation: row-in var(--dur-ui) var(--ease-out) both;
     margin-top: 3px;
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 1px;
     color: var(--muted);
     text-transform: uppercase;
@@ -348,7 +349,7 @@
     min-width: 0;
     padding: 0 10px;
     border-left: 4px solid var(--team-color, var(--line));
-    font-size: 11px;
+    font-size: 12px;
     animation: ticker-in 0.25s var(--ease-out) both;
 }
 .bc-ticker .min {
@@ -503,7 +504,7 @@
     border-radius: 4px;
     background: var(--yellow);
     color: var(--bc-ink);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -551,7 +552,7 @@
     height: 16px;
 }
 .corner-seg small {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 400;
     opacity: 0.85;
     white-space: normal;
@@ -744,7 +745,7 @@
 }
 .duel:has(.bc) > .duel-top .btn {
     padding: 3px 10px;
-    font-size: 11px;
+    font-size: 12px;
 }
 @media (max-width: 400px) {
     .duel:has(.bc) > .duel-top > .muted {
@@ -825,7 +826,7 @@
         padding: 4px 8px;
     }
     .bc .bc-seg button {
-        font-size: 11px;
+        font-size: 12px;
     }
 }
 
@@ -944,7 +945,7 @@
             flex: 1 1 0;
             min-width: 0;
             padding-inline: 6px;
-            font-size: 11px;
+            font-size: 12px;
             line-height: 1.15;
             white-space: normal;
         }
@@ -960,7 +961,7 @@
         font-size: 15px;
     }
     .bc .ht-tip {
-        font-size: 11px;
+        font-size: 12px;
     }
     .bc .ht-actions .btn {
         padding: 6px 10px;
@@ -1012,7 +1013,7 @@
         row-gap: 1px;
     }
     .bc .ht-row dt {
-        font-size: 10px;
+        font-size: 12px;
     }
     .bc .ht-row .bc-sc {
         min-width: 36px;
@@ -1057,7 +1058,7 @@
     .bc .bc-tabs button {
         min-height: 40px;
         padding: 4px 2px;
-        font-size: 10px;
+        font-size: 12px;
         gap: 1px;
     }
     .bc .bc-tabs .hud-icon {
@@ -1278,7 +1279,7 @@
         clip-path: none;
         margin-bottom: 4px;
         padding: 0;
-        font-size: 11px;
+        font-size: 12px;
         color: var(--muted);
         text-transform: uppercase;
         letter-spacing: 1px;
@@ -1470,7 +1471,7 @@ body:has(.bc-hud) {
     max-width: 100%;
     overflow: hidden;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.1;
     text-align: center;
     text-overflow: ellipsis;

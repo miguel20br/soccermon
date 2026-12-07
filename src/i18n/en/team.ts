@@ -66,7 +66,7 @@ export const team: typeof pt = {
         canChange: 'You can change it during the match.',
         captainBenched: 'Captain on the bench: its aura only works on court.',
         captain: 'Captain',
-        captainDesc: 'Takes the max move and boosts its type. Change between matches.',
+        captainDesc: 'Uses the max move and boosts its own type. Change between matches.',
         corner: 'Corners',
         cornerDesc: {
             area: 'High ball into the box: the big, strong ones fight for it in the air.',
