@@ -11,7 +11,7 @@ export const PATCH_NOTES: PatchNotes[] = [
     {
         version: '0.11.0',
         date: '2026-12-07',
-        title: 'Evento de Natal, XP do treinador e contagem final',
+        title: 'Evento de Natal, XP do treinador e recordes',
         sections: [
             {
                 title: 'Natal (de 07/12 a 05/01)',
@@ -48,7 +48,7 @@ export const PATCH_NOTES: PatchNotes[] = [
             {
                 title: 'Partida',
                 lines: [
-                    'Contagem regressiva nos últimos 5 segundos de jogo apertado, com a partida voltando pra 1x até o apito. Gol nesses segundos ganha a faixa "No apagar das luzes!"',
+                    'Nos últimos 5 segundos de jogo apertado, as bordas da tela piscam em vermelho e a partida volta pra 1x até o apito. Gol nesses segundos ganha a faixa "No apagar das luzes!"',
                     'Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!"), com a câmera chegando perto na batida',
                     'Skylab: no combo dos Irmãos Hitmon e do Casal Nido, quem chuta sobe nas costas do parceiro e chuta do alto',
                     'Uma das sinergias secretas ganhou animação própria no gol de dupla',
@@ -3489,7 +3489,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
     {
         version: '0.11.0',
         date: '2026-12-07',
-        title: 'Christmas Event, trainer XP and final countdown',
+        title: 'Christmas Event, trainer XP and personal records',
         sections: [
             {
                 title: 'Christmas (Dec 7 to Jan 5)',
@@ -3526,7 +3526,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
             {
                 title: 'Match',
                 lines: [
-                    'Countdown in the last 5 seconds of a close match, with the match dropping to 1x until the whistle. A goal in those seconds gets the "At the buzzer!" banner',
+                    'In the last 5 seconds of a close match, the screen edges flash red and the match drops to 1x until the whistle. A goal in those seconds gets the "At the buzzer!" banner',
                     'Duo celebration: after a secret synergy goal, the passer and the scorer run to each other for a high five ("HIGH FIVE!"), with the camera zooming in on the slap',
                     "Skylab: on the Hitmon Brothers and Nido Couple combos, the shooter jumps off the partner's back and shoots from above",
                     'One of the secret synergies got its own animation on duo goals',

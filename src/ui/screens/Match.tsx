@@ -43,7 +43,7 @@ import { Commentator, type CommentLine } from '../commentary';
 import { BattleText } from '../components/BattleText';
 import { EvolutionOverlay } from '../components/EvolutionOverlay';
 import { FinalCard } from '../components/FinalCard';
-import { FinalCountdownCourt, FinalCountdownNumber } from '../components/FinalCountdown';
+import { FinalCountdownCourt } from '../components/FinalCountdown';
 import { GoalCue } from '../components/GoalCue';
 import { GoalReplay } from '../components/GoalReplay';
 import { HalftimePanel, htNameAt, rivalHtSubs } from '../components/HalftimePanel';
@@ -1072,7 +1072,6 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                   : cupStageShort(run, run.stage, d.match.stageShort) || stage
                         }
                     >
-                        {fcProps && <FinalCountdownNumber {...fcProps} />}
                         <RivalEmotes
                             plan={rivalPlan}
                             tick={clock.tick}
