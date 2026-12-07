@@ -462,25 +462,29 @@
     .vt .formation-board .slot {
         width: 62px;
         min-height: 0;
-        padding: 2px 1px 3px;
+        padding: 1px 1px 2px;
         gap: 0;
     }
     /* letra de 12 px: o sprite cede a altura pra uma vaga não passar em cima da outra */
     .vt .formation-board .slot img {
-        height: 16px;
+        height: 12px;
     }
     .vt .formation-board .slot .pos-badge {
         padding: 0 3px;
         font-size: 12px;
-        line-height: 1.1;
+        line-height: 1.05;
     }
     .vt .formation-board .slot .slot-name {
         font-size: 12px;
-        line-height: 1.1;
+        line-height: 1.05;
     }
     .vt .formation-board .slot .slot-rating {
         font-size: 12px;
-        line-height: 1.1;
+        line-height: 1.05;
+    }
+    .vt .formation-board .slot .captain-badge {
+        top: -9px;
+        right: -10px;
     }
     .vt .formation-board .slot .slot-item,
     .vt .formation-board .slot .slot-evo {

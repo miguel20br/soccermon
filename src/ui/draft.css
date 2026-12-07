@@ -720,7 +720,7 @@
 /* a quadra encolhe por zoom e a letra não (piso de 12 px na tela): o sprite cede altura pra uma vaga não cobrir a outra */
 @media (max-height: 600px) {
     :is(.draft-board, .dp-fit) .slot.slot img {
-        height: 16px;
+        height: 10px;
     }
     :is(.draft-board, .dp-fit) .slot.slot .slot-off {
         display: none;
