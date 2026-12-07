@@ -2067,7 +2067,8 @@ export class MatchScene extends Phaser.Scene {
         view.flags = flags;
         // o status é o ícone desenhado com o anel de contagem (drawReactions); o rótulo fica só com as setinhas
         const arrows = (flags & FLAG_BUFF ? '▲' : '') + (flags & FLAG_DEBUFF ? '▼' : '');
-        view.badge.setText(arrows);
+        // sem setinha o rótulo fica apagado: vazio, o Text ainda ia pro lote (contorno sem letra) em todo quadro
+        view.badge.setText(arrows).setAlpha(arrows ? 1 : 0);
         view.badge.setColor(flags & FLAG_BUFF ? '#7dff8a' : '#ff7a7a');
         view.ring.setStrokeStyle(
             flags & FLAG_CHARGED ? 4 : 2.5,
