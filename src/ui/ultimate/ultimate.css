@@ -3518,7 +3518,7 @@
    e dentro cobria o nome no 320) */
 .ut-panel .formation-board .proj-badge {
     /* na altura do Pokémon (no meio encostava no nome) e só 8 px pra fora (mais que isso entrava na vaga vizinha) */
-    top: 34%;
+    top: 30%;
     left: -8px;
     right: auto;
     translate: 0 -50%;
