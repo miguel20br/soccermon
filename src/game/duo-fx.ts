@@ -6,7 +6,7 @@ import { GOAL_CELEB_MS } from './walkout-plan';
 /**
  * As animações de dupla da 0.10.2 (docs/planos/pesquisas/sinergias-e-animacoes.md §4, itens 11, 12, 14 e 15): "Toca
  * aqui" no gol de dupla secreta, Skylab no combo dos Hitmon e dos Nido, Cabo Link no gol do par de exclusivos de versão
- * e o Estouro dos Tauros. Só tela: tudo sai do tempo do lance (replay e salto mostram igual) e cabe no tempo que o motor
+ * e a manada de Tauros. Só tela: tudo sai do tempo do lance (replay e salto mostram igual) e cabe no tempo que o motor
  * já dá (os 2,5 s do Celebrate, o voo da bola do combo). Puro (sem Phaser): a cena e o teste leem daqui.
  */
 
@@ -22,7 +22,7 @@ const bump = (u: number) => (u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u));
 /** Combos que viram Skylab (Irmãos Hitmon e Casal Nido). */
 export const SKYLAB_LINKS: ReadonlySet<string> = new Set(['hitmon', 'nido']);
 export const TAUROS = 128;
-/** Estouro dos Tauros: 1 gol do Tauros em 5 (sorteio pela seed da partida e o tick do gol; o replay repete). */
+/** A manada de Tauros: 1 gol do Tauros em 5 (sorteio pela seed da partida e o tick do gol; o replay repete). */
 export const TAUROS_CHANCE = 0.2;
 
 export interface DuoPlan {
@@ -205,7 +205,7 @@ export const caboPing = (ms: number) => {
 };
 export const caboBlink = (ms: number) => ms >= CABO.blinkOn && Math.floor((ms - CABO.blinkOn) / CABO.blink) % 2 === 0;
 
-// ------------------------------------------------------------------ Estouro dos Tauros
+// ------------------------------------------------------------------ Manada de Tauros
 
 /** O estouro: 5 Tauros atravessam a quadra, um atrás do outro, dentro dos 2,5 s da comemoração. */
 export const STAMPEDE = { n: 5, from: 250, gap: 110, cross: 1500 } as const;
