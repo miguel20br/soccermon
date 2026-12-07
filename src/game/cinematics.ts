@@ -74,7 +74,11 @@ export class Cinematics {
 
     constructor(private readonly scene: Phaser.Scene) {
         this.tagKits = [makeTagKit(scene), makeTagKit(scene)];
-        this.dim = scene.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W * 2, GAME_H * 2, 0x05060f, 0).setDepth(7000);
+        // apagado (fillAlpha 0) ele fica invisível: o Phaser desenhava o retângulo transparente em todo quadro
+        this.dim = scene.add
+            .rectangle(GAME_W / 2, GAME_H / 2, GAME_W * 2, GAME_H * 2, 0x05060f, 0)
+            .setDepth(7000)
+            .setVisible(false);
         this.beam = scene.add.graphics().setDepth(FOCUS_DEPTH + 40);
         // celular: outra sobreposição pegou a vaga (overlay-slot.ts) e a faixa do golpe ou o texto de drama saem
         const off = onOverlayClaim((id) => {
@@ -154,6 +158,7 @@ export class Cinematics {
         for (const f of opts.focus) this.focused.add(f.idx);
 
         this.scene.tweens.killTweensOf(this.dim);
+        this.dim.setVisible(true);
         this.scene.tweens.add({ targets: this.dim, fillAlpha: opts.dim ?? 0.58, duration: extending ? 60 : 160 });
 
         for (const [i, f] of opts.focus.entries()) {
@@ -270,6 +275,7 @@ export class Cinematics {
         for (const i of idxs) this.focused.add(i);
         this.spotlightUntil = Number.POSITIVE_INFINITY;
         this.scene.tweens.killTweensOf(this.dim);
+        this.dim.setVisible(true);
         this.scene.tweens.add({ targets: this.dim, fillAlpha: 0.66, duration: 250 });
     }
 
@@ -282,7 +288,12 @@ export class Cinematics {
         this.focused.clear();
         this.pair = null;
         this.beam.clear();
-        this.scene.tweens.add({ targets: this.dim, fillAlpha: 0, duration: 250 });
+        this.scene.tweens.add({
+            targets: this.dim,
+            fillAlpha: 0,
+            duration: 250,
+            onComplete: () => this.dim.setVisible(false),
+        });
         for (const spot of this.spots.values()) {
             this.scene.tweens.add({ targets: spot, alpha: 0, duration: 250, onComplete: () => spot.destroy() });
         }
