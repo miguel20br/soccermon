@@ -964,6 +964,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+/* 320: "% vitórias" a 12 px cortava ("% vitóri…"); a coluna dele fica um pouco mais larga que as outras */
+@media (max-width: 359px) {
+    .pf-stats-open.bc-tile {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+}
 .pf-num-sub {
     font-size: 12px;
     color: var(--text);

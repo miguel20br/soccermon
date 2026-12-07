@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest';
 // na galeria ?cards=1 e os labs são ferramentas internas: ficam de fora. O lint visual (npm run teleporte) confere o
 // resultado na tela; este teste pega o número escrito no CSS antes de chegar lá.
 const FORA = /pokecard2\.css$|retro-cards\.css$|-lab\.css$/;
+// Linha com "exceção do piso" no comentário fica de fora: lugar em que 12 px piorava a tela (a vaga da escalação no
+// 320x568, QA 0.11.1). Cada uma explica o porquê no CSS e entra na lista de conhecidos do teleporte.
+const EXCECAO = /exceção do piso/;
 
 function css(dir: string): string[] {
     return readdirSync(dir).flatMap((n) => {
@@ -26,9 +29,25 @@ describe('letra mínima de 12 px no CSS', () => {
                     );
                     const sh = l.match(/^\s*\d{3}\s+(\d+(?:\.\d+)?)px/);
                     const n = Number((fs ?? sh)?.[1]);
-                    if ((fs || sh) && n < 12) achados.push(`${f}:${i + 1} ${l.trim()}`);
+                    if ((fs || sh) && n < 12 && !EXCECAO.test(l)) achados.push(`${f}:${i + 1} ${l.trim()}`);
                 });
         }
         expect(achados).toEqual([]);
+    });
+
+    it('a vaga da escalação no celular baixo (320x568) fica como na 0.11.0: sprite de 24 px, sem nome cortado', () => {
+        const css = readFileSync('src/ui/vestiario.css', 'utf8');
+        const bloco = css.slice(
+            css.indexOf('@media (max-width: 400px) and (max-height: 720px) and (orientation: portrait)') + 1,
+        );
+        expect(bloco).toMatch(/^[^@]*\.vt \.formation-board \.slot img \{\s+height: 24px;/);
+        expect(bloco).toMatch(/^[^@]*\.slot-name \{\s+font-size: 9px;/);
+    });
+
+    it('no 320 a coluna de "% vitórias" do Perfil é mais larga (a 12 px cortava em "% vitóri…")', () => {
+        const css = readFileSync('src/ui/profile/armario.css', 'utf8');
+        expect(css).toMatch(
+            /@media \(max-width: 359px\) \{\s+\.pf-stats-open\.bc-tile \{\s+grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\) minmax\(0, 1\.3fr\)/,
+        );
     });
 });

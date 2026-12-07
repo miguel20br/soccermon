@@ -420,8 +420,9 @@
         border-top: 0;
         border-left: 3px solid rgba(255, 255, 255, 0.9);
     }
+    /* 12 px: com 70 px de largura o nome e o "· fora" cortavam (Kabuto…); as colunas da quadra deitada ficam a ~100 px */
     .vt .formation-board .slot {
-        width: 70px;
+        width: 84px;
         min-height: 0;
         padding: 3px 2px 4px;
     }
@@ -462,29 +463,25 @@
     .vt .formation-board .slot {
         width: 62px;
         min-height: 0;
-        padding: 1px 1px 2px;
-        gap: 0;
+        padding: 2px 1px 3px;
     }
-    /* letra de 12 px: o sprite cede a altura pra uma vaga não passar em cima da outra */
+    /* exceção do piso de 12 px (QA 0.11.1): a 12 px o sprite caía pra 12 px e os nomes viravam "Kabut…"; com 4 linhas
+       de vaga em 280 px de quadra e 62 px de largura não cabe, então a vaga do celular baixo fica como na 0.11.0 */
     .vt .formation-board .slot img {
-        height: 12px;
+        height: 24px;
     }
     .vt .formation-board .slot .pos-badge {
         padding: 0 3px;
-        font-size: 12px;
-        line-height: 1.05;
+        font-size: 9px; /* exceção do piso */
+        line-height: 1.2;
     }
     .vt .formation-board .slot .slot-name {
-        font-size: 12px;
-        line-height: 1.05;
+        font-size: 9px; /* exceção do piso */
+        line-height: 1.2;
     }
     .vt .formation-board .slot .slot-rating {
-        font-size: 12px;
-        line-height: 1.05;
-    }
-    .vt .formation-board .slot .captain-badge {
-        top: -9px;
-        right: -10px;
+        font-size: 10px; /* exceção do piso */
+        line-height: 1.2;
     }
     .vt .formation-board .slot .slot-item,
     .vt .formation-board .slot .slot-evo {
