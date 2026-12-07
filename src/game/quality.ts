@@ -195,8 +195,10 @@ export class QualityStats {
 export interface MatchQuality {
     fps: number;
     fps_p10: number;
-    /** pior janela de 1 s da partida (null: partida mais curta que 1 s de quadros) */
+    /** pior janela de 1 s da partida (null: partida mais curta que 1 s de quadros), desde o boot (atrás do VERSUS) */
     fps_min: number | null;
+    /** a mesma, só com a partida rolando (sem o carregamento da cena atrás do VERSUS) */
+    fps_min_jogo: number | null;
     dpr: number;
     res_level: number;
 }

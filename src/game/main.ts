@@ -1,8 +1,12 @@
 import Phaser from 'phaser';
+import { lighterArcs } from './arc-detail';
 import { COURTS, WOOD } from './court-themes';
 import { setMatchQualitySource } from './quality';
+import { refreshOnlyOnResize } from './scale-move';
 import { GAME_H, GAME_W, MatchScene, type MatchSceneData } from './scenes/MatchScene';
 import { type SharpGame, sharpCanvas } from './sharp-canvas';
+
+lighterArcs(Phaser.GameObjects.Arc);
 
 /** Cria o jogo Phaser só com a cena da partida; o resto da UI é React. */
 export default function startGame(parent: HTMLElement, data: MatchSceneData): Phaser.Game {
@@ -35,6 +39,7 @@ export default function startGame(parent: HTMLElement, data: MatchSceneData): Ph
                         res: q.res,
                         natural: q.natural,
                         ...q.stats.summary(),
+                        jogo: q.play.summary(),
                     });
                 // o replay (Melhores momentos, replay do gol no meio da partida) não troca a medição da partida
                 if (q && !data.replay)
@@ -45,6 +50,7 @@ export default function startGame(parent: HTMLElement, data: MatchSceneData): Ph
                                 fps: s.fps,
                                 fps_p10: s.fpsP10,
                                 fps_min: s.fpsMin,
+                                fps_min_jogo: q.play.summary()?.fpsMin ?? null,
                                 dpr: q.dpr,
                                 res_level: q.gov.level,
                             }
@@ -54,6 +60,7 @@ export default function startGame(parent: HTMLElement, data: MatchSceneData): Ph
         },
         scene: [MatchScene],
     });
+    refreshOnlyOnResize(game.scale);
     // o Phaser guarda num estático a última cena que fez generateTexture (a bola): sem soltar, o jogo inteiro e a
     // cena da partida que acabou ficavam na memória
     game.events.once(Phaser.Core.Events.DESTROY, () => {

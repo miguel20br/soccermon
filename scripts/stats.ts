@@ -910,6 +910,11 @@ function relatorio(all: Ev[], starts: Map<string, Ev>, todasVisitas: Visita[]) {
         titulo('6b. Desempenho');
         const tipoEv = (e: Ev) => (str(e.device).startsWith('mobile') ? 'celular' : str(e.device) || '?');
         const minDe = (e: Ev) => (e.props.fps_min != null ? num(e.props.fps_min) : num(e.props.fps_p10));
+        // só com a partida rolando (0.11.1+: sem o carregamento da cena atrás do VERSUS)
+        const jogo = (ps: Ev[]) => {
+            const js = ps.filter((e) => e.props.fps_min_jogo != null);
+            return js.length ? pct(js.filter((e) => num(e.props.fps_min_jogo) < 30).length, js.length) : '–';
+        };
         tabela(
             [
                 'Aparelho',
@@ -918,6 +923,7 @@ function relatorio(all: Ev[], starts: Map<string, Ev>, todasVisitas: Visita[]) {
                 'fps p10',
                 'fps mínimo',
                 'Mínimo < 30',
+                'Mínimo < 30 (jogo)',
                 'Carregar p50',
                 'Carregar p75',
             ],
@@ -933,13 +939,14 @@ function relatorio(all: Ev[], starts: Map<string, Ev>, todasVisitas: Visita[]) {
                     md(ps.map((e) => num(e.props.fps_p10))),
                     md(ps.map(minDe)),
                     pct(ps.filter((e) => minDe(e) < 30).length, ps.length),
+                    jogo(ps),
                     sec(pctl(ms, 0.5)),
                     sec(pctl(ms, 0.75)),
                 ];
             }),
         );
         nota(
-            'fps: mediana das partidas. Mínimo = pior janela de 1 s (antes da 0.9.53, o p10). Carregar = da página até o save pronto.',
+            'fps: mediana das partidas. Mínimo = pior janela de 1 s (antes da 0.9.53, o p10), desde o boot do Phaser atrás do VERSUS; "(jogo)" só com a partida rolando (0.11.1+). Carregar = da página até o save pronto.',
         );
     }
 

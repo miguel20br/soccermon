@@ -1041,6 +1041,8 @@ export class MatchScene extends Phaser.Scene {
     private textRes = 2;
     private readonly ellRes = () => this.textRes;
     private court!: Phaser.GameObjects.Image;
+    /** O que é fixo na quadra (faixa da torcida, placas): vai na textura dela (drawCourt). */
+    private courtDecor?: (g: Phaser.GameObjects.Graphics) => void;
     private courtRes = 2;
     /** Objetos levados pro pixel inteiro neste quadro e a posição de antes (voltam depois do desenho). */
     private readonly snapped: { o: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text; x: number; y: number }[] = [];
@@ -1176,12 +1178,22 @@ export class MatchScene extends Phaser.Scene {
             this.frameLocked() || this.cer ? cam : zoomTo(1 + (zoom - 1) * this.zoomDamp, ...rest);
         cam.pan = (x, y, ...rest) => (this.frameLocked() || this.cer ? cam : pan(x, y, ...rest));
 
-        this.court = drawCourt(this, this.md.court ? COURTS[this.md.court] : undefined, 2, neonOn && !this.md.noNeon);
+        const decor: ((g: Phaser.GameObjects.Graphics) => void)[] = [];
         for (const team of [0, 1] as const) {
             const text = this.md.banners?.[team];
-            if (text) drawBanner(this, team, text, this.md.colors[team], bannerInk(this.md.colors[team]));
+            if (text) decor.push(drawBanner(this, team, text, this.md.colors[team], bannerInk(this.md.colors[team])));
         }
-        if (this.md.boards?.length) drawBoards(this, this.md.boards);
+        if (this.md.boards?.length) decor.push(drawBoards(this, this.md.boards));
+        this.courtDecor = (g) => {
+            for (const paint of decor) paint(g);
+        };
+        this.court = drawCourt(
+            this,
+            this.md.court ? COURTS[this.md.court] : undefined,
+            2,
+            neonOn && !this.md.noNeon,
+            this.courtDecor,
+        );
         if (natalOn && !this.md.reduceMotion) this.snowfall();
         ensureBallTexture(this);
         this.natalUids = new Set(
@@ -1738,6 +1750,7 @@ export class MatchScene extends Phaser.Scene {
                     this.md.court ? COURTS[this.md.court] : undefined,
                     this.courtRes,
                     neonOn && !this.md.noNeon,
+                    this.courtDecor,
                 );
             }
         }
@@ -2067,7 +2080,8 @@ export class MatchScene extends Phaser.Scene {
         view.flags = flags;
         // o status é o ícone desenhado com o anel de contagem (drawReactions); o rótulo fica só com as setinhas
         const arrows = (flags & FLAG_BUFF ? '▲' : '') + (flags & FLAG_DEBUFF ? '▼' : '');
-        view.badge.setText(arrows);
+        // sem setinha o rótulo fica apagado: vazio, o Text ainda ia pro lote (contorno sem letra) em todo quadro
+        view.badge.setText(arrows).setAlpha(arrows ? 1 : 0);
         view.badge.setColor(flags & FLAG_BUFF ? '#7dff8a' : '#ff7a7a');
         view.ring.setStrokeStyle(
             flags & FLAG_CHARGED ? 4 : 2.5,
@@ -2125,6 +2139,8 @@ export class MatchScene extends Phaser.Scene {
         if (this.slowmo) this.slowmoStep(time);
         if (this.cer) this.ceremonyStep();
         if (this.ended || !this.snaps.length || this.paused || this.inspecting) return;
+        // o fps "só do jogo" conta daqui (src/game/sharp-canvas.ts)
+        if (this.quality && !this.quality.playing) this.quality.playing = true;
         const clip = this.md.replay?.clips[this.clip];
         if (clip && this.playTick >= clip.to) {
             this.nextClip();

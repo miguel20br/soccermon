@@ -63,6 +63,12 @@ export interface Quality {
     dpr: number;
     gov: FpsGovernor;
     stats: QualityStats;
+    /**
+     * Só a partida rolando (do 1º quadro com o relógio andando, `playing`): o `stats` conta desde o boot do Phaser,
+     * atrás do VERSUS, onde o carregamento da cena dá quadros de 200 a 800 ms com CPU 4x.
+     */
+    play: QualityStats;
+    playing: boolean;
 }
 
 export function sharpCanvas(game: SharpGame, dpr = () => window.devicePixelRatio || 1): Quality | undefined {
@@ -74,6 +80,8 @@ export function sharpCanvas(game: SharpGame, dpr = () => window.devicePixelRatio
         natural: 1,
         dpr: dpr(),
         stats: new QualityStats(),
+        play: new QualityStats(),
+        playing: false,
         gov: new FpsGovernor((level) => resAt(level, q.natural)),
     };
     // framebuffer do pool na resolução do canvas -> a escala dele
@@ -122,6 +130,7 @@ export function sharpCanvas(game: SharpGame, dpr = () => window.devicePixelRatio
         // loop parado e avançado à mão (gravação do trailer, game.step): o tempo de quadro não é do aparelho
         const dt = game.loop?.running === false ? 0 : (game.loop?.rawDelta ?? 0);
         q.stats.frame(dt);
+        if (q.playing) q.play.frame(dt);
         q.gov.frame(dt);
         const d = dpr();
         q.dpr = d;
