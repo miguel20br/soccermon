@@ -149,8 +149,15 @@ describe('telemetria', () => {
     });
 
     it('o match_end lê uma vez', () => {
-        setMatchQualitySource(() => ({ fps: 58, fps_p10: 50, fps_min: 41, dpr: 3, res_level: 1 }));
-        expect(takeMatchQuality()).toEqual({ fps: 58, fps_p10: 50, fps_min: 41, dpr: 3, res_level: 1 });
+        setMatchQualitySource(() => ({ fps: 58, fps_p10: 50, fps_min: 41, fps_min_jogo: 52, dpr: 3, res_level: 1 }));
+        expect(takeMatchQuality()).toEqual({
+            fps: 58,
+            fps_p10: 50,
+            fps_min: 41,
+            fps_min_jogo: 52,
+            dpr: 3,
+            res_level: 1,
+        });
         expect(takeMatchQuality()).toEqual({});
     });
 });

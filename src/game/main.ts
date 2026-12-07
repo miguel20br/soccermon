@@ -39,6 +39,7 @@ export default function startGame(parent: HTMLElement, data: MatchSceneData): Ph
                         res: q.res,
                         natural: q.natural,
                         ...q.stats.summary(),
+                        jogo: q.play.summary(),
                     });
                 // o replay (Melhores momentos, replay do gol no meio da partida) não troca a medição da partida
                 if (q && !data.replay)
@@ -49,6 +50,7 @@ export default function startGame(parent: HTMLElement, data: MatchSceneData): Ph
                                 fps: s.fps,
                                 fps_p10: s.fpsP10,
                                 fps_min: s.fpsMin,
+                                fps_min_jogo: q.play.summary()?.fpsMin ?? null,
                                 dpr: q.dpr,
                                 res_level: q.gov.level,
                             }

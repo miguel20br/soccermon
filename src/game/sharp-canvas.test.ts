@@ -128,4 +128,17 @@ describe('canvas da partida na resolução da tela', () => {
         // 10,125 px CSS = 20,25 px da tela: o translate leva pra 20
         expect(style.translate).toBe('-0.125px 0px');
     });
+
+    it('o fps só do jogo conta a partir do relógio andando (o boot atrás do VERSUS fica de fora)', () => {
+        const g = fakeGame(650);
+        const q = sharpCanvas(g.game as unknown as SharpGame, () => 2)!;
+        // boot: 2 s a ~6 fps (quadros de 160 ms), que levavam o mínimo da partida pra 6
+        g.game.loop.rawDelta = 160;
+        for (let i = 0; i < 13; i++) g.frame();
+        q.playing = true;
+        g.game.loop.rawDelta = 16.7;
+        for (let i = 0; i < 120; i++) g.frame();
+        expect(q.stats.summary()?.fpsMin).toBeLessThan(10);
+        expect(q.play.summary()?.fpsMin).toBe(60);
+    });
 });

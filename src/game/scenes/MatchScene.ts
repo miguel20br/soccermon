@@ -2139,6 +2139,8 @@ export class MatchScene extends Phaser.Scene {
         if (this.slowmo) this.slowmoStep(time);
         if (this.cer) this.ceremonyStep();
         if (this.ended || !this.snaps.length || this.paused || this.inspecting) return;
+        // o fps "só do jogo" conta daqui (src/game/sharp-canvas.ts)
+        if (this.quality && !this.quality.playing) this.quality.playing = true;
         const clip = this.md.replay?.clips[this.clip];
         if (clip && this.playTick >= clip.to) {
             this.nextClip();
