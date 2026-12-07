@@ -1,13 +1,16 @@
 // Trilha do trailer da 0.11.0 (Natal, 07/12/2026): "frenético, nada comportado". A música conta a cena, compasso a
 // compasso (172 BPM, 1 compasso = 1,395 s; o vídeo corta na batida):
-//  0     groove a toda (Tauros corre e chuta)          1  GOL: prato, torcida e o SOC-CER-MON nos metais
+//  0     groove a toda (Tauros corre e chuta)
+//  1     GOL no ginásio vazio: o SOC-CER-MON nos metais, sem torcida, e uma palma solitária ecoando (rodada 2,
+//        07/12: o Tauros sozinho no Natal; a torcida só aparece no fim, quando a família dele chega)
 //  2-4   a banda PARA: só a porta batendo (BAM no 1), um tique que acelera e, no 4, o rufar e a subida cromática
 //  5-8   ESTOURO: o funk de Natal. O lead canta "Jingle Bells" (James Lord Pierpont, 1857, domínio público) e os metais
 //        respondem com o gancho (pergunta e resposta); guizos em semicolcheia, clap 808. As partes da atualização
 //        cortam na batida.
 //  9     a manada: sobe um tom (Ré) com os toms rufando e o "jingle" nos metais
-//  10    uma batida de silêncio (a tela preta) e o SOC-CER-MON em Ré bate com o logo
-//  11    acorde final com sinos, guizos sacudindo e prato.
+//  10    a família chegou: a torcida enfim, e o lead termina o "jingle" ("E MUITO MAIS!")
+//  11    uma batida de silêncio (a tela preta) e o SOC-CER-MON em Ré bate com o logo
+//  12    acorde final com sinos, guizos sacudindo e prato.
 // Dó maior → Ré maior. Sem loop (jingle de vídeo).
 import { arp, bass, drum, GANCHO, I, MAJOR, mel, padChord, Song, stabs, thirdBelow } from '../synth.mjs';
 import { torcida } from './livre-ginasio.mjs';
@@ -17,7 +20,7 @@ export const meta = { titulo: 'Trailer 0.11 (Natal, frenético)', tela: 'Vídeo:
 export const BPM = 172;
 
 export default function trailer011() {
-    const S = new Song({ bpm: BPM, bars: 12, swing: 0.08, tail: 2.2 });
+    const S = new Song({ bpm: BPM, bars: 13, swing: 0.08, tail: 2.2 });
     const ld = S.part('lead', I.lead, { pan: 0.1, gain: 0.9, echo: { rows: 3, fb: 0.2, mix: 0.15 }, rev: 0.15 });
     const br = S.part('metais', I.brass, { pan: -0.2, gain: 1, rev: 0.2 });
     const br2 = S.part('metais2', I.brass, { pan: 0.25, gain: 0.7, rev: 0.2 });
@@ -36,6 +39,12 @@ export default function trailer011() {
     const ti = S.part('timpano', I.timp, { drum: true, gain: 0.32, rev: 0.2 });
     const cr = S.part('prato', I.crash, { drum: true, pan: 0.2, gain: 0.5 });
     const bl = S.part('tique', I.block, { drum: true, pan: 0.2, gain: 1.6 });
+    const solo = S.part('palma solitária', I.clap808.com({ ganho: 0.5, corte: 6500, sala: 0.9 }), {
+        drum: true,
+        gain: 0.9,
+        rev: 0.7,
+        echo: { rows: 3, fb: 0.45, mix: 0.4 },
+    });
     const ox = S.part('torcida', torcida(2.6, 0.08, 1.4), { drum: true, gain: 0.55, rev: 0.25 });
 
     const groove = (b, ch, { forte = 1, guizo = true } = {}) => {
@@ -55,12 +64,11 @@ export default function trailer011() {
     drum(cr, 1, 1, 'X...............');
     drum(ti, 1, 1, 'X.....X.........');
     drum(k, 1, 1, 'X.....X.........');
-    drum(ox, 1, 1, 'X...............');
     stabs(st, 1, 'C6', 'X.....X.........', { low: 60 });
     mel(br, 1, [GANCHO.em()]);
     mel(br2, 1, [GANCHO.em()], { harm: thirdBelow(MAJOR(0)) });
-    drum(cl, 1, 1, GANCHO.palmas);
     drum(hh, 1, 1, 'x.x.x.x.x.x.x...');
+    drum(solo, 1, 1, '............X...');
 
     // 2-4: a banda para; a porta bate no 1, o tique acelera, o rufar sobe
     for (const [i, b] of [2, 3, 4].entries()) {
@@ -103,30 +111,41 @@ export default function trailer011() {
     mel(br2, 9, ['D5:2 D5:2 D5:4 D5:2 D5:2 D5:4']);
     mel(ld, 9, ['F#5:2 F#5:2 F#5:4 F#5:2 F#5:2 F#5:4'], { vel: 0.7 });
 
-    // 10: uma batida de silêncio e o SOC-CER-MON em Ré bate com o logo
+    // 10: a família chegou: a torcida enfim, o lead fecha o jingle em Ré
+    groove(10, 'D', { forte: 1 });
+    drum(cr, 10, 1, 'X...............');
+    drum(ox, 10, 1, 'X...............');
+    drum(cl, 10, 1, 'X...X...X...X...');
+    mel(ld, 10, ['F#5:2 A5:2 D5:3 E5:1 F#5:8']);
+    mel(br, 10, ['r:8 D5:2 F#5:2 A5:4']);
+    mel(br2, 10, ['r:8 A4:2 D5:2 F#5:4']);
+    arp(glk, 10, 'Dadd9', { low: 74, step: 1, rows: 16, vel: 0.6 });
+    padChord(sino, 10, 'D', 8, { low: 62, n: 3, vel: 0.8 });
+
+    // 11: uma batida de silêncio e o SOC-CER-MON em Ré bate com o logo
     const g = GANCHO.em({ tom: 2 })
         .split(' ')
         .filter((x) => !x.startsWith('r'))
         .join(' ');
-    mel(br, 10, [`r:4 ${g}`]);
-    mel(br2, 10, [`r:4 ${g}`], { harm: thirdBelow(MAJOR(2)) });
-    mel(ld, 10, [`r:4 ${g}`], { vel: 0.8 });
-    drum(cl, 10, 1, '....x..x..x.....');
-    drum(k, 10, 1, '....X..X..X.....');
-    drum(ti, 10, 1, '....X.....X.....');
-    drum(cr, 10, 1, '....X...........');
-    drum(ox, 10, 1, '....X...........');
-    // 11: acorde final
-    drum(cr, 11, 1, 'X...............');
-    drum(k, 11, 1, 'X...............');
-    drum(ti, 11, 1, 'X...............');
-    drum(gz, 11, 1, 'XxXxXxXxXxXo....');
-    padChord(pad, 11, 'Dadd9', 24, { low: 50, vel: 0.8 });
-    padChord(sino, 11, 'D', 16, { low: 62, n: 3, vel: 0.9 });
-    stabs(st, 11, 'Dadd9', 'X...............', { low: 62 });
-    mel(br, 11, ['D6:12 r:4']);
-    mel(br2, 11, ['A5:12 r:4']);
-    bass(sl, 11, 'D', '0:8 r:8');
-    arp(glk, 11, 'Dadd9', { low: 74, step: 1, rows: 12, vel: 0.5 });
+    mel(br, 11, [`r:4 ${g}`]);
+    mel(br2, 11, [`r:4 ${g}`], { harm: thirdBelow(MAJOR(2)) });
+    mel(ld, 11, [`r:4 ${g}`], { vel: 0.8 });
+    drum(cl, 11, 1, '....x..x..x.....');
+    drum(k, 11, 1, '....X..X..X.....');
+    drum(ti, 11, 1, '....X.....X.....');
+    drum(cr, 11, 1, '....X...........');
+    drum(ox, 11, 1, '....X...........');
+    // 12: acorde final
+    drum(cr, 12, 1, 'X...............');
+    drum(k, 12, 1, 'X...............');
+    drum(ti, 12, 1, 'X...............');
+    drum(gz, 12, 1, 'XxXxXxXxXxXo....');
+    padChord(pad, 12, 'Dadd9', 24, { low: 50, vel: 0.8 });
+    padChord(sino, 12, 'D', 16, { low: 62, n: 3, vel: 0.9 });
+    stabs(st, 12, 'Dadd9', 'X...............', { low: 62 });
+    mel(br, 12, ['D6:12 r:4']);
+    mel(br2, 12, ['A5:12 r:4']);
+    bass(sl, 12, 'D', '0:8 r:8');
+    arp(glk, 12, 'Dadd9', { low: 74, step: 1, rows: 12, vel: 0.5 });
     return S;
 }
