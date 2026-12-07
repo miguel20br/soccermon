@@ -85,6 +85,8 @@ export const useLiga = create<LigaState>((set, get) => ({
         }
         writeLive(null);
         set({ result: r });
+        // XP do treinador: só aqui, com a resposta do servidor (ele fecha a partida uma vez só)
+        useGame.getState().recordLigaXp(r.won, r.score[0]);
     },
     openSegment: async (k, tick) => {
         const { open, live } = get();

@@ -267,9 +267,12 @@ describe('Rota guardada antes do mapa largo', () => {
 });
 
 describe('item de destaque do Jogo de prêmio (o mapa mostra o que a recompensa entrega)', () => {
-    const items = (seed: string) =>
+    // Pikachu ainda evolui; Raichu não
+    const PIKA = [createInstance(25, new Rng('t', 'x'))];
+    const RAICHU = [createInstance(26, new Rng('t', 'y'))];
+    const items = (seed: string, team = PIKA) =>
         buildRotaMap(seed)
-            .nodes.map((n) => ({ n, item: prizeItem(seed, n) }))
+            .nodes.map((n) => ({ n, item: prizeItem(seed, n, team) }))
             .filter((x) => x.n.kind === 'jogo' && x.n.prize === 'item');
 
     it('só o Jogo de prêmio item tem, é o mesmo pra mesma seed e não precisa estar no save', () => {
@@ -279,17 +282,17 @@ describe('item de destaque do Jogo de prêmio (o mapa mostra o que a recompensa 
                 total++;
                 expect(item).toBeTruthy();
                 expect(ITEMS[item!]).toBeDefined();
-                expect(prizeItem(seed, { ...n })).toBe(item);
+                expect(prizeItem(seed, { ...n }, PIKA)).toBe(item);
             }
             for (const n of buildRotaMap(seed).nodes)
-                if (!(n.kind === 'jogo' && n.prize === 'item')) expect(prizeItem(seed, n)).toBeUndefined();
+                if (!(n.kind === 'jogo' && n.prize === 'item')) expect(prizeItem(seed, n, PIKA)).toBeUndefined();
         }
         expect(total).toBeGreaterThan(50);
         expect(new Set(SEEDS.flatMap((s) => items(s).map((x) => x.item))).size).toBeGreaterThan(8);
     });
 
     it('a recompensa entrega o item mostrado primeiro, sem repetir, e o 1 de 3 continua com 3', () => {
-        const team = [createInstance(25, new Rng('t', 'x'))];
+        const team = PIKA;
         for (const seed of SEEDS.slice(0, 40)) {
             for (const { n, item } of items(seed)) {
                 const long = { key: n.id, round: 2, prize: 'item' as const, types: n.types, pin: item };
@@ -301,6 +304,35 @@ describe('item de destaque do Jogo de prêmio (o mapa mostra o que a recompensa 
                 const plain = rewardOptions(seed, 1, 0, team, undefined, 0, { ...long, pin: undefined });
                 expect(plain).toHaveLength(3);
             }
+        }
+    });
+
+    it('Pedra Eterna: marcada no mapa e no "trocar" em ~18% dos prêmios com quem evolui; sem ninguém, nunca', () => {
+        const has = (o: readonly { kind: string; item?: string }[]) =>
+            o.some((r) => r.kind === 'item' && r.item === 'everstone');
+        let n = 0;
+        let pinned = 0;
+        let rerolled = 0;
+        for (const seed of SEEDS) {
+            for (const { n: node, item } of items(seed)) {
+                n++;
+                if (item === 'everstone') pinned++;
+                const long = { key: node.id, round: 2, prize: 'item' as const, types: node.types };
+                const out = rewardOptions(seed, 1, 1, PIKA, undefined, 0, long);
+                expect(out).toHaveLength(3);
+                if (has(out)) rerolled++;
+                // Cinnabar: o item a mais nunca repete o marcado
+                const cin = rewardOptions(seed, 1, 0, PIKA, undefined, 1, { ...long, pin: item });
+                expect(new Set(cin.map((r) => (r.kind === 'item' ? r.item : r.kind))).size).toBe(4);
+                // time sem ninguém que evolua: nem marcada nem no "trocar"
+                expect(prizeItem(seed, node, RAICHU)).not.toBe('everstone');
+                expect(has(rewardOptions(seed, 1, 1, RAICHU, undefined, 0, long))).toBe(false);
+            }
+        }
+        expect(n).toBeGreaterThan(300);
+        for (const k of [pinned, rerolled]) {
+            expect(k / n).toBeGreaterThan(0.13);
+            expect(k / n).toBeLessThan(0.23);
         }
     });
 });

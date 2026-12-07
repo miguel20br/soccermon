@@ -457,7 +457,7 @@ export function CupMap() {
                                                   ? ''
                                                   : ' far';
                                     const house = houseOf(n);
-                                    const gift = prizeItem(run.seed, n);
+                                    const gift = prizeItem(run.seed, n, run.picks);
                                     return (
                                         <button
                                             key={n.id}
@@ -630,7 +630,7 @@ function NodeSheet({
     // a pedra: quem do seu time evolui com ela
     const users = node.stone ? stoners(run, node.stone).map((p) => viewInstance(p).displayName) : [];
     const house = houseOf(node);
-    const gift = prizeItem(run.seed, node);
+    const gift = prizeItem(run.seed, node, run.picks);
     const trainer = house === 'as' ? 'acetrainer' : rival ? rivalTrainer(rival.name) : undefined;
     // a mesma conta da escalação e do VERSUS (nota na vaga): a ficha dizia 55 e a escalação 54
     const avg = rival ? lineupAverage(rival.lineup, rival.formation) : 0;

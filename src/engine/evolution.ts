@@ -70,9 +70,12 @@ export function evolutionTarget(speciesId: number, uid: string): number | null {
     return options[h % options.length].id;
 }
 
-/** A Pedra Eterna está segurando a evolução dele (só vale em quem ainda evolui; o Ditto nunca evolui). */
-export const holdsEvolution = (inst: PokemonInstance) =>
-    inst.item === 'everstone' && inst.ability !== 'imposter' && evolutionTarget(inst.speciesId, inst.uid) !== null;
+/** Ainda evolui (o Ditto nunca evolui). */
+export const evolves = (inst: PokemonInstance) =>
+    inst.ability !== 'imposter' && evolutionTarget(inst.speciesId, inst.uid) !== null;
+
+/** A Pedra Eterna está segurando a evolução dele (só vale em quem ainda evolui). */
+export const holdsEvolution = (inst: PokemonInstance) => inst.item === 'everstone' && evolves(inst);
 
 /**
  * Barra depois da partida de quem segura a Pedra Eterna: para no limite, e a partida em que ela passou dele vira +1 de

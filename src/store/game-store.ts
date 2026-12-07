@@ -591,6 +591,11 @@ export interface GameStore {
     /** Duelos amistosos (só no save), do mais recente ao mais antigo. */
     duels: DuelRecord[];
     recordDuel(rec: DuelRecord): void;
+    /**
+     * XP da partida da Liga: só com o resultado que o servidor gravou (ele grava uma vez por partida, então aba dupla,
+     * apito repetido e "tentar de novo" não contam de novo).
+     */
+    recordLigaXp(won: boolean, goals: number): void;
     /** Copas do Dia jogadas (do dia mais recente ao mais antigo). */
     daily: DailyEntry[];
     /**
@@ -811,7 +816,7 @@ function rollRewards(run: RunState, reroll: number, avoid?: readonly Reward[]): 
               prize,
               types: run.group ? undefined : node?.types,
               // o item que o mapa mostrou na casa (só no 1º sorteio: "trocar" é de propósito sortear de novo)
-              pin: prize === 'item' && reroll === 0 ? prizeItem(run.seed, node) : undefined,
+              pin: prize === 'item' && reroll === 0 ? prizeItem(run.seed, node, run.picks) : undefined,
               ace: prize === 'gym' && opp ? LEADER_ACE[opp.name] : undefined,
               boss: fight === 'lendario' ? LEGENDARY_BIRD : undefined,
               loot: fight === 'rocket' ? (opp?.lineup.find((p) => p.item)?.item ?? null) : null,
@@ -1689,6 +1694,11 @@ export const useGame = create<GameStore>()(
                     )
                         return;
                     const x = xpAfter(before, getState(), matchXp({ won: rec.result === 'win', goals: rec.score[0] }));
+                    if (x) setState({ records: x.records, ultimate: x.ultimate });
+                },
+                recordLigaXp: (won, goals) => {
+                    const s = getState();
+                    const x = xpAfter(s, s, matchXp({ won, goals }));
                     if (x) setState({ records: x.records, ultimate: x.ultimate });
                 },
                 daily: [],

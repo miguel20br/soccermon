@@ -5,6 +5,8 @@ import { FUTSAL_5 } from '../engine/config';
 import { createInstance } from '../engine/instance';
 import { Rng } from '../engine/rng';
 import { runMatch } from '../engine/runners/batch-runner';
+import { type LeagueServer, type LigaOpen, league, setLeagueServer } from '../league/api';
+import { useLiga } from '../league/liga-store';
 import { migrateSave, playerTeam, type Records, useGame } from './game-store';
 import { MISSIONS } from './missions';
 import { EMPTY_CAREER } from './profile';
@@ -285,5 +287,48 @@ describe('no store: bandeira e apito', () => {
         duel('c');
         duel('d');
         expect(g().records.xp).toBe(40 + 20 + 20);
+    });
+
+    it('Liga: XP só com o resultado do servidor, uma vez por partida (apito duplo, aba dupla, erro)', async () => {
+        setXpOn(true);
+        useGame.setState({ ...migrateSave({}, 10), tally: null });
+        const real = league();
+        // o servidor de verdade fecha a partida uma vez só (update onde status = 'open'): a 2ª vez é recusa
+        const closed = new Set<string>();
+        let fail = false;
+        setLeagueServer({
+            ...real,
+            async liga<T>(action: string, body: Record<string, unknown>) {
+                const id = String(body.id);
+                if (action !== 'resultado' || fail || closed.has(id)) return { error: 'sem_partida' };
+                closed.add(id);
+                return { score: [3, 1], shootout: null, won: true, eloBefore: 1000, eloAfter: 1016, games: 1 } as T;
+            },
+        } as LeagueServer);
+        const open = (id: string) => useLiga.getState().setOpen({ id } as LigaOpen);
+        try {
+            open('a');
+            // apito final duas vezes (a tela e o "tentar de novo")
+            await Promise.all([useLiga.getState().finish(), useLiga.getState().finish()]);
+            const win = matchXp({ won: true, goals: 3 });
+            expect(win).toBe(20 + 15 + 9);
+            expect(g().records.xp).toBe(2 * win);
+            // a outra aba manda o mesmo resultado: o servidor recusa, nada conta
+            open('a');
+            await useLiga.getState().finish();
+            expect(useLiga.getState().error).toBe('sem_partida');
+            expect(g().records.xp).toBe(2 * win);
+            // erro de rede não dá XP; a 2ª partida do dia vale 1x
+            fail = true;
+            open('b');
+            await useLiga.getState().finish();
+            expect(g().records.xp).toBe(2 * win);
+            fail = false;
+            await useLiga.getState().finish();
+            expect(g().records.xp).toBe(3 * win);
+        } finally {
+            setLeagueServer(real);
+            useLiga.getState().setOpen(null);
+        }
     });
 });

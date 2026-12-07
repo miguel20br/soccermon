@@ -1,7 +1,7 @@
 import type { Prize } from './cup-map';
 import { species } from './data';
 import { draftOptions } from './draft';
-import { type Stone, stoneInto, stoneUsers } from './evolution';
+import { evolves, type Stone, stoneInto, stoneUsers } from './evolution';
 import { createInstance, type PokemonInstance, viewInstance } from './instance';
 import { ITEM_IDS, ITEMS, ROTA_ITEM_IDS, TYPE_ITEM_FOR } from './items';
 import { Rng } from './rng';
@@ -21,6 +21,15 @@ export type Reward =
     | { kind: 'tm'; move: string; leader: string | null }
     /** Modos arcade (Relâmpago e Copa do Dia): o Patrocínio vem às vezes na recompensa, já que lá não tem Mercado. */
     | { kind: 'sponsor'; id: SponsorId };
+
+/**
+ * Pedra Eterna no prêmio de item da Rota (0.11.1, Miguel 07/12): os itens de tipo vêm na frente e enchiam as 3 opções
+ * (a pedra saía em 0% dos prêmios). Agora ela é o item marcado no mapa (e entra no "trocar") nessa chance, só com alguém
+ * no time que ainda evolui. Sorteio à parte: o resto do prêmio da mesma seed não muda.
+ */
+export const EVERSTONE_PRIZE_CHANCE = 0.18;
+export const everstonePrize = (rng: Rng, team: readonly PokemonInstance[]) =>
+    team.some(evolves) && rng.chance(EVERSTONE_PRIZE_CHANCE);
 
 /** Raridade do reforço sorteado sobe a cada fase. */
 const REINFORCEMENT_ROUND = [3, 5, 6];
@@ -72,7 +81,10 @@ function prizeOptions(
     const typed = [...new Set([...(long.types ?? []), ...team.flatMap((p) => species(p.speciesId).types)])]
         .map((t) => TYPE_ITEM_FOR[t])
         .filter((id): id is string => !!id && !owned.has(id));
-    const general = ROTA_ITEM_IDS.filter((id) => ITEMS[id].kind !== 'type' && !owned.has(id));
+    // a Pedra Eterna só pra quem tem alguém que ainda evolui
+    const general = ROTA_ITEM_IDS.filter(
+        (id) => ITEMS[id].kind !== 'type' && !owned.has(id) && (id !== 'everstone' || team.some(evolves)),
+    );
     const items = (n: number, typedFirst: boolean): Reward[] => {
         const pool = typedFirst
             ? [...rng.shuffle([...typed]), ...rng.shuffle([...general])]
@@ -129,7 +141,11 @@ function prizeOptions(
         const tm = rollTmOffers(tmRng, team, 1, defeated?.name).map((o) => ({ kind: 'tm' as const, ...o }));
         out = [...ace, ...tm, ...items(3 - ace.length - tm.length, true)];
     }
-    return [...out, ...items(extra, false)];
+    // Cinnabar: o item a mais nunca repete um dos 3 (o marcado no mapa podia vir de novo)
+    const more = items(extra + 3, false).filter(
+        (r) => !out.some((o) => o.kind === 'item' && r.kind === 'item' && o.item === r.item),
+    );
+    return [...out, ...more.slice(0, extra)];
 }
 
 export function rewardOptions(
@@ -173,8 +189,19 @@ function baseOptions(
     long: LongReward | undefined,
 ): Reward[] {
     const tmKey = long ? `reward-tm-${long.key}-r${reroll}` : `reward-tm-${stage}-r${reroll}`;
-    if (long?.prize)
-        return prizeOptions(rng, new Rng(seed, tmKey), stage, team, defeated, extra, { ...long, prize: long.prize });
+    if (long?.prize) {
+        const out = prizeOptions(rng, new Rng(seed, tmKey), stage, team, defeated, extra, {
+            ...long,
+            prize: long.prize,
+        });
+        // "trocar" do prêmio de item (sem o marcado do mapa): a Pedra Eterna na mesma chance, no lugar do 3º
+        const stone =
+            long.prize === 'item' &&
+            !long.pin &&
+            !out.some((r) => r.kind === 'item' && r.item === 'everstone') &&
+            everstonePrize(new Rng(seed, `reward-pedra-${long.key}-r${reroll}`), team);
+        return stone ? out.map((r, i) => (i === 2 ? { kind: 'item', item: 'everstone' } : r)) : out;
+    }
     const taken = new Set(team.map((p) => p.speciesId));
 
     let pokemon: Reward | null = null;
