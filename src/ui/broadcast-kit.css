@@ -94,6 +94,13 @@
     text-overflow: ellipsis;
     border-radius: 4px 4px 0 0;
 }
+/* 320: a 12 px "ESCOLHA 2 DE 7 · LOSANGO (1-2-1)" cortava no "(1-2…"; sem o espaço entre letras cabe */
+@media (max-width: 359px) {
+    .bc-screenhead > .bc-tag {
+        padding-inline: 6px;
+        letter-spacing: 0;
+    }
+}
 .bc-screenhead:has(> .bc-tag) {
     margin-top: 16px;
 }

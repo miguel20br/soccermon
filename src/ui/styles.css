@@ -285,6 +285,11 @@ small {
         display: none;
     }
 }
+/* carta de edição (Shiny, Destaque…): o selo redondo fica no canto de baixo e "76 · fora" a 12 px passava por baixo
+   dele (aparecia "6 · fora"); fica só a nota, no laranja de fora */
+.slot:has(.slot-edition) .slot-off {
+    display: none;
+}
 .center {
     text-align: center;
 }

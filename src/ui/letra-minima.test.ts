@@ -50,4 +50,16 @@ describe('letra mínima de 12 px no CSS', () => {
             /@media \(max-width: 359px\) \{\s+\.pf-stats-open\.bc-tile \{\s+grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\) minmax\(0, 1\.3fr\)/,
         );
     });
+
+    it('no 320 a etiqueta do cabeçalho tira o espaço entre letras (a 12 px cortava "LOSANGO (1-2…")', () => {
+        const css = readFileSync('src/ui/broadcast-kit.css', 'utf8');
+        expect(css).toMatch(
+            /@media \(max-width: 359px\) \{\s+\.bc-screenhead > \.bc-tag \{\s+padding-inline: 6px;\s+letter-spacing: 0;/,
+        );
+    });
+
+    it('vaga com selo de edição não mostra o "· fora" (a 12 px passava por baixo do selo e escondia a nota)', () => {
+        const css = readFileSync('src/ui/styles.css', 'utf8');
+        expect(css).toMatch(/\.slot:has\(\.slot-edition\) \.slot-off \{\s+display: none;/);
+    });
 });
