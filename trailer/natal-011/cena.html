@@ -1,0 +1,22 @@
+<!doctype html>
+<!--
+  Trailer da 0.11.0 (Natal), 9:16: o Tauros de gorro faz o gol, a câmera corre pra porta "0.11", ela bate 3 vezes e
+  estoura, e sai tudo da atualização (Pokémon de gorro com a estrela do nível, a manada de Tauros, presentes, cartas de
+  Natal). Cena desenhada em canvas, quadro a quadro: `cena.draw(t)` (cena.ts). Pixel em 180x320 ampliado 6x sem
+  suavizar; estrelas, cartas e textos por cima em 1080x1920. Gravar: render.mjs (dev server ligado).
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Trailer 0.11</title>
+<style>
+@font-face { font-family: "Galmuri11"; src: url("/fonts/Galmuri11-Bold.woff2") format("woff2"); font-weight: 700; }
+html, body { margin: 0; background: #000; }
+canvas { display: block; width: 540px; height: 960px; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script type="module" src="./cena.ts"></script>
+</body>
+</html>
