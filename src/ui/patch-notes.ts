@@ -11,7 +11,7 @@ export const PATCH_NOTES: PatchNotes[] = [
     {
         version: '0.11.0',
         date: '2026-12-07',
-        title: 'Evento de Natal, contagem no fim da partida e Ditto disfarçado',
+        title: 'Evento de Natal, XP do treinador e contagem final',
         sections: [
             {
                 title: 'Natal (de 07/12 a 05/01)',
@@ -3489,7 +3489,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
     {
         version: '0.11.0',
         date: '2026-12-07',
-        title: 'Christmas Event, end-of-match tally and Ditto in disguise',
+        title: 'Christmas Event, trainer XP and final countdown',
         sections: [
             {
                 title: 'Christmas (Dec 7 to Jan 5)',

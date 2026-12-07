@@ -1,6 +1,6 @@
 # Novidades
 
-## 0.11.0 · Evento de Natal, contagem no fim da partida e Ditto disfarçado (2026-12-07)
+## 0.11.0 · Evento de Natal, XP do treinador e contagem final (2026-12-07)
 
 ### Natal (de 07/12 a 05/01)
 - Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair em qualquer Pokémon no draft, na recompensa e no Mercado da Copa e da Rota

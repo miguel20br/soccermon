@@ -116,6 +116,9 @@ do presente (D20) entra já na 0.10.1.
 
 ## Pedidos novos (04/12)
 
+- **Pedra Eterna no prêmio de item da Rota** (ok do Miguel em 07/12, pra uma 0.11.x): hoje os itens de tipo enchem as 3
+  opções e a pedra quase nunca sai (0% em 2.000 sorteios; ~11% com o Laboratório de Cinnabar); mexer no sorteio em
+  `rewards.ts` e no item marcado do mapa (`rota-map.ts`) · P · direto
 - **Replay do gol na hora** (aprovado em 04/12): depois de um gol aparece um circulozinho com 3 s pra tocar; tocou, a
   partida pausa e mostra o gol de novo (reaproveita o replay dos "Melhores momentos", que já existe no resultado da
   Copa); não tocou, some. Copa, Rota e UT; no Duelo ao vivo não (as duas telas teriam que pausar juntas) · M · direto
