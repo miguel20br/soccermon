@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { COURTS, WOOD } from './court-themes';
 import { setMatchQualitySource } from './quality';
+import { refreshOnlyOnResize } from './scale-move';
 import { GAME_H, GAME_W, MatchScene, type MatchSceneData } from './scenes/MatchScene';
 import { type SharpGame, sharpCanvas } from './sharp-canvas';
 
@@ -54,6 +55,7 @@ export default function startGame(parent: HTMLElement, data: MatchSceneData): Ph
         },
         scene: [MatchScene],
     });
+    refreshOnlyOnResize(game.scale);
     // o Phaser guarda num estático a última cena que fez generateTexture (a bola): sem soltar, o jogo inteiro e a
     // cena da partida que acabou ficavam na memória
     game.events.once(Phaser.Core.Events.DESTROY, () => {
