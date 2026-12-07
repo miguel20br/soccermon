@@ -1,9 +1,12 @@
 import Phaser from 'phaser';
+import { lighterArcs } from './arc-detail';
 import { COURTS, WOOD } from './court-themes';
 import { setMatchQualitySource } from './quality';
 import { refreshOnlyOnResize } from './scale-move';
 import { GAME_H, GAME_W, MatchScene, type MatchSceneData } from './scenes/MatchScene';
 import { type SharpGame, sharpCanvas } from './sharp-canvas';
+
+lighterArcs(Phaser.GameObjects.Arc);
 
 /** Cria o jogo Phaser só com a cena da partida; o resto da UI é React. */
 export default function startGame(parent: HTMLElement, data: MatchSceneData): Phaser.Game {
