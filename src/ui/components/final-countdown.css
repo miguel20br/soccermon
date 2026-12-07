@@ -18,7 +18,10 @@
 .fc5-vig i {
     position: absolute;
     inset: 0;
-    box-shadow: inset 0 0 64px 12px color-mix(in srgb, var(--red) 70%, transparent);
+    /* a linha vermelha na borda e o brilho pra dentro: sem o número, é ela que avisa o fim */
+    box-shadow:
+        inset 0 0 0 4px var(--red),
+        inset 0 0 96px 28px color-mix(in srgb, var(--red) 85%, transparent);
     animation: fc5-vig var(--fc5-beat, 1s) var(--ease-out) both;
 }
 .fc5-goal {
@@ -52,7 +55,7 @@
         opacity: 1;
     }
     100% {
-        opacity: 0.3;
+        opacity: 0.15;
     }
 }
 @keyframes fc5-goal {
