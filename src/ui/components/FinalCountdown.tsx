@@ -24,7 +24,7 @@ function useFinal(p: FinalCountdownProps) {
     const left = leftAt(p.fc, p.tick);
     const goals = useMemo(() => buzzerGoals(p.fc, p.events), [p.fc, p.events]);
     const goal = goals.find((g) => g <= p.tick && p.tick < g + GOAL_TICKS);
-    // o gol no apagar das luzes é a hora da faixa: o número estoura já no lance (a fase `goal` chega um tique depois)
+    // o gol no apagar das luzes é a hora da faixa: a vinheta sai já no lance (a fase `goal` chega um tique depois)
     const n = goal === undefined ? countdownAt(left, p) : null;
     // o pulso dura 1 s de jogo (em 2x, meio segundo)
     const beat = { '--fc5-beat': `${1000 / (typeof p.speed === 'number' ? p.speed : 1)}ms` } as CSSProperties;
@@ -32,18 +32,13 @@ function useFinal(p: FinalCountdownProps) {
 }
 
 /**
- * Contagem final (src/ui/contagem-final.ts), o número: pendurado embaixo do relógio
- * do placar (por cima das barras, fora da quadra), pulsando a cada segundo, com a batida de coração (mais grave e mais
- * alta a cada número) e a buzina no 0. Saiu (apito, gol): a placa estoura em vez de sumir.
+ * Contagem final (src/ui/contagem-final.ts), sem número na tela: a vinheta vermelha nas bordas pisca a cada segundo,
+ * com a batida de coração (mais grave e mais alta a cada segundo) e a buzina no 0, e a faixa do gol "No apagar das luzes!".
  */
-export function FinalCountdownNumber(p: FinalCountdownProps) {
-    const { left, n, beat } = useFinal(p);
-    const [prev, setPrev] = useState<number | null>(null);
-    const [out, setOut] = useState<number | null>(null);
-    if (n !== prev) {
-        setPrev(n);
-        setOut(n === null ? prev : null);
-    }
+export function FinalCountdownCourt(p: FinalCountdownProps) {
+    const { t } = useT();
+    const { left, goal, n, beat } = useFinal(p);
+    const [goalDone, setGoalDone] = useState<number | null>(null);
     const heard = useRef<number | null>(null);
     useEffect(() => {
         const was = heard.current;
@@ -51,32 +46,6 @@ export function FinalCountdownNumber(p: FinalCountdownProps) {
         if (n !== null && n !== was) playSfx('beat', 1 + (n - 1) * 0.09, undefined, 0.6 + (5 - n) * 0.15);
         else if (n === null && was !== null && left <= 0) playSfx('buzzer');
     }, [n, left]);
-    // a placa fica a contagem inteira (entra uma vez, estoura no fim); só o número de dentro troca, com o soco do pulso
-    const shown = n ?? out;
-    return (
-        <span className="fc5-num" aria-hidden="true" style={beat}>
-            {shown !== null && (
-                <b
-                    className={`fc5-n${n === null ? ' out' : ''}`}
-                    data-n={shown}
-                    onAnimationEnd={(e) => {
-                        if (e.animationName === 'fc5-pop') setOut(null);
-                    }}
-                >
-                    <i key={shown} className="fc5-d">
-                        {shown}
-                    </i>
-                </b>
-            )}
-        </span>
-    );
-}
-
-/** A parte da quadra: a vinheta vermelha nas bordas no pulso do número e a faixa do gol "No apagar das luzes!". */
-export function FinalCountdownCourt(p: FinalCountdownProps) {
-    const { t } = useT();
-    const { goal, n, beat } = useFinal(p);
-    const [goalDone, setGoalDone] = useState<number | null>(null);
     return (
         <div className="fc5" aria-hidden="true" style={beat}>
             <div className={`fc5-vig${n !== null ? ' on' : ''}`}>{n !== null && <i key={n} />}</div>

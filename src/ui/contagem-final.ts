@@ -2,8 +2,9 @@ import type { MatchEvent, MatchSnapshot, Phase } from '../engine/state';
 import type { PlaybackSpeed } from '../store/game-store';
 
 /**
- * Contagem final: 5, 4, 3, 2, 1 nos últimos 5 segundos de jogo do 2º tempo, só em jogo apertado (0 ou 1 gol de
- * diferença). Só tela e som: o motor não muda. Cada número é 1 s do relógio do motor (`time` só anda na fase `play`),
+ * Contagem final: nos últimos 5 segundos de jogo do 2º tempo, só em jogo apertado (0 ou 1 gol de diferença), as bordas
+ * da tela piscam em vermelho a cada segundo (sem número na tela desde 07/12). Só tela e som: o motor não muda. Cada
+ * segundo é 1 s do relógio do motor (`time` só anda na fase `play`),
  * então a bola fora congela a contagem, como no basquete. Não há prorrogação (empate vai direto pros pênaltis), então só
  * o fim do 2º tempo conta. Em 2x, 4x, 8x ou Lances a partida desce pra 1x um segundo antes do 5 e volta no apito; se o
  * jogador tocar numa velocidade nesse meio tempo, vale a dele até o fim (`finalSpeed`).

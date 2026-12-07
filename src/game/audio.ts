@@ -24,7 +24,7 @@ export const SFX = {
     // drible com nome: o vento da bola passando (ruído que desce)
     whoosh: [0.5, 0.05, 320, 0.04, 0.06, 0.16, 4, 1, -3, 0, 0, 0, 0, 1.2, 0, 0, 0, 0.6, 0.05],
     thud: [0.9, 0, 110, 0, 0.04, 0.22, 3, 1.8, -4, 0, 0, 0, 0, 0.3, 0, 0, 0, 0.6, 0.05],
-    // contagem final (src/ui/components/FinalCountdown.tsx): a batida de coração de cada número e a buzina no 0
+    // contagem final (src/ui/components/FinalCountdown.tsx): a batida de coração de cada segundo e a buzina no 0
     beat: [1, 0, 130, 0, 0.03, 0.16, 0, 1.6, -5, 0, 0, 0, 0, 0.15, 0, 0, 0.06, 0.7, 0.02],
     buzzer: [0.9, 0, 196, 0.01, 0.55, 0.25, 2, 1.1, 0, 0, 0, 0, 0, 0.05, 2, 0, 0, 0.85, 0.08],
 } as const;

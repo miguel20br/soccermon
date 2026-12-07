@@ -14,7 +14,7 @@
 - Carta com selo de edição jogando fora da posição mostra a nota em laranja, sem cobrir o selo
 - Textos em inglês da 1ª tela, do tutorial e da recompensa revisados
 
-## 0.11.0 · Evento de Natal, XP do treinador e contagem final (2026-12-07)
+## 0.11.0 · Evento de Natal, XP do treinador e recordes (2026-12-07)
 
 ### Natal (de 07/12 a 05/01)
 - Evento de Natal no lugar da Semana do tipo: cartas Evento de Natal podem sair em qualquer Pokémon no draft, na recompensa e no Mercado da Copa e da Rota
@@ -40,7 +40,7 @@
 - Partidas, vitórias e gols do Time Ultimate contam nas medalhas, e quem joga no Time Ultimate soma partidas e gols pros selos Folha e Holo da Pokédex
 
 ### Partida
-- Contagem regressiva nos últimos 5 segundos de jogo apertado, com a partida voltando pra 1x até o apito. Gol nesses segundos ganha a faixa "No apagar das luzes!"
+- Nos últimos 5 segundos de jogo apertado, as bordas da tela piscam em vermelho e a partida volta pra 1x até o apito. Gol nesses segundos ganha a faixa "No apagar das luzes!"
 - Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!"), com a câmera chegando perto na batida
 - Skylab: no combo dos Irmãos Hitmon e do Casal Nido, quem chuta sobe nas costas do parceiro e chuta do alto
 - Uma das sinergias secretas ganhou animação própria no gol de dupla
