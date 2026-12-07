@@ -30,7 +30,7 @@
 - Comemoração de dupla: no gol de uma sinergia secreta, quem deu o passe e quem marcou correm um pro outro e batem a mão ("TOCA AQUI!"), com a câmera chegando perto na batida
 - Skylab: no combo dos Irmãos Hitmon e do Casal Nido, quem chuta sobe nas costas do parceiro e chuta do alto
 - Uma das sinergias secretas ganhou animação própria no gol de dupla
-- Estouro dos Tauros: às vezes, num gol do Tauros, uma manada de Tauros atravessa a quadra
+- Às vezes, num gol do Tauros, uma manada de Tauros atravessa a quadra
 - Replay do gol: depois de cada gol aparece um botão de replay por 3 segundos; tocando nele, o gol passa de novo e a partida continua de onde parou (Copa, Rota e Time Ultimate)
 - A caixa de texto embaixo da quadra ficou maior no celular e no PC, e o golpe que erra diz de quem era ("Mas Rhydon errou!")
 - No intervalo, quem evoluiu no 1º tempo aparece com o nome novo
