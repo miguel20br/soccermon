@@ -1070,7 +1070,9 @@ export function runDevDemo() {
     }
     if (demo === 'contagem5') {
         const q = q0Of();
-        const gol = q.get('gol') === '1';
+        const gol = q.get('gol') === '1' || q.get('gol') === '2';
+        // &gol=2: o gol decide (abre 2 de vantagem); a tela segue em 1x até o apito
+        const decide = q.get('gol') === '2';
         const speed = Number(q.get('speed'));
         if (speed === 2 || speed === 4 || speed === 8) store.updateSettings({ speed });
         const k0 = Number(q.get('k')) || 0;
@@ -1099,12 +1101,12 @@ export function runDevDemo() {
             const s8 = at(Number(q.get('antes')) || 8);
             const s5 = at(COUNT_S);
             if (!s8 || !s5 || !tight(s5.score)) continue;
-            // &gol=1: o gol é seu, com 4 s ou menos no relógio, e empata ou vira (o de ouro)
+            // &gol=1: o gol é seu, com 4 s ou menos no relógio, e empata ou vira (o de ouro); &gol=2: abre 2 de vantagem
             const golden = buzzerGoals(fc, r.events).some(
                 (t) =>
                     leftAt(fc, t) <= 4 &&
                     r.events.some(
-                        (e) => e.type === 'goal' && e.tick === t && e.team === 0 && e.score[0] - e.score[1] <= 1,
+                        (e) => e.type === 'goal' && e.tick === t && e.team === 0 && (decide ? e.score[0] - e.score[1] === 2 : e.score[0] - e.score[1] <= 1),
                     ),
             );
             if (gol ? !golden : !tight(r.score)) continue;

@@ -489,7 +489,9 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         [match],
     );
     const fcLeft = fcClock ? leftAt(fcClock, clock.tick) : Number.POSITIVE_INFINITY;
-    const fcSlow = !!fcClock && !ended && slowNow(fcLeft, clock.half, clock.score);
+    const [fcHeld, setFcHeld] = useState(false);
+    const fcSlow = !!fcClock && !ended && slowNow(fcLeft, clock.half, clock.score, fcHeld);
+    if (fcSlow !== fcHeld) setFcHeld(fcSlow);
     const [fcTouched, setFcTouched] = useState(false);
     if (fcTouched && !fcSlow) setFcTouched(false);
     const speedNow = finalSpeed(fcSlow, settings.speed, fcTouched);

@@ -71,10 +71,11 @@ export function countdownAt(
 
 /**
  * A partida fica em 1x do 6º segundo final até o apito, com o jogo apertado. O segundo a mais é a folga pra desacelerar
- * antes do 5: em 8x, um quadro da tela anda ~0,13 s de jogo e o 5 passava quase sem aparecer.
+ * antes do 5: em 8x, um quadro da tela anda ~0,13 s de jogo e o 5 passava quase sem aparecer. `held`: a janela já estava
+ * em 1x; um gol que abre 2 de vantagem nela não acelera de novo antes do apito.
  */
-export function slowNow(left: number, half: number, score: readonly [number, number]): boolean {
-    return half === 2 && left > 0 && left <= COUNT_S + 1 && tight(score);
+export function slowNow(left: number, half: number, score: readonly [number, number], held = false): boolean {
+    return half === 2 && left > 0 && left <= COUNT_S + 1 && (held || tight(score));
 }
 
 /**

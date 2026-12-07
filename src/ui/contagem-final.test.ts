@@ -50,6 +50,9 @@ describe('contagem final', () => {
         expect(slowNow(0, 2, [1, 1])).toBe(false);
         expect(slowNow(3, 2, [3, 1])).toBe(false);
         expect(slowNow(3, 1, [1, 1])).toBe(false);
+        // gol que decide dentro da janela (3x2 vira 4x2): segue em 1x até o apito
+        expect(slowNow(2, 2, [4, 2], true)).toBe(true);
+        expect(slowNow(0, 2, [4, 2], true)).toBe(false);
         expect(finalSpeed(false, 8, false)).toBe(8);
         expect(finalSpeed(true, 8, false)).toBe(1);
         expect(finalSpeed(true, 'highlights', false)).toBe(1);
