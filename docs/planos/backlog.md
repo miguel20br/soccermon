@@ -184,6 +184,16 @@ e rever o UT quando as divisões entrarem.
 **Elenco do UT** · pendentes: rótulo curto embaixo do ícone do anel enquanto segura (celular); anel na beirada do 320
 cobrindo vagas vizinhas; painel de Química com texto fixo.
 
+## Ideias do playtester (08/12, apoiadas pelo Miguel)
+
+- **Maestria como os stickers do Balatro:** selo na carta com a maior dificuldade em que você foi campeão com aquele
+  Pokémon; junta com a maestria por Pokémon e a Ascensão na Rota (engajamento, fev+) · M · Miguel (visual)
+- **Semana "pontos por lance" na Copa da Semana do UT** (vem da ideia de modo fantasy): vence quem soma mais pontos
+  (gol, passe, desarme, drible), contados na contagem do fim da partida · P–M · Miguel (regra)
+- **Farm de Evolução no UT** ("o que me impede de jogar sem parar e evoluir todo mundo?"): medir com os eventos
+  `ut_evo` e as Fichas do dia antes de mexer; sem sistema de energia · P · medir
+- Bug da carta de Natal mostrando a tela do Gelo no walkout: card na esteira (`WalkoutStage.tsx`, `themeTypeOf`)
+
 ## Grandes (2027)
 
 | # | O quê | Tam. | Nota |

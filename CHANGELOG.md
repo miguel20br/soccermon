@@ -1,6 +1,6 @@
 # Novidades
 
-## 0.11.1 · Pedra Eterna na Rota, XP na Liga e partida mais leve (2026-12-14)
+## 0.11.1 · Pedra Eterna na Rota, XP na Liga e partida mais leve (2026-12-08)
 
 ### Rota e Liga
 - A Pedra Eterna agora pode sair no prêmio de item da Rota e no item marcado no mapa, quando o time tem alguém que ainda evolui

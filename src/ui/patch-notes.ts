@@ -10,7 +10,7 @@ export interface PatchNotes {
 export const PATCH_NOTES: PatchNotes[] = [
     {
         version: '0.11.1',
-        date: '2026-12-14',
+        date: '2026-12-08',
         title: 'Pedra Eterna na Rota, XP na Liga e partida mais leve',
         sections: [
             {
@@ -3513,7 +3513,7 @@ export const PATCH_NOTES: PatchNotes[] = [
 export const PATCH_NOTES_EN: PatchNotes[] = [
     {
         version: '0.11.1',
-        date: '2026-12-14',
+        date: '2026-12-08',
         title: 'Everstone on the Road, XP in the League and a lighter match',
         sections: [
             {
