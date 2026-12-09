@@ -374,13 +374,16 @@
     .vt-rival {
         grid-template-columns: auto minmax(0, 1fr);
     }
-    /* gap 3px: o acento do É (a folga do small acima) começa onde acaba a caixa do nome; com 0 ele encostava no pé do
-       "vs" e virava um ponto embaixo do "s", e a altura do cartaz é a do escudo, então não cresce */
     .vt-obj > .vt-rival-txt {
         flex-direction: column;
         align-items: flex-start;
-        gap: 3px;
+        gap: 0;
         padding-right: 40px;
+    }
+    /* em 2 linhas a folga do acento fica dentro da caixa do small (sem a margem negativa): com ela o É encostava no pé
+       do "vs" (virava um ponto embaixo do "s") e a caixa cruzava a do nome; a altura do cartaz é a do escudo */
+    .vt-obj > .vt-rival-txt small {
+        margin-top: 0;
     }
     .vt-rival-stage {
         position: absolute;
