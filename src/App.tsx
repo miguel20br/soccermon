@@ -78,6 +78,7 @@ const StoryLab = lazy(() => import('./ui/screens/StoryLab').then((m) => ({ defau
 const Ultimate = lazy(() => import('./ui/ultimate/Ultimate').then((m) => ({ default: m.Ultimate })));
 // walkout final (?lab=walkout, ut-walkout.md): só dev e prévias, a cena do Phaser vem por import dinâmico
 const WalkoutLab = lazy(() => import('./ui/screens/WalkoutLab').then((m) => ({ default: m.WalkoutLab })));
+const StatusLab = lazy(() => import('./ui/screens/StatusLab').then((m) => ({ default: m.StatusLab })));
 const KitLab = lazy(() => import('./ui/kit/KitLab').then((m) => ({ default: m.KitLab })));
 // galeria dos títulos (?lab=titulos, perfil-revamp.md): o gelo do "Natal 2026" e o seletor com tudo ganho
 const TitleLab = lazy(() => import('./ui/profile/TitleLab').then((m) => ({ default: m.TitleLab })));
@@ -182,7 +183,8 @@ export default function App() {
                 q === 'kit' ||
                 q === 'menu-modos' ||
                 q === 'titulos' ||
-                q === 'gorro')
+                q === 'gorro' ||
+                q === 'status')
         )
             return q;
         return (__SMOKE__ || params.has('revisao')) && q === 'posicoes' ? q : null;
@@ -362,7 +364,8 @@ export default function App() {
                 lab === 'walkout' ||
                 lab === 'menu-modos' ||
                 lab === 'titulos' ||
-                lab === 'gorro' ? (
+                lab === 'gorro' ||
+                lab === 'status' ? (
                     <Suspense
                         fallback={
                             <p className="muted" aria-busy="true">
@@ -392,6 +395,8 @@ export default function App() {
                             <TitleLab onExit={exit} />
                         ) : lab === 'gorro' ? (
                             <GorroLab onExit={exit} />
+                        ) : lab === 'status' ? (
+                            <StatusLab onExit={exit} />
                         ) : (
                             <VersusLab onExit={exit} />
                         )}
