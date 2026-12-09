@@ -2,12 +2,12 @@ import Phaser from 'phaser';
 import { atlasKey, createSpeciesAnims, footOrigin, preloadSpecies, resolveAnim } from '../animation-manager';
 import { GAME_H, GAME_W } from '../court';
 import { BASE_SPRITE_SCALE } from '../quality';
-import { type StatusFxStyle, statMoment, statusMoment } from '../status-fx';
+import { statMoment, statusMoment } from '../status-fx';
 
 /**
- * Palco do conceito do momento de status (?lab=status, só dev e prévias): a quadra no tamanho da partida, dois
- * Pokémon na escala dela, o da esquerda com a opção "carimbo" e o da direita com a "aura", recebendo a mesma
- * sequência em laço (status, atributo subindo, atributo descendo).
+ * Palco do momento de status (?lab=status, só dev e prévias; opção carimbo, aprovada em 09/12): a quadra no tamanho da
+ * partida e dois Pokémon na escala dela recebendo a mesma sequência em laço; o da direita corre de um lado pro outro
+ * (o efeito tem que ir junto).
  */
 type Passo = { status: number; label: string } | { attr: string; up: boolean };
 const SEQ: Passo[] = [
@@ -38,13 +38,12 @@ export class StatusLabScene extends Phaser.Scene {
         g.strokeCircle(GAME_W / 2, GAME_H / 2, 66);
         // a uiScale da partida: textos crescem quando o canvas encolhe na tela
         const ui = () => Math.min(Math.max(1, (GAME_W / (this.scale.displaySize.width || GAME_W)) * 0.72), 2);
-        const s = ui();
         const mons = (
             [
-                [25, GAME_W / 2 - 90, 'carimbo'],
-                [94, GAME_W / 2 + 90, 'aura'],
+                [25, GAME_W / 2 - 90, false],
+                [94, GAME_W / 2 + 90, true],
             ] as const
-        ).map(([id, x, style]) => {
+        ).map(([id, x, runs]) => {
             createSpeciesAnims(this, id);
             const anim = resolveAnim(id, 'Idle');
             const sprite = this.add
@@ -52,26 +51,25 @@ export class StatusLabScene extends Phaser.Scene {
                 .setScale(BASE_SPRITE_SCALE)
                 .setDepth(10);
             sprite.play(`${id}/${anim}/0`).setOrigin(0.5, footOrigin(id, anim));
-            this.add
-                .text(x, GAME_H / 2 + 60, style === 'carimbo' ? 'A · CARIMBO' : 'B · AURA', {
-                    fontFamily: 'Galmuri11, monospace',
-                    fontSize: `${Math.round(10 * s)}px`,
-                    fontStyle: 'bold',
-                    color: '#ffffff',
-                    stroke: '#000000',
-                    strokeThickness: 4,
-                    resolution: 2,
-                })
-                .setOrigin(0.5, 0);
-            return { sprite, style: style as StatusFxStyle };
+            if (runs)
+                this.tweens.add({
+                    targets: sprite,
+                    x: x + 120,
+                    duration: 2200,
+                    yoyo: true,
+                    repeat: -1,
+                    ease: 'Sine.easeInOut',
+                });
+            return sprite;
         });
         let i = 0;
         const step = () => {
             const p = SEQ[i++ % SEQ.length];
-            for (const m of mons) {
-                const c = { scene: this, sprite: m.sprite, s: ui(), depth: 500, reduce: !!data?.reduce };
-                if ('status' in p) statusMoment(c, p.status, p.label, m.style);
-                else statMoment(c, p.attr, p.up, m.style);
+            for (const sprite of mons) {
+                const headDy = sprite.displayHeight * sprite.originY;
+                const c = { scene: this, sprite, headDy, s: ui(), depth: 500, reduce: !!data?.reduce };
+                if ('status' in p) statusMoment(c, p.status, p.label);
+                else statMoment(c, p.attr, p.up);
             }
         };
         this.time.addEvent({ delay: PASSO_MS, loop: true, callback: step, startAt: PASSO_MS - 400 });
