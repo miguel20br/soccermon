@@ -59,7 +59,11 @@
 .vt-obj b {
     font-size: 13px;
 }
+/* o acento das maiúsculas da Galmuri (o É de MÉDIA) sobe 2/12 em acima do ascent e o overflow do ellipsis o
+   cortava: a folga em cima (desfeita pela margem, o layout não muda) deixa o recorte acima do acento */
 .vt-obj small {
+    padding-top: 0.4em;
+    margin-top: -0.4em;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
@@ -375,6 +379,11 @@
         align-items: flex-start;
         gap: 0;
         padding-right: 40px;
+    }
+    /* em 2 linhas a folga do acento fica dentro da caixa do small (sem a margem negativa): com ela o É encostava no pé
+       do "vs" (virava um ponto embaixo do "s") e a caixa cruzava a do nome; a altura do cartaz é a do escudo */
+    .vt-obj > .vt-rival-txt small {
+        margin-top: 0;
     }
     .vt-rival-stage {
         position: absolute;
