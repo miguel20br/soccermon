@@ -1,7 +1,8 @@
 import { species } from '../engine/data';
 import { type PokemonInstance, viewInstance } from '../engine/instance';
-import { editionOf, themeOfTypes } from '../engine/specials';
+import { editionOf, isNatalCard, themeOfTypes, themeTypeOf } from '../engine/specials';
 import { dailyDay } from '../store/daily';
+import { TYPE_COLOR } from '../ui/type-colors';
 
 /**
  * Plano do walkout final (docs/planos/pesquisas/ut-walkout.md, "Escolha depois dos vídeos lado a lado"): quem ganha
@@ -111,6 +112,19 @@ export const FX_TYPES = [
     'Fairy',
 ] as const;
 export type FxType = (typeof FX_TYPES)[number];
+
+/** Vermelho do papel de presente da carta de Natal (pokecard2.css, `pc2-natal`). */
+export const NATAL_RED = '#c6232f';
+
+/**
+ * O tipo e a cor do telão: os da carta (`themeTypeOf`). A carta de Natal leva o Gelo do evento só por dentro (bônus);
+ * na tela é presente vermelho, então o telão mostra o tipo da espécie no vermelho do papel, nunca o Gelo.
+ */
+export function walkoutTheme(inst: Pick<PokemonInstance, 'speciesId' | 'special'>): { type: string; color: string } {
+    if (isNatalCard(inst)) return { type: themeOfTypes(species(inst.speciesId).types), color: NATAL_RED };
+    const type = themeTypeOf(inst);
+    return { type, color: TYPE_COLOR[inst.special?.type ?? type] ?? '#3a7bd5' };
+}
 
 /**
  * O que revela a carta depois do chute na tela: o vidro quebrando só nas edições especiais (03/11); no ouro, o efeito

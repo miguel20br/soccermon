@@ -3,7 +3,7 @@ import { type CSSProperties, memo, useEffect, useLayoutEffect, useRef, useState 
 import { createPortal, flushSync } from 'react-dom';
 import { species } from '../../engine/data';
 import { type PokemonInstance, viewInstance } from '../../engine/instance';
-import { editionOf, themeTypeOf } from '../../engine/specials';
+import { editionOf } from '../../engine/specials';
 import { duckMusic, unduckMusic } from '../../game/music';
 import type { WalkoutData, WalkoutScene } from '../../game/scenes/WalkoutScene';
 import {
@@ -15,6 +15,7 @@ import {
     WALK_SKIP_AT,
     type WalkPlan,
     walkoutPlan,
+    walkoutTheme,
     walkoutToday,
     walkTier,
 } from '../../game/walkout-plan';
@@ -26,7 +27,6 @@ import { FutCard } from '../components/FutCard';
 import { readCount, writeCount } from '../local-count';
 import { editionLabel } from '../rarity';
 import { reduceMotionOn } from '../reduce-motion';
-import { TYPE_COLOR } from '../type-colors';
 import { uiZoom } from '../ui-zoom';
 import './walkout.css';
 
@@ -75,8 +75,8 @@ export function WalkoutStage({
 }) {
     const { t: tr, d } = useT();
     const view = viewInstance(inst);
-    // o tipo do telão é o mesmo do símbolo da carta e do efeito que a revela (themeTypeOf)
-    const type = themeTypeOf(inst);
+    // o tipo do telão é o mesmo do símbolo da carta e do efeito que a revela (a de Natal, vermelha e sem o Gelo)
+    const { type, color: typeColor } = walkoutTheme(inst);
     const edition = editionOf(inst);
     const host = useRef<HTMLDivElement>(null);
     const gameRef = useRef<Phaser.Game | null>(null);
@@ -87,7 +87,6 @@ export function WalkoutStage({
     // (e compilar os shaders da GPU) agora e não no meio do walkout (a travada de ~150 ms quando a carta aparecia)
     const [warm, setWarm] = useState(true);
     const warmRef = useRef<HTMLDivElement>(null);
-    const typeColor = TYPE_COLOR[inst.special?.type ?? type] ?? '#3a7bd5';
 
     // o palco: baixa o Phaser e a cena, cria o jogo a 2x (pixel art) e escuta o relógio dela
     const make = useRef<WalkoutData>({
