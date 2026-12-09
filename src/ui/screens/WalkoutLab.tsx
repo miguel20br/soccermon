@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { species } from '../../engine/data';
 import { createInstance, type PokemonInstance, viewInstance } from '../../engine/instance';
 import { Rng } from '../../engine/rng';
-import { editionOf, ICONS } from '../../engine/specials';
+import { editionOf, ICONS, NATAL_EVENT } from '../../engine/specials';
 import {
     JOGADAS,
     type Jogada,
@@ -18,16 +18,17 @@ import { WalkoutStage } from '../kit/WalkoutStage';
 import { reduceMotionOn } from '../reduce-motion';
 
 /**
- * Laboratório do walkout final (`?lab=walkout`, só dev e prévias; ut-walkout.md). `&ed=icone|destaque|evento|shiny|
- * ouro85|ouro75&id=<pokédex>` escolhe a carta; `&jogada=<nome>` força a jogada; `&up=1|0` força o upgrade do especial
+ * Laboratório do walkout final (`?lab=walkout`, só dev e prévias; ut-walkout.md). `&ed=icone|destaque|evento|natal|
+ * shiny|ouro85|ouro75&id=<pokédex>` escolhe a carta; `&jogada=<nome>` força a jogada; `&up=1|0` força o upgrade do especial
  * (sem: metade, pela carta); `&dia=N` simula o N-ésimo do nível no dia (não mexe na contagem do jogo); `&reduce=1`
  * simula Reduzir movimento; `&auto=1` já abre (a gravação espera `window.__wkStart`).
  */
-type LabEd = 'icone' | 'destaque' | 'evento' | 'shiny' | 'ouro85' | 'ouro75';
+type LabEd = 'icone' | 'destaque' | 'evento' | 'natal' | 'shiny' | 'ouro85' | 'ouro75';
 const PRESETS: [string, LabEd, number][] = [
     ['Ícone', 'icone', 150],
     ['Destaque', 'destaque', 149],
     ['Evento', 'evento', 25],
+    ['Natal', 'natal', 10],
     ['Shiny', 'shiny', 6],
     ['Ouro 85+', 'ouro85', 149],
     ['Ouro 75', 'ouro75', 59],
@@ -42,6 +43,7 @@ function labCard(ed: LabEd, id: number): PokemonInstance {
     if (ed === 'icone') return { ...inst, special: { kind: 'icone', title: ICONS[id] } };
     if (ed === 'destaque') return { ...inst, special: { kind: 'destaque', level: 1 } };
     if (ed === 'evento') return { ...inst, special: { kind: 'evento', type: species(id).types[0] } };
+    if (ed === 'natal') return { ...inst, special: { kind: 'evento', type: 'Ice', event: NATAL_EVENT } };
     if (ed === 'shiny') return { ...inst, shiny: true };
     // ouro sem edição: o sorteio às vezes dava shiny (e o walkout virava o da edição)
     return { ...inst, shiny: false };

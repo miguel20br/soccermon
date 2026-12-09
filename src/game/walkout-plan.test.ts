@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { species } from '../engine/data';
 import { createInstance } from '../engine/instance';
 import { Rng } from '../engine/rng';
-import { ICONS, themeTypeOf } from '../engine/specials';
+import { ICONS, NATAL_EVENT, themeTypeOf } from '../engine/specials';
+import { TYPE_COLOR } from '../ui/type-colors';
 import {
     BONE,
     BOOM,
@@ -15,6 +16,7 @@ import {
     JIGGLY,
     JOGADAS,
     jogadaOf,
+    NATAL_RED,
     planBeats,
     revealOf,
     SHATTER_MS,
@@ -23,6 +25,7 @@ import {
     walkoutLast,
     walkoutPick,
     walkoutPlan,
+    walkoutTheme,
     walkoutToday,
     walkTier,
 } from './walkout-plan';
@@ -43,6 +46,17 @@ describe('plano do walkout', () => {
         // todo tipo da Gen 1 + Fada tem efeito, e todo efeito tem um Pokémon de Kanto que o mostra
         const seen = new Set(Array.from({ length: 151 }, (_, i) => of(i + 1)));
         expect([...seen].sort()).toEqual([...FX_TYPES].sort());
+    });
+
+    it('telão da carta de Natal: tipo da espécie no vermelho do presente, nunca o Gelo do evento', () => {
+        const natal = walkoutTheme({ speciesId: 10, special: { kind: 'evento', type: 'Ice', event: NATAL_EVENT } });
+        expect(natal).toEqual({ type: 'Bug', color: NATAL_RED });
+        // Evento de tipo segue com o tipo e a cor do evento
+        expect(walkoutTheme({ speciesId: 10, special: { kind: 'evento', type: 'Ice' } })).toEqual({
+            type: 'Ice',
+            color: TYPE_COLOR.Ice,
+        });
+        expect(walkoutTheme({ speciesId: 18 }).type).toBe('Flying');
     });
 
     it('nível pela edição e pela nota (ut-walkout.md, decidido em 02/11)', () => {
