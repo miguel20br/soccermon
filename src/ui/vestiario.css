@@ -59,7 +59,11 @@
 .vt-obj b {
     font-size: 13px;
 }
+/* o acento das maiúsculas da Galmuri (o É de MÉDIA) sobe 2/12 em acima do ascent e o overflow do ellipsis o
+   cortava: a folga em cima (desfeita pela margem, o layout não muda) deixa o recorte acima do acento */
 .vt-obj small {
+    padding-top: 0.4em;
+    margin-top: -0.4em;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;

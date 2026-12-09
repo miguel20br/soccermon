@@ -84,6 +84,33 @@ const vis = (p, sel) =>
         .first()
         .isVisible()
         .catch(() => false);
+// o acento das maiúsculas (o É de MÉDIA) cabe no recorte? Mede no DOM: a linha de base do texto menos o topo do É
+// (canvas com a fonte do elemento) contra o topo de cada ancestral que corta (overflow). A Galmuri põe o acento 2/12 em
+// acima do ascent, e o ellipsis com line-height 1.15 cortava ele inteiro no cartaz do rival (MEDIA, 18/11).
+const acentoCortado = (p, sel) =>
+    p.locator(sel).evaluateAll(async (els) => {
+        await document.fonts.ready;
+        const out = [];
+        for (const el of els) {
+            const cs = getComputedStyle(el);
+            const probe = document.createElement('span');
+            probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+            el.prepend(probe);
+            const baseline = probe.getBoundingClientRect().bottom;
+            probe.remove();
+            const g = document.createElement('canvas').getContext('2d');
+            g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            const top = baseline - g.measureText('É').actualBoundingBoxAscent;
+            for (let a = el; a && a !== document.body; a = a.parentElement) {
+                const ac = getComputedStyle(a);
+                if (ac.overflowY === 'visible' && ac.overflowX === 'visible') continue;
+                const clip = a.getBoundingClientRect().top + Number.parseFloat(ac.borderTopWidth);
+                if (top < clip - 0.01)
+                    out.push(`"${el.textContent}" (${cs.fontSize}): o É passa ${(clip - top).toFixed(1)}px do recorte`);
+            }
+        }
+        return out;
+    });
 const step = async (p, name, fn) => {
     try {
         await fn();
@@ -203,6 +230,10 @@ async function copa() {
         await p.locator('.btn.primary.wide').waitFor({ timeout: 15000 });
         await shot(p, '04-escalacao', true);
     });
+    await step(p, 'acento da média no cartaz do rival', async () => {
+        const cut = await acentoCortado(p, '.vt-rival small');
+        if (cut.length) throw new Error(cut.join('; '));
+    });
     await step(p, 'abandonar em sheet', async () => {
         // a confirmação ficava atrás da barra do Jogar (0.9.22): agora é sheet e tem que estar por cima de tudo
         await p.locator('.vt-rival').click();
@@ -223,6 +254,8 @@ async function copa() {
         await p.locator('.btn.primary.wide').click();
         await p.locator('button.vs-start:not([disabled])').waitFor({ timeout: 40000 });
         await shot(p, '05-versus');
+        const cut = await acentoCortado(p, '.vsp-avg small');
+        if (cut.length) throw new Error(`VS: ${cut.join('; ')}`);
         await p.locator('button.vs-start:not([disabled])').click();
         await p.locator('.phaser-container canvas').waitFor({ timeout: 30000 });
         await p
