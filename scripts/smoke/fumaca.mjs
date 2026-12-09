@@ -108,6 +108,23 @@ const acentoCortado = (p, sel) =>
                 if (top < clip - 0.01)
                     out.push(`"${el.textContent}" (${cs.fontSize}): o É passa ${(clip - top).toFixed(1)}px do recorte`);
             }
+            // e não encosta no texto de cima: com o irmão por cima (o cartaz em coluna no deitado, o número no VS) o acento
+            // colado no pé das letras vira um ponto embaixo do "s" (09/12); pede meio px de folga até o fundo da tinta do irmão (menos
+            // que isso cai na mesma linha de pixels)
+            const r = el.getBoundingClientRect();
+            for (let s = el.previousElementSibling; s; s = s.previousElementSibling) {
+                const sr = s.getBoundingClientRect();
+                if (!(sr.left < r.right && r.left < sr.right && sr.top < r.top)) continue;
+                const sc = getComputedStyle(s);
+                const sp = probe.cloneNode();
+                s.prepend(sp);
+                const sBase = sp.getBoundingClientRect().bottom;
+                sp.remove();
+                g.font = `${sc.fontStyle} ${sc.fontWeight} ${sc.fontSize} ${sc.fontFamily}`;
+                const ink = sBase + g.measureText(s.textContent).actualBoundingBoxDescent;
+                if (top < ink + 0.5)
+                    out.push(`"${el.textContent}": o É fica a ${(top - ink).toFixed(1)}px do pé de "${s.textContent}"`);
+            }
         }
         return out;
     });
