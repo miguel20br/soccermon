@@ -192,7 +192,17 @@ cobrindo vagas vizinhas; painel de Química com texto fixo.
   (gol, passe, desarme, drible), contados na contagem do fim da partida · P–M · Miguel (regra)
 - **Farm de Evolução no UT** ("o que me impede de jogar sem parar e evoluir todo mundo?"): medir com os eventos
   `ut_evo` e as Fichas do dia antes de mexer; sem sistema de energia · P · medir
-- Bug da carta de Natal mostrando a tela do Gelo no walkout: card na esteira (`WalkoutStage.tsx`, `themeTypeOf`)
+- ~~Bug da carta de Natal mostrando a tela do Gelo no walkout~~: no ar em 09/12 (PR #5, `walkoutTheme`)
+
+## Ideias do playtester (09/12, ordem aprovada pelo Miguel)
+
+1. **Momento de status e atributo** ("status e passiva deveriam ser mais impactantes"): hoje é um iconezinho e uma
+   setinha. Conceito em `?lab=status` (carimbo x aura, branch `status-impacto`) · P · Miguel (visual)
+2. **Passivas que fazem diferença:** 44 dos 151 podem sortear uma passiva sem efeito (Damp 9, Rivalry 6, Water
+   Absorb 5, Solar Power e Cloud Nine 3…), e as de +8% fixo não aparecem em campo. Dar efeito às ~23 mortas e mostrar
+   as fixas quando importam · M · Miguel (equilíbrio, tabela antes/depois)
+3. **"1 habilidade ativa no lugar dos 4 golpes":** não nesse formato (5 botões com recarga sujam a tela e apagam
+   learnset/MT/Mercado); a vontade de decidir na partida vai pelos **itens ativos** já planejados · –
 
 ## Grandes (2027)
 

@@ -6,7 +6,7 @@ import { ABILITIES, MOVES, species } from '../../engine/data';
 import { EVERSTONE, ITEMS } from '../../engine/items';
 import { LINKS } from '../../engine/links';
 import { maxFxType } from '../../engine/match';
-import { moveProfile } from '../../engine/moves';
+import { moveProfile, selfBoostsOf } from '../../engine/moves';
 import type { LeaderId } from '../../engine/rival-coach';
 import type { MatchResult } from '../../engine/runners/batch-runner';
 import { isNatalCard } from '../../engine/specials';
@@ -114,6 +114,7 @@ import {
 import { playCrowd, playCry, playGoalCry, playMax, playSample, playSfx } from '../audio';
 import { trailParticle, typeBurst } from '../ball-trail';
 import { BattleBox, boxFit } from '../battle-box';
+import { boostLabel } from '../boost-label';
 import { drawCeleb } from '../celeb-fx';
 import {
     type CeremonyKind,
@@ -230,6 +231,7 @@ import { BASE_SPRITE_SCALE, gridShift, pixelFont, spriteScaleFor } from '../qual
 import { paintCup } from '../room-art';
 import { warmBatchShaders } from '../shader-warm';
 import type { Quality } from '../sharp-canvas';
+import { type StatusFxCtx, statMoment, statusMoment } from '../status-fx';
 import {
     BOOM_BLINK,
     type Comemoracao,
@@ -1300,6 +1302,14 @@ export class MatchScene extends Phaser.Scene {
                 by: number,
                 t: number | null,
             ) => this.moveFx(by, id, MOVES[id]?.type ?? 'Normal', t, true);
+            // e eventos inteiros (momento de status): __soccermonEvent({ type: 'status', target: 6, status: 'par', … })
+            (window as unknown as { __soccermonEvent?: unknown }).__soccermonEvent = (e: MatchEvent) =>
+                this.handleEvent(e, false);
+            // quem está na tela agora (pra escolher o alvo): índices dos jogadores dentro da câmera
+            (window as unknown as { __soccermonOnScreen?: unknown }).__soccermonOnScreen = () =>
+                this.players.flatMap((v, i) =>
+                    v && this.cameras.main.worldView.contains(v.sprite.x, v.sprite.y) ? [i] : [],
+                );
         }
         EventBus.emit('current-scene-ready', this);
         // VERSUS na frente: compila agora as variantes do shader do lote que apareciam nos primeiros segundos de jogo
@@ -4805,6 +4815,10 @@ export class MatchScene extends Phaser.Scene {
                     });
                 }
                 this.moveFx(e.by, e.moveId, moveType, e.target, cinematic);
+                // reforço sempre pega em quem usou; enfraquecimento, no alvo quando acerta
+                if (e.kind === 'buff') this.statFx(e.by, selfBoostsOf(e.moveId));
+                else if (e.kind === 'debuff' && e.hit && e.target !== null)
+                    this.statFx(e.target, MOVES[e.moveId]?.targetBoosts ?? {});
                 // no modo cinematográfico a faixa já mostra o nome do golpe
                 if (!cinematic) this.battleBox.push(tr('battle.used', { x: view.name, m: move?.name ?? e.moveId }));
                 if (e.kind === 'flavor' && e.moveId === 'splash') this.battleBox.push(tr('battle.nothing'));
@@ -5603,6 +5617,29 @@ export class MatchScene extends Phaser.Scene {
     }
 
     /** Texto que sobe do jogador; `dy` põe mais alto (um segundo texto no mesmo lance) e entra com um pulo de 250 ms. */
+    /** O momento de status/atributo em cima do Pokémon (status-fx.ts, opção carimbo aprovada em 09/12). */
+    private statusFx(idx: number, run: (c: StatusFxCtx) => void) {
+        const view = this.players[idx];
+        if (!view || view.evolving) return;
+        const sp = view.sprite;
+        run({
+            scene: this,
+            sprite: sp,
+            headDy: (sp.originY - headTop(view.skin)) * sp.frame.realHeight * sp.scaleY,
+            s: Math.min(this.uiScale, 2),
+            depth: REACT_DEPTH + 1,
+            reduce: !!this.md.reduceMotion,
+            jolt: view.lunge,
+            retint: () => this.refreshTint(view),
+        });
+    }
+
+    /** Golpe de reforço ou enfraquecimento: as siglas que mexem ("CHU FOR") sobem ou descem no Pokémon. */
+    private statFx(idx: number, boosts: Partial<Record<string, number>>) {
+        const b = boostLabel(boosts, dict().common.attrShort as Record<string, string>);
+        if (b) this.statusFx(idx, (c) => statMoment(c, b.label, b.up));
+    }
+
     private popText(idx: number, text: string, color: string, dy = 0, ms = 1100) {
         const view = this.players[idx];
         if (!view) return;
@@ -5829,6 +5866,11 @@ export class MatchScene extends Phaser.Scene {
         const s = Math.min(this.uiScale, 2);
         const head = sp.y - (sp.originY - headTop(view.skin)) * sp.frame.realHeight * sp.scaleY;
         const text = (dict().battle.react as Record<string, string>)[r.word] ?? r.word.toUpperCase();
+        // status com ícone: o carimbo (ícone grande + nome, status-fx.ts) no lugar da palavra solta
+        if (r.icon > 0) {
+            this.statusFx(r.target, (c) => statusMoment(c, r.icon, text));
+            return;
+        }
         const obj = effectWord(this, sp.x, head - 12 * s, text, readableColor(r.type), s, REACT_DEPTH + 1);
         view.word = { obj, rank, at: this.time.now, text: r.word };
     }
