@@ -75,7 +75,8 @@ const EmoteLab = lazy(() => import('./ui/duel/EmoteLab').then((m) => ({ default:
 const IconLab = lazy(() => import('./ui/screens/IconLab').then((m) => ({ default: m.IconLab })));
 const StoryLab = lazy(() => import('./ui/screens/StoryLab').then((m) => ({ default: m.StoryLab })));
 // Time Ultimate (atrás de ?lab=ultimate, só dev e prévias): pedaço à parte
-const Ultimate = lazy(() => import('./ui/ultimate/Ultimate').then((m) => ({ default: m.Ultimate })));
+const loadUltimate = () => import('./ui/ultimate/Ultimate');
+const Ultimate = lazy(() => loadUltimate().then((m) => ({ default: m.Ultimate })));
 // walkout final (?lab=walkout, ut-walkout.md): só dev e prévias, a cena do Phaser vem por import dinâmico
 const WalkoutLab = lazy(() => import('./ui/screens/WalkoutLab').then((m) => ({ default: m.WalkoutLab })));
 const StatusLab = lazy(() => import('./ui/screens/StatusLab').then((m) => ({ default: m.StatusLab })));
@@ -210,6 +211,8 @@ export default function App() {
                 if (s.screen === 'home' && modeMenuDue(s, window.location.search)) {
                     setMenu('on');
                     void loadAmbientes(); // o JOGAR não espera a rede
+                    // nem o do Time Ultimate: sem isso a tela ficava vazia ~1 s depois do toque (QA de 10/12)
+                    if (ultimateLab) void loadUltimate();
                 }
             }),
         [ultimateLab],
