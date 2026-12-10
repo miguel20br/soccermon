@@ -427,22 +427,17 @@ export function Result() {
     );
 }
 
-/** O que a partida revelou (evolução, Destaque) num chip só, embaixo do placar: as cartas já passaram antes. */
+/** A carta Destaque da partida num chip embaixo do placar (a carta já passou antes; a evolução teve o recap). */
 function RevealChip({ items, fresh }: { items: readonly MatchRevealItem[]; fresh: boolean }) {
     const { t } = useT();
-    if (!items.length) return null;
+    const stars = items.filter((x) => x.kind === 'destaque');
+    if (!stars.length) return null;
     const name = (x: MatchRevealItem['after']) => x.nickname ?? species(x.speciesId).name;
     return (
         <div className="res-secret">
             <span className={`link-chip res-reveal-chip${fresh ? ' is-fresh' : ''}`}>
-                <HudIcon kind={items.some((x) => x.kind === 'destaque') ? 'max' : 'up'} />{' '}
-                {items
-                    .map((x) =>
-                        x.kind === 'evo'
-                            ? t('result.reveal.chipEvo', { name: name(x.after) })
-                            : t('result.reveal.chipStar', { name: name(x.after) }),
-                    )
-                    .join(' · ')}
+                <HudIcon kind="max" />{' '}
+                {stars.map((x) => t('result.reveal.chipStar', { name: name(x.after) })).join(' · ')}
             </span>
         </div>
     );

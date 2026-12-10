@@ -90,16 +90,7 @@ export function matchReveals(
     return out;
 }
 
-type Beat = 'in' | 'fold' | 'face' | 'blink' | 'fold2' | 'evolve' | 'stamp' | 'stamped' | 'done';
-const EVO = [
-    ['in', 0],
-    ['fold', 520],
-    ['face', 640],
-    ['blink', 1500],
-    ['fold2', 3150],
-    ['evolve', 3270],
-    ['done', 5300],
-] as const satisfies readonly (readonly [Beat, number])[];
+type Beat = 'in' | 'fold' | 'face' | 'stamp' | 'stamped' | 'done';
 const STAR = [
     ['in', 0],
     ['fold', 520],
@@ -110,6 +101,8 @@ const STAR = [
 ] as const satisfies readonly (readonly [Beat, number])[];
 /** A batida do impacto do carimbo (a carta vira Destaque nela). */
 const SLAM_MS = 270;
+/** O recap das evoluções fica isso no palco antes de seguir sozinho. */
+const RECAP_MS = 2200;
 
 const cry = (id: number, gain = 1) => playCry(id, useGame.getState().settings.cries, gain);
 const short = (name: string) =>
@@ -120,10 +113,10 @@ const short = (name: string) =>
 
 /**
  * Entre o apito e o Resultado (E-02, ADR 0010), na Copa, na Rota e no Time Ultimate: a contagem do que a partida deu
- * (MatchCount: ₽ ou Fichas, passe, Evolução do UT), cada evolução e a carta Destaque, e por fim recorde e medalha, uma
- * por vez. A carta chega de costas e vira; a que evoluiu pisca em branco acelerando (o ritmo do Game Boy) e volta como
- * a forma nova, com os ▲ entrando e a nota contando; a do craque leva o selo MVP caindo como carimbo. Tocar adianta pro
- * fim da batida e depois pra próxima; a última tem o "Ver resultado". Reduzir movimento: cada uma já nasce no fim.
+ * (MatchCount: ₽ ou Fichas, passe, Evolução do UT), o recap das evoluções e a carta Destaque, e por fim recorde e
+ * medalha, uma por vez. A evolução já teve o momento dela na quadra (tela cheia): aqui é só o recap, as cartas novas
+ * juntas com a nota contando (Miguel, 10/12). A carta do craque chega de costas, vira e leva o selo MVP caindo como
+ * carimbo. Tocar adianta; a última tem o "Ver resultado". Reduzir movimento: cada uma já nasce no fim.
  */
 /** A saída pro Resultado (ms): igual à `mr-leave` do CSS. */
 const LEAVE_MS = 300;
@@ -150,14 +143,19 @@ export function MatchReveal({
     const { t } = useT();
     const [i, setI] = useState(0);
     const [leaving, setLeaving] = useState(false);
-    const steps: ({ card: MatchRevealItem } | { count: CountItem; k: number })[] = [
+    const evos = items.filter((x) => x.kind === 'evo');
+    const cards: ({ recap: MatchRevealItem[] } | { card: MatchRevealItem })[] = [
+        ...(evos.length ? [{ recap: evos }] : []),
+        ...items.filter((x) => x.kind !== 'evo').map((card) => ({ card })),
+    ];
+    const steps: ({ recap: MatchRevealItem[] } | { card: MatchRevealItem } | { count: CountItem; k: number })[] = [
         ...lead.map((count, k) => ({ count, k })),
-        ...items.map((card) => ({ card })),
+        ...cards,
         ...tail.map((count, k) => ({ count, k: lead.length + k })),
     ];
     const pocket = [...lead, ...tail];
     // o chip k do bolso acende quando o número dele já voou (a contagem passou dele)
-    const pocketOn = (k: number) => (k < lead.length ? k : items.length + k) < i;
+    const pocketOn = (k: number) => (k < lead.length ? k : cards.length + k) < i;
     const last = i >= steps.length - 1;
     const step = steps[i];
     // a última carta não corta seco pro Resultado: ela encolhe e desce pro chip onde fica, e o palco apaga (ADR 0004)
@@ -181,7 +179,9 @@ export function MatchReveal({
                 <b>{short(names[1])}</b>
             </div>
             <CountPocket items={pocket} on={pocketOn} />
-            {'card' in step ? (
+            {'recap' in step ? (
+                <Recap key={i} items={step.recap} last={last} onNext={next} near={last ? near : null} />
+            ) : 'card' in step ? (
                 <Reveal key={i} item={step.card} last={last} onNext={next} near={last ? near : null} />
             ) : (
                 <CountStep key={i} item={step.count} pocket={step.k} last={last} onNext={next} near={near} />
@@ -190,6 +190,98 @@ export function MatchReveal({
     );
 }
 
+/** As evoluções da partida juntas: a carta nova de cada um (duas evoluções do mesmo, uma carta) e a nota contando. */
+function Recap({
+    items,
+    last,
+    onNext,
+    near,
+}: {
+    items: readonly MatchRevealItem[];
+    last: boolean;
+    onNext: () => void;
+    near?: MedalNear | null;
+}) {
+    const { t, tn } = useT();
+    const reduce = reduceMotionOn();
+    const btn = useRef<HTMLButtonElement>(null);
+    // Charmander → Charmeleon → Charizard na mesma partida: uma carta, da primeira forma à última
+    const byUid = new Map<string, MatchRevealItem>();
+    for (const x of items) {
+        const was = byUid.get(x.uid);
+        byUid.set(x.uid, was ? { ...x, before: was.before } : x);
+    }
+    const mons = [...byUid.values()];
+    // biome-ignore lint/correctness/useExhaustiveDependencies: uma vez por recap (o key troca a cada passo)
+    useEffect(() => {
+        playSfx('whoosh');
+        const stop = coinLadder(6, 90);
+        if (last || reduce) {
+            btn.current?.focus({ preventScroll: true });
+            return stop;
+        }
+        const id = window.setTimeout(onNext, RECAP_MS);
+        return () => {
+            stop();
+            clearTimeout(id);
+        };
+    }, []);
+    return (
+        // biome-ignore lint/a11y/useKeyWithClickEvents: o botão do fim tem o teclado; o toque só adianta
+        // biome-ignore lint/a11y/noStaticElementInteractions: idem
+        <div className="mr-reveal mr-recap" onClick={onNext}>
+            <div className="mr-head">
+                <h2 className="mr-title is-gold k-pop">{tn('result.reveal.recap', mons.length)}</h2>
+            </div>
+            <div className="mr-recap-row">
+                {mons.map((x, k) => {
+                    const old = ratingAt(x.before, x.role).rating;
+                    const now = ratingAt(x.after, x.role).rating;
+                    return (
+                        <div
+                            key={x.uid}
+                            className="mr-recap-card k-pop"
+                            style={{ animationDelay: `${k * 120}ms` } as CSSProperties}
+                        >
+                            <div className="mr-card">
+                                <FutCard inst={x.after} position={x.role} size="md" onTap={noop} />
+                            </div>
+                            <p className="mr-count">
+                                <b className="cb-num">
+                                    <CountUp from={old} to={now} ms={700} />
+                                </b>
+                                {now > old && (
+                                    <span className="mr-up">
+                                        <HudIcon kind="up" />
+                                        {now - old}
+                                    </span>
+                                )}
+                            </p>
+                        </div>
+                    );
+                })}
+            </div>
+            <div className="mr-foot">
+                {(last || reduce) && (
+                    <button
+                        type="button"
+                        ref={btn}
+                        className="btn confirm big mr-go k-pop"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onNext();
+                        }}
+                    >
+                        {last ? t('result.reveal.go') : t('common.ui.continue')}
+                    </button>
+                )}
+                {last && <NearLine near={near} />}
+            </div>
+        </div>
+    );
+}
+
+/** A carta Destaque: chega de costas, vira e o selo MVP cai como carimbo. */
 function Reveal({
     item,
     last,
@@ -202,21 +294,15 @@ function Reveal({
     near?: MedalNear | null;
 }) {
     const { t } = useT();
-    const evo = item.kind === 'evo';
-    const { beat, past, to } = useBeats(evo ? EVO : STAR);
-    const shown = past(evo ? 'evolve' : 'stamped');
+    const { beat, past, to } = useBeats(STAR);
+    const shown = past('stamped');
     const reduce = reduceMotionOn();
     const btn = useRef<HTMLButtonElement>(null);
     // sons de cada batida
     useEffect(() => {
         if (beat === 'in') playSfx('whoosh');
         else if (beat === 'face') cry(item.before.speciesId, 0.9);
-        else if (beat === 'blink') playSfx('status');
-        else if (beat === 'evolve') {
-            playSfx('goal');
-            cry(item.after.speciesId, 1.1);
-            return coinLadder(6, 90);
-        } else if (beat === 'stamp') {
+        else if (beat === 'stamp') {
             const id = window.setTimeout(() => {
                 playSfx('thud');
                 playSfx('kick');
@@ -231,47 +317,30 @@ function Reveal({
     useEffect(() => {
         if (shown) btn.current?.focus({ preventScroll: true });
     }, [shown]);
-    const tap = () => (shown ? onNext() : to(evo ? 'evolve' : 'stamp'));
+    const tap = () => (shown ? onNext() : to('stamp'));
     const name = (x: PokemonInstance) => x.nickname ?? species(x.speciesId).name;
-    const old = ratingAt(item.before, item.role).rating;
-    const now = ratingAt(item.after, item.role).rating;
     const s = item.after.special;
-    const title = !evo
-        ? s?.kind === 'icone' || s?.kind === 'evento'
+    const title =
+        s?.kind === 'icone' || s?.kind === 'evento'
             ? t('result.mvpTitle', { ed: editionLabel(s.kind), n: s.level ?? 1 })
             : (s?.level ?? 1) > 1
               ? t('result.destaqueLevelTitle', { n: s?.level ?? 1 })
-              : t('result.reveal.destaque')
-        : `${name(item.after)}!`;
+              : t('result.reveal.destaque');
     return (
         // biome-ignore lint/a11y/useKeyWithClickEvents: o botão do fim tem o teclado; o toque só adianta
         // biome-ignore lint/a11y/noStaticElementInteractions: idem
         <div className={`mr-reveal is-${item.kind} b-${beat}`} onClick={tap}>
             <div className="mr-head">
-                {!shown && past('face') && evo ? (
-                    <h2 key="what" className="mr-title k-pop">
-                        {t('result.reveal.what')}
-                    </h2>
-                ) : shown ? (
+                {shown && (
                     <h2 key="done" className="mr-title is-gold k-pop">
                         {title}
                     </h2>
-                ) : null}
+                )}
             </div>
             <div className="mr-slot">
                 <div className="mr-flip">
                     {beat === 'in' || beat === 'fold' ? (
                         <CardBack />
-                    ) : evo ? (
-                        <div className={`mr-card${shown ? ' is-new' : ''}`}>
-                            <FutCard
-                                key={shown ? 'b' : 'a'}
-                                inst={shown ? item.after : item.before}
-                                position={item.role}
-                                size="md"
-                                onTap={noop}
-                            />
-                        </div>
                     ) : (
                         <div className={`mr-stack${shown ? ' is-stamped' : ''}`}>
                             <div className="mr-card mr-under">
@@ -283,32 +352,15 @@ function Reveal({
                         </div>
                     )}
                 </div>
-                {(beat === 'evolve' || beat === 'stamped') && <Burst n={evo ? 18 : 14} d={evo ? 90 : 110} />}
+                {beat === 'stamped' && <Burst n={14} d={110} />}
             </div>
             {beat === 'stamp' && <Slam level={Math.max(1, s?.level ?? 1)} />}
             <div className="mr-foot">
-                {evo && !shown && past('face') && (
-                    <p className="mr-line k-pop">{t('result.reveal.evolving', { name: name(item.before) })}</p>
-                )}
                 {shown && (
                     <p className="mr-count k-pop">
-                        {evo ? (
-                            <>
-                                <b className="cb-num">
-                                    <CountUp from={old} to={now} ms={700} />
-                                </b>
-                                {now > old && (
-                                    <span className="mr-up">
-                                        <HudIcon kind="up" />
-                                        {now - old}
-                                    </span>
-                                )}
-                            </>
-                        ) : (
-                            <span className="mr-line">
-                                {t('result.reveal.bonus', { name: name(item.after), n: specialBonus(item.after) })}
-                            </span>
-                        )}
+                        <span className="mr-line">
+                            {t('result.reveal.bonus', { name: name(item.after), n: specialBonus(item.after) })}
+                        </span>
                     </p>
                 )}
                 {shown && (last || reduce) && (
