@@ -8,6 +8,8 @@ import { evolveInstance } from '../../engine/evolution';
 import { createInstance, type PokemonInstance } from '../../engine/instance';
 import { Rng } from '../../engine/rng';
 import type { MatchEvent } from '../../engine/state';
+import { ratingAt } from '../rating';
+import { evoNumbers } from './EvolutionOverlay';
 import { matchReveals } from './MatchReveal';
 
 const mon = (id: number, uid: string): PokemonInstance => ({ ...createInstance(id, new Rng(uid)), uid, shiny: false });
@@ -63,5 +65,28 @@ describe('saída da revelação pro Resultado (Miguel, 05/12: "tá só cortando 
         expect(src).toContain('window.setTimeout(onDone, LEAVE_MS)');
         expect(css).toMatch(/\.mr-stage\.is-leaving \.mr-reveal\s*\{\s*animation: mr-leave/);
         expect(res).toContain('fresh={revealed > 0}');
+    });
+});
+
+/** Achado do QA de 10/12: a tela cheia da partida dizia 71 → 82 e a carta do pós-jogo 68 → 84 (contas diferentes). */
+describe('Nota da evolução na partida = nota da carta do pós-jogo', () => {
+    it('a tela cheia usa a carta de verdade na vaga em que ele evoluiu', () => {
+        const before = { ...mon(77, 'po'), level: 40 };
+        const after = evolveInstance(before, 78, 'FIXO');
+        const n = evoNumbers({
+            team: 0,
+            from: 77,
+            into: 78,
+            name: 'Ponyta',
+            newName: 'Rapidash',
+            shiny: false,
+            before,
+            after,
+            role: 'FIXO',
+        });
+        expect([n.before.overall, n.after.overall]).toEqual([
+            ratingAt(before, 'FIXO').rating,
+            ratingAt(after, 'FIXO').rating,
+        ]);
     });
 });

@@ -3,6 +3,8 @@ import { AGENCY, fxTypeOf, maxCharge } from '../../engine/agency';
 import { computeAttributes, type Position } from '../../engine/attributes';
 import { FUTSAL_5 } from '../../engine/config';
 import { ABILITIES, MOVES, species } from '../../engine/data';
+import { evolveInstance } from '../../engine/evolution';
+import type { PokemonInstance } from '../../engine/instance';
 import { EVERSTONE, ITEMS } from '../../engine/items';
 import { LINKS } from '../../engine/links';
 import { maxFxType } from '../../engine/match';
@@ -512,6 +514,8 @@ const SD = {
 const MAX_BICUDA_SLOW_TICKS = 24;
 
 /** Evolução que a tela React mostra grande no meio da tela. */
+type EvoForms = { before: PokemonInstance; after: PokemonInstance; role: Position };
+
 export interface MatchEvolution {
     team: 0 | 1;
     from: number;
@@ -520,6 +524,10 @@ export interface MatchEvolution {
     name: string;
     newName: string;
     shiny: boolean;
+    /** A carta antes e depois, e a vaga em que evoluiu: a nota da tela é a da carta (a mesma do pós-jogo). */
+    before?: PokemonInstance;
+    after?: PokemonInstance;
+    role?: Position;
 }
 
 /**
@@ -1011,7 +1019,9 @@ export class MatchScene extends Phaser.Scene {
     private dribbleSkill = new Map<number, number>();
     /** Até quando (tempo real) a partida fica parada (evolução, substituição). */
     private holdReal = 0;
-    private evoQueue: { view: PlayerView; from: number; into: number; newName: string }[] = [];
+    private evoQueue: { view: PlayerView; from: number; into: number; newName: string; forms?: EvoForms }[] = [];
+    /** A carta de cada um como está agora (uid), seguindo as evoluções da partida. */
+    private evoForms = new Map<string, PokemonInstance>();
     private evoTimer?: Phaser.Time.TimerEvent;
     private battleBox!: BattleBox;
     private cine!: Cinematics;
@@ -4468,6 +4478,11 @@ export class MatchScene extends Phaser.Scene {
         }
         if (e.type === 'evolve') {
             const view = this.players[e.by];
+            const was =
+                this.evoForms.get(e.uid) ??
+                this.md.setups?.[e.team]?.lineup.concat(this.md.setups[e.team].bench).find((p) => p.uid === e.uid);
+            const forms = was && { before: was, after: evolveInstance(was, e.into, e.role), role: e.role };
+            if (forms) this.evoForms.set(e.uid, forms.after);
             if (view) {
                 const skin = this.loadedSkin(e.into, view.shiny);
                 const ready = this.textures.exists(atlasKey(skin));
@@ -4480,7 +4495,7 @@ export class MatchScene extends Phaser.Scene {
                 // replay: nada de tela cheia (não tem quem feche); a sua evolução sai na quadra, como a do rival
                 if (how === 'mine' && this.md.replay) how = 'rival';
                 if (how === 'rival') this.rivalEvolution(view, e.from, e.into, newName, ready);
-                else if (how === 'mine') this.evolveAnimation(view, e.from, e.into, newName);
+                else if (how === 'mine') this.evolveAnimation(view, e.from, e.into, newName, forms || undefined);
                 else this.finishEvolution(view, e.into, newName);
             }
         }
@@ -5333,9 +5348,9 @@ export class MatchScene extends Phaser.Scene {
      * (src/ui/components/EvolutionOverlay.tsx). Quando ela termina ('match:evolution-done'), o sprite troca.
      * Duas evoluções na mesma bola parada entram em fila.
      */
-    private evolveAnimation(view: PlayerView, from: number, into: number, newName: string) {
+    private evolveAnimation(view: PlayerView, from: number, into: number, newName: string, forms?: EvoForms) {
         view.evolving = true;
-        this.evoQueue.push({ view, from, into, newName });
+        this.evoQueue.push({ view, from, into, newName, forms });
         if (this.evoQueue.length === 1) this.showNextEvolution();
     }
 
@@ -5353,6 +5368,7 @@ export class MatchScene extends Phaser.Scene {
             name: next.view.name,
             newName: next.newName,
             shiny: next.view.shiny,
+            ...next.forms,
         };
         this.battleBox.push(tr('battle.evolving', { x: next.view.name }));
         EventBus.emit('match:evolution', evo);
