@@ -1,24 +1,21 @@
 import { type CSSProperties, useState } from 'react';
 import { matchMvp } from '../../engine/mvp';
 import type { MatchResult } from '../../engine/runners/batch-runner';
-import { clubName, cupStageName } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
-import { isGroupStage, isLong, jogoPays, longWinEarnings } from '../../store/long-cup';
 import { Beat, useCascade } from '../kit/Cascade';
 import { MomentStage } from '../kit/MomentStage';
-import { CountUp } from './CountUp';
 import { finalOutcome, HudIcon } from './MatchHud';
 import { cardSprite } from './PokeCard';
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
 /**
- * Fim de partida em tela cheia (cara-de-jogo.md, decisão 6): no apito final a cartela cobre a quadra parada e a
- * cascata conta o que a partida deu, uma coisa de cada vez: placar, ₽ da vitória (o mesmo número que o Mercado ou o
- * mapa vão somar), o craque e o próximo rival. Tocar pula pro fim; "Ver a quadra" fecha a cartela e deixa o "Ver
- * resultado" de sempre na barra do polegar. Só mostra; nada muda no jogo. No Duelo (`duel`) não há copa: placar,
- * craque do seu lado e o botão do resultado do Duelo.
+ * Fim de partida em tela cheia (cara-de-jogo.md, decisão 6): no apito final a cartela cobre a quadra parada com o
+ * placar grande. Na copa é só o placar: o ₽ passa na contagem do fim (MatchCount) e o craque e o próximo rival estão no
+ * Resultado (QA de 10/12: o pós-jogo dizia tudo duas ou três vezes). Fora da copa (Duelo, Liga, Time Ultimate), sem
+ * Resultado de copa depois, o craque do seu lado entra embaixo. "Ver a quadra" fecha a cartela e deixa o "Ver
+ * resultado" de sempre na barra do polegar. Só mostra; nada muda no jogo.
  */
 export function FinalCard({
     score,
@@ -49,17 +46,8 @@ export function FinalCard({
     const side = duel?.side ?? 0;
     const [open, setOpen] = useState(true);
     const outcome = finalOutcome(score, shootout, side);
-    const won = outcome === 'win';
-    const champion = run?.status === 'champion';
-    // Rota: caiu no grupo mesmo ganhando a última rodada (a Final não vem)
-    const groupOut = !!run && isLong(run) && run.status === 'eliminated' && isGroupStage(run.stage);
-    const paid = !!run && won && !champion && !groupOut;
-    const prize = paid && isLong(run) ? longWinEarnings(score, run.sponsors, jogoPays(run)).total : null;
-    const star = match ? matchMvp(match, side) : null;
-    const next = paid ? run.opponents[run.stage + 1] : null;
-    const gaps = [0, ...(prize ? [500] : []), ...(star ? [450] : []), ...(next ? [500] : [])];
-    const c = useCascade(gaps);
-    let n = 1;
+    const star = match && !run ? matchMvp(match, side) : null;
+    const c = useCascade(star ? [0, 450] : [0]);
     const go = (
         <button type="button" className="btn confirm bc-result" onClick={onGo}>
             {duel?.label ?? t('match.seeResult')}
@@ -91,31 +79,12 @@ export function FinalCard({
                     </div>
                 </div>
                 {shootout && <div className="rh-pens">{t('match.penalties', { a: shootout[0], b: shootout[1] })}</div>}
-                {prize !== null && (
-                    <Beat on={c.step > n++} className="k-final-prize">
-                        +₽
-                        <CountUp from={0} to={c.step >= n ? prize : 0} skip={c.skipped} ms={600} />
-                    </Beat>
-                )}
                 {star && (
-                    <Beat on={c.step > n++} className="k-final-star">
+                    <Beat on={c.step > 1} className="k-final-star">
                         <img className="pixel" src={cardSprite(star)} alt="" width={64} height={64} />
                         <span className="k-seal">
                             <HudIcon kind="max" />
                             {t('match.finalCard.star')}: {star.name}
-                        </span>
-                    </Beat>
-                )}
-                {next && run && (
-                    <Beat on={c.step > n++} className="k-final-next">
-                        <span className="muted">
-                            {t('match.finalCard.next', { stage: cupStageName(run, run.stage + 1) })}
-                        </span>
-                        <b>{clubName(next.name)}</b>
-                        <span className="k-final-sprites">
-                            {next.lineup.map((p) => (
-                                <img key={p.uid} className="pixel" src={cardSprite(p)} alt="" />
-                            ))}
                         </span>
                     </Beat>
                 )}
