@@ -2,8 +2,9 @@ import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, us
 import { FUTSAL_5 } from '../../engine/config';
 import type { MatchResult } from '../../engine/runners/batch-runner';
 import type { MatchEvent, Phase } from '../../engine/state';
+import { GAME_H, GAME_W } from '../../game/court';
 import { EventBus } from '../../game/EventBus';
-import { GAME_H, GAME_W, type MatchSceneData } from '../../game/scenes/MatchScene';
+import type { MatchSceneData } from '../../game/scenes/MatchScene';
 import { useT } from '../../i18n/react';
 import { PhaserGame } from '../../PhaserGame';
 import { type GoalReplayOffer, REPLAY_OFFER_MS, type TvAction, type TvState, tvStart, tvStep } from '../goal-replay';

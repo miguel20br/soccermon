@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -23,5 +23,22 @@ describe('caminho mais curto', () => {
             /screen === 'lineup'\)\s+preloadGame\(\[[^\]]*picks[\s\S]{0,80}rival\.lineup/,
         );
         expect(src('../PhaserGame.tsx')).toContain('m.warmMatch(mons)');
+    });
+
+    it('telas não importam a cena da partida em tempo de execução (ela traz o Phaser inteiro pro pedaço das telas)', () => {
+        // o replay do gol pegava GAME_W/GAME_H da MatchScene: as telas da copa só abriam com o Phaser baixado, e a
+        // escalação ficava em "Carregando…" quando o pedaço da partida falhava (fumaça offline, 11/12)
+        const files = readdirSync(new URL('.', import.meta.url), { recursive: true, encoding: 'utf8' });
+        // as telas que são Phaser elas mesmas vêm num pedaço à parte (lazy), fora do pedaço das telas
+        const phaserScreens = [
+            'screens/MoveLab.tsx',
+            'screens/StatusLab.tsx',
+            'screens/StoryLab.tsx',
+            'trophy/RoomStage.tsx',
+        ];
+        const bad = files.filter(
+            (f) => /\.tsx?$/.test(f) && /^import (?!type )[^;]*from '[./]*\/game\/scenes\//m.test(src(`./${f}`)),
+        );
+        expect(bad.filter((f) => !phaserScreens.includes(f))).toEqual([]);
     });
 });
