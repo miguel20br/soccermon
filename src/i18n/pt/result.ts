@@ -39,12 +39,10 @@ export const result = {
     mvpTitle: '{ed} MVP {n}!',
     reveal: {
         label: 'Evolução e Destaque',
-        what: 'O quê?',
-        evolving: '{name} está evoluindo!',
+        recap: 'Evoluiu na partida|Evoluíram na partida',
         destaque: 'Destaque!',
         bonus: '{name} · +{n} em tudo',
         go: 'Ver resultado',
-        chipEvo: '{name} evoluiu',
         chipStar: 'Destaque: {name}',
     },
     /** A contagem do fim da partida (MatchCount.tsx): títulos curtos, um número por vez. */
