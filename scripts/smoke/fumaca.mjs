@@ -372,8 +372,9 @@ async function abas() {
 /** A rede cai antes do pedaço da tela baixar: aviso de sem conexão com "Tentar de novo", nunca a tela de erro. */
 async function offline() {
     const cut = (ctx, re) => ctx.route(re, (r) => r.abort('internetdisconnected'));
-    const noCrash = async (p) => {
-        await p.locator('.app-notice').waitFor({ timeout: 10000 });
+    // `aviso`: o seletor do aviso esperado (o da escalação é a linha de erro embaixo do Jogar)
+    const noCrash = async (p, aviso = '.app-notice') => {
+        await p.locator(aviso).first().waitFor({ timeout: 10000 });
         if (await vis(p, '.crash-panel')) throw new Error('tela de erro genérica');
     };
     const p = await newPage();
@@ -416,7 +417,8 @@ async function offline() {
         await back.waitFor({ timeout: 30000 });
         await r.context().setOffline(true);
         await back.click();
-        await noCrash(r);
+        // a copa em andamento abre direto na escalação (resumeCupDue): sem rede, a simulação falha ali com o aviso dela
+        await noCrash(r, '.app-notice, .error-text');
         await r.waitForTimeout(900);
         await shot(r, 'offline-partida');
     });
