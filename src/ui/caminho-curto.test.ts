@@ -11,4 +11,17 @@ describe('caminho mais curto', () => {
     it('o menu de modos já baixa o Time Ultimate (a tela não fica vazia depois do toque)', () => {
         expect(src('../App.tsx')).toMatch(/setMenu\('on'\);[\s\S]{0,300}if \(ultimateLab\) void loadUltimate\(\)/);
     });
+
+    it('copa em andamento abre direto nela (resumeCupDue), antes do menu de modos', () => {
+        expect(src('../App.tsx')).toMatch(
+            /resumeCupDue\(s, window\.location\.search\)\) \{\s+s\.go\(resumeScreenOf[\s\S]{0,200}modeMenuDue/,
+        );
+    });
+
+    it('a Escalação manda os dois times pro preloadGame (os sprites vêm pro cache antes do VS)', () => {
+        expect(src('../App.tsx')).toMatch(
+            /screen === 'lineup'\)\s+preloadGame\(\[[^\]]*picks[\s\S]{0,80}rival\.lineup/,
+        );
+        expect(src('../PhaserGame.tsx')).toContain('m.warmMatch(mons)');
+    });
 });

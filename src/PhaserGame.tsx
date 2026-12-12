@@ -15,9 +15,12 @@ const Canvas = lazy(() =>
     }),
 );
 
-export function preloadGame() {
+/** `mons`: quem vai entrar em quadra (os dois times), pros sprites já virem pro cache (`warmMatch`). */
+export function preloadGame(mons: Parameters<typeof import('./game/PhaserCanvas').warmMatch>[0] = []) {
     // sem rede agora: a partida tenta de novo ao abrir
-    load().catch(() => {});
+    load()
+        .then((m) => m.warmMatch(mons))
+        .catch(() => {});
 }
 
 /**

@@ -81,9 +81,11 @@ export const EXTRA_FX = [
 /** Todas as partículas usadas pelos golpes (para o preload). */
 export const FX_TEXTURES = [...new Set([...Object.values(FX_BY_TYPE), ...EXTRA_FX])];
 
+export const fxUrl = (fx: string) => `assets/fx/${fx}.png`;
+
 export function preloadMoveFx(scene: Phaser.Scene) {
     for (const fx of FX_TEXTURES) {
-        if (!scene.textures.exists(`fx-${fx}`)) scene.load.image(`fx-${fx}`, `assets/fx/${fx}.png`);
+        if (!scene.textures.exists(`fx-${fx}`)) scene.load.image(`fx-${fx}`, fxUrl(fx));
     }
 }
 

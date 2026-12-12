@@ -39,12 +39,15 @@ export { baseOf, isShinySkin, SHINY_SKIN, skinOf } from './skin';
 
 export const atlasKey = (skin: number) => `pmd-${skin}`;
 
+/** Folha e mapa do sprite de quadra (o `warmMatch` da Escalação baixa os mesmos endereços antes). */
+export const atlasUrls = (skin: number): [string, string] => [
+    `assets/field/${isShinySkin(skin) ? 'shiny/' : ''}${baseOf(skin)}.png`,
+    `assets/field/${baseOf(skin)}.json`,
+];
+
 export function preloadSpecies(scene: Phaser.Scene, skin: number) {
     const key = atlasKey(skin);
-    const id = baseOf(skin);
-    if (!scene.textures.exists(key)) {
-        scene.load.atlas(key, `assets/field/${isShinySkin(skin) ? 'shiny/' : ''}${id}.png`, `assets/field/${id}.json`);
-    }
+    if (!scene.textures.exists(key)) scene.load.atlas(key, ...atlasUrls(skin));
 }
 
 export function resolveAnim(skin: number, anim: string): string {
@@ -89,14 +92,13 @@ export const extraKey = (skin: number) => `pmd-x-${skin}`;
 
 export function preloadExtra(scene: Phaser.Scene, skin: number) {
     const key = extraKey(skin);
-    const id = baseOf(skin);
-    if (!scene.textures.exists(key))
-        scene.load.atlas(
-            key,
-            `assets/field/extra/${isShinySkin(skin) ? 'shiny/' : ''}${id}.png`,
-            `assets/field/extra/${id}.json`,
-        );
+    if (!scene.textures.exists(key)) scene.load.atlas(key, ...extraUrls(skin));
 }
+
+export const extraUrls = (skin: number): [string, string] => [
+    `assets/field/extra/${isShinySkin(skin) ? 'shiny/' : ''}${baseOf(skin)}.png`,
+    `assets/field/extra/${baseOf(skin)}.json`,
+];
 
 /** Cria as animações do atlas extra (sem a folha carregada, nada: a tela cai no Idle pelo `resolveAnim`). */
 export function createExtraAnims(scene: Phaser.Scene, skin: number) {

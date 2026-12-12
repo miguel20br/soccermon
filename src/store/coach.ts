@@ -1,4 +1,4 @@
-import type { PersistedSave } from './game-store';
+import { isCupInProgress, type PersistedSave } from './game-store';
 
 /**
  * Balões do tutorial (coach marks): cada um aparece uma vez por modo. O que já foi visto fica em `profile.coach`
@@ -111,6 +111,13 @@ export function modeMenuDue(s: Pick<PersistedSave, 'career' | 'records' | 'duels
     if (q.has('duelo') || q.has('demo')) return false;
     if (q.get('lab') === 'ultimate') return true;
     return s.career.matches > 0 || s.records.cups > 0 || s.duels.length > 0;
+}
+
+/** Copa em andamento ao abrir o jogo: volta direto pra ela, sem menu nem Estádio (QA de 10/12: ~4 s e 2 toques pra
+ * cair na mesma escalação). Link com parâmetro (duelo, desafio, demo, lab…) abre a tela dele; `vel` é só do robô. */
+export function resumeCupDue(s: Pick<PersistedSave, 'run'>, search = ''): boolean {
+    const keys = [...new URLSearchParams(search).keys()];
+    return isCupInProgress(s.run) && keys.every((k) => k === 'vel');
 }
 
 /** "Agora tem a Rota Índigo": só na Home completa logo depois da 1ª copa, pra quem ainda não jogou a Rota. */

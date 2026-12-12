@@ -3,8 +3,8 @@ import { setVolume } from './game/audio';
 import { useT } from './i18n/react';
 import { duel } from './net/session';
 import { prefetchGame, preloadGame } from './PhaserGame';
-import { modeMenuDue, whenHydrated } from './store/coach';
-import { type Screen, useGame } from './store/game-store';
+import { modeMenuDue, resumeCupDue, whenHydrated } from './store/coach';
+import { resumeScreenOf, type Screen, useGame } from './store/game-store';
 import { useSaveHealth } from './store/save-health';
 import { NatalCapa } from './ui/ambientes/Neve';
 import { onGoTab } from './ui/ambientes/nav';
@@ -208,6 +208,10 @@ export default function App() {
                     s.go('ultimate');
                     return;
                 }
+                if (s.screen === 'home' && s.run && resumeCupDue(s, window.location.search)) {
+                    s.go(resumeScreenOf(s.run.status));
+                    return;
+                }
                 if (s.screen === 'home' && modeMenuDue(s, window.location.search)) {
                     setMenu('on');
                     void loadAmbientes(); // o JOGAR não espera a rede
@@ -302,7 +306,10 @@ export default function App() {
     }, []);
     // na Escalação a partida está perto: roda o pedaço (já baixado) aqui, não no "Jogar"
     useEffect(() => {
-        if (screen === 'lineup') preloadGame();
+        const run = useGame.getState().run;
+        const rival = run?.opponents[run.stage];
+        if (screen === 'lineup')
+            preloadGame([...(run?.picks ?? []), ...(rival ? [...rival.lineup, ...rival.bench] : [])]);
     }, [screen]);
 
     // tela nova abre no topo (sem isso a partida abria rolada lá embaixo, onde ficava o "Jogar")

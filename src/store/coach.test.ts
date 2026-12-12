@@ -17,6 +17,7 @@ import {
     isFirstVisit,
     modeMenuDue,
     relampagoJogoDue,
+    resumeCupDue,
     rotaNovaDue,
     whenHydrated,
 } from './coach';
@@ -154,6 +155,19 @@ describe('Home da 1ª visita (só o "Jogar")', () => {
             delete old.onboarded; // save de antes do campo: vale o histórico
             expect(isFirstVisit(migrateSave(old, backup.version))).toBe(false);
         }
+    });
+});
+
+describe('copa em andamento na abertura', () => {
+    it('volta direto pra copa; copa acabada, sem copa ou link com parâmetro ficam na abertura de sempre', () => {
+        const run = (status: string) => ({ run: { status } as PersistedSave['run'] });
+        expect(resumeCupDue(run('lineup'))).toBe(true);
+        expect(resumeCupDue(run('shop'), '?vel=16')).toBe(true);
+        expect(resumeCupDue(run('champion'))).toBe(false);
+        expect(resumeCupDue(run('eliminated'))).toBe(false);
+        expect(resumeCupDue(save())).toBe(false);
+        expect(resumeCupDue(run('lineup'), '?duelo=K7M2QX')).toBe(false);
+        expect(resumeCupDue(run('lineup'), '?seed=abc')).toBe(false);
     });
 });
 
