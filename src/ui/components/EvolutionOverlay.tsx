@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { type AttrKey, computeAttributes, eligiblePositions, positionRating } from '../../engine/attributes';
+import {
+    type AttrKey,
+    computeAttributes,
+    eligiblePositions,
+    type Position,
+    positionRating,
+} from '../../engine/attributes';
 import { species } from '../../engine/data';
-import { DEFAULT_LEVEL } from '../../engine/instance';
+import { DEFAULT_LEVEL, type PokemonInstance, slotRating, viewInstance } from '../../engine/instance';
 import { playCry, playSfx } from '../../game/audio';
 import { EventBus } from '../../game/EventBus';
 import type { MatchEvolution } from '../../game/scenes/MatchScene';
@@ -43,6 +49,18 @@ function cardOf(id: number, from?: number) {
         for (const k of Object.keys(a) as AttrKey[]) a[k] = Math.max(a[k], pre[k]);
     }
     return { attrs: a, overall: positionRating(a, eligiblePositions(a, id)[0]) };
+}
+
+/** A carta de verdade na vaga em que evoluiu (nível, edição, bônus): o mesmo número da carta do pós-jogo. */
+const real = (inst: PokemonInstance, role: Position) => ({
+    attrs: viewInstance(inst).attributes,
+    overall: slotRating(inst, role),
+});
+
+/** Antes e depois da tela; sem a carta (partida sem os times), a espécie no nível padrão. */
+export function evoNumbers(e: MatchEvolution) {
+    if (e.before && e.after && e.role) return { before: real(e.before, e.role), after: real(e.after, e.role) };
+    return { before: cardOf(e.from), after: cardOf(e.into, e.from) };
 }
 
 export function EvolutionOverlay() {
@@ -101,8 +119,7 @@ export function EvolutionOverlay() {
     }, [evo?.from, evo?.into]);
 
     if (!evo) return null;
-    const before = cardOf(evo.from);
-    const after = cardOf(evo.into, evo.from);
+    const { before, after } = evoNumbers(evo);
     const tap = () => (phase === 'done' ? finish() : phase !== 'flash' ? reveal(evo) : undefined);
     const silhouette = phase === 'morph' || phase === 'flash';
 

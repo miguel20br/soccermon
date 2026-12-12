@@ -37,12 +37,10 @@ export const result: typeof pt = {
     mvpTitle: '{ed} MVP {n}!',
     reveal: {
         label: 'Evolution and Star Player',
-        what: 'What?',
-        evolving: '{name} is evolving!',
+        recap: 'Evolved this match|Evolved this match',
         destaque: 'Star Player!',
         bonus: '{name} · +{n} to everything',
         go: 'See result',
-        chipEvo: '{name} evolved',
         chipStar: 'Star Player: {name}',
     },
     count: {

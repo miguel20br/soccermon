@@ -17,6 +17,8 @@
     animation: mr-drop-in 0.3s var(--ease-out) both;
 }
 .mr-score .cb-num {
+    /* número escuro na plaquinha clara: sem o contorno escuro do .cb-num, que borrava o 8 e o 3 */
+    text-shadow: none;
     min-width: 26px;
     padding: 1px 4px;
     border-radius: 4px;
@@ -102,12 +104,10 @@
     width: 46%;
 }
 /* virar: dobra até 90° (o verso some), a frente desdobra */
-.b-fold .mr-flip,
-.b-fold2 .mr-flip {
+.b-fold .mr-flip {
     animation: mr-fold 0.12s ease-in both;
 }
-.b-face .mr-flip,
-.b-evolve .mr-flip {
+.b-face .mr-flip {
     animation: mr-unfold 0.2s var(--ease-out) both;
 }
 @keyframes mr-fold {
@@ -120,79 +120,6 @@
         transform: perspective(700px) rotateY(-90deg) scale(1.08);
     }
 }
-/* a evolução: pisca em branco acelerando (o ritmo do Game Boy), tremendo e crescendo um pouco */
-.b-blink .mr-flip {
-    animation: mr-shiver 0.08s linear infinite;
-}
-.b-blink .mr-card {
-    animation: mr-blink 1.65s linear both;
-}
-.b-blink .mr-slot,
-.b-fold2 .mr-slot {
-    scale: 1.05;
-}
-@keyframes mr-shiver {
-    0%,
-    100% {
-        transform: translateX(-2px);
-    }
-    50% {
-        transform: translateX(2px);
-    }
-}
-@keyframes mr-blink {
-    0%,
-    9%,
-    30%,
-    44%,
-    56%,
-    65%,
-    73%,
-    79%,
-    85%,
-    90%,
-    95% {
-        filter: brightness(0) invert(1) drop-shadow(0 0 14px #fff);
-    }
-    4%,
-    20%,
-    37%,
-    50%,
-    61%,
-    69%,
-    76%,
-    82%,
-    88%,
-    93% {
-        filter: none;
-    }
-    100% {
-        filter: brightness(0) invert(1) drop-shadow(0 0 22px #fff);
-    }
-}
-.b-fold2 .mr-card {
-    filter: brightness(0) invert(1) drop-shadow(0 0 22px #fff);
-}
-/* a forma nova: os ▲ entram um por um (com a moedinha) e a carta brilha */
-.mr-card.is-new .m-mod {
-    animation: mr-chip 0.26s var(--ease-pop) both;
-    animation-delay: calc(0.42s + var(--n, 0) * 0.09s);
-}
-.mr-card.is-new .m-stats > span:nth-child(2) {
-    --n: 1;
-}
-.mr-card.is-new .m-stats > span:nth-child(3) {
-    --n: 2;
-}
-.mr-card.is-new .m-stats > span:nth-child(4) {
-    --n: 3;
-}
-.mr-card.is-new .m-stats > span:nth-child(5) {
-    --n: 4;
-}
-.mr-card.is-new .m-stats > span:nth-child(6) {
-    --n: 5;
-}
 @keyframes mr-chip {
     from {
         transform: scale(0) translateY(6px);
@@ -203,8 +130,36 @@
         opacity: 1;
     }
 }
-.is-evo:is(.b-evolve, .b-done) .mr-card {
+/* o recap das evoluções (a tela cheia já foi na quadra): as cartas novas lado a lado, a nota contando embaixo */
+.mr-recap-row {
+    position: absolute;
+    inset: 62px 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: start;
+    gap: 6px 12px;
+}
+.mr-recap-card {
+    display: grid;
+    justify-items: center;
+    animation-fill-mode: backwards;
+}
+/* a carta no tamanho que cabe: uma grande como a do Destaque, duas ou mais menores (o zoom entra no --gz da Galmuri) */
+.mr-recap-card .mr-card {
+    --rz: 1.15;
+    zoom: var(--rz);
+    --gz: calc(var(--ui-zoom, 1) * var(--k-z, 1) * var(--mr-z, 1) * var(--rz));
     filter: drop-shadow(0 0 16px rgb(255 216 74 / 55%));
+}
+.mr-recap-row:has(> :nth-child(2)) .mr-card {
+    --rz: 0.85;
+}
+.mr-recap-row:has(> :nth-child(3)) .mr-card {
+    --rz: 0.6;
+}
+.mr-recap-card .mr-count {
+    min-height: 0;
 }
 /* o carimbo: o selo MVP cai do alto (fora do palco, por cima de tudo) e a carta vira Destaque no impacto */
 .mr-slam {

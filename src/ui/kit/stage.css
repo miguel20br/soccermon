@@ -537,13 +537,6 @@
 .k-final .k-final-solo b {
     font-size: clamp(56px, calc(14 * var(--vw)), 96px);
 }
-.k-final-prize {
-    font-family: "Galmuri14", "Galmuri11", monospace;
-    --gs: 30px;
-    font-size: var(--gfs, 30px);
-    color: var(--green-hi);
-    text-shadow: var(--k-out-1);
-}
 .k-final-star {
     display: flex;
     flex-direction: column;
@@ -553,21 +546,6 @@
 .k-final-star img {
     width: 64px;
     height: 64px;
-}
-.k-final-next {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    font-size: 14px;
-}
-.k-final-sprites {
-    display: flex;
-    gap: 2px;
-}
-.k-final-sprites img {
-    width: 40px;
-    height: 40px;
 }
 .k-final-actions {
     display: flex;
@@ -604,10 +582,6 @@
     .k-final .k-final-solo b {
         font-size: 44px;
     }
-    .k-final-prize {
-        --gs: 21px;
-        font-size: var(--gfs, 21px);
-    }
     .k-final-star {
         flex-direction: row;
         gap: 8px;
@@ -615,16 +589,6 @@
     .k-final-star img {
         width: 36px;
         height: 36px;
-    }
-    .k-final-sprites img {
-        width: 28px;
-        height: 28px;
-    }
-    .k-final-next {
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 2px 8px;
     }
     .k-final-actions {
         margin-top: 0;
