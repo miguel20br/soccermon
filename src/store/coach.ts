@@ -114,10 +114,12 @@ export function modeMenuDue(s: Pick<PersistedSave, 'career' | 'records' | 'duels
 }
 
 /** Copa em andamento ao abrir o jogo: volta direto pra ela, sem menu nem Estádio (QA de 10/12: ~4 s e 2 toques pra
- * cair na mesma escalação). Link com parâmetro (duelo, desafio, demo, lab…) abre a tela dele; `vel` é só do robô. */
+ * cair na mesma escalação). Link com parâmetro (duelo, outro desafio, demo, lab…) abre a tela dele; `vel` é só do robô. */
 export function resumeCupDue(s: Pick<PersistedSave, 'run'>, search = ''): boolean {
-    const keys = [...new URLSearchParams(search).keys()];
-    return isCupInProgress(s.run) && keys.every((k) => k === 'vel');
+    const q = new URLSearchParams(search);
+    if (!isCupInProgress(s.run)) return false;
+    // o link de desafio fica na barra: recarregar no meio da copa dele também volta pra ela
+    return [...q.keys()].every((k) => k === 'vel' || (k === 'seed' && q.get('seed') === s.run?.seed));
 }
 
 /** "Agora tem a Rota Índigo": só na Home completa logo depois da 1ª copa, pra quem ainda não jogou a Rota. */
