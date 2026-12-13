@@ -94,6 +94,18 @@
     transition: opacity var(--dur-ui) var(--ease-out);
     animation: bt-face-in 240ms var(--ease-out) both;
 }
+/* saindo (a frase nova não tem autor): fora do fluxo, no mesmo lugar, encolhe e apaga sem empurrar a frase nova */
+.bc-cabine.bc-hud .bt-face.leaving {
+    position: absolute;
+    pointer-events: none;
+    animation: bt-face-out 220ms var(--ease-in, ease-in) both;
+}
+@keyframes bt-face-out {
+    to {
+        opacity: 0;
+        transform: scale(0.6) translateY(6px);
+    }
+}
 @keyframes bt-face-in {
     from {
         opacity: 0;

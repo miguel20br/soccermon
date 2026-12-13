@@ -7,6 +7,8 @@ import { hex } from './MatchHud';
 export const MIN_SHOW_MS = 1000;
 /** Fila curta: o que passa disso já é passado (fica na aba Lances). */
 const QUEUE_MAX = 2;
+/** Saída do rosto (partida-cabine.css, `bt-face-out`). */
+const FACE_OUT_MS = 220;
 
 /** No 4x e no 8x só entra o que importa (gol, golpe forte, apito); no 1x e no 2x, tudo menos o miúdo. */
 export function battleWorthy(tone: CommentLine['tone'], speed: number | string): boolean {
@@ -75,20 +77,51 @@ export function BattleText({
     const color = {
         '--team-color': shown && shown.team !== null ? hex(colors[shown.team]) : undefined,
     } as CSSProperties;
+    const src =
+        shown && face !== null
+            ? portraitSrc(
+                  face,
+                  shown.tone === 'goal' ? ['joyous', 'happy'] : shown.tone === 'big' ? ['determined'] : [],
+              )
+            : null;
+    // frase nova sem rosto: o da frase velha sai encolhendo (nada some de uma vez; o teleporte do CI acusava)
+    const lastFace = useRef<{ id: number; src: string; style: CSSProperties } | null>(null);
+    const [leaving, setLeaving] = useState<{ id: number; src: string; style: CSSProperties } | null>(null);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: a cor vem da mesma frase (objeto novo a cada render)
+    useLayoutEffect(() => {
+        if (shown && src) lastFace.current = { id: shown.id, src, style: color };
+        else if (lastFace.current) {
+            setLeaving(lastFace.current);
+            lastFace.current = null;
+        }
+    }, [shown, src]);
+    useEffect(() => {
+        if (!leaving) return;
+        const id = window.setTimeout(() => setLeaving(null), FACE_OUT_MS);
+        return () => clearTimeout(id);
+    }, [leaving]);
     return (
         <div className="bt-box" aria-hidden>
-            {shown && face !== null && (
+            {shown && src && (
                 <img
                     key={`f${shown.id}`}
                     className="bt-face pixel"
-                    src={portraitSrc(
-                        face,
-                        shown.tone === 'goal' ? ['joyous', 'happy'] : shown.tone === 'big' ? ['determined'] : [],
-                    )}
+                    src={src}
                     alt=""
                     width="40"
                     height="40"
                     style={color}
+                />
+            )}
+            {leaving && (
+                <img
+                    key={`f${leaving.id}`}
+                    className="bt-face pixel leaving"
+                    src={leaving.src}
+                    alt=""
+                    width="40"
+                    height="40"
+                    style={leaving.style}
                 />
             )}
             {shown && (
