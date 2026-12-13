@@ -21,6 +21,7 @@ import { shopRerollTicket, useGame } from '../../store/game-store';
 import { useCardModal } from '../card-modal';
 import { CardPack, isBigCard, PackArt, packLookOf } from '../components/CardPack';
 import { DittoMask } from '../components/DittoMask';
+import { FitDesc } from '../components/FitDesc';
 import { FormationBoard } from '../components/FormationBoard';
 import { FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
@@ -447,7 +448,7 @@ export function OfferCard({
             <span className="tier-label">{t('reward.item')}</span>
             <img className="pixel item-art" src={itemSprite(o.item)} alt="" />
             <b className="card-name">{itemName(o.item)}</b>
-            <span className="tactic-desc">{itemDesc(o.item, lang)}</span>
+            <FitDesc text={itemDesc(o.item, lang)} />
         </div>
     );
 }

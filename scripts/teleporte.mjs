@@ -351,6 +351,20 @@ function audit(mobile) {
         // (a reticência de "Carregando…" num elemento ocupado, aria-busy, é espera, não corte)
         if (cut || (/\p{L}…$/u.test(t) && !el.closest('[aria-busy="true"]')))
             push('texto cortado', el, `"${t.slice(0, 30)}"`);
+        // 1b. cortado SEM reticência: o clamp de linhas (-webkit-box) pede N linhas, mas a caixa encolheu antes disso
+        // (carta baixa no celular deitado): o "…" da N-ésima linha nunca aparece e a frase acaba no meio, às vezes em
+        // meia linha ("ficam 20%" sem o "mais fortes", QA 0.11.1). Tipo próprio: o "…" de propósito é outra coisa
+        const clamp = Number.parseInt(cs.webkitLineClamp, 10);
+        // (o Chrome calcula o display do -webkit-box com clamp como flow-root: olha o clamp e o overflow)
+        if (clamp > 0 && cs.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 2) {
+            const lh = Number.parseFloat(cs.lineHeight) || Number.parseFloat(cs.fontSize) * 1.2;
+            if (el.clientHeight + 1 < clamp * lh)
+                push(
+                    'cortado sem reticência',
+                    el,
+                    `${el.clientHeight}px de ${clamp} linhas de ${lh}px "${t.slice(0, 30)}"`,
+                );
+        }
     }
 
     // 4. alvo de toque pequeno (celular)
@@ -551,7 +565,9 @@ if (selftest) {
         <span style="position:absolute;top:800px;left:300px" class="sobx">X</span><button class="ico" style="position:absolute;left:290px;top:796px;width:44px;height:44px;background:none;border:0"><i style="display:block;width:20px;height:20px"></i></button>
         <div style="position:absolute;top:560px;width:300px;height:120px;overflow:hidden"><div style="max-height:60px;overflow-y:auto">${'<p class="fl" style="margin:0;height:30px">linha da narração</p>'.repeat(6)}</div>
         <button aria-busy="true" style="width:auto">Carregando a quadra…</button><b class="tr">Assistência de…</b>
-        <div style="width:60px;overflow:hidden"><span class="cortado" style="white-space:nowrap">texto comprido demais</span></div></div>`);
+        <div style="width:60px;overflow:hidden"><span class="cortado" style="white-space:nowrap">texto comprido demais</span></div>
+        <div style="display:grid;width:90px;height:60px;align-content:start;font-size:12px;line-height:15px;overflow:hidden"><b style="height:32px">nome</b><span class="meio" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden">Golpes do tipo Inseto ficam 20% mais fortes.</span></div>
+        <div style="width:90px;font-size:12px;line-height:15px"><span class="reti" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">Golpes do tipo Inseto ficam 20% mais fortes.</span></div></div>`);
     await page.evaluate(watch);
     await page.evaluate(() => {
         window.__tpArm = true;
@@ -571,6 +587,8 @@ if (selftest) {
         'texto cortado · span.cortado': true,
         'texto cortado · button': false, // "Carregando…" com aria-busy
         'texto cortado · b.tr': true, // reticência escrita no texto
+        'cortado sem reticência · span.meio': true, // clamp de 4 numa caixa de menos de 2 linhas: corta no meio
+        'cortado sem reticência · span.reti': false, // clamp de 2 que cabe: termina em "…"
         'sobreposto · button.layer × span.sob': false, // camada de toque transparente por cima (o pacote)
         'sobreposto · button.ico × span.sobx': true, // botão de ícone pequeno por cima do texto conta
         'alvo pequeno · button.grow': false, // crescendo na entrada (scale 0,5 → 1): mede quando parar
