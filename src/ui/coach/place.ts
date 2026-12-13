@@ -63,6 +63,31 @@ export function placeBalloon(
     };
 }
 
+/**
+ * A linha encaixada por cima do `dock` (mesma largura, no mínimo a mesma altura): a partida no celular não tem folga ao
+ * lado do alvo. Se o texto pede mais altura, cresce pra longe do alvo sem passar da tela. `side` diz de que lado do alvo
+ * ela ficou (o dedo aponta pra ele).
+ */
+export function dockBalloon(
+    dock: Box,
+    target: Box,
+    height: number,
+    vh: number,
+): Placement & { width: number; height: number } {
+    const side = dock.top >= target.top + target.height / 2 ? 'below' : 'above';
+    const top =
+        side === 'above' ? dock.top - Math.max(0, height - dock.height) : Math.max(0, Math.min(dock.top, vh - height));
+    const cx = target.left + target.width / 2;
+    return {
+        side,
+        left: dock.left,
+        top,
+        width: dock.width,
+        height: dock.height,
+        arrow: clamp(cx - dock.left, 16, dock.width - 16),
+    };
+}
+
 /** Só rola a página se o alvo estiver (em parte) fora da tela; alvo que já cabe não mexe na rolagem (o logo fica). */
 export function needsScroll(r: { top: number; bottom: number }, vh: number): boolean {
     return r.top < 0 || r.bottom > vh;

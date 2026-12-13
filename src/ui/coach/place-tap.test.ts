@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { needsScroll, placeBalloon } from './place';
+import { dockBalloon, needsScroll, placeBalloon } from './place';
 
 describe('placeBalloon (dica com o dedo)', () => {
     const b = { width: 280, height: 60 };
@@ -13,6 +13,27 @@ describe('placeBalloon (dica com o dedo)', () => {
         expect(p.side).toBe('inside');
         expect(p.top + b.height).toBeLessThanOrEqual(60 + 700);
         expect(p.top + b.height).toBeLessThan(844 - 76);
+    });
+});
+
+describe('dockBalloon (dica encaixada na partida do celular)', () => {
+    // 390x844: cabine 526-672, barra dos 4 botões 680-764, barra da velocidade 775-844
+    const hudbar = { left: 12, top: 680, width: 366, height: 84 };
+    const thumb = { left: 0, top: 775, width: 390, height: 69 };
+    const cabine = { top: 526, bottom: 672 };
+    it('alvo nos 4 botões: a linha cobre a barra da velocidade e cresce pra cima sem tampar a cabine', () => {
+        const q = dockBalloon(thumb, hudbar, 79, 844);
+        expect(q.side).toBe('below');
+        expect(q.top + 79).toBeLessThanOrEqual(844);
+        expect(q.top).toBeGreaterThan(cabine.bottom);
+    });
+    it('alvo na estrela: a linha cobre os 4 botões, do tamanho deles, e não sobe na cabine', () => {
+        const star = { left: 224, top: 782, width: 102, height: 58 };
+        const p = dockBalloon(hudbar, star, 70, 844);
+        expect(p.side).toBe('above');
+        expect(p.top).toBe(hudbar.top);
+        expect(p.width).toBe(hudbar.width);
+        expect(p.arrow).toBe(224 + 51 - 12);
     });
 });
 

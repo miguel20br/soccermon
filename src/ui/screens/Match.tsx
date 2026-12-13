@@ -119,7 +119,6 @@ import {
 } from '../match-view';
 import { maxTap } from '../max-beat';
 import { matchMusic, penaltyMusic } from '../music-sync';
-import { readConceito } from '../partida-conceito';
 import { bannerText, useClubColor } from '../profile/club';
 import { useMyInfo } from '../profile/PlayerCard';
 import { reduceMotionOn } from '../settings-sync';
@@ -247,8 +246,6 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     const wide = useMedia(WIDE);
     // ?lab=hud (revamp-ui §3.5, variante A): no celular em pé, quadra grande seguindo a bola e o painel vira 4 botões
     const [hudLab] = useState(readHud);
-    // ?partida=a|b (conceito da partida no celular, só nas prévias): sem ele nada muda
-    const [conceito] = useState(readConceito);
     const portrait = useMedia('(orientation: portrait)');
     const hud = hudLab && !wide && portrait;
     const [hudSheet, setHudSheet] = useState<HudSheet | null>(null);
@@ -326,7 +323,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                       ceremony: solo ? undefined : titleCeremony(run),
                       teamName: run?.teamName,
                       agency: true,
-                      conceito: conceito ?? undefined,
+                      quietBox: true,
                       // o rival joga em casa: a quadra do ginásio dele
                       court: opponent ? clubLeader(opponent.name) : undefined,
                       noNeon: ultimate || undefined,
@@ -970,12 +967,22 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
         <Coach
             id="relampagoJogo"
             targets={[hud ? '.bc-hudbar' : '.bc-coach .bc-tabs']}
+            // celular em pé: a linha cobre a barra da velocidade, nunca a cabine da narração nem a quadra
+            dock={hud ? '.bc-thumb' : undefined}
             when={
                 jogoFirst &&
                 // não abre por cima do botão do golpe máximo aceso nem do lance dele
                 !maxBusy &&
                 !golpeOn &&
-                relampagoJogoDue(clock.score, halftime)
+                // celular em pé: o intervalo esconde a barra dos 4 botões (Tática e Substituir moram no painel), então
+                // sem gol no 1º tempo a dica espera a bola rolar no 2º
+                (hud
+                    ? !halftime &&
+                      relampagoJogoDue(
+                          clock.score,
+                          match.events.some((e) => e.type === 'halftime' && e.tick <= clock.tick),
+                      )
+                    : relampagoJogoDue(clock.score, halftime))
             }
             // e, já aberto, some enquanto o botão acende (golpe máximo ou bicuda) ou o golpe sai, e volta depois
             pause={maxBusy}
@@ -988,6 +995,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
             id="golpe"
             // celular: o botão da barra de baixo; desktop: as barrinhas embaixo do placar
             targets={wide ? ['.sl-maxbars', '.sl-maxbars'] : ['.bc-maxthumb', '.bc-maxthumb']}
+            // celular em pé: a linha cobre a barra dos 4 botões, logo acima da estrela
+            dock={hud ? '.bc-hudbar' : undefined}
             when={
                 !liga &&
                 agency.max.level >= 1 &&
@@ -1057,8 +1066,6 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
             }}
         />
     );
-    // conceito B: a reação do rival desce pra caixa da narração (uma voz só, longe do placar)
-    const cabine = conceito === 'b' && hud;
 
     return (
         <>
@@ -1073,7 +1080,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                     natalCup={!solo && !!cupRun?.daily && isNatalCup(cupRun.daily)}
                 />
             )}
-            <div className={`bc${hud ? ' bc-hud' : ''}${conceito ? ` bc-p${conceito}` : ''}`}>
+            <div className={`bc bc-cabine${hud ? ' bc-hud' : ''}`}>
                 <div className="bc-head" ref={scoreboardRef}>
                     <Scoreboard
                         names={teamNames}
@@ -1092,7 +1099,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                   : cupStageShort(run, run.stage, d.match.stageShort) || stage
                         }
                     >
-                        {!cabine && emotes}
+                        {!hud && emotes}
                     </Scoreboard>
                     <PressureBar match={match} tick={clock.tick} minute={clock.minute} colors={colors} over={over} />
                     <MaxBars
@@ -1124,12 +1131,13 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                 lines={lines}
                                 colors={colors}
                                 speed={settings.speed}
-                                idle={conceito ? `${stage} · ${teamNames[0]} x ${teamNames[1]}` : undefined}
+                                idle={`${stage} · ${teamNames[0]} x ${teamNames[1]}`}
                             />
                         ) : wide ? null : (
                             <Ticker lines={lines} colors={colors} />
                         )}
-                        {cabine && <div className="bt-voice">{emotes}</div>}
+                        {/* a reação do rival desce pra cabine da narração (uma voz só, longe do placar) */}
+                        {hud && <div className="bt-voice">{emotes}</div>}
                         <SidelineOverlay events={match.events} tick={clock.tick} colors={colors} names={teamNames} />
                         <CharangaCue events={match.events} tick={clock.tick} setups={setups} colors={colors} />
                         {goalTracks.length > 0 && (
@@ -1194,7 +1202,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                 liga={liga}
                                 canSub={canSub}
                                 onSub={() => openBoard()}
-                                onTactic={conceito && hud ? () => setHudSheet('tactic') : undefined}
+                                onTactic={hud ? () => setHudSheet('tactic') : undefined}
                                 suggest={
                                     htSuggest && {
                                         text: t('match.ht.suggest', {

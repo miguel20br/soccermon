@@ -147,7 +147,7 @@ export function HalftimePanel({
     nameOf: (idx: number) => string;
     onContinue: () => void;
     onSub: () => void;
-    /** Conceito `?partida=`: a Tática ao lado do Substituir (a barra de baixo some no intervalo: um caminho só). */
+    /** Partida em pé (cabine): a Tática ao lado do Substituir (a barra de baixo some no intervalo: um caminho só). */
     onTactic?: () => void;
     canSub: boolean;
 }) {

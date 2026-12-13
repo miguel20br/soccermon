@@ -15,6 +15,8 @@ export interface CommentLine {
     text: string;
     tone: Tone;
     team: 0 | 1 | null;
+    /** Espécie de quem fez o lance (o rosto da cabine da partida); sem autor (apito, troca, tática), nada. */
+    face?: number;
 }
 
 /** Dicionário da narração no idioma atual. */
@@ -90,6 +92,8 @@ export class Commentator {
     private teams: (0 | 1)[];
     private captains: boolean[];
     private roles: string[];
+    /** Espécie de cada vaga agora (troca e evolução mudam): o rosto da frase. */
+    private species: number[];
     private teamNames: [string, string];
     private rng: Rng;
     /** Último escanteio (gol olímpico: o cobrador chuta direto e marca). */
@@ -107,6 +111,7 @@ export class Commentator {
         this.teams = result.roster.map((p) => p.team);
         this.captains = result.roster.map((p) => p.captain);
         this.roles = result.roster.map((p) => p.role);
+        this.species = result.roster.map((p) => p.speciesId);
         this.teamNames = teamNames;
         this.rng = new Rng(result.seed, 'commentary');
         this.bicudas = new Set();
@@ -145,8 +150,19 @@ export class Commentator {
         return say(this.rng.pick(options as string[]), vars);
     }
 
+    /** Quem fez o lance (vaga no roster). O status é de quem sofreu (a frase fala dele). */
+    private who(e: MatchEvent): number | null {
+        if (e.type === 'status') return e.target;
+        if (e.type === 'showdown') return e.gk;
+        if (e.type === 'post' || e.type === 'wide') return e.shooter;
+        return 'by' in e && typeof e.by === 'number' ? e.by : null;
+    }
+
     lineFor(e: MatchEvent): CommentLine | null {
-        const base = { tick: e.tick, minute: e.minute };
+        if (e.type === 'sub') this.species[e.outIdx] = e.inSpeciesId;
+        if (e.type === 'evolve') this.species[e.by] = e.into;
+        const who = this.who(e);
+        const base = { tick: e.tick, minute: e.minute, face: who === null ? undefined : this.species[who] };
         const line = (text: string, tone: Tone, team: 0 | 1 | null = null): CommentLine => ({
             ...base,
             text,

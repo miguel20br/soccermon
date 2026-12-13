@@ -3,7 +3,7 @@ import { FUTSAL_5 } from '../engine/config';
 import { aiDraftTeam } from '../engine/draft';
 import { Rng } from '../engine/rng';
 import { runMatch } from '../engine/runners/batch-runner';
-import type { TeamSetup } from '../engine/state';
+import type { MatchEvent, TeamSetup } from '../engine/state';
 import { Commentator } from './commentary';
 
 const team = (seed: string, name: string): TeamSetup => ({
@@ -78,5 +78,34 @@ describe('narração da bicuda', () => {
         const live = new Commentator(r, ['Casa', 'Fora']);
         live.replace({ ...r, events: [...r.events, save, hit] });
         expect(live.lineFor(save)).toBeNull();
+    });
+});
+
+describe('rosto da cabine (quem fez o lance)', () => {
+    it('o chute leva a espécie de quem chutou, a troca passa a vaga pra quem entrou e o apito fica sem rosto', () => {
+        const r = runMatch(FUTSAL_5, team('cm-a', 'A'), team('cm-b', 'B'), 'cm-face', { snapshots: false });
+        const shot = r.events.find((e) => e.type === 'shot' && !e.moveId);
+        if (shot?.type !== 'shot') throw new Error('partida sem chute');
+        const c = new Commentator(r, ['Casa', 'Fora']);
+        expect(c.lineFor(shot)?.face).toBe(r.roster[shot.by].speciesId);
+        const sub = {
+            type: 'sub',
+            tick: shot.tick,
+            minute: shot.minute,
+            team: r.roster[shot.by].team,
+            outIdx: shot.by,
+        };
+        c.lineFor({
+            ...sub,
+            out: 'x',
+            in: 'Mew',
+            outUid: 'a',
+            inUid: 'b',
+            outSpeciesId: 1,
+            inSpeciesId: 151,
+        } as MatchEvent);
+        expect(c.lineFor(shot)?.face).toBe(151);
+        const ko = r.events.find((e) => e.type === 'kickoff');
+        if (ko) expect(c.lineFor(ko)?.face).toBeUndefined();
     });
 });
