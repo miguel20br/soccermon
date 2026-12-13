@@ -126,7 +126,7 @@ export function BattleText({
             )}
             {shown && (
                 <p key={shown.id} ref={lineRef} className={`bt-line ${shown.tone}`} style={color}>
-                    <span className="bt-min">{Math.floor(shown.minute)}'</span> {shown.text}
+                    <span className="bt-min">{Math.floor(shown.minute)}'</span> {shown.short ?? shown.text}
                 </p>
             )}
             {!shown && idle && <p className="bt-line whistle">{idle}</p>}

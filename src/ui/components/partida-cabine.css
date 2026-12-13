@@ -68,14 +68,14 @@
     align-items: center;
     height: auto;
     min-height: 52px;
-    max-height: 150px;
+    max-height: 76px;
     margin: 8px 8px 0;
     padding: 8px 14px;
 }
 .bc-cabine.bc-hud .bt-line {
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.4;
-    -webkit-line-clamp: 4;
+    -webkit-line-clamp: 2;
     transition: opacity var(--dur-ui) var(--ease-out);
 }
 /* o rosto de quem fez o lance, quando a frase é curta e cabe com ele ao lado (BattleText.tsx): entra crescendo junto
