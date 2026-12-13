@@ -17,6 +17,8 @@ export interface CommentLine {
     team: 0 | 1 | null;
     /** Espécie de quem fez o lance (o rosto da cabine da partida); sem autor (apito, troca, tática), nada. */
     face?: number;
+    /** A frase curta da cabine da partida (gol sem assistência nem placar, que o placar já mostra). */
+    short?: string;
 }
 
 /** Dicionário da narração no idioma atual. */
@@ -185,25 +187,24 @@ export class Commentator {
                 const team = this.teamNames[e.team];
                 if (this.olympicShot && !e.ownGoal) {
                     this.olympicShot = false;
-                    return line(say(c.olympic, { x: this.n(e.by), score: this.score(e.score) }), 'goal', e.team);
+                    return {
+                        ...line(say(c.olympic, { x: this.n(e.by), score: this.score(e.score) }), 'goal', e.team),
+                        short: say(c.olympic, { x: this.n(e.by), score: '' }).trim(),
+                    };
                 }
                 if (e.ownGoal) {
-                    return line(say(c.ownGoal, { x: this.n(e.by), score: this.score(e.score) }), 'goal', e.team);
+                    return {
+                        ...line(say(c.ownGoal, { x: this.n(e.by), score: this.score(e.score) }), 'goal', e.team),
+                        short: say(c.ownGoal, { x: this.n(e.by), score: '' }).trim(),
+                    };
                 }
                 const assist = e.assist !== null ? say(c.assist, { x: this.n(e.assist) }) : '';
                 const shout = this.pick(c.shouts, {});
-                return line(
-                    say(c.goal, {
-                        shout,
-                        team,
-                        captain: this.captains[e.by] ? c.captain : '',
-                        x: this.n(e.by),
-                        assist,
-                        score: this.score(e.score),
-                    }),
-                    'goal',
-                    e.team,
-                );
+                const vars = { shout, team, captain: this.captains[e.by] ? c.captain : '', x: this.n(e.by) };
+                return {
+                    ...line(say(c.goal, { ...vars, assist, score: this.score(e.score) }), 'goal', e.team),
+                    short: say(c.goal, { ...vars, assist: '', score: '' }).trim(),
+                };
             }
             case 'shot': {
                 const w = this.n(e.by);

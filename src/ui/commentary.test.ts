@@ -109,3 +109,19 @@ describe('rosto da cabine (quem fez o lance)', () => {
         if (ko) expect(c.lineFor(ko)?.face).toBeUndefined();
     });
 });
+
+describe('narração do gol na cabine', () => {
+    it('a frase curta fica sem assistência nem placar; a completa (Lances) segue com os dois', () => {
+        const r = runMatch(FUTSAL_5, team('cm-a', 'A'), team('cm-b', 'B'), 'cm-gol', { snapshots: false });
+        const c = new Commentator(r, ['Casa', 'Fora']);
+        const at = { tick: 99999, minute: 12, half: 1 as const };
+        const goal = c.lineFor({ ...at, type: 'goal', by: 0, assist: 1, team: 0, score: [3, 2], ownGoal: false });
+        expect(goal?.text).toMatch(/3.*2/);
+        expect(goal?.text).toContain(r.roster[1].name);
+        expect(goal?.short).toBeTruthy();
+        expect(goal?.short).not.toMatch(/3.*2/);
+        expect(goal?.text.startsWith(goal?.short ?? '-')).toBe(true);
+        const own = c.lineFor({ ...at, type: 'goal', by: 0, assist: null, team: 1, score: [3, 3], ownGoal: true });
+        expect(own?.short).not.toMatch(/3.*3/);
+    });
+});
