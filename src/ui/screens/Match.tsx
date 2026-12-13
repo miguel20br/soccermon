@@ -1271,7 +1271,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         {jogoCoach}
                         {golpeCoach}
                         {/* ?lab=hud: 4 botões no lugar das abas; cada um abre a sua sheet (o estado fica à vista) */}
-                        <nav className="bc-hudbar" aria-label={t('match.coach.title')}>
+                        {/* no intervalo a barra sai (partida-cabine.css): Tática e Substituir moram no painel */}
+                        <nav className="bc-hudbar" aria-label={t('match.coach.title')} inert={halftime}>
                             {(
                                 [
                                     ['tactic', currentTactic, t('match.coach.tactic'), d.common.tactic[currentTactic]],
@@ -1356,7 +1357,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                     </div>
                 )}
 
-                <div className="bc-thumb">
+                <div className="bc-thumb" inert={hud && halftime}>
                     {!ended ? (
                         <>
                             {/* no apito a fileira inteira sai junta (velocidade, golpe máximo, pular): cada uma com a
