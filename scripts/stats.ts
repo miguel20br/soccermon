@@ -11,7 +11,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import pokemon from '../src/data/pokemon.json' with { type: 'json' };
-import { ehMaratona, ehVersaoAntiga, MAX_COPAS, VERSOES_RECENTES, versoesRecentes } from './funil-criterio';
+import { PATCH_NOTES } from '../src/ui/patch-notes';
+import { DIAS_RECENTES, ehMaratona, ehVersaoAntiga, MAX_COPAS, versoesRecentes } from './funil-criterio';
 
 // ---------- opções ----------
 
@@ -420,7 +421,7 @@ function relatorio(all: Ev[], starts: Map<string, Ev>, todasVisitas: Visita[]) {
     };
     const foraDoFunil = sessions.filter((s) => grupo(s) && novas.includes(s));
     // Critério (documentado no título do funil): tira maratona e versão antiga, que distorcem as taxas.
-    const recentes = versoesRecentes(evs.flatMap((e) => (e.app_version ? [e.app_version] : [])));
+    const recentes = versoesRecentes(PATCH_NOTES, fim);
     const versaoDe = (s: string) =>
         evs.filter((e) => e.session === s && e.app_version).at(-1)?.app_version ?? undefined;
     const maratona = (s: string) => ehMaratona(by('run_start').filter((e) => e.session === s).length);
@@ -432,7 +433,7 @@ function relatorio(all: Ev[], starts: Map<string, Ev>, todasVisitas: Visita[]) {
     const fNovas = funil(dentro.filter((s) => novas.includes(s)));
     titulo('3. Funil por sessão (sem lab, convite do Duelo e TikTok/Instagram)');
     nota(
-        `Critério: fora ${fmt(foraCrit)} sessões de maratona (mais de ${MAX_COPAS} copas) ou de versão antiga (fora das ${VERSOES_RECENTES} mais novas: ${[...recentes].join(', ')}). "Chegou ao apito da 1ª" é o evento match_end, não "jogou".`,
+        `Critério: fora ${fmt(foraCrit)} sessões de maratona (mais de ${MAX_COPAS} copas) ou de versão antiga (lançada antes dos ${DIAS_RECENTES} dias até ${diaSP(fim)}, fora a que estava no ar; ficam ${[...recentes].join(', ')}). "Chegou ao apito da 1ª" é o evento match_end, não "jogou".`,
     );
     tabela(
         ['Etapa', 'Sessões', '% do total', 'Queda', '', 'Novas', '% novas'],
