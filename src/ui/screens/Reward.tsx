@@ -15,6 +15,7 @@ import { isNovo } from '../../store/profile';
 import { useCardModal } from '../card-modal';
 import { CardPack, isBigCard, packLookOf } from '../components/CardPack';
 import { DittoMask } from '../components/DittoMask';
+import { FitDesc } from '../components/FitDesc';
 import { FormationBoard } from '../components/FormationBoard';
 import { ExpandIcon, FutCard } from '../components/FutCard';
 import { HudIcon } from '../components/MatchHud';
@@ -255,7 +256,7 @@ export function Reward() {
                                                 <span className="tier-label">{t('reward.item')}</span>
                                                 <img className="pixel item-art" src={itemSprite(r.item)} alt="" />
                                                 <b className="card-name">{itemName(r.item)}</b>
-                                                <span className="tactic-desc">{itemDesc(r.item, lang)}</span>
+                                                <FitDesc text={itemDesc(r.item, lang)} />
                                             </button>
                                         )}
                                         <button

@@ -8,6 +8,7 @@ import { type Lang, moveFutsal, moveName, t } from '../../i18n';
 import { rich, useT } from '../../i18n/react';
 import { GdxIcon } from '../golpedex/GdxIcon';
 import { TYPE_COLOR } from '../type-colors';
+import { FitDesc } from './FitDesc';
 import { cardSprite } from './PokeCard';
 import { TypeIcon } from './TypeIcon';
 
@@ -68,7 +69,7 @@ export function TmCard({
                 <TypeIcon type={data.type} label size={16} />
                 <span className="pos-chip">{d.reward.tm.kind[moveProfile(move).kind] ?? ''}</span>
             </span>
-            {desc && <span className="tactic-desc">{desc}</span>}
+            {desc && <FitDesc text={desc} />}
             <span className="tm-learners">
                 {tn('reward.tm.learners', learners)}
                 {rare && t('reward.tm.rarelyUsed')}
