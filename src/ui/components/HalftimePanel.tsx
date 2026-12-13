@@ -111,6 +111,7 @@ export function HalftimePanel({
     nameOf,
     onContinue,
     onSub,
+    onTactic,
     canSub,
     side = 0,
     footer,
@@ -146,6 +147,8 @@ export function HalftimePanel({
     nameOf: (idx: number) => string;
     onContinue: () => void;
     onSub: () => void;
+    /** Conceito `?partida=`: a Tática ao lado do Substituir (a barra de baixo some no intervalo: um caminho só). */
+    onTactic?: () => void;
     canSub: boolean;
 }) {
     const { t } = useT();
@@ -271,6 +274,11 @@ export function HalftimePanel({
                 )}
                 {/* Substituir é ação das trocas (junto do bloco "O rival trocou"), não do Começar o 2º tempo */}
                 <div className="ht-sub-row">
+                    {onTactic && (
+                        <button type="button" className="btn outline" onClick={onTactic}>
+                            {t('match.coach.tactic')}
+                        </button>
+                    )}
                     <button type="button" className="btn outline" disabled={!canSub} onClick={onSub}>
                         {mySubs.length ? t('match.ht.subMore') : t('match.substitute')}
                     </button>
@@ -284,7 +292,7 @@ export function HalftimePanel({
                 </div>
                 {footer}
             </div>
-            <small className="muted">{t(htHintKey(liga))}</small>
+            {!onTactic && <small className="muted">{t(htHintKey(liga))}</small>}
         </div>
     );
 }

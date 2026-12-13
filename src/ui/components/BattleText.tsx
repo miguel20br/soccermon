@@ -23,10 +23,13 @@ export function BattleText({
     lines,
     colors,
     speed,
+    idle,
 }: {
     lines: (CommentLine & { id: number })[];
     colors: [number, number];
     speed: number | string;
+    /** Conceito `?partida=`: a frase antes da primeira (a caixa não fica em branco no apito). */
+    idle?: string;
 }) {
     const [shown, setShown] = useState<(CommentLine & { id: number }) | null>(null);
     const queue = useRef<(CommentLine & { id: number })[]>([]);
@@ -72,6 +75,7 @@ export function BattleText({
                     <span className="bt-min">{Math.floor(shown.minute)}'</span> {shown.text}
                 </p>
             )}
+            {!shown && idle && <p className="bt-line whistle">{idle}</p>}
             <i className="bt-next" />
         </div>
     );

@@ -119,6 +119,7 @@ import {
 } from '../match-view';
 import { maxTap } from '../max-beat';
 import { matchMusic, penaltyMusic } from '../music-sync';
+import { readConceito } from '../partida-conceito';
 import { bannerText, useClubColor } from '../profile/club';
 import { useMyInfo } from '../profile/PlayerCard';
 import { reduceMotionOn } from '../settings-sync';
@@ -246,6 +247,8 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
     const wide = useMedia(WIDE);
     // ?lab=hud (revamp-ui §3.5, variante A): no celular em pé, quadra grande seguindo a bola e o painel vira 4 botões
     const [hudLab] = useState(readHud);
+    // ?partida=a|b (conceito da partida no celular, só nas prévias): sem ele nada muda
+    const [conceito] = useState(readConceito);
     const portrait = useMedia('(orientation: portrait)');
     const hud = hudLab && !wide && portrait;
     const [hudSheet, setHudSheet] = useState<HudSheet | null>(null);
@@ -323,6 +326,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                       ceremony: solo ? undefined : titleCeremony(run),
                       teamName: run?.teamName,
                       agency: true,
+                      conceito: conceito ?? undefined,
                       // o rival joga em casa: a quadra do ginásio dele
                       court: opponent ? clubLeader(opponent.name) : undefined,
                       noNeon: ultimate || undefined,
@@ -1040,6 +1044,22 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
             tactics
         );
 
+    const emotes = (
+        <RivalEmotes
+            plan={rivalPlan}
+            tick={clock.tick}
+            side={1}
+            speciesId={captainAt(match, [lockedSetup, opponent], 1, clock.tick).speciesId}
+            color={hex(colors[1])}
+            onPose={() => {
+                const idx = captainAt(match, [lockedSetup, opponent], 1, tickRef.current).idx;
+                if (idx !== null) EventBus.emit('match:captain-pose', idx);
+            }}
+        />
+    );
+    // conceito B: a reação do rival desce pra caixa da narração (uma voz só, longe do placar)
+    const cabine = conceito === 'b' && hud;
+
     return (
         <>
             {!introDone && (
@@ -1053,7 +1073,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                     natalCup={!solo && !!cupRun?.daily && isNatalCup(cupRun.daily)}
                 />
             )}
-            <div className={`bc${hud ? ' bc-hud' : ''}`}>
+            <div className={`bc${hud ? ' bc-hud' : ''}${conceito ? ` bc-p${conceito}` : ''}`}>
                 <div className="bc-head" ref={scoreboardRef}>
                     <Scoreboard
                         names={teamNames}
@@ -1072,17 +1092,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                   : cupStageShort(run, run.stage, d.match.stageShort) || stage
                         }
                     >
-                        <RivalEmotes
-                            plan={rivalPlan}
-                            tick={clock.tick}
-                            side={1}
-                            speciesId={captainAt(match, [lockedSetup, opponent], 1, clock.tick).speciesId}
-                            color={hex(colors[1])}
-                            onPose={() => {
-                                const idx = captainAt(match, [lockedSetup, opponent], 1, tickRef.current).idx;
-                                if (idx !== null) EventBus.emit('match:captain-pose', idx);
-                            }}
-                        />
+                        {!cabine && emotes}
                     </Scoreboard>
                     <PressureBar match={match} tick={clock.tick} minute={clock.minute} colors={colors} over={over} />
                     <MaxBars
@@ -1110,10 +1120,16 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                         )}
                         {/* partida nova: a caixa de texto da batalha no lugar da faixa da narração */}
                         {hud ? (
-                            <BattleText lines={lines} colors={colors} speed={settings.speed} />
+                            <BattleText
+                                lines={lines}
+                                colors={colors}
+                                speed={settings.speed}
+                                idle={conceito ? `${stage} · ${teamNames[0]} x ${teamNames[1]}` : undefined}
+                            />
                         ) : wide ? null : (
                             <Ticker lines={lines} colors={colors} />
                         )}
+                        {cabine && <div className="bt-voice">{emotes}</div>}
                         <SidelineOverlay events={match.events} tick={clock.tick} colors={colors} names={teamNames} />
                         <CharangaCue events={match.events} tick={clock.tick} setups={setups} colors={colors} />
                         {goalTracks.length > 0 && (
@@ -1178,6 +1194,7 @@ export function Match({ liga = false, ultimate = false }: { liga?: boolean; ulti
                                 liga={liga}
                                 canSub={canSub}
                                 onSub={() => openBoard()}
+                                onTactic={conceito && hud ? () => setHudSheet('tactic') : undefined}
                                 suggest={
                                     htSuggest && {
                                         text: t('match.ht.suggest', {

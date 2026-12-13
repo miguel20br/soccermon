@@ -1,0 +1,236 @@
+/*
+ * Conceito da partida no celular (?partida=a|b, src/ui/partida-conceito.ts; frente 4 do plano de experiência). Só
+ * vale com o parâmetro (classe .bc-pa / .bc-pb na .bc): sem ele, nada daqui muda a partida.
+ */
+
+/* a seta do "Golpe máximo" (desktop): só nos conceitos */
+.mx-legend .mx-chev {
+    display: none;
+}
+
+/* ---------------- A: arrumar o que existe ---------------- */
+
+/* 1x e 2x (quadra que segue a bola): as faixas escuras em cima e embaixo viram a mesma torcida do 4x e do 8x */
+.bc-pa .pitch-wrap.hud-follow > .bc-stands {
+    opacity: 1;
+}
+.bc-pa .pitch-wrap.hud-follow:not(.hud-full) .bc-stand-court {
+    aspect-ratio: auto;
+    height: var(--court-h, 0px);
+}
+.bc-pa .pitch-wrap.hud-follow .phaser-container {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+}
+/* o gol cabe inteiro: a caixa cresce pra 3 linhas por cima da borda da quadra (a quadra não mexe) */
+.bc-pa .bt-box {
+    transition:
+        height var(--dur-ui) var(--ease-out),
+        margin-top var(--dur-ui) var(--ease-out);
+}
+.bc-pa .bt-box:has(.bt-line.goal) {
+    height: 72px;
+    margin-top: -14px;
+}
+.bc-pa .bt-line.goal {
+    -webkit-line-clamp: 3;
+}
+
+/* intervalo (A e B): a barra de baixo sai enquanto o painel está aberto; Tática e Substituir moram nele */
+:is(.bc-pa, .bc-pb).bc-hud :is(.bc-hudbar, .bc-thumb) {
+    transition:
+        opacity var(--dur-ui) var(--ease-out),
+        transform var(--dur-ui) var(--ease-out);
+}
+:is(.bc-pa, .bc-pb).bc-hud:has(.ht-panel) :is(.bc-hudbar, .bc-thumb) {
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+}
+.bc-pa.bc-hud > .bc-stage > .ht-wrap {
+    max-height: calc(100% + 118px);
+}
+:is(.bc-pa, .bc-pb) .ht-sub-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 8px;
+    align-self: center;
+    width: min(100%, 320px);
+    margin-inline: auto;
+}
+:is(.bc-pa, .bc-pb) .ht-sub-row .btn {
+    width: 100%;
+}
+
+/* desktop: o "Golpe máximo" fechado ganha a seta de abrir (parecia um título sem nada embaixo) */
+:is(.bc-pa, .bc-pb) .mx-legend .mx-chev {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    color: var(--muted);
+    transition: transform var(--dur-ui) var(--ease-out);
+}
+:is(.bc-pa, .bc-pb) .mx-legend[open] .mx-chev {
+    transform: rotate(180deg);
+}
+:is(.bc-pa, .bc-pb) .mx-legend summary {
+    list-style: none;
+    padding: 0 10px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+}
+:is(.bc-pa, .bc-pb) .mx-legend summary::-webkit-details-marker {
+    display: none;
+}
+
+/* ---------------- B: reorganizar ---------------- */
+
+/* a quadra cola no placar (sem faixa escura em cima) e a sobra de baixo vira a cabine da narração: a cabine cresce e
+   come a folga que a margem automática do canvas (court-follow.ts) dividia em cima e embaixo; na medida, o canvas pega
+   quase tudo (flex-grow) */
+.bc-pb .pitch-wrap.hud-follow:not(.hud-full) .phaser-container {
+    flex-grow: 100;
+}
+.bc-pb.bc-hud .bt-box {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    height: auto;
+    min-height: 52px;
+    max-height: 150px;
+    margin: 8px 8px 0;
+    padding: 8px 14px;
+}
+.bc-pb.bc-hud .bt-line {
+    font-size: 16px;
+    line-height: 1.4;
+    -webkit-line-clamp: 4;
+    transition: opacity var(--dur-ui) var(--ease-out);
+}
+/* celular baixo (320x568): a cabine fica com 52 px, a letra volta ao tamanho de sempre (2 linhas) */
+@media (max-height: 700px) {
+    .bc-pb.bc-hud .bt-box {
+        align-items: flex-start;
+        padding: 6px 26px 6px 10px;
+    }
+    .bc-pb.bc-hud .bt-line {
+        font-size: 13px;
+        line-height: 1.45;
+        -webkit-line-clamp: 2;
+    }
+}
+/* 4x e 8x (quadra inteira parada): a cabine tem altura certa e a torcida fica com o resto */
+.bc-pb .pitch-wrap.hud-full .bt-box {
+    flex: 0 0 96px;
+}
+.bc-pb .pitch-wrap.hud-full > .bc-stands {
+    inset: 0 0 104px;
+}
+/* a reação do rival entra na cabine, no lugar da frase (uma voz por vez), e não mais por cima do placar */
+.bc-pb .bt-voice {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 52px;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+/* a cabine é o que sobra embaixo da quadra (court-follow.ts põe a altura dela em --court-h) */
+.bc-pb .pitch-wrap.hud-follow:not(.hud-full) .bt-voice {
+    top: calc(var(--court-h, 0px) + 8px);
+    height: auto;
+}
+.bc-pb .pitch-wrap.hud-full .bt-voice {
+    height: 96px;
+}
+.bc-pb .bt-voice .emote-pop {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    transform-origin: center;
+}
+/* rosto e fala lado a lado: cabe até na cabine de 52 px do 320x568 */
+.bc-pb .bt-voice :is(.emote-pop, .emote-tap) {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 10px;
+}
+.bc-pb .bt-voice .emote-face {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    box-shadow:
+        0 0 0 2px var(--tc),
+        0 3px 0 2px #000;
+}
+.bc-pb .bt-voice .emote-pop b {
+    margin-top: 0;
+}
+.bc-pb.bc-hud .pitch-wrap:has(.bt-voice .emote-pop:not(.leaving)) .bt-box > :is(.bt-line, .bt-next) {
+    opacity: 0;
+}
+
+/* intervalo: painel de baixo pra cima, a quadra parada fica à vista em cima */
+.bc-pb.bc-hud > .bc-stage > .ht-wrap {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: min(78%, calc(100 * var(--dvh) - 150px));
+    border-radius: 14px 14px 0 0;
+    animation: pb-sheet-in 260ms var(--ease-out) both;
+}
+.bc-pb.bc-hud > .bc-stage > .ht-wrap .ht-panel {
+    border-radius: 14px 14px 0 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+@keyframes pb-sheet-in {
+    from {
+        transform: translateY(40%);
+        opacity: 0;
+    }
+}
+[data-reduce-motion="true"] .bc-pb.bc-hud > .bc-stage > .ht-wrap {
+    animation-name: fade-in-only;
+}
+
+/* desktop: a quadra fica com a coluna da esquerda inteira; narração, velocidade e tática na da direita */
+@media (min-width: 1051px) {
+    .app:has(.bc-pb) {
+        max-width: 1400px;
+    }
+    .bc-pb {
+        grid-template-areas:
+            "head coach"
+            "stage coach"
+            "stage thumb"
+            "stage desk";
+        grid-template-rows: auto 1fr auto auto;
+    }
+    .bc-pb .panel.bc-coach {
+        grid-row: 1 / 3;
+        max-height: calc(100 * var(--dvh) - 520px);
+        min-height: 200px;
+        overflow-y: auto;
+    }
+    .bc-pb .bc-thumb {
+        grid-area: thumb;
+    }
+    .bc-pb .bc-deskbar.compact {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+    }
+    .bc-pb .bc-deskbar.compact :is(.row-style, .bc-styles, .bc-subbtn, .sl, .mx-legend, .tac-note, .error-text) {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}

@@ -93,6 +93,8 @@ export function MaxLegend({ plan, level }: { plan: MaxPlan | null; level: number
             <summary>
                 <HudIcon kind={plan.gk ? 'bicuda' : 'max'} />
                 {d.match.agency.levels.title}
+                {/* a seta só aparece no conceito ?partida= (partida-conceito.css) */}
+                <HudIcon kind="down" className="mx-chev" />
             </summary>
             <LevelRows plan={plan} level={level} short />
             <p className="tactic-desc">{maxFillText(lang)}</p>
