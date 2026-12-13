@@ -160,6 +160,8 @@ function sizeCourt(el: HTMLElement, h: number | null) {
     el.style.height = h === null ? '' : `${h}px`;
     el.style.flex = h === null ? '' : '0 0 auto';
     el.style.marginBlock = h === null ? '' : 'auto';
+    // a altura da quadra pra quem desenha em volta dela (a cabine e a reação do rival, partida-cabine.css)
+    el.parentElement?.style.setProperty('--court-h', h === null ? '' : `${h}px`);
 }
 
 /** Quanto a troca entre seguir a bola e a quadra inteira fica apagada (o Phaser reencaixa o canvas no meio). */

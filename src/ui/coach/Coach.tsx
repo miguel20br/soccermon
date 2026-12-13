@@ -7,7 +7,7 @@ import { COACH_GROUPS, type CoachId, coachSeen, whenHydrated } from '../../store
 import { useGame } from '../../store/game-store';
 import { reduceMotionOn } from '../reduce-motion';
 import { uiZoom } from '../ui-zoom';
-import { type Box, needsScroll, placeBalloon } from './place';
+import { type Box, dockBalloon, needsScroll, placeBalloon } from './place';
 
 const PAD = 6;
 /** Vão entre a linha e o alvo, onde mora o dedo. */
@@ -54,11 +54,18 @@ export function Coach({
     targets,
     when = true,
     pause = false,
+    dock,
     onActive,
 }: {
     id: CoachId;
     targets: readonly string[];
     when?: boolean;
+    /**
+     * Onde a linha mora em vez de ao lado do alvo: por cima desse elemento, do tamanho dele (a partida no celular não
+     * tem folga; a linha cobre uma barra de botões, nunca a narração nem a quadra no lance). Sem ele (ou fora da tela), o
+     * lugar de sempre.
+     */
+    dock?: string;
     /** Some (com o fade) e deixa a tela tocável enquanto vale; volta depois, no mesmo passo (o golpe máximo aceso). */
     pause?: boolean;
     /** Avisa quando o balão abre e fecha (a tela esconde a dica que diria o mesmo). */
@@ -81,7 +88,14 @@ export function Coach({
     useEffect(() => onActive?.(active), [active, onActive]);
 
     return active ? (
-        <Balloon id={id} targets={targets.slice(0, total)} lines={lines} pause={pause} onEnd={() => setActive(false)} />
+        <Balloon
+            id={id}
+            targets={targets.slice(0, total)}
+            lines={lines}
+            pause={pause}
+            dock={dock}
+            onEnd={() => setActive(false)}
+        />
     ) : null;
 }
 
@@ -90,12 +104,14 @@ function Balloon({
     targets,
     lines,
     pause,
+    dock,
     onEnd,
 }: {
     id: CoachId;
     targets: readonly string[];
     lines: readonly string[];
     pause: boolean;
+    dock?: string;
     onEnd: () => void;
 }) {
     const { d } = useT();
@@ -226,19 +242,23 @@ function Balloon({
     const vh = window.innerHeight / uiZoom();
     // a barra do polegar (fixa embaixo no celular) não conta como tela livre: a linha não tapa o botão de jogar
     const floor = barTop() / uiZoom();
-    const p = placeBalloon(rect, size, vw, rect.top + rect.height <= floor ? floor : vh, FINGER_GAP);
+    const dk = dock ? dockBox(dock) : null;
+    const docked = dk ? dockBalloon(dk, rect, size.height, vh) : null;
+    const p = docked ?? placeBalloon(rect, size, vw, rect.top + rect.height <= floor ? floor : vh, FINGER_GAP);
     const text = lines[i];
-    // o dedo fica no vão entre a linha e o alvo, apontando pra ele (no `inside`, a linha está dentro do alvo)
-    const finger =
-        p.side === 'below' || p.side === 'inside'
-            ? { left: p.left + p.arrow, top: p.top - FINGER_GAP / 2 }
-            : p.side === 'above'
-              ? { left: p.left + p.arrow, top: p.top + size.height + FINGER_GAP / 2 }
-              : p.side === 'right'
-                ? { left: p.left - FINGER_GAP / 2, top: p.top + p.arrow }
-                : p.side === 'left'
-                  ? { left: p.left + size.width + FINGER_GAP / 2, top: p.top + p.arrow }
-                  : { left: p.left + p.arrow, top: p.top - FINGER_GAP / 2 };
+    // o dedo fica no vão entre a linha e o alvo, apontando pra ele (no `inside`, a linha está dentro do alvo); com a
+    // linha encaixada, na borda do alvo virada pra ela
+    const finger = docked
+        ? { left: docked.left + docked.arrow, top: docked.side === 'below' ? rect.top + rect.height : rect.top }
+        : p.side === 'below' || p.side === 'inside'
+          ? { left: p.left + p.arrow, top: p.top - FINGER_GAP / 2 }
+          : p.side === 'above'
+            ? { left: p.left + p.arrow, top: p.top + size.height + FINGER_GAP / 2 }
+            : p.side === 'right'
+              ? { left: p.left - FINGER_GAP / 2, top: p.top + p.arrow }
+              : p.side === 'left'
+                ? { left: p.left + size.width + FINGER_GAP / 2, top: p.top + p.arrow }
+                : { left: p.left + p.arrow, top: p.top - FINGER_GAP / 2 };
     // portal no body: dentro do palco (zoom no PC) o `position: fixed` mediria com o zoom do palco
     return createPortal(
         <div className={`coach${shown && !pause ? ' on' : ''}${pause ? ' paused' : ''}${moving ? ' moving' : ''}`}>
@@ -256,10 +276,14 @@ function Balloon({
             </i>
             <div
                 ref={balloon}
-                className={`coach-balloon bc-surface bc-stripe side-${p.side}`}
+                className={`coach-balloon bc-surface bc-stripe side-${p.side}${docked ? ' docked' : ''}`}
                 role="note"
                 aria-label={c.label}
-                style={{ left: p.left, top: p.top } as CSSProperties}
+                style={
+                    (docked
+                        ? { left: p.left, top: p.top, width: docked.width, minHeight: docked.height }
+                        : { left: p.left, top: p.top }) as CSSProperties
+                }
             >
                 <p className="coach-text" aria-live="polite">
                     {text}
@@ -277,6 +301,14 @@ function Balloon({
         </div>,
         document.body,
     );
+}
+
+/** A caixa do `dock` na tela, em px do CSS (null se não está à vista). */
+function dockBox(sel: string): Box | null {
+    const d = document.querySelector(sel)?.getBoundingClientRect();
+    if (!d || d.width === 0 || d.bottom <= 0 || d.top >= window.innerHeight) return null;
+    const z = uiZoom();
+    return { left: d.left / z, top: d.top / z, width: d.width / z, height: d.height / z };
 }
 
 /** O dedo de pixel apontando pra cima (o CSS gira pro lado do alvo). */

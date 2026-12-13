@@ -299,6 +299,11 @@ export interface MatchSceneData {
     court?: LeaderId;
     /** Sem o neon da Semana Fora da Lei na quadra (Time Ultimate, como as estrelas do placar). */
     noNeon?: boolean;
+    /**
+     * A caixa de texto da quadra fica quieta: a narração mora num lugar só, fora da quadra (a cabine da partida, 13/12).
+     * O Duelo, sem cabine, segue com ela.
+     */
+    quietBox?: boolean;
     /** Os dois times como entraram: a carta de quem dribla dá nome ao drible (`namedDribblesOf`). Sem eles, nenhum. */
     setups?: [TeamSetup, TeamSetup];
     /**
@@ -1951,7 +1956,9 @@ export class MatchScene extends Phaser.Scene {
      */
     private declutterLabels(owner: number, dt: number) {
         const placed: Rect[] = [];
-        if (this.scale.displaySize.width < COMPACT_W) {
+        // a quadra grande do celular tem ~650 px de canvas mas só a faixa da tela aparece (empilhava os nomes)
+        const crop = this.cine.crop ? this.cine.crop.w / GAME_W : 1;
+        if (this.scale.displaySize.width * crop < COMPACT_W) {
             const rank = (v: PlayerView) =>
                 (this.players.indexOf(v) === owner ? 0 : 4) + (v.team === this.mine ? 0 : 2) + (v.captain ? 0 : 1);
             const views = this.players
@@ -2212,7 +2219,7 @@ export class MatchScene extends Phaser.Scene {
         this.drawMaxBall(time);
         this.n3Step();
         this.maxRunStep();
-        this.battleBox.update(time, Math.max(1, factor));
+        if (!this.md.quietBox) this.battleBox.update(time, Math.max(1, factor));
         this.rig.apply();
         this.replayCamera(delta);
         if (this.sdBoundsPending) this.sdBoundsBack();
