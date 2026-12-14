@@ -3575,7 +3575,7 @@ export const PATCH_NOTES_EN: PatchNotes[] = [
             {
                 title: 'Fixes',
                 lines: [
-                    'The walkout screen for the Christmas Event card showed the Ice type. It now shows the Pokémon\'s type',
+                    "The walkout screen for the Christmas Event card showed the Ice type. It now shows the Pokémon's type",
                     'Landscape phone: item card descriptions in the reward are cut with an ellipsis, not mid-word',
                     'Queue mini-scoreboard without the outline that blurred the numbers',
                 ],
