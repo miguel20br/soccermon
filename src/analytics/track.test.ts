@@ -33,6 +33,56 @@ import {
     utEvents,
 } from './track';
 
+/** O teto do props na última migração do game_events_props_check (acima dele o banco recusa o lote inteiro). */
+const PROPS_MAX = (() => {
+    const dir = 'supabase/migrations';
+    const last = readdirSync(dir)
+        .filter((f) => readFileSync(`${dir}/${f}`, 'utf8').includes('add constraint game_events_props_check'))
+        .sort()
+        .at(-1)!;
+    return Number(readFileSync(`${dir}/${last}`, 'utf8').match(/pg_column_size\(props\) <= (\d+)/)![1]);
+})();
+/**
+ * Quanto o props ocupa no banco (jsonb), por cima: o jsonb gasta ~1,5x o texto do JSON (o match_end de 371 caracteres
+ * deu 540 bytes no Postgres), então a régua é o dobro do texto.
+ */
+const jsonbSize = (props: object) => 2 * JSON.stringify(props).length;
+
+describe('teto do props', () => {
+    it('o match_end mais cheio cabe (na 0.11.1 o fps_min_jogo passou dos 512 e o banco recusou todos de 08 a 14/12)', () => {
+        // o match_end real mais pesado da 0.11.0 (produção) + o fps_min_jogo, com os textos no tamanho máximo
+        const end = {
+            ga: 14,
+            gf: 14,
+            dpr: 2.625,
+            fps: 60,
+            won: true,
+            mode: 'longa',
+            delta: -23.5,
+            o_sub: 99,
+            speed: 'step',
+            stage: 7,
+            long_n: 999,
+            orders: 999,
+            perf_s: 9999,
+            tactic: 'counter',
+            fps_min: 60,
+            fps_p10: 60,
+            long_ms: 99999,
+            long_max: 9999,
+            long_top: 'ultimate-match',
+            o_corner: 99,
+            o_lineup: 99,
+            o_tactic: 99,
+            shootout: true,
+            formation: '1-2-1',
+            res_level: 3,
+            fps_min_jogo: 60,
+        };
+        expect(jsonbSize(end)).toBeLessThanOrEqual(PROPS_MAX);
+    });
+});
+
 describe('nomes dos eventos', () => {
     it('a lista do cliente é a da última migração do game_events_name_check (fora dela, o lote inteiro dá 400)', () => {
         const dir = 'supabase/migrations';
@@ -310,10 +360,10 @@ describe('erro com tipo, tela e começo da stack', () => {
         });
     });
 
-    it('o pior caso cabe nos 512 bytes do props', () => {
+    it('o pior caso cabe no teto do props', () => {
         const e = new Error('x'.repeat(400));
         e.stack = `Error\n    at a (https://s.com/${'a'.repeat(80)}.js:99999:99999)\n    at b (https://s.com/${'b'.repeat(80)}.js:99999:99999)`;
-        expect(JSON.stringify(errorProps('promise', e, 'y'.repeat(80))).length).toBeLessThanOrEqual(512);
+        expect(jsonbSize(errorProps('promise', e, 'y'.repeat(80)))).toBeLessThanOrEqual(PROPS_MAX);
     });
 });
 
@@ -341,7 +391,7 @@ describe('contexto do session_start', () => {
         expect(entryOf('')).toBe('home');
     });
 
-    it('tela arredondada de 10 em 10 e, com o id do aparelho, o session_start inteiro cabe nos 512 bytes', () => {
+    it('tela arredondada de 10 em 10 e, com o id do aparelho, o session_start inteiro cabe no teto do props', () => {
         const ctx = contextProps({
             ua: ua.tiktok,
             language: 'pt-BR-x-muito-longo',
@@ -368,6 +418,6 @@ describe('contexto do session_start', () => {
             ui_lang: 'pt',
             load_ms: 123456,
         };
-        expect(JSON.stringify(start).length).toBeLessThanOrEqual(512);
+        expect(jsonbSize(start)).toBeLessThanOrEqual(PROPS_MAX);
     });
 });
