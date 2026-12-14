@@ -259,10 +259,20 @@ function watch() {
  * 05/12/2026). Texto cortado (reticências ou overflow), sobreposição de texto/botão, letra < 12 px, alvo de toque < 44 px
  * no celular, rolagem pro lado, mais de 12 palavras fixas na tela (ADR 0010) e o item marcado apagado ou coberto.
  */
-function audit(mobile) {
+async function audit(mobile) {
     const tp = window.__tp;
     if (!tp?.dirty || !window.__tpArm) return;
     tp.dirty = false;
+    // cena no relógio (walkout, data-motion="relogio"): o estilo muda por quadro, sem animação de CSS que o `still` veja.
+    // Parado ali é o que não andou em dois quadros (a placa do walkout entra em scale 3 → 1 e, no meio, passa da tela)
+    const clock = [...document.querySelectorAll('[data-motion="relogio"] *')];
+    const box = (e) => {
+        const r = e.getBoundingClientRect();
+        return `${r.x},${r.y},${r.width},${r.height}`;
+    };
+    const before = new Map(clock.map((e) => [e, box(e)]));
+    if (clock.length) await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    const walking = new Set(clock.filter((e) => e.isConnected && box(e) !== before.get(e)));
     const { push, name } = tp;
     const vw = innerWidth;
     const vh = innerHeight;
@@ -284,6 +294,7 @@ function audit(mobile) {
     const still = (el) => {
         for (let e = el; e; e = e.parentElement)
             if (
+                walking.has(e) ||
                 e
                     .getAnimations()
                     .some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity)
@@ -497,14 +508,16 @@ function audit(mobile) {
     // 6. palavras fixas (ADR 0010: ~12 por tela): o texto que não é dado (sem número, fora de carta, vaga, lista e feed)
     const dado = '.slot, .card, .fut-card2, li, table, .feed-line, .count-up, [data-dado], canvas';
     // momento em tela cheia por cima (cartela do fim, pacote): a tela é ele; o que está atrás não se lê
-    const top = [...document.querySelectorAll('[aria-modal="true"]:not(.is-leaving)')].find((m) => {
+    // (a folha que está saindo: o Sheet põe o is-leaving no fundo, não nela; o que está atrás já se lê)
+    const modals = [...document.querySelectorAll('[aria-modal="true"]')].filter((m) => !m.closest('.is-leaving'));
+    const top = modals.find((m) => {
         const r = m.getBoundingClientRect();
         return r.width * r.height > vw * vh * 0.8;
     });
     const fixed = texts.filter((x) => !/\d/.test(x.t) && !x.el.closest(dado) && (!top || top.contains(x.el)));
     const words = fixed.reduce((n, x) => n + x.t.split(' ').filter((w) => /\p{L}{2,}/u.test(w)).length, 0);
     if (words > 12) {
-        const where = document.querySelector('[aria-modal="true"]:not(.is-leaving)');
+        const where = modals[0];
         push(
             'palavras demais',
             where ? where : 'tela',
@@ -567,7 +580,19 @@ if (selftest) {
         <button aria-busy="true" style="width:auto">Carregando a quadra…</button><b class="tr">Assistência de…</b>
         <div style="width:60px;overflow:hidden"><span class="cortado" style="white-space:nowrap">texto comprido demais</span></div>
         <div style="display:grid;width:90px;height:60px;align-content:start;font-size:12px;line-height:15px;overflow:hidden"><b style="height:32px">nome</b><span class="meio" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden">Golpes do tipo Inseto ficam 20% mais fortes.</span></div>
-        <div style="width:90px;font-size:12px;line-height:15px"><span class="reti" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">Golpes do tipo Inseto ficam 20% mais fortes.</span></div></div>`);
+        <div style="width:90px;font-size:12px;line-height:15px"><span class="reti" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">Golpes do tipo Inseto ficam 20% mais fortes.</span></div></div>
+        <div data-motion="relogio"><div style="position:fixed;left:200px;top:690px;width:90px;height:40px;overflow:hidden"><b class="pl" style="position:absolute;left:20px;top:10px;scale:3">PLACA</b></div>
+        <div style="position:fixed;left:200px;top:740px;width:90px;height:40px;overflow:hidden"><b class="pa" style="position:absolute;left:20px;top:10px;scale:3">PARADA</b></div></div>
+        <div class="is-leaving"><div class="ghost" aria-modal="true" style="position:fixed;left:0;top:830px;width:60px;height:10px"></div></div>`);
+    // a placa do walkout: o relógio da cena escreve o scale a cada quadro
+    await page.evaluate(() => {
+        const pl = document.querySelector('.pl');
+        const f = (t) => {
+            pl.style.scale = String(3 + Math.sin(t / 40) * 0.2);
+            requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
+    });
     await page.evaluate(watch);
     await page.evaluate(() => {
         window.__tpArm = true;
@@ -592,6 +617,10 @@ if (selftest) {
         'sobreposto · button.layer × span.sob': false, // camada de toque transparente por cima (o pacote)
         'sobreposto · button.ico × span.sobx': true, // botão de ícone pequeno por cima do texto conta
         'alvo pequeno · button.grow': false, // crescendo na entrada (scale 0,5 → 1): mede quando parar
+        'texto cortado · b.pl': false, // a placa entrando no relógio da cena (scale por quadro): mede quando parar
+        'texto cortado · b.pa': true, // a mesma placa parada e maior que a caixa: corta
+        'palavras demais · tela': true, // as palavras da página...
+        'palavras demais · div.ghost': false, // ...não são da folha que está saindo (o is-leaving fica no fundo dela)
     };
     const bad = Object.entries(want).filter(([k, v]) => got.has(k) !== v);
     console.log(
@@ -618,11 +647,18 @@ async function runFlow(fluxo, fn) {
         isMobile: mobile,
     });
     // sorteio fixo (semente da copa, opções do draft, recompensas, salt do Time Ultimate): a mesma rodada sempre vê as
-    // mesmas telas, e a lista de conhecidos não muda com a sorte
+    // mesmas telas, e a lista de conhecidos não muda com a sorte. Cada ponto do código que sorteia tem a sua sequência:
+    // com uma só, o que sorteia por quadro (a grama da Home, as partículas, o desenho do corte) gastava números num ritmo
+    // que muda a cada rodada, e a semente da copa saía outra (rival, capitão e draft diferentes em cada CI)
     await ctx.addInitScript(() => {
-        let x = 0x50cce4;
+        const seq = new Map();
         Math.random = () => {
-            x = (x * 1664525 + 1013904223) >>> 0;
+            const lim = Error.stackTraceLimit;
+            Error.stackTraceLimit = 2;
+            const at = new Error().stack.split('\n')[2] ?? '';
+            Error.stackTraceLimit = lim;
+            const x = ((seq.get(at) ?? 0x50cce4) * 1664525 + 1013904223) >>> 0;
+            seq.set(at, x);
             return x / 2 ** 32;
         };
     });
