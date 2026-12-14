@@ -8,7 +8,7 @@ import { abilityName, typeName } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import { objectiveById } from '../../store/ultimate/objectives';
-import { EVO_ACTIVE_MAX, STARTERS, TEAM_SIZE } from '../../store/ultimate/rules';
+import { EVO_ACTIVE_MAX, PAID_EVO_MAX, STARTERS, TEAM_SIZE } from '../../store/ultimate/rules';
 import {
     canSell,
     canUndoSell,
@@ -378,11 +378,13 @@ export function useCardActions(onPlaced: () => void) {
             label:
                 a.block === 'done'
                     ? t('ultimate.evo.doneCard')
-                    : a.block === 'full'
-                      ? t('ultimate.evo.busy', { a: label, n: EVO_ACTIVE_MAX })
-                      : a.block === 'live'
-                        ? t('ultimate.evo.afterMatch', { a: label })
-                        : label,
+                    : a.block === 'max'
+                      ? t('ultimate.evo.maxCard', { n: PAID_EVO_MAX })
+                      : a.block === 'full'
+                        ? t('ultimate.evo.busy', { a: label, n: EVO_ACTIVE_MAX })
+                        : a.block === 'live'
+                          ? t('ultimate.evo.afterMatch', { a: label })
+                          : label,
             disabled: !!a.block,
             icon: a.kind === 'train' ? 'dumbbell' : a.kind === 'view' ? 'sprout' : 'up',
             onClick: () => setEvo(c),

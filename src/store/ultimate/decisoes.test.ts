@@ -10,6 +10,7 @@ import {
     buyCard,
     buyPick,
     cappedFichas,
+    evoAction,
     evoClash,
     evolveCard,
     homeTeam,
@@ -53,6 +54,14 @@ describe('Evolução da carta comprada, uma de cada no Clube e Treino', () => {
             const c = buyCard(u, id)!.card;
             for (const f of finals(c)) expect(f, species(id).name).toBeLessThanOrEqual(PAID_EVO_MAX);
         }
+        // comprada que já não cabe nem no Treino: a ficha mostra o motivo (o Clube quebrava com evoPaths vazio, 08 a 14/12)
+        const noPath = [...pickable(u, 'bronze'), ...pickable(u, 'prata')]
+            .map((id) => buyCard(u, id)!)
+            .find((b) => !evoPaths(b.card).length);
+        expect(noPath, 'alguma comprada sem caminho').toBeTruthy();
+        const { card: stuck, u: ut } = noPath!;
+        expect(evoAction(ut, stuck)).toEqual({ kind: 'train', block: 'max' });
+        expect(startEvo(ut, stuck.uid, [])).toBeNull();
         // carta antiga (sem a marca) segue livre
         expect(finals({ ...bought, paid: undefined })).toEqual(finals({ ...bought, paid: undefined, uid: 'x' }));
         expect(Math.max(...finals({ ...bought, paid: undefined }))).toBeGreaterThan(90);
