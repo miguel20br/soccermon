@@ -1671,9 +1671,12 @@ export function startEvo(u: UltimateSave, uid: string, path: readonly number[]):
 export function evoAction(
     u: UltimateSave,
     card: PokemonInstance,
-): { kind: 'evolve' | 'train' | 'view'; block?: 'done' | 'live' | 'full' } {
+): { kind: 'evolve' | 'train' | 'view'; block?: 'done' | 'live' | 'full' | 'max' } {
     if (u.evos.some((e) => e.uid === card.uid)) return { kind: 'view' };
-    const kind = evoPaths(card)[0].length ? 'evolve' : 'train';
+    const paths = evoPaths(card);
+    // comprada que já está no teto (PAID_EVO_MAX): nem o Treino cabe
+    if (!paths.length) return { kind: 'train', block: 'max' };
+    const kind = paths[0].length ? 'evolve' : 'train';
     const block = u.evoDone.includes(card.uid)
         ? 'done'
         : u.live

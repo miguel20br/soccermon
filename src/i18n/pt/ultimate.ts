@@ -547,6 +547,7 @@ export const ultimate = {
         busy: '{a} · {n} em andamento',
         afterMatch: '{a} · depois da partida',
         doneCard: 'Evolução concluída',
+        maxCard: 'Comprada: evolui até {n}',
     },
     /** Walkout (ut-walkout.md): a silhueta e o laboratório (?lab=walkout). */
     walkout: {

@@ -542,6 +542,7 @@ export const ultimate: typeof pt = {
         busy: '{a} · {n} in progress',
         afterMatch: '{a} · after the match',
         doneCard: 'Evolution complete',
+        maxCard: 'Bought: evolves up to {n}',
     },
     /** Walkout (ut-walkout.md): a silhueta e o laboratório (?lab=walkout). */
     walkout: {
