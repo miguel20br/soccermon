@@ -9,6 +9,42 @@ export interface PatchNotes {
 
 export const PATCH_NOTES: PatchNotes[] = [
     {
+        version: '0.11.2',
+        date: '2026-12-14',
+        title: 'Partida maior no celular e menos espera até jogar',
+        sections: [
+            {
+                title: 'Partida no celular',
+                lines: [
+                    'A quadra ficou maior e colada no placar. Embaixo dela fica a narração, com no máximo 2 linhas e o rosto de quem fez o lance',
+                    'A frase do gol na narração ficou curta. A assistência e o placar continuam na aba Lances',
+                    'A reação do rival aparece no lugar da narração, e não mais em cima do placar',
+                    'O intervalo abre de baixo pra cima, com a quadra à vista. Tática e Substituir ficam nele',
+                    'A dica da 1ª copa não cobre mais a narração',
+                    'Status (paralisia, sono, veneno…) e golpes que mudam atributo ganharam destaque na partida: o ícone grande pula na cabeça do Pokémon e as siglas que mudam sobem com a seta',
+                ],
+            },
+            {
+                title: 'Menos espera',
+                lines: [
+                    'Copa em andamento: ao abrir o jogo você volta direto pra ela',
+                    'A quadra começa a carregar na escalação, e a partida abre mais rápido',
+                    'Fim de jogo na copa só com o placar. O craque e o próximo rival aparecem no Resultado',
+                    'Evolução na partida mostra a nota da carta, e no pós-jogo as evoluções aparecem juntas num resumo',
+                ],
+            },
+            {
+                title: 'Consertos',
+                lines: [
+                    'O telão da carta Evento de Natal mostrava o tipo Gelo. Agora mostra o tipo do Pokémon',
+                    '"MÉDIA" no cartaz do rival e no VS aparece com o acento inteiro',
+                    'Celular deitado: a descrição das cartas de item no prêmio corta com reticência, e não mais no meio',
+                    'Mini-placar da fila sem o contorno que borrava os números',
+                ],
+            },
+        ],
+    },
+    {
         version: '0.11.1',
         date: '2026-12-08',
         title: 'Pedra Eterna na Rota, XP na Liga e partida mais leve',
@@ -3511,6 +3547,41 @@ export const PATCH_NOTES: PatchNotes[] = [
 
 /** Notes in English (same versions; a version missing here falls back to Portuguese). */
 export const PATCH_NOTES_EN: PatchNotes[] = [
+    {
+        version: '0.11.2',
+        date: '2026-12-14',
+        title: 'Bigger match on phones and less waiting to play',
+        sections: [
+            {
+                title: 'Match on phones',
+                lines: [
+                    'The court is bigger and sits right under the scoreboard. The commentary goes below it, with at most 2 lines and the face of whoever made the play',
+                    'The goal line in the commentary is short now. The assist and the score are still in the Plays tab',
+                    "The rival's reaction shows up in place of the commentary, no longer over the scoreboard",
+                    'Halftime opens from the bottom with the court in view. Tactics and Substitute live there',
+                    "The first cup's tip no longer covers the commentary",
+                    'Status (paralysis, sleep, poison…) and moves that change stats now stand out in the match: the big icon pops over the Pokémon and the stats that change rise with an arrow',
+                ],
+            },
+            {
+                title: 'Less waiting',
+                lines: [
+                    'Cup in progress: opening the game takes you straight back to it',
+                    'The court starts loading on the lineup screen, so the match opens faster',
+                    'Full time in the cup shows just the score. The star player and the next rival are on the Result screen',
+                    "Evolution during the match shows the card's rating, and after the match the evolutions are shown together in one summary",
+                ],
+            },
+            {
+                title: 'Fixes',
+                lines: [
+                    'The walkout screen for the Christmas Event card showed the Ice type. It now shows the Pokémon\'s type',
+                    'Landscape phone: item card descriptions in the reward are cut with an ellipsis, not mid-word',
+                    'Queue mini-scoreboard without the outline that blurred the numbers',
+                ],
+            },
+        ],
+    },
     {
         version: '0.11.1',
         date: '2026-12-08',

@@ -1,5 +1,27 @@
 # Novidades
 
+## 0.11.2 · Partida maior no celular e menos espera até jogar (2026-12-14)
+
+### Partida no celular
+- A quadra ficou maior e colada no placar. Embaixo dela fica a narração, com no máximo 2 linhas e o rosto de quem fez o lance
+- A frase do gol na narração ficou curta. A assistência e o placar continuam na aba Lances
+- A reação do rival aparece no lugar da narração, e não mais em cima do placar
+- O intervalo abre de baixo pra cima, com a quadra à vista. Tática e Substituir ficam nele
+- A dica da 1ª copa não cobre mais a narração
+- Status (paralisia, sono, veneno…) e golpes que mudam atributo ganharam destaque na partida: o ícone grande pula na cabeça do Pokémon e as siglas que mudam sobem com a seta
+
+### Menos espera
+- Copa em andamento: ao abrir o jogo você volta direto pra ela
+- A quadra começa a carregar na escalação, e a partida abre mais rápido
+- Fim de jogo na copa só com o placar. O craque e o próximo rival aparecem no Resultado
+- Evolução na partida mostra a nota da carta, e no pós-jogo as evoluções aparecem juntas num resumo
+
+### Consertos
+- O telão da carta Evento de Natal mostrava o tipo Gelo. Agora mostra o tipo do Pokémon
+- "MÉDIA" no cartaz do rival e no VS aparece com o acento inteiro
+- Celular deitado: a descrição das cartas de item no prêmio corta com reticência, e não mais no meio
+- Mini-placar da fila sem o contorno que borrava os números
+
 ## 0.11.1 · Pedra Eterna na Rota, XP na Liga e partida mais leve (2026-12-08)
 
 ### Rota e Liga

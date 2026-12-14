@@ -20,3 +20,5 @@ Ver [[reference-postar-pelo-chrome]] (o jeito antigo) e [[feedback-social-media-
 **01/12/2026, conta EN criada pelo Miguel: @playsoccermon.** Kit (nome, bio, foto = public/assets/ui/icon-512.png) em ~/Vídeos/soccermon-postar/conta-en/KIT.md. Falta saber em quais redes e o 2º Buffer (chave `BUFFER_API_KEY_EN` no .env.local). 1º post EN: Vestiário ep. 3 "Secret Santa", sex 04/12.
 
 **02/12/2026, só Instagram:** o Miguel decidiu ficar só com 2 contas no Instagram, @soccermonbr (BR) e @playsoccermon (EN). TikTok e YouTube abandonados (30 dias: IG 116 sessões, TikTok 2, YT 1). Ele desconecta TikTok/YT e conecta @playsoccermon no Buffer; até lá, post EN fica parado. Não agendar mais nada em TikTok/YT.
+
+**03/12/2026, Buffer agora:** Instagram EN @playsoccermon `6b1171e28541f09ecb2ff1b8`, Instagram BR `6adfc4952f1f5ed648df8ab1`, TikTok BR `6adfc5252f1f5ed648df904e` (YouTube saiu do Buffer). 1º post EN: Vestiário ep. 3 agendado pra 04/12 19h.

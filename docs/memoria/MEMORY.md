@@ -38,3 +38,8 @@
 - [Legenda: Jogue grátis](feedback-legenda-jogue-gratis.md) — "Jogue grátis", nunca "Joga"; legenda não narra o vídeo; mostrar a legenda antes de postar
 - [Lançamento automático](feedback-lancamento-automatico.md) — liga precisa de --yes; PC dormindo atrasa; vigiar o log na hora marcada
 - [Gorro oco](feedback-gorro-oco.md) — acessório veste a cabeça (engole o topo), nunca pousado nem no ponto mais alto do sprite
+- [Sem lixo](feedback-sem-lixo.md) — agente limpa rascunho ao terminar; de vídeo fica só final+celular+capa; prints de QA saem após o lançamento
+- [Menos caixa, mais emoção](feedback-menos-caixa-mais-emocao.md) — 04/12: "só caixas com texto"; aviso/evento/prêmio precisa de personagem, animação e momento; conceito em GIF antes
+- [Direção do jogo](project-direcao-do-jogo.md) — 05/12 NUNCA desviar: fluidez/tela limpa, number go up, resultado merecido, camadas de estratégia (Eviolite), lançar sem bug + otimização
+- [QA visual automático](feedback-qa-visual-automatico.md) — 05/12: texto cortado/sobreposição/seleção apagada tem que ser pego por lint visual no CI + 2º olhar; quem constrói não aprova o próprio visual
+- [Trailer frenético](feedback-trailer-frenetico.md) — 07/12: tela gravada e 2.5D reprovados; cena montada de cima, música primeiro, cortes na batida, montagem acelerando
