@@ -1235,3 +1235,44 @@
     animation-name: tb-hint-fade;
     animation-duration: 900ms;
 }
+
+/* ---------- a fala (Fala.tsx): a caixa de texto do FireRed, rosto + nome + fala, a mesma em todo o jogo ---------- */
+.rt-talk {
+    width: min(640px, 100%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    padding: 6px 12px 6px 6px;
+    background: #f8f8f0;
+    color: #1d1d2c;
+    font-family: "Galmuri11", monospace;
+    text-align: left;
+    border: 3px solid #2a2a3c;
+    border-radius: 6px;
+    box-shadow:
+        inset 0 0 0 2px #f8f8f0,
+        inset 0 0 0 4px #7a7a9a,
+        0 4px 0 var(--bc-edge);
+}
+.rt-talk-face {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    display: grid;
+    justify-items: center;
+}
+.rt-talk-face img {
+    width: 80px;
+    height: 80px;
+    margin-top: -6px;
+}
+.rt-talk p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.35;
+}
+.rt-talk b {
+    color: var(--red-dark);
+}

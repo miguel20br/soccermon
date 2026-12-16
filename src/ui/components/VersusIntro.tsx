@@ -23,6 +23,7 @@ import { frameClass, ShowcaseRow } from '../profile/Medals';
 import { lineupAverage } from '../rating';
 import { reduceMotionOn } from '../settings-sync';
 import { natalOn } from '../tema';
+import { Fala } from './Fala';
 import { cardSprite } from './PokeCard';
 
 const AUTO_START_MS = 4500;
@@ -185,6 +186,7 @@ function Side({
     coach,
     look,
     quote,
+    quoteWho,
 }: {
     team: TeamSetup;
     side: 'home' | 'away';
@@ -196,6 +198,7 @@ function Side({
     coach?: VsCoach;
     /** Fala do treinador antes do jogo (líder do clube na Copa). */
     quote?: string;
+    quoteWho?: string;
 }) {
     const { t, d } = useT();
     const avg = lineupAverage(team.lineup, team.formation);
@@ -249,9 +252,9 @@ function Side({
                     </div>
                 </div>
                 {quote && (
-                    <p className="vsp-quote">
-                        <span>{quote}</span>
-                    </p>
+                    <Fala className="vsp-quote" face={trainer ? trainerSrc(trainer) : undefined} who={quoteWho}>
+                        {quote}
+                    </Fala>
                 )}
                 <Squad team={team} trainer={trainer} />
             </div>
@@ -431,6 +434,7 @@ export function VersusIntro({
                                 : (hostText?.name ?? t('match.vs.rival')))
                     }
                     quote={quote}
+                    quoteWho={hostText?.name}
                 />
                 <Side
                     team={home}

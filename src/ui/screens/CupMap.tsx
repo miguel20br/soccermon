@@ -313,9 +313,10 @@ export function CupMap() {
     );
     const story = untold && !chosen && (
         <div key={untold.id} className={`cm-story who-${untold.who}`}>
-            <img className="cm-story-who" src={trainerSrc(untold.who)} alt="" />
             <RoomDialog
-                text={`${d.longCup.story[untold.id].who}: ${d.longCup.story[untold.id].text}`}
+                face={trainerSrc(untold.who)}
+                who={d.longCup.story[untold.id].who}
+                text={d.longCup.story[untold.id].text}
                 action={{ label: t('longCup.storyNext'), run: () => tell(untold.id) }}
                 onClose={() => tell(untold.id)}
             />
@@ -1517,9 +1518,10 @@ export function GroupScreen() {
             {untold &&
                 createPortal(
                     <div className="cm-story who-lance">
-                        <img className="cm-story-who" src={trainerSrc('lance')} alt="" />
                         <RoomDialog
-                            text={`${d.longCup.story.planalto.who}: ${d.longCup.story.planalto.text}`}
+                            face={trainerSrc('lance')}
+                            who={d.longCup.story.planalto.who}
+                            text={d.longCup.story.planalto.text}
                             action={{ label: t('longCup.storyNext'), run: () => tell('planalto') }}
                             onClose={() => tell('planalto')}
                         />

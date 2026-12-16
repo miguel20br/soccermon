@@ -5,6 +5,7 @@ import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import { newsKey } from '../../store/news';
 import { type AlbumEdition, albumSlots, type DexEntry, hasSticker, isPlayed, topSeal } from '../../store/profile';
+import { Fala } from '../components/Fala';
 import { HudIcon } from '../components/MatchHud';
 import { Tip } from '../components/Tip';
 import { TypeIcon } from '../components/TypeIcon';
@@ -99,14 +100,9 @@ export function DexTab({ view, onView }: { view: DexView; onView: (v: DexView) =
         <div className="pf-dex" key={view}>
             {seenCount === 0 ? (
                 // Pokédex vazia: o Carvalho diz quanto falta (no lugar da barra zerada e dos filtros sem nada)
-                <div className="rt-talk pf-oak">
-                    <span className="rt-talk-face">
-                        <img className="pixel" src={trainerSrc('oak')} alt="" width="80" height="80" />
-                    </span>
-                    <p>
-                        <b>{d.longCup.story.rota1.who}</b> {t('home.amb.labTalk', { n: TOTAL })}
-                    </p>
-                </div>
+                <Fala className="pf-oak" face={trainerSrc('oak')} who={d.longCup.story.rota1.who}>
+                    {t('home.amb.labTalk', { n: TOTAL })}
+                </Fala>
             ) : (
                 <>
                     <div className="pf-dex-progress">

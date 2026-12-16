@@ -8022,53 +8022,10 @@ body {
         0 0 16px rgb(255 203 5 / 35%);
 }
 
-/* fala do treinador rival depois do jogo (Copa) */
+/* fala do treinador rival depois do jogo (Copa): a caixa é a da Fala (kit.css), aqui só o encaixe */
 .leader-quote {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
     width: min(520px, 100%);
     margin: 4px auto 10px;
-    box-sizing: border-box;
-    text-align: left;
-}
-.leader-quote img {
-    flex: none;
-    width: 64px;
-    height: 64px;
-    image-rendering: pixelated;
-}
-.leader-quote blockquote {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    margin: 0 0 10px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: #f6f3ea;
-    color: #11131f;
-    box-shadow: 3px 3px 0 color-mix(in srgb, var(--c) 70%, #000);
-}
-.leader-quote blockquote::before {
-    content: "";
-    position: absolute;
-    left: -7px;
-    bottom: 10px;
-    border: 7px solid transparent;
-    border-left: 0;
-    border-right-color: #f6f3ea;
-}
-.leader-quote p {
-    margin: 0;
-    font-family: "Galmuri11", monospace;
-    line-height: 1.35;
-}
-.leader-quote figcaption {
-    margin-top: 3px;
-    font-size: 12px;
-    color: color-mix(in srgb, var(--c) 70%, #000);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
 }
 
 /* ?lab=quadras: treinadores e a quadra de cada ginásio */

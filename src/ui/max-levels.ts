@@ -1,4 +1,5 @@
 import { AGENCY, maxCharge } from '../engine/agency';
+import { FUTSAL_5 } from '../engine/config';
 import { species } from '../engine/data';
 import { maxFxType, maxMoveOf } from '../engine/match';
 import { MAX_SIGNATURE } from '../engine/signature-moves';
@@ -156,3 +157,10 @@ export function maxLevelUpAt(
     }
     return found;
 }
+
+/** Quanto o gol e a evolução seguram os avisos da quadra (3 s de jogo): o momento é deles (ADR 0010, frente 5). */
+export const QUIET_TICKS = 3 * FUTSAL_5.tickRate;
+
+/** Gol ou evolução nos últimos `QUIET_TICKS`: o aviso que chegar agora espera o momento passar. */
+export const bigMomentAt = (events: readonly MatchEvent[], tick: number) =>
+    events.some((e) => (e.type === 'goal' || e.type === 'evolve') && e.tick <= tick && e.tick > tick - QUIET_TICKS);

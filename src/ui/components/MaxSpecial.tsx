@@ -7,6 +7,7 @@ import { moveName } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { captainAt, roleAt } from '../match-view';
 import {
+    bigMomentAt,
     type MaxPlan,
     maxFillText,
     maxLevelGain,
@@ -118,12 +119,21 @@ export function MaxLevelCue({
 }) {
     const { lang } = useT();
     const up = maxLevelUpAt(events, side, tick, 2 * FUTSAL_5.tickRate);
+    const busy = bigMomentAt(events, tick);
+    const [pending, setPending] = useState<{ level: 1 | 2 | 3; tick: number } | null>(null);
     const [shown, setShown] = useState<{ level: 1 | 2 | 3; tick: number } | null>(null);
     const [done, setDone] = useState(-1);
+    // fila: o nível novo espera o GOOOL e a evolução passarem (o gol que enche a barra é o caso comum)
+    useEffect(() => {
+        if (up && up.tick !== done && up.tick !== shown?.tick && up.tick !== pending?.tick) setPending(up);
+    }, [up, done, shown, pending]);
     // fica até a animação acabar, mesmo com a partida no 8x (o tick passa da janela antes)
     useEffect(() => {
-        if (up && up.tick !== done && up.tick !== shown?.tick) setShown(up);
-    }, [up, done, shown]);
+        if (pending && !busy && !shown) {
+            setShown(pending);
+            setPending(null);
+        }
+    }, [pending, busy, shown]);
     if (!shown || !plan) return null;
     return (
         <div

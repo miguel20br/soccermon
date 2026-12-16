@@ -68,7 +68,8 @@ export function cupBarStage(run: RunState, screen: Screen, lang: Lang) {
  * Barra da copa (revamp-ui §2.2, 0.9.23): no lugar do logo, nas telas de dentro da copa. Voltar à esquerda, a fase em
  * placa e o que você tem na copa (₽ e sorteios) com o número contornado.
  */
-export function CupBar({ onBack }: { onBack: () => void }) {
+/** `bare`: só o voltar (na partida a fase já está no placar). */
+export function CupBar({ onBack, bare }: { onBack: () => void; bare?: boolean }) {
     const run = useGame((s) => s.run);
     const screen = useGame((s) => s.screen);
     const { t, d, lang } = useT();
@@ -81,23 +82,27 @@ export function CupBar({ onBack }: { onBack: () => void }) {
             <button type="button" className="k-icon-btn" onClick={onBack} aria-label={t('common.ui.backHome')}>
                 <HudIcon kind="prev" />
             </button>
-            {/* Relâmpago: o nome curto ("Quartas de final" cortava com ₽ de 2 dígitos); Rota: "Partida 3 de 8" */}
-            <span className="k-cupbar-stage">
-                {stage ? (
-                    <>
-                        <span className="k-cupbar-full">{stage.full}</span>
-                        {/* 320: "Partida 3 de 8" cortava em "Partida…" ao lado do ₽; lá vai "3/8" */}
-                        <span className="k-cupbar-short">{stage.short}</span>
-                    </>
-                ) : (
-                    d.match.stageShort[run.stage]
-                )}
-            </span>
-            {money && <CupMoney run={run} screen={screen} />}
-            <span className="k-res" role="img" aria-label={t('common.ui.cupRerolls', { n: run.rerolls })}>
-                <HudIcon kind="reroll" />
-                <b className="cb-num">{run.rerolls}</b>
-            </span>
+            {!bare && (
+                <>
+                    {/* Relâmpago: o nome curto ("Quartas de final" cortava com ₽ de 2 dígitos); Rota: "Partida 3 de 8" */}
+                    <span className="k-cupbar-stage">
+                        {stage ? (
+                            <>
+                                <span className="k-cupbar-full">{stage.full}</span>
+                                {/* 320: "Partida 3 de 8" cortava em "Partida…" ao lado do ₽; lá vai "3/8" */}
+                                <span className="k-cupbar-short">{stage.short}</span>
+                            </>
+                        ) : (
+                            d.match.stageShort[run.stage]
+                        )}
+                    </span>
+                    {money && <CupMoney run={run} screen={screen} />}
+                    <span className="k-res" role="img" aria-label={t('common.ui.cupRerolls', { n: run.rerolls })}>
+                        <HudIcon kind="reroll" />
+                        <b className="cb-num">{run.rerolls}</b>
+                    </span>
+                </>
+            )}
         </div>
     );
 }

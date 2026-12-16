@@ -1628,3 +1628,17 @@ body:has(.bc-hud) {
     margin-inline: -12px;
     animation: none;
 }
+/* frente 5: na partida a barra da copa fica só com o voltar, do tamanho do símbolo que ela substitui (30 px de desenho,
+   44 de toque) e sem empurrar a quadra */
+.app:has(.bc) > .topbar .k-cupbar .k-icon-btn {
+    position: relative;
+    width: 34px;
+    height: 30px;
+    border-width: 2px;
+    border-radius: 8px;
+}
+.app:has(.bc) > .topbar .k-cupbar .k-icon-btn::after {
+    content: "";
+    position: absolute;
+    inset: -7px -5px;
+}

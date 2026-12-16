@@ -438,9 +438,12 @@ export default function App() {
             )}
             {screen !== 'home' && (
                 <header className={`topbar${MENU_SCREENS.includes(screen) ? ' topbar-menu' : ''}`}>
-                    {/* copa acabada (Eliminado, Campeão): volta o logo, é a festa */}
-                    {CUP_SCREENS.includes(screen) && run && run.status !== 'eliminated' && run.status !== 'champion' ? (
+                    {/* um cabeçalho só no fluxo da copa (frente 5): a barra da copa até na eliminação; o logo volta só no
+                        título, que é a festa. Na partida ela fica só com o voltar (a fase já está no placar) */}
+                    {CUP_SCREENS.includes(screen) && run && run.status !== 'champion' ? (
                         <CupBar onBack={() => leaveScreen(screen)} />
+                    ) : screen === 'match' && run ? (
+                        <CupBar bare onBack={() => requestLeave(() => leaveScreen(screen))} />
                     ) : MENU_SCREENS.includes(screen) ? (
                         // telas de menu: a mesma barra de cima dos ambientes (voltar, treinador, Novidades, Ajuda e a
                         // engrenagem), no mesmo lugar. No Duelo só o voltar, no mesmo lugar: ele larga a sala (e pede
