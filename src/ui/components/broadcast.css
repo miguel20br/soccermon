@@ -1640,5 +1640,5 @@ body:has(.bc-hud) {
 .app:has(.bc) > .topbar .k-cupbar .k-icon-btn::after {
     content: "";
     position: absolute;
-    inset: -7px -5px;
+    inset: -9px -7px;
 }

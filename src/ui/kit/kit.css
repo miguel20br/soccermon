@@ -603,6 +603,11 @@
     outline: 3px solid #fff;
     outline-offset: 3px;
 }
+/* a fase e os sorteios entram com fade quando a barra cresce de novo (a partida mostra só o voltar, frente 5) */
+.k-cupbar-stage,
+.k-cupbar .k-res {
+    animation: fade-in-only var(--dur-ui) var(--ease-out) backwards;
+}
 .k-cupbar-stage {
     flex: 0 1 auto;
     min-width: 0;
