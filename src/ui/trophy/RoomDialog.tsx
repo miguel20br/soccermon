@@ -74,7 +74,7 @@ export function RoomDialog({
             {action && (
                 <button
                     type="button"
-                    className={`btn small room-dialog-go${done ? ' ready' : ''}`}
+                    className={`btn small primary room-dialog-go${done ? ' ready' : ''}`}
                     disabled={!done}
                     onClick={action.run}
                 >
