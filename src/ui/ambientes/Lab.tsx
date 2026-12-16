@@ -6,6 +6,7 @@ import { useT } from '../../i18n/react';
 import { useGame } from '../../store/game-store';
 import { albumCount, type Dex, gameMoveIds, isPlayed, movesMissing, seenCount } from '../../store/profile';
 import { combosFoundOf, SECRET_TOTAL } from '../../store/secret-links';
+import { Fala } from '../components/Fala';
 import { HudIcon } from '../components/MatchHud';
 import { openDoor } from '../doors';
 import { trainerSrc } from '../tema';
@@ -185,14 +186,9 @@ export function Lab({ active, wild, near }: { active: boolean; wild: Wild[]; nea
                     </span>
                 </header>
                 {/* a fala fica sempre e muda com o progresso (antes sumia depois da 1ª visita) */}
-                <div className="rt-talk rm-talk">
-                    <span className="rt-talk-face">
-                        <img className="pixel" src={trainerSrc('oak')} alt="" width="80" height="80" />
-                    </span>
-                    <p>
-                        <b>{d.longCup.story.rota1.who}</b> {talk}
-                    </p>
-                </div>
+                <Fala className="rm-talk" face={trainerSrc('oak')} who={d.longCup.story.rota1.who}>
+                    {talk}
+                </Fala>
                 <div className="rm-actions">
                     <button
                         type="button"

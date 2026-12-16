@@ -3,6 +3,7 @@ import { AGENCY, MAX_FX_PIECES } from '../engine/agency';
 import type { MatchEvent } from '../engine/state';
 import { dict } from '../i18n';
 import {
+    bigMomentAt,
     maxFillText,
     maxFxText,
     maxLevelText,
@@ -10,6 +11,7 @@ import {
     maxLevelUpAt,
     maxPlan,
     maxPlayPoints,
+    QUIET_TICKS,
 } from './max-levels';
 
 describe('golpe máximo explicado (max-levels)', () => {
@@ -83,5 +85,18 @@ describe('golpe máximo explicado (max-levels)', () => {
         expect(maxLevelUpAt(events, 0, last + 40, 40)).toBeNull();
         expect(maxLevelUpAt(events, 0, last - 1, 40)).toBeNull();
         expect(maxLevelUpAt(events, 1, last, 40)).toBeNull();
+    });
+
+    it('aviso espera o gol e a evolução passarem (frente 5: nada de aviso por cima do GOOOL)', () => {
+        const B = { half: 1 as const, minute: 10 };
+        const events: MatchEvent[] = [
+            { ...B, tick: 100, type: 'goal', by: 0, assist: null, team: 0, score: [1, 0], ownGoal: false },
+            { ...B, tick: 300, type: 'evolve', by: 1, team: 1, uid: 'x', from: 4, into: 5, role: 'ALA' },
+        ];
+        expect(bigMomentAt(events, 99)).toBe(false);
+        expect(bigMomentAt(events, 100)).toBe(true);
+        expect(bigMomentAt(events, 100 + QUIET_TICKS - 1)).toBe(true);
+        expect(bigMomentAt(events, 100 + QUIET_TICKS)).toBe(false);
+        expect(bigMomentAt(events, 310)).toBe(true);
     });
 });

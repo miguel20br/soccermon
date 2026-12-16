@@ -15,8 +15,13 @@ export function RoomDialog({
     action,
     onClose,
     children,
+    face,
+    who,
 }: {
     text: string;
+    /** Rosto e nome de quem fala (a mesma caixa da `Fala`): o nome aparece inteiro, só a fala vai digitando. */
+    face?: string;
+    who?: string;
     action?: { label: string; run: () => void };
     onClose: () => void;
     /** Opções do diálogo (evento da Rota): aparecem embaixo do texto quando ele acaba. */
@@ -45,18 +50,23 @@ export function RoomDialog({
     const done = n >= text.length;
     return (
         <div className={`room-dialog${children ? ' has-opts' : ''}`} role="status" data-exit>
+            {face && (
+                <span className="rt-talk-face">
+                    <img className="pixel" src={face} alt="" width="80" height="80" draggable={false} />
+                </span>
+            )}
             <button
                 type="button"
                 className="room-dialog-text"
                 onClick={() => (done ? onClose() : setN(text.length))}
-                aria-label={text}
+                aria-label={who ? `${who}: ${text}` : text}
             >
                 {/* o texto inteiro (invisível) reserva a altura: a caixa não cresce enquanto as letras aparecem */}
                 <span className="room-dialog-full" aria-hidden>
-                    {text}
+                    {who && <b>{who}</b>} {text}
                 </span>
                 <span className="room-dialog-typed" aria-hidden>
-                    {text.slice(0, n)}
+                    {who && <b>{who}</b>} {text.slice(0, n)}
                 </span>
                 {done && <i className="room-dialog-next" aria-hidden />}
             </button>
@@ -64,7 +74,7 @@ export function RoomDialog({
             {action && (
                 <button
                     type="button"
-                    className={`btn small room-dialog-go${done ? ' ready' : ''}`}
+                    className={`btn small primary room-dialog-go${done ? ' ready' : ''}`}
                     disabled={!done}
                     onClick={action.run}
                 >

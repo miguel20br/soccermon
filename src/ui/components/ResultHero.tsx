@@ -265,9 +265,7 @@ export function ResultHero({
             )}
             {foul}
 
-            {run && !duel && (
-                <LeaderQuote club={opponent.name} won={won} color={hex(rivalColor(homeColor, opponent.color))} />
-            )}
+            {run && !duel && <LeaderQuote club={opponent.name} won={won} />}
 
             {stats.length > 0 && (
                 <div className="rh-stats">

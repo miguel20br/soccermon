@@ -156,14 +156,15 @@
     display: flex;
     align-items: flex-end;
     gap: 8px;
-    padding: 10px 12px;
-    border: 4px solid #181818;
+    padding: 8px 12px 8px 8px;
+    /* a mesma caixa da Fala (kit.css .rt-talk): o FireRed com o filete cinza por dentro */
+    border: 3px solid #2a2a3c;
     border-radius: 6px;
     background: #f8f8f0;
     box-shadow:
-        inset 0 0 0 3px #f8f8f0,
-        inset 0 0 0 5px #181818,
-        0 4px 0 rgba(0, 0, 0, 0.35);
+        inset 0 0 0 2px #f8f8f0,
+        inset 0 0 0 4px #7a7a9a,
+        0 4px 0 var(--bc-edge);
     animation: room-dialog-in 200ms var(--ease-out) both;
 }
 @keyframes room-dialog-in {
@@ -373,6 +374,9 @@
 .room-dialog-full {
     visibility: hidden;
 }
+.room-dialog-text b {
+    color: var(--red-dark);
+}
 .room-dialog-typed {
     position: absolute;
     inset: 2px 18px 2px 4px;
@@ -532,4 +536,17 @@
     .tr-full .k-stage-body {
         gap: 4px;
     }
+}
+
+/* com rosto (fala da história no mapa da Rota): rosto | texto, e o botão embaixo à direita em todo tamanho */
+.room-dialog:has(> .rt-talk-face) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+}
+.room-dialog:has(> .rt-talk-face) > .room-dialog-go {
+    grid-column: 1 / -1;
+    justify-self: end;
 }

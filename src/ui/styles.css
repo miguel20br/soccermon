@@ -4282,25 +4282,31 @@ button,
 .evo-overlay.is-leaving.is-leaving {
     animation: leave-fade 300ms var(--ease-out) both;
 }
+/* a mesma caixa da Fala (kit.css .rt-talk, frente 5): o FireRed creme com o filete cinza por dentro */
 .evo-text {
     position: relative;
     display: grid;
     gap: 4px;
     width: min(560px, 100%);
-    padding: 14px 18px;
-    border: 4px solid #e8e8f0;
-    border-radius: 10px;
-    background: #10132e;
-    box-shadow: inset 0 0 0 3px #4b5a9a;
-    color: #fff;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border: 3px solid #2a2a3c;
+    border-radius: 6px;
+    background: #f8f8f0;
+    box-shadow:
+        inset 0 0 0 2px #f8f8f0,
+        inset 0 0 0 4px #7a7a9a,
+        0 4px 0 var(--bc-edge);
+    color: #1d1d2c;
+    font-family: "Galmuri11", monospace;
     font-size: clamp(16px, calc(2.6 * var(--vw)), 22px);
     text-align: left;
 }
 .evo-text b {
-    color: var(--yellow);
+    color: var(--red-dark);
 }
 .evo-text small {
-    color: var(--muted);
+    color: #5a5a72;
     font-size: 12px;
     text-align: right;
 }
@@ -8022,53 +8028,10 @@ body {
         0 0 16px rgb(255 203 5 / 35%);
 }
 
-/* fala do treinador rival depois do jogo (Copa) */
+/* fala do treinador rival depois do jogo (Copa): a caixa é a da Fala (kit.css), aqui só o encaixe */
 .leader-quote {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
     width: min(520px, 100%);
     margin: 4px auto 10px;
-    box-sizing: border-box;
-    text-align: left;
-}
-.leader-quote img {
-    flex: none;
-    width: 64px;
-    height: 64px;
-    image-rendering: pixelated;
-}
-.leader-quote blockquote {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    margin: 0 0 10px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: #f6f3ea;
-    color: #11131f;
-    box-shadow: 3px 3px 0 color-mix(in srgb, var(--c) 70%, #000);
-}
-.leader-quote blockquote::before {
-    content: "";
-    position: absolute;
-    left: -7px;
-    bottom: 10px;
-    border: 7px solid transparent;
-    border-left: 0;
-    border-right-color: #f6f3ea;
-}
-.leader-quote p {
-    margin: 0;
-    font-family: "Galmuri11", monospace;
-    line-height: 1.35;
-}
-.leader-quote figcaption {
-    margin-top: 3px;
-    font-size: 12px;
-    color: color-mix(in srgb, var(--c) 70%, #000);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
 }
 
 /* ?lab=quadras: treinadores e a quadra de cada ginásio */

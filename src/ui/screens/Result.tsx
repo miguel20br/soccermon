@@ -18,7 +18,6 @@ import { useT } from '../../i18n/react';
 import { dailyNumber } from '../../store/daily';
 import { lineupPosition, useGame } from '../../store/game-store';
 import { cupLength, foulOf, isLong, nextCupMode, rematchFirst } from '../../store/long-cup';
-import { rivalColor } from '../../store/profile';
 import { cupTallyKey, tallyCounts } from '../../store/tally';
 import { lineupFact } from '../coach-tips';
 import { Bracket, bracketRivals, bracketYou } from '../components/Bracket';
@@ -363,11 +362,7 @@ export function Result() {
                                     {t('result.utBridge')}
                                 </p>
                             )}
-                            <LeaderQuote
-                                club={opponent.name}
-                                won
-                                color={`#${rivalColor(clubColor, opponent.color).toString(16).padStart(6, '0')}`}
-                            />
+                            <LeaderQuote club={opponent.name} won />
                             <h2 className="champ-h champ-final-h">{t('result.finalDetails')}</h2>
                             {details}
                             {extra}

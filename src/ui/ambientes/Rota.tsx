@@ -6,6 +6,7 @@ import { currentNode, isLong } from '../../store/long-cup';
 import { KANTO_BADGES } from '../../store/missions';
 import { useHydrated } from '../coach/Coach';
 import { KantoBadge } from '../components/BadgeCase';
+import { Fala } from '../components/Fala';
 import { HudIcon } from '../components/MatchHud';
 import { ConfirmSheet } from '../kit/Sheet';
 import { rmFade } from '../reduce-motion-fade';
@@ -515,14 +516,9 @@ export function Rota({
                     </div>
                 </div>
                 {talk && (
-                    <div className="rt-talk">
-                        <span className="rt-talk-face">
-                            <img className="pixel" src={trainerSrc(WHO[stop])} alt="" width="80" height="80" />
-                        </span>
-                        <p>
-                            <b>{story.who}</b> {story.text}
-                        </p>
-                    </div>
+                    <Fala face={trainerSrc(WHO[stop])} who={story.who}>
+                        {story.text}
+                    </Fala>
                 )}
                 <button
                     type="button"
