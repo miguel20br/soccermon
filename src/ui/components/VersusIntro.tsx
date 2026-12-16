@@ -251,8 +251,9 @@ function Side({
                         <small>{t('match.vs.avgShort')}</small>
                     </div>
                 </div>
+                {/* sem rosto: o treinador já está de corpo inteiro logo embaixo */}
                 {quote && (
-                    <Fala className="vsp-quote" face={trainer ? trainerSrc(trainer) : undefined} who={quoteWho}>
+                    <Fala className="vsp-quote" who={quoteWho}>
                         {quote}
                     </Fala>
                 )}
