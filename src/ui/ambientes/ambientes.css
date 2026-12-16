@@ -3376,9 +3376,9 @@
     filter: grayscale(0.6);
 }
 .es-play-verb {
-    font-family: "Galmuri11", monospace;
-    font-weight: 700;
-    font-size: 33px;
+    font-family: "Galmuri14", "Galmuri11", monospace;
+    --gs: 34px;
+    font-size: var(--gfs, 34px);
     line-height: 1;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -3556,7 +3556,8 @@
         min-height: 66px;
     }
     .es-play-verb {
-        font-size: 27px;
+        --gs: 27px;
+        font-size: var(--gfs, 27px);
     }
     .es-pill {
         min-height: 44px;
@@ -3575,7 +3576,8 @@
         min-height: 88px;
     }
     .es-play-verb {
-        font-size: 39px;
+        --gs: 39px;
+        font-size: var(--gfs, 39px);
     }
 }
 
