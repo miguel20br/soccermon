@@ -3376,9 +3376,9 @@
     filter: grayscale(0.6);
 }
 .es-play-verb {
-    font-family: "Galmuri14", "Galmuri11", monospace;
-    --gs: 34px;
-    font-size: var(--gfs, 34px);
+    font-family: "Galmuri11", monospace;
+    font-weight: 700;
+    font-size: 33px;
     line-height: 1;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -3556,8 +3556,7 @@
         min-height: 66px;
     }
     .es-play-verb {
-        --gs: 27px;
-        font-size: var(--gfs, 27px);
+        font-size: 27px;
     }
     .es-pill {
         min-height: 44px;
@@ -3576,8 +3575,7 @@
         min-height: 88px;
     }
     .es-play-verb {
-        --gs: 39px;
-        font-size: var(--gfs, 39px);
+        font-size: 39px;
     }
 }
 
@@ -3636,7 +3634,8 @@
 }
 .amb .rm-go .cup-go-txt b,
 .amb .rt-go .cup-go-txt b {
-    font-family: "Galmuri14", "Galmuri11", monospace;
+    font-family: "Galmuri11", monospace;
+    font-weight: 700;
 }
 
 /* ---------- o Estádio como arena: a quadra mais viva e o capitão num palco de luz ---------- */
