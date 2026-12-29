@@ -44,7 +44,7 @@ export const shop = {
     slots: '{n}',
     emptySlot: 'Vaga livre',
     sell: 'Vender reserva',
-    sellPrices: 'bronze ₽2 · prata ₽3 · ouro ₽4',
+    sellPrices: 'Metade do preço: bronze ₽2, prata ₽3, ouro ₽4. O capitão não sai.',
     sellTitle: 'Quem você vende?',
     sellPick: 'Toque num reserva',
     sellConfirm: 'Vender {name} · ₽{n}',

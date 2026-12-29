@@ -72,8 +72,17 @@ export function Shop() {
     if (run?.status !== 'shop' || !shop) return null;
     const money = run.money ?? 0;
     const sponsors = run.sponsors ?? [];
-    // o Patrocínio vale o preço de agora (sobe do 4º em diante), não o da hora em que a vitrine saiu
-    const offers = shop.offers.map((o) => ({ ...o, price: offerPrice(o, sponsors.length) }) as ShopOffer);
+    // o Patrocínio vale o preço de agora (sobe do 4º em diante); o comprado mostra o que custou na vez dele
+    const offers = shop.offers.map(
+        (o) =>
+            ({
+                ...o,
+                price: offerPrice(
+                    o,
+                    o.kind === 'sponsor' && sponsors.includes(o.id) ? sponsors.indexOf(o.id) : sponsors.length,
+                ),
+            }) as ShopOffer,
+    );
     const offer = chosen !== null ? offers[chosen] : null;
     const byUid = new Map(run.picks.map((p) => [p.uid, p]));
     const packOffer = offers.find((o) => o.kind === 'pack');
@@ -238,37 +247,34 @@ export function Shop() {
                             <div className="shop-grid reward-pick3">{shelf(['pack', 'item', 'tm']).map(offerTile)}</div>
                         </section>
                     </Rail>
-                    {/* os Patrocínios na prateleira de baixo (antes ficavam numa linha que abria a sheet); o nome
-                            dela abre as 3 vagas */}
+                    {/* os Patrocínios na prateleira de baixo; o nome dela abre os contratados e, ao lado, o Vender
+                        reserva (ideia do playtester, 29/12) abre o time numa sheet */}
                     <section className="shop-shelf shop-sponsor-shelf">
-                        <button
-                            type="button"
-                            className="shop-shelf-title shop-sponsor-row"
-                            aria-haspopup="dialog"
-                            onClick={() => setSponsorsOpen(true)}
-                        >
-                            <HudIcon kind="briefcase" />
-                            <b>{t('shop.sponsors')}</b>
-                            <span className="muted">{t('shop.slots', { n: sponsors.length })}</span>
-                            <HudIcon kind="next" />
-                        </button>
+                        <div className="shop-sponsor-heads">
+                            <button
+                                type="button"
+                                className="shop-shelf-title shop-sponsor-row"
+                                aria-haspopup="dialog"
+                                onClick={() => setSponsorsOpen(true)}
+                            >
+                                <HudIcon kind="briefcase" />
+                                <b>{t('shop.sponsors')}</b>
+                                <HudIcon kind="next" />
+                            </button>
+                            <button
+                                type="button"
+                                className="shop-shelf-title shop-sponsor-row"
+                                aria-haspopup="dialog"
+                                onClick={() => setSelling(true)}
+                            >
+                                <HudIcon kind="coin" />
+                                <b>{t('shop.sell')}</b>
+                                <HudIcon kind="next" />
+                            </button>
+                        </div>
                         <Rail className="shop-sponsor-rail" label={t('shop.sponsors')}>
                             {shelf(['sponsor']).map(offerTile)}
                         </Rail>
-                    </section>
-                    {/* vender um reserva (ideia do playtester, 29/12): abre o time numa sheet */}
-                    <section className="shop-shelf shop-sell-shelf">
-                        <button
-                            type="button"
-                            className="shop-shelf-title shop-sponsor-row"
-                            aria-haspopup="dialog"
-                            onClick={() => setSelling(true)}
-                        >
-                            <HudIcon kind="coin" />
-                            <b>{t('shop.sell')}</b>
-                            <span className="muted">{t('shop.sellPrices')}</span>
-                            <HudIcon kind="next" />
-                        </button>
                     </section>
                 </div>
             </Stage>
@@ -340,6 +346,7 @@ export function Shop() {
                 className="reward-sheet"
             >
                 <div className="panel reward-pick">
+                    <p className="muted">{t('shop.sellPrices')}</p>
                     <FormationBoard
                         formation={run.formation}
                         lineup={run.lineup}

@@ -43,7 +43,7 @@ export const shop: typeof pt = {
     slots: '{n}',
     emptySlot: 'Free slot',
     sell: 'Sell a sub',
-    sellPrices: 'bronze ₽2 · silver ₽3 · gold ₽4',
+    sellPrices: 'Half the price: bronze ₽2, silver ₽3, gold ₽4. The captain stays.',
     sellTitle: 'Who do you sell?',
     sellPick: 'Tap a sub',
     sellConfirm: 'Sell {name} · ₽{n}',

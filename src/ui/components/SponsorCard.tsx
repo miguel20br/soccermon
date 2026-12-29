@@ -92,7 +92,8 @@ export function SponsorCard({
                 <span className="sp-sign">
                     {t('shop.contract')}
                     {price !== undefined && (
-                        <b className={`sp-price${lack > 0 ? ' lack' : ''}`}>
+                        // o preço sobe do 4º Patrocínio em diante: o novo entra com fade (ADR 0011)
+                        <b key={`${price}-${lack}`} className={`sp-price k-swap${lack > 0 ? ' lack' : ''}`}>
                             {lack > 0 && <HudIcon kind="lock" />}
                             {lack > 0 ? t('shop.priceShort', { price, n: lack }) : t('shop.money', { n: price })}
                         </b>
