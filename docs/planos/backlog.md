@@ -113,7 +113,7 @@ O Miguel mandou passar tudo pro backlog ("quero o soccermon trabalhando"). O que
 | Multiplayer cooperativo | só o Duelo (contra) | G | Temporada 2 |
 | Natures na partida | nada | M–G | Motor e save (campo novo na carta); Miguel |
 | Status entre partidas, cura natural, Antidote/Paralyze Heal | destaque de status na 0.11.2; nada entre partidas | M | junto dos itens ativos (G1) |
-| Copa do Dia com modificadores (Modo Personalizado do Slay the Spire) | Copa do Dia sem regra; "Ginásio com regra" e "regra da semana" planejados | M | **aprovado 29/12, fim de janeiro:** um modificador do dia igual pra todos, com os HMs |
+| Copa do Dia com modificadores (Modo Personalizado do Slay the Spire) | Copa do Dia sem regra; "Ginásio com regra" e "regra da semana" planejados | M | **aprovado 29/12, fim de janeiro:** um modificador do dia igual pra todos, com os HMs; plano em `copa-do-dia-modificadores.md` (falta ele escolher a lista) |
 | HMs como modificadores (Fly, Strength, Surf, Flash, Cut) | MTs existem, HMs não | M | **aprovado 29/12** dentro da Copa do Dia com modificadores |
 | Vender Pokémon na loja | só vender a pedra, o capitão pelo Giovanni e a venda rápida do UT | P | **aprovado 29/12, 04/01:** reserva (não o capitão) sai pela metade do preço, pra cima: bronze ₽2, prata ₽3, ouro ₽4 |
 | Sem limite de patrocinadores | `MAX_SPONSORS = 3` | P | **aprovado 29/12, 04/01:** sem teto; a partir da 4ª vaga cada patrocínio custa +₽5 (₽15, ₽20…) |
