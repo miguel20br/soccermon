@@ -8,12 +8,12 @@ import { type Prize, ROTA_RULES } from '../engine/cup-map';
 import { bestFit, DRAFT_PICKS } from '../engine/draft';
 import { evolutionTarget, evolveInstance, type Stone } from '../engine/evolution';
 import { formationOf } from '../engine/formations';
-import { createInstance, type PokemonInstance, slotRating } from '../engine/instance';
+import { createInstance, type PokemonInstance, slotRating, viewInstance } from '../engine/instance';
 import { playerLines } from '../engine/match-stats';
 import { ARCADE_SPONSORS, type Reward, SPONSOR_REWARD_CHANCE, withSponsor } from '../engine/rewards';
 import { Rng } from '../engine/rng';
 import { runMatch } from '../engine/runners/batch-runner';
-import { shopOffers, winEarnings } from '../engine/shop';
+import { metalOf, PRICES, sellPrice, shopOffers, winEarnings } from '../engine/shop';
 import { SIGNATURE } from '../engine/signature-moves';
 import { specialBonus } from '../engine/specials';
 import { SPONSOR_FAMILY } from '../engine/sponsors';
@@ -732,7 +732,7 @@ describe('Arcade (Relâmpago e Copa do Dia): sem ₽ nem Mercado, Patrocínio na
         }
     });
 
-    it('o Patrocínio da recompensa: um só, que você não tem, de campo ou o Cinnabar; nunca com as vagas cheias', () => {
+    it('o Patrocínio da recompensa: um só, que você não tem, de campo ou o Cinnabar; sem teto de vagas', () => {
         let offered = 0;
         for (let k = 0; k < 300; k++) {
             const opts: Reward[] = [
@@ -753,13 +753,12 @@ describe('Arcade (Relâmpago e Copa do Dia): sem ₽ nem Mercado, Patrocínio na
             }
             // mesma seed, mesma recompensa
             expect(withSponsor(opts, `sp-${k}`, k % 3, 0, owned, 3 - (k % 3))).toEqual(out);
-            expect(withSponsor(opts, `sp-${k}`, 0, 0, ['silph', 'academia', 'torcida'], 3)).toBe(opts);
         }
         expect(offered / 300).toBeCloseTo(SPONSOR_REWARD_CHANCE, 1);
         for (const id of ARCADE_SPONSORS) expect(['campo', 'recompensa']).toContain(SPONSOR_FAMILY[id]);
     });
 
-    it('pegar o Patrocínio ocupa uma vaga e vai pra escalação; o sorteio da recompensa traz Patrocínio às vezes', () => {
+    it('pegar o Patrocínio entra na escalação (sem teto de vagas); o sorteio da recompensa traz Patrocínio às vezes', () => {
         const run = ready('arcade-patrocinio', {
             sponsors: ['academia'],
             rewards: [
@@ -772,8 +771,11 @@ describe('Arcade (Relâmpago e Copa do Dia): sem ₽ nem Mercado, Patrocínio na
         const after = useGame.getState().run!;
         expect(after.sponsors).toEqual(['academia', 'charanga']);
         expect(after.status).toBe('lineup');
-        // vagas cheias (save mexido): não assina nem sai da tela
+        // sem teto: com 3 já contratados, o 4º entra; o mesmo de novo não assina nem sai da tela
         useGame.setState({ run: { ...run, sponsors: ['academia', 'silph', 'torcida'] } });
+        useGame.getState().claimReward(1, '');
+        expect(useGame.getState().run!.sponsors).toEqual(['academia', 'silph', 'torcida', 'charanga']);
+        useGame.setState({ run: { ...run, sponsors: ['charanga'] } });
         useGame.getState().claimReward(1, '');
         expect(useGame.getState().run!.status).toBe('reward');
         // a recompensa do arcade sorteia Patrocínio; a da Rota, nunca
@@ -806,23 +808,43 @@ describe('Arcade (Relâmpago e Copa do Dia): sem ₽ nem Mercado, Patrocínio na
         expect(run.shop).toBeNull();
     });
 
-    it('Mercado antigo: Patrocínio até 3, o 4º troca por um que sai; sem ₽ não compra', () => {
+    it('Mercado: Patrocínio sem teto, o 4º custa ₽15 e o 5º ₽20; sem ₽ não compra', () => {
         useGame.setState({
-            run: oldShop('mercado-patrocinio', { sponsors: ['loja', 'creche', 'cassino'], money: 30 }),
+            run: oldShop('mercado-patrocinio', { sponsors: ['loja', 'creche', 'cassino'], money: 40 }),
         });
         const run = useGame.getState().run!;
-        const i = run.shop!.offers.findIndex((o) => o.kind === 'sponsor');
+        const [i, j] = run.shop!.offers.flatMap((o, k) => (o.kind === 'sponsor' ? [k] : []));
         useGame.getState().buyOffer(i);
-        expect(useGame.getState().run!.sponsors).toHaveLength(3);
-        useGame.getState().buyOffer(i, 'creche');
-        const after = useGame.getState().run!;
-        expect(after.sponsors).toHaveLength(3);
-        expect(after.sponsors).not.toContain('creche');
-        expect(after.money).toBe(run.money! - 10);
+        let after = useGame.getState().run!;
+        expect(after.sponsors).toHaveLength(4);
+        expect(after.money).toBe(run.money! - 15);
+        useGame.getState().buyOffer(j);
+        after = useGame.getState().run!;
+        expect(after.sponsors).toHaveLength(5);
+        expect(after.money).toBe(run.money! - 15 - 20);
 
         useGame.setState({ run: { ...after, money: 1, shop: { ...after.shop!, sold: [] } } });
         useGame.getState().buyOffer(0, after.bench[0]);
         expect(useGame.getState().run!.shop!.sold).toEqual([]);
+    });
+
+    it('Mercado: vende um reserva pela metade do preço (pra cima); capitão e titular não saem', () => {
+        useGame.setState({ run: oldShop('mercado-venda', { money: 0 }) });
+        const run = useGame.getState().run!;
+        const money = run.money ?? 0;
+        useGame.getState().sellBench(run.captainUid!);
+        useGame.getState().sellBench(run.lineup.find((u) => u && u !== run.captainUid)!);
+        expect(useGame.getState().run!.money ?? 0).toBe(money);
+        const uid = run.bench.find((u) => u && u !== run.captainUid)!;
+        const inst = run.picks.find((p) => p.uid === uid)!;
+        const price = sellPrice(inst);
+        expect([2, 3, 4]).toContain(price);
+        useGame.getState().sellBench(uid);
+        const after = useGame.getState().run!;
+        expect(after.money).toBe(money + price);
+        expect(after.picks.some((p) => p.uid === uid)).toBe(false);
+        expect(after.bench).toContain('');
+        expect(sellPrice({ ...inst })).toBe(Math.ceil(PRICES.pokemon[metalOf(viewInstance(inst).overall)] / 2));
     });
 
     it('Mercado antigo: pacote de tipo abre, você fica com 1 no lugar de um reserva', () => {

@@ -14,7 +14,7 @@ import { ratePlayer } from '../../src/engine/match-stats';
 import { everyoneIn, mvpScore } from '../../src/engine/mvp';
 import { rewardOptions } from '../../src/engine/rewards';
 import type { LeaderId } from '../../src/engine/rival-coach';
-import { packCards, shopOffers, winEarnings } from '../../src/engine/shop';
+import { offerPrice, packCards, shopOffers, winEarnings } from '../../src/engine/shop';
 import {
     DESTAQUE_LEVEL_UP_RATING,
     DESTAQUE_MAX_LEVEL,
@@ -22,7 +22,7 @@ import {
     rollSpecial,
     weeklyEventType,
 } from '../../src/engine/specials';
-import { MAX_SPONSORS, SPONSOR_FAMILY } from '../../src/engine/sponsors';
+import { SPONSOR_FAMILY } from '../../src/engine/sponsors';
 import { equipRivalTms, RIVAL_GYM_TM_MAX } from '../../src/engine/tm';
 import {
     applyKnobs,
@@ -350,10 +350,11 @@ function cup(seed: string, formation: FormationId) {
         const captain = picks.find((p) => p.uid === captainUid) ?? null;
         const offers = shopOffers({ seed, stage, reroll: 0, team: picks, sponsors, eventType: EVENT, captain });
         const sp = offers.find((o) => o.kind === 'sponsor');
-        if (sp?.kind === 'sponsor' && sponsors.length < MAX_SPONSORS && money >= sp.price) {
+        const spPrice = sp ? offerPrice(sp, sponsors.length) : 0;
+        if (sp?.kind === 'sponsor' && money >= spPrice) {
             const fieldish = SPONSOR_FAMILY[sp.id] === 'campo' || sponsors.length === 0;
             if (fieldish) {
-                money -= sp.price;
+                money -= spPrice;
                 sponsors.push(sp.id);
                 shopLog.push(`sp:${sp.id}`);
             }

@@ -44,7 +44,16 @@ import { everyoneIn, mvpScore } from '../engine/mvp';
 import { type Reward, rewardOptions, withSponsor } from '../engine/rewards';
 import { Rng } from '../engine/rng';
 import type { MatchResult } from '../engine/runners/batch-runner';
-import { interestOf, packCards, rerollPrice, type ShopOffer, type ShopState, shopOffers } from '../engine/shop';
+import {
+    interestOf,
+    offerPrice,
+    packCards,
+    rerollPrice,
+    type ShopOffer,
+    type ShopState,
+    sellPrice,
+    shopOffers,
+} from '../engine/shop';
 import {
     DESTAQUE_LEVEL_UP_RATING,
     DESTAQUE_MAX_LEVEL,
@@ -52,7 +61,6 @@ import {
     rollSpecial as roll,
     SPECIALS_LIVE,
 } from '../engine/specials';
-import { MAX_SPONSORS } from '../engine/sponsors';
 import { teachMove } from '../engine/tm';
 import { detectLang, type Lang } from '../i18n/lang';
 import { type BinderCard, binderAdd, binderOf } from './binder';
@@ -678,7 +686,7 @@ export interface GameStore {
     rerollReward(): void;
     /**
      * Compra no Mercado (mesmos alvos da recompensa). Pacote: abre e as cartas ficam em `shop.pack` até `claimPack`.
-     * Patrocínio com as 3 vagas cheias: `targetUid` = o id do Patrocínio que sai.
+     * Patrocínio: sem alvo nem teto (o preço sobe do 4º em diante, `offerPrice`).
      */
     buyOffer(index: number, targetUid?: string, forgetSlot?: number, passTo?: string): void;
     /** Fica com a carta `index` do pacote aberto, no lugar do reserva `targetUid`. */
@@ -686,6 +694,8 @@ export interface GameStore {
     /** Fecha o pacote aberto sem pegar nenhuma carta (já foi pago; o time fica como está). */
     skipPack(): void;
     rerollShop(): void;
+    /** Vende um reserva no Mercado (nunca o capitão): sai do banco e entra `sellPrice` em ₽. */
+    sellBench(uid: string): void;
     leaveShop(): void;
     advance(): void;
     updateSettings(patch: Partial<Settings>): void;
@@ -2379,9 +2389,9 @@ export const useGame = create<GameStore>()(
                     const reward = run?.rewards[index];
                     if (run?.status !== 'reward' || !reward) return;
                     if (reward.kind === 'sponsor') {
-                        // Patrocínio da recompensa (arcade): ocupa uma vaga, sem alvo; com as vagas cheias ele nem vem
+                        // Patrocínio da recompensa (arcade): sem alvo e sem teto de vagas
                         const sponsors = run.sponsors ?? [];
-                        if (sponsors.length >= MAX_SPONSORS || sponsors.includes(reward.id)) return;
+                        if (sponsors.includes(reward.id)) return;
                         setState(afterReward({ ...run, sponsors: [...sponsors, reward.id] }));
                         return;
                     }
@@ -2405,15 +2415,13 @@ export const useGame = create<GameStore>()(
                     const offer = shop?.offers[index];
                     if (run?.status !== 'shop' || !shop || !offer || shop.sold.includes(index) || shop.pack) return;
                     const money = run.money ?? 0;
-                    if (money < offer.price) return;
+                    const sponsors = run.sponsors ?? [];
+                    const price = offerPrice(offer, sponsors.length);
+                    if (money < price) return;
                     const sold = [...shop.sold, index];
-                    const paid = { ...run, money: money - offer.price };
+                    const paid = { ...run, money: money - price };
                     if (offer.kind === 'sponsor') {
-                        let sponsors = run.sponsors ?? [];
-                        if (sponsors.length >= MAX_SPONSORS) {
-                            if (!targetUid || !sponsors.includes(targetUid)) return;
-                            sponsors = sponsors.filter((id) => id !== targetUid);
-                        }
+                        if (sponsors.includes(offer.id)) return;
                         setState({ run: { ...paid, sponsors: [...sponsors, offer.id], shop: { ...shop, sold } } });
                         return;
                     }
@@ -2481,6 +2489,21 @@ export const useGame = create<GameStore>()(
                             shop: { ...shop, rerolls, offers, sold: [] },
                         },
                         dex: seenDex(offers.flatMap((o) => (o.kind === 'pokemon' ? [o.inst] : []))),
+                    });
+                },
+
+                sellBench: (uid) => {
+                    const run = getState().run;
+                    const inst = run?.picks.find((p) => p.uid === uid);
+                    if (run?.status !== 'shop' || run.shop?.pack || !inst || uid === run.captainUid) return;
+                    if (!run.bench.includes(uid)) return;
+                    setState({
+                        run: {
+                            ...run,
+                            money: (run.money ?? 0) + sellPrice(inst),
+                            picks: run.picks.filter((p) => p.uid !== uid),
+                            bench: run.bench.map((u) => (u === uid ? '' : u)),
+                        },
                     });
                 },
 

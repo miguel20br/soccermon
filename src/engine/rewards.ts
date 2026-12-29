@@ -5,7 +5,7 @@ import { evolves, type Stone, stoneInto, stoneUsers } from './evolution';
 import { createInstance, type PokemonInstance, viewInstance } from './instance';
 import { ITEM_IDS, ITEMS, ROTA_ITEM_IDS, TYPE_ITEM_FOR } from './items';
 import { Rng } from './rng';
-import { MAX_SPONSORS, SPONSOR_FAMILY, SPONSOR_IDS, type SponsorId } from './sponsors';
+import { SPONSOR_FAMILY, SPONSOR_IDS, type SponsorId } from './sponsors';
 import { rollTmOffer, rollTmOffers, TM_REWARD_CHANCE } from './tm';
 
 /**
@@ -253,7 +253,7 @@ export const SPONSOR_REWARD_CHANCE = 0.4;
 export const ARCADE_SPONSORS = SPONSOR_IDS.filter((id) => SPONSOR_FAMILY[id] === 'campo' || id === 'cinnabar');
 
 /**
- * A recompensa do arcade com o Patrocínio (às vezes): um só, que você ainda não tem, e só com vaga livre. Com só a
+ * A recompensa do arcade com o Patrocínio (às vezes): um só, que você ainda não tem (sem teto de vagas). Com só a
  * Final pela frente (`matchesLeft` 1) não vem o Cinnabar, que não teria mais recompensa onde valer.
  */
 export function withSponsor(
@@ -264,7 +264,6 @@ export function withSponsor(
     owned: readonly string[],
     matchesLeft: number,
 ): Reward[] {
-    if (owned.length >= MAX_SPONSORS) return options;
     const rng = new Rng(seed, `reward-sp-${stage}-r${reroll}`);
     if (!rng.chance(SPONSOR_REWARD_CHANCE)) return options;
     const pool = ARCADE_SPONSORS.filter((id) => !owned.includes(id) && (matchesLeft > 1 || id !== 'cinnabar'));

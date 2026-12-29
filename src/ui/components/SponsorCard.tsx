@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isSponsorId, MAX_SPONSORS, SPONSOR_FAMILY, type SponsorId } from '../../engine/sponsors';
+import { isSponsorId, SPONSOR_FAMILY, SPONSOR_SLOTS, type SponsorId } from '../../engine/sponsors';
 import { sponsorText } from '../../i18n';
 import { useT } from '../../i18n/react';
 import { HudIcon, type HudIconKind } from './MatchHud';
@@ -104,18 +104,17 @@ export function SponsorCard({
     );
 }
 
-const SLOT_KEYS = Array.from({ length: MAX_SPONSORS }, (_, i) => `vaga-${i}`);
-
-/** As 3 vagas de Patrocínio (Escalação e Mercado). `onPick`: escolher qual sai quando as vagas estão cheias. */
-export function SponsorSlots({ sponsors, onPick }: { sponsors: readonly string[]; onPick?: (id: string) => void }) {
+/** As vagas de Patrocínio (Escalação e Mercado): 3 à vista e uma a mais por Patrocínio além delas (sem teto). */
+export function SponsorSlots({ sponsors }: { sponsors: readonly string[] }) {
     const { t } = useT();
-    // sem `onPick`: tocar num Patrocínio mostra o que ele faz (no celular não tem o "passar o mouse")
+    // tocar num Patrocínio mostra o que ele faz (no celular não tem o "passar o mouse")
     const [open, setOpen] = useState<SponsorId | null>(null);
     const shown = open && sponsors.includes(open) ? open : null;
+    const slots = Array.from({ length: Math.max(SPONSOR_SLOTS, sponsors.length) }, (_, i) => `vaga-${i}`);
     return (
         <>
             <ul className="sp-slots" aria-label={t('shop.sponsors')}>
-                {SLOT_KEYS.map((slot, i) => {
+                {slots.map((slot, i) => {
                     const id = sponsors[i] as SponsorId | undefined;
                     if (!id)
                         return (
@@ -132,8 +131,8 @@ export function SponsorSlots({ sponsors, onPick }: { sponsors: readonly string[]
                                 className={`sp-slot${shown === id ? ' on' : ''}`}
                                 style={brand}
                                 aria-label={txt.name}
-                                aria-expanded={onPick ? undefined : shown === id}
-                                onClick={() => (onPick ? onPick(id) : setOpen(shown === id ? null : id))}
+                                aria-expanded={shown === id}
+                                onClick={() => setOpen(shown === id ? null : id)}
                             >
                                 <HudIcon kind={SPONSOR_ICON[id]} />
                                 <span className="sp-slot-name">{txt.name}</span>

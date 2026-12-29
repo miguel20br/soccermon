@@ -54,8 +54,15 @@ export const CHARANGA_ADD = 4;
 /** Preparador de Lavender: fôlego pro time todo (o fôlego corta o gasto de energia em match.ts). */
 export const PREPARADOR_ADD = 6;
 
-/** Vagas de Patrocínio por copa (como os Jokers do Balatro). */
-export const MAX_SPONSORS = 3;
+/**
+ * Patrocínios sem teto (Miguel, 29/12/2026, ideia do playtester): os 3 primeiros pelo preço normal e, do 4º em
+ * diante, cada um custa ₽5 a mais que o anterior (₽15, ₽20…). Antes eram 3 vagas, como os Jokers do Balatro.
+ */
+export const SPONSOR_SLOTS = 3;
+export const SPONSOR_STEP = 5;
+/** Preço do próximo Patrocínio com `owned` já contratados. */
+export const sponsorPrice = (base: number, owned: number) =>
+    base + SPONSOR_STEP * Math.max(0, owned - SPONSOR_SLOTS + 1);
 
 export const isSponsorId = (v: unknown): v is SponsorId => SPONSOR_IDS.includes(v as SponsorId);
 export const has = (sponsors: readonly string[] | undefined, id: SponsorId) => !!sponsors?.includes(id);
