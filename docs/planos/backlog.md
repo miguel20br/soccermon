@@ -113,10 +113,10 @@ O Miguel mandou passar tudo pro backlog ("quero o soccermon trabalhando"). O que
 | Multiplayer cooperativo | só o Duelo (contra) | G | Temporada 2 |
 | Natures na partida | nada | M–G | Motor e save (campo novo na carta); Miguel |
 | Status entre partidas, cura natural, Antidote/Paralyze Heal | destaque de status na 0.11.2; nada entre partidas | M | junto dos itens ativos (G1) |
-| Copa do Dia com modificadores (Modo Personalizado do Slay the Spire) | Copa do Dia sem regra; "Ginásio com regra" e "regra da semana" planejados | M | um modificador do dia igual pra todos; ranking continua justo |
-| HMs como modificadores (Fly, Strength, Surf, Flash, Cut) | MTs existem, HMs não | M | entram como modificadores da Copa do Dia ou relíquias da Rota |
-| Vender Pokémon na loja | só vender a pedra, o capitão pelo Giovanni e a venda rápida do UT | P | preço por metal; Miguel (economia) |
-| Sem limite de patrocinadores | `MAX_SPONSORS = 3` | P | Miguel (equilíbrio); combo forte é bem-vindo |
+| Copa do Dia com modificadores (Modo Personalizado do Slay the Spire) | Copa do Dia sem regra; "Ginásio com regra" e "regra da semana" planejados | M | **aprovado 29/12, fim de janeiro:** um modificador do dia igual pra todos, com os HMs |
+| HMs como modificadores (Fly, Strength, Surf, Flash, Cut) | MTs existem, HMs não | M | **aprovado 29/12** dentro da Copa do Dia com modificadores |
+| Vender Pokémon na loja | só vender a pedra, o capitão pelo Giovanni e a venda rápida do UT | P | **aprovado 29/12, 04/01:** reserva (não o capitão) sai pela metade do preço, pra cima: bronze ₽2, prata ₽3, ouro ₽4 |
+| Sem limite de patrocinadores | `MAX_SPONSORS = 3` | P | **aprovado 29/12, 04/01:** sem teto; a partir da 4ª vaga cada patrocínio custa +₽5 (₽15, ₽20…) |
 | Batalha de ginásio de patrocinador | Patrocinador misterioso troca 2 reservas por 1 carta | M | perguntar pro Mateus o que é; candidata ao G2 |
 | Lista dos eventos da Rota | 10 eventos "?" + 5 casas fixas | – | lista em `~/Vídeos/soccermon-postar/repositor/2026-12-17/EVENTOS-DA-ROTA.md` |
 

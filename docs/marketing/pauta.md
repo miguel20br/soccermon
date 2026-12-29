@@ -102,16 +102,16 @@ do link no TikTok, vídeo pronto 2 dias antes pra ele ver. Ele também quer um v
 Nada saiu depois do News #4 (07/12; conferido no Buffer em 29/12). Ninguém propôs a pauta da semana seguinte, a 0.11.1
 e a 0.11.2 subiram sem News, e o post de terça 22/12 dependia do PR #17, que não subiu.
 
-## Semanas de 30/12 a 12/01 (proposta de 29/12, esperando o ok item a item): até a Liga
+## Semanas de 30/12 a 12/01 (proposta de 29/12; 29–31 aprovados em 29/12, 32–35 esperando o ok): até a Liga
 
 Só Instagram, @soccermonbr (PT) e @playsoccermon (EN), pelo Buffer. Vídeo pronto 2 dias antes pra ele ver; legenda
 mostrada antes de agendar. Nada é agendado sem o ok do item.
 
 | # | Quando | Série | O quê | Status |
 |---|---|---|---|---|
-| 29 | qua 30/12 19h | Lance da semana #3 | gol nos últimos 5 segundos: bordas piscando em vermelho, a partida volta pra 1x e entra a faixa "No apagar das luzes!" (0.11.0), 10–12 s | proposta |
-| 30 | sex 01/01 19h | Aviso | Feliz 2027 + últimos dias do Natal: cartas Evento de Natal e o presente do Time Ultimate até 05/01, 10 s | proposta |
-| 31 | seg 04/01 19h | Soccermon News #5 | a atualização de 04/01 (frente 5 e consertos, se subirem); sem atualização, vira "O Natal acaba amanhã", 10 s | proposta |
+| 29 | qua 30/12 19h | Lance da semana #3 | gol nos últimos 5 segundos: bordas piscando em vermelho, a partida volta pra 1x e entra a faixa "No apagar das luzes!" (0.11.0), 10–12 s | aprovado 29/12 |
+| 30 | sex 01/01 19h | Aviso | Feliz 2027 + últimos dias do Natal: cartas Evento de Natal e o presente do Time Ultimate até 05/01, 10 s | aprovado 29/12 |
+| 31 | seg 04/01 19h | Soccermon News #5 | a atualização de 04/01 (frente 5 e consertos, se subirem); sem atualização, vira "O Natal acaba amanhã", 10 s | aprovado 29/12 |
 | 32 | qua 06/01 19h | Vestiário do Pallet FC ep. 4 | **Pré-temporada:** o Pallet FC se prepara pra Liga (roteiro v1 vai antes, 40–50 s) | proposta |
 | 33 | sex 08/01 19h | Teaser | "A Liga abre segunda" (12/01), 10–15 s | proposta |
 | 34 | seg 11/01 19h | Soccermon News #6 | a atualização de 11/01 + "a Liga abre à meia-noite" | proposta |
