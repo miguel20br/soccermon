@@ -9,11 +9,11 @@ import {
     useRef,
     useState,
 } from 'react';
+import { species } from '../../engine/data';
 import { formationOf } from '../../engine/formations';
 import type { PokemonInstance } from '../../engine/instance';
 import { itemSprite } from '../../engine/items';
-import { interestOf, rerollPrice, type ShopOffer } from '../../engine/shop';
-import { MAX_SPONSORS } from '../../engine/sponsors';
+import { interestOf, offerPrice, rerollPrice, type ShopOffer, sellPrice } from '../../engine/shop';
 import { walkoutPick } from '../../game/walkout-plan';
 import { itemDesc, itemName, typeName } from '../../i18n';
 import { useT } from '../../i18n/react';
@@ -53,10 +53,10 @@ const offerKey = (o: ShopOffer) =>
 /**
  * Mercado da Copa rápida (docs/planos/copa-roguelike-plano.md): depois da recompensa de cada vitória. O ₽ da vitória
  * entra, a vitrine sai pela seed da copa; compra o que quiser e segue. Pokémon, item e MT usam o mesmo painel da
- * recompensa (quem sai, quem recebe); pacote abre e você fica com 1; Patrocínio ocupa uma das 3 vagas.
+ * recompensa (quem sai, quem recebe); pacote abre e você fica com 1; Patrocínio sem teto (sobe do 4º em diante); vender reserva.
  */
 export function Shop() {
-    const { run: live, buyOffer, claimPack, skipPack, rerollShop, leaveShop } = useGame();
+    const { run: live, buyOffer, claimPack, skipPack, rerollShop, leaveShop, sellBench } = useGame();
     const run = useHeld(live?.status === 'shop' && live.shop ? live : null);
     // save estragado (Mercado sem vitrine): segue pra escalação em vez de tela vazia
     useEffect(() => {
@@ -65,14 +65,27 @@ export function Shop() {
     const [chosen, setChosen] = useState<number | null>(null);
     const [packPick, setPackPick] = useState<number | null>(null);
     const [sponsorsOpen, setSponsorsOpen] = useState(false);
+    const [selling, setSelling] = useState(false);
+    const [toSell, setToSell] = useState<string | null>(null);
     const { lang, t } = useT();
     const shop = run?.shop;
     if (run?.status !== 'shop' || !shop) return null;
     const money = run.money ?? 0;
     const sponsors = run.sponsors ?? [];
-    const offer = chosen !== null ? shop.offers[chosen] : null;
+    // o Patrocínio vale o preço de agora (sobe do 4º em diante); o comprado mostra o que custou na vez dele
+    const offers = shop.offers.map(
+        (o) =>
+            ({
+                ...o,
+                price: offerPrice(
+                    o,
+                    o.kind === 'sponsor' && sponsors.includes(o.id) ? sponsors.indexOf(o.id) : sponsors.length,
+                ),
+            }) as ShopOffer,
+    );
+    const offer = chosen !== null ? offers[chosen] : null;
     const byUid = new Map(run.picks.map((p) => [p.uid, p]));
-    const packOffer = shop.offers.find((o) => o.kind === 'pack');
+    const packOffer = offers.find((o) => o.kind === 'pack');
     const packName = packOffer?.kind === 'pack' ? t('shop.pack', { type: typeName(packOffer.type, lang) }) : '';
     // Rota: a troca grátis do Pular e o sorteio pagam a troca antes do ₽
     const ticket = shopRerollTicket(run);
@@ -90,14 +103,14 @@ export function Shop() {
     ).filter(([, n]) => n > 0);
 
     const choose = (i: number) => {
-        const o = shop.offers[i];
-        // pacote e Patrocínio com vaga livre: compra direto (não há quem escolher)
-        if (o.kind === 'pack' || (o.kind === 'sponsor' && sponsors.length < MAX_SPONSORS)) {
+        const o = offers[i];
+        // pacote e Patrocínio: compra direto (não há quem escolher)
+        if (o.kind === 'pack' || o.kind === 'sponsor') {
             buyOffer(i);
             setChosen(null);
             setPackPick(null);
         } else {
-            // quem recebe (ou qual Patrocínio sai, com as vagas cheias) abre numa sheet
+            // quem recebe abre numa sheet
             setChosen(chosen === i ? null : i);
         }
     };
@@ -118,7 +131,7 @@ export function Shop() {
     const cant = (o: ShopOffer, i: number) => !shop.sold.includes(i) && !buyable(o, i);
 
     const shelf = (kinds: ShopOffer['kind'][]) =>
-        shop.offers.map((o, i) => ({ o, i })).filter(({ o }) => kinds.includes(o.kind));
+        offers.map((o, i) => ({ o, i })).filter(({ o }) => kinds.includes(o.kind));
     const offerTile = ({ o, i }: { o: ShopOffer; i: number }) => {
         const sold = shop.sold.includes(i);
         return (
@@ -234,20 +247,31 @@ export function Shop() {
                             <div className="shop-grid reward-pick3">{shelf(['pack', 'item', 'tm']).map(offerTile)}</div>
                         </section>
                     </Rail>
-                    {/* os Patrocínios na prateleira de baixo (antes ficavam numa linha que abria a sheet); o nome
-                            dela abre as 3 vagas */}
+                    {/* os Patrocínios na prateleira de baixo; o nome dela abre os contratados e, ao lado, o Vender
+                        reserva (ideia do playtester, 29/12) abre o time numa sheet */}
                     <section className="shop-shelf shop-sponsor-shelf">
-                        <button
-                            type="button"
-                            className="shop-shelf-title shop-sponsor-row"
-                            aria-haspopup="dialog"
-                            onClick={() => setSponsorsOpen(true)}
-                        >
-                            <HudIcon kind="briefcase" />
-                            <b>{t('shop.sponsors')}</b>
-                            <span className="muted">{t('shop.slots', { n: sponsors.length })}</span>
-                            <HudIcon kind="next" />
-                        </button>
+                        <div className="shop-sponsor-heads">
+                            <button
+                                type="button"
+                                className="shop-shelf-title shop-sponsor-row"
+                                aria-haspopup="dialog"
+                                onClick={() => setSponsorsOpen(true)}
+                            >
+                                <HudIcon kind="briefcase" />
+                                <b>{t('shop.sponsors')}</b>
+                                <HudIcon kind="next" />
+                            </button>
+                            <button
+                                type="button"
+                                className="shop-shelf-title shop-sponsor-row"
+                                aria-haspopup="dialog"
+                                onClick={() => setSelling(true)}
+                            >
+                                <HudIcon kind="coin" />
+                                <b>{t('shop.sell')}</b>
+                                <HudIcon kind="next" />
+                            </button>
+                        </div>
                         <Rail className="shop-sponsor-rail" label={t('shop.sponsors')}>
                             {shelf(['sponsor']).map(offerTile)}
                         </Rail>
@@ -301,31 +325,63 @@ export function Shop() {
                 />
             )}
 
-            {/* as 3 vagas; com elas cheias, comprar outro abre aqui a escolha de quem sai */}
+            {/* os Patrocínios contratados (sem teto: do 4º em diante o preço sobe) */}
             <Sheet
-                open={sponsorsOpen || offer?.kind === 'sponsor'}
-                onClose={() => {
-                    setSponsorsOpen(false);
-                    if (offer?.kind === 'sponsor') setChosen(null);
-                }}
+                open={sponsorsOpen}
+                onClose={() => setSponsorsOpen(false)}
                 title={`${t('shop.sponsors')} ${t('shop.slots', { n: sponsors.length })}`}
                 className="shop-sponsor-sheet"
             >
                 <p>{t('shop.sponsorsHint')}</p>
-                {offer?.kind === 'sponsor' ? (
-                    <div className="reward-pick">
-                        <h3>{t('shop.full')}</h3>
-                        <SponsorSlots
-                            sponsors={sponsors}
-                            onPick={(id) => {
-                                buyOffer(chosen!, id);
-                                setChosen(null);
-                            }}
-                        />
-                    </div>
-                ) : (
-                    <SponsorSlots sponsors={sponsors} />
-                )}
+                <SponsorSlots sponsors={sponsors} />
+            </Sheet>
+            {/* vender: toca num reserva (o capitão e os titulares ficam apagados) e confirma no botão */}
+            <Sheet
+                open={selling}
+                onClose={() => {
+                    setSelling(false);
+                    setToSell(null);
+                }}
+                title={t('shop.sellTitle')}
+                className="reward-sheet"
+            >
+                <div className="panel reward-pick">
+                    <p className="muted">{t('shop.sellPrices')}</p>
+                    <FormationBoard
+                        formation={run.formation}
+                        lineup={run.lineup}
+                        bench={run.bench}
+                        byUid={byUid}
+                        captainUid={run.captainUid}
+                        stateOf={(_ref, uid) =>
+                            uid === toSell
+                                ? 'selected'
+                                : uid && run.bench.includes(uid) && uid !== run.captainUid
+                                  ? 'target'
+                                  : 'locked'
+                        }
+                        onSlot={(_ref, uid) => {
+                            if (uid && run.bench.includes(uid) && uid !== run.captainUid) setToSell(uid);
+                        }}
+                    />
+                    <button
+                        type="button"
+                        className="btn confirm"
+                        disabled={!toSell || !byUid.get(toSell)}
+                        onClick={() => {
+                            if (!toSell) return;
+                            sellBench(toSell);
+                            setToSell(null);
+                        }}
+                    >
+                        {toSell && byUid.get(toSell)
+                            ? t('shop.sellConfirm', {
+                                  name: species(byUid.get(toSell)!.speciesId).name,
+                                  n: sellPrice(byUid.get(toSell)!),
+                              })
+                            : t('shop.sellPick')}
+                    </button>
+                </div>
             </Sheet>
             {/* Pokémon, item e MT: quem sai do banco, quem segura ou quem aprende, numa sheet (fechar = desfazer) */}
             <Sheet

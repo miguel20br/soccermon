@@ -26,7 +26,7 @@ export const reward: typeof pt = {
     skipAria: '{label}: {tag}',
     tip: 'Take a rival Pokémon, an item or a TM.',
     tipSponsor: 'Take a rival Pokémon, an item or the Sponsor.',
-    sponsorHint: 'Lasts until the end of the cup and takes one of the 3 slots.',
+    sponsorHint: 'Lasts until the end of the cup.',
     sponsorSign: 'Sign the contract',
     gainsTitle: 'Rating on the court for your team',
     gainsMore: 'and {n} more',

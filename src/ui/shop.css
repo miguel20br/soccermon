@@ -687,6 +687,16 @@ button.sp-slot:hover {
     background: none;
     box-shadow: none;
 }
+/* Patrocínios e Vender reserva lado a lado, na mesma linha (sem somar altura ao palco) */
+.shop-sponsor-heads {
+    display: flex;
+    gap: 16px;
+}
+.shop-stage .shop-sponsor-heads .shop-sponsor-row {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+}
 .shop-stage .shop-sponsor-row .hud-icon {
     width: 16px;
     height: 16px;

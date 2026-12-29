@@ -5,7 +5,7 @@ import { type PokemonInstance, viewInstance } from './instance';
 import { ITEM_IDS, ITEMS, ROTA_ITEM_IDS, TYPE_ITEM_FOR } from './items';
 import { Rng } from './rng';
 import { NATAL_EVENT, rollSpecial } from './specials';
-import { has, SPONSOR_FAMILY, SPONSOR_IDS, type SponsorId } from './sponsors';
+import { has, SPONSOR_FAMILY, SPONSOR_IDS, type SponsorId, sponsorPrice } from './sponsors';
 
 /**
  * Mercado da Copa rápida (docs/planos/copa-roguelike-plano.md): ₽ (Pokédólar) só existe dentro da copa. Depois de
@@ -38,6 +38,13 @@ export const PRICES = {
     /** Trocar a vitrine: 2, e +1 a cada vez no mesmo Mercado. */
     reroll: 2,
 } as const;
+
+/** Vender um reserva no Mercado: metade do preço de compra, pra cima (bronze ₽2, prata ₽3, ouro ₽4; Miguel, 29/12). */
+export const sellPrice = (inst: PokemonInstance) => Math.ceil(PRICES.pokemon[metalOf(viewInstance(inst).overall)] / 2);
+
+/** O preço que vale agora: o do Patrocínio sobe com os que você já tem (`sponsorPrice`). */
+export const offerPrice = (o: ShopOffer, owned: number) =>
+    o.kind === 'sponsor' ? sponsorPrice(PRICES.sponsor, owned) : o.price;
 
 /** Quanto a vitória rendeu (o Mercado mostra a conta). */
 export interface Earnings {

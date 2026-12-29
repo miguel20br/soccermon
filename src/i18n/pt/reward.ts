@@ -31,7 +31,7 @@ export const reward = {
     tip: 'Pegue um Pokémon do rival, um item ou uma MT.',
     /** Patrocínio na recompensa (Relâmpago e Copa do Dia, que não têm Mercado). */
     tipSponsor: 'Pegue um Pokémon do rival, um item ou o Patrocínio.',
-    sponsorHint: 'Vale até o fim da copa e ocupa uma das 3 vagas.',
+    sponsorHint: 'Vale até o fim da copa.',
     sponsorSign: 'Assinar contrato',
     gainsTitle: 'Nota em campo no seu time',
     gainsMore: 'e mais {n}',
