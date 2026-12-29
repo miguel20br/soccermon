@@ -102,9 +102,10 @@ Feitas: D20, D22, D26 (era não mexer).
   Miguel (tabela antes/depois) · Motor
 - **"1 habilidade ativa no lugar dos 4 golpes":** não nesse formato; vai pelos itens ativos (G1)
 
-## Ideias do playtester (17/12, esperando decisão)
+## Ideias do playtester (17/12, todas no backlog desde 29/12)
 
-O que o Mateus mandou, cruzado com o que já existe:
+O Miguel mandou passar tudo pro backlog ("quero o soccermon trabalhando"). O que é direto começa já; o que é dele
+(equilíbrio, regra, visual) vai com opções e recomendação. O que o Mateus mandou, cruzado com o que já existe:
 
 | Ideia | O que já existe | Tam. | Nota |
 |---|---|---|---|

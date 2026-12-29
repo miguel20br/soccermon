@@ -92,10 +92,30 @@ do link no TikTok, vídeo pronto 2 dias antes pra ele ver. Ele também quer um v
 |---|---|---|---|---|
 | 24a | seg 30/11 ~16h | Teaser animado | "Quem acendeu o Natal?" (16,8 s): o Pikachu acende as luzes e chovem gorros | **no ar** nas 3 redes (TikTok refeito por causa da legenda) |
 | 24 | **ter 01/12 19h** (era seg 30/11) | Soccermon News #3 | a 0.10.0, v3 (tela limpa, Ditto na escada, caso Jigglypuff refeito); roteiro v3 aprovado 01/12 | **agendado** 01/12 pelo Buffer pras 19h, v4 108 s com as falas dele (TikTok 6b0f19b5a411b89602e3fefa, IG 6b0f19b6b1ec587c367f02da, YT 6b0f19b79167db00b2388b76); vídeo soccermon-midia/24-news-03.mp4 |
-| 25 | qua 02/12 19h | Lance da semana #3 | comemoração nova da Jigglypuff (gol e ela rabisca a cara do rival), 10–12 s | aprovado |
-| 26 | sex 04/12 19h | Vestiário do Pallet FC ep. 3 | **Amigo secreto:** o Ditto tira ele mesmo e se dá de presente; o Snorlax dorme na hora de entregar (mockumentary, 40–50 s) | roteiro v1 esperando o ok |
-| 27 | dom 06/12 19h | Teaser | "Amanhã começa o Evento de Natal" (cartas de Natal, Desafio, Copa de Natal), 10 s | aprovado |
-| 28 | seg 07/12 19h | Soccermon News #4 | a 0.10.1, o Evento de Natal | aprovado |
+| 25 | qua 02/12 19h | Lance da semana #3 | comemoração nova da Jigglypuff (gol e ela rabisca a cara do rival), 10–12 s | **não saiu** (repetia o News #3; ficou sem substituto) |
+| 26 | sex 04/12 19h | Vestiário do Pallet FC ep. 3 | **Amigo secreto:** o Ditto tira ele mesmo e se dá de presente; o Snorlax dorme na hora de entregar (mockumentary, 40–50 s) | **no ar** 04/12 19h (IG BR, IG EN @playsoccermon, TikTok BR) |
+| 27 | dom 06/12 19h | Teaser | "Amanhã começa o Evento de Natal" (cartas de Natal, Desafio, Copa de Natal), 10 s | **no ar** 06/12 19h (IG BR, IG EN, TikTok BR) |
+| 28 | seg 07/12 19h | Soccermon News #4 | a 0.10.1, o Evento de Natal | **no ar** 07/12 19h (IG BR, IG EN, TikTok BR) |
+
+## Parada de 08/12 a 29/12
+
+Nada saiu depois do News #4 (07/12; conferido no Buffer em 29/12). Ninguém propôs a pauta da semana seguinte, a 0.11.1
+e a 0.11.2 subiram sem News, e o post de terça 22/12 dependia do PR #17, que não subiu.
+
+## Semanas de 30/12 a 12/01 (proposta de 29/12, esperando o ok item a item): até a Liga
+
+Só Instagram, @soccermonbr (PT) e @playsoccermon (EN), pelo Buffer. Vídeo pronto 2 dias antes pra ele ver; legenda
+mostrada antes de agendar. Nada é agendado sem o ok do item.
+
+| # | Quando | Série | O quê | Status |
+|---|---|---|---|---|
+| 29 | qua 30/12 19h | Lance da semana #3 | gol nos últimos 5 segundos: bordas piscando em vermelho, a partida volta pra 1x e entra a faixa "No apagar das luzes!" (0.11.0), 10–12 s | proposta |
+| 30 | sex 01/01 19h | Aviso | Feliz 2027 + últimos dias do Natal: cartas Evento de Natal e o presente do Time Ultimate até 05/01, 10 s | proposta |
+| 31 | seg 04/01 19h | Soccermon News #5 | a atualização de 04/01 (frente 5 e consertos, se subirem); sem atualização, vira "O Natal acaba amanhã", 10 s | proposta |
+| 32 | qua 06/01 19h | Vestiário do Pallet FC ep. 4 | **Pré-temporada:** o Pallet FC se prepara pra Liga (roteiro v1 vai antes, 40–50 s) | proposta |
+| 33 | sex 08/01 19h | Teaser | "A Liga abre segunda" (12/01), 10–15 s | proposta |
+| 34 | seg 11/01 19h | Soccermon News #6 | a atualização de 11/01 + "a Liga abre à meia-noite" | proposta |
+| 35 | ter 12/01 12h | Aviso | "A Liga abriu", 10 s | proposta |
 
 ## Registro (toda segunda)
 
