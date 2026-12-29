@@ -4,6 +4,7 @@ import { ITEMS } from '../engine/items';
 import type { AttrModifier, MoveModifier } from '../engine/modifiers';
 import { DRAIN, type ExplainMoveId, MOVE_EXPLAIN, moveProfile } from '../engine/moves';
 import { type CupMode, cupLength, isFinalStage, isLong } from '../store/long-cup';
+import { abilityFutsalText } from './ability-text';
 import { detectLang, type Lang } from './lang';
 import { generatedMoveText } from './move-text';
 import { type Dict, pt } from './pt';
@@ -158,12 +159,15 @@ export function moveFutsal(id: string, lang: Lang = current): string {
     return DRAIN[id] ? fmt(lab.drains, { kind }) : kind;
 }
 
-/** Descrição da habilidade (mesma regra dos golpes). */
+/**
+ * Descrição da habilidade (mesma regra dos golpes): o que ela faz no futsal, gerado pelos números do motor. Só a passiva
+ * sem efeito mostra o texto dos jogos (o "No competitive use" do Run Away fazia a passiva ativa parecer morta).
+ */
 export function abilityDesc(id: string, lang: Lang = current): string {
+    const futsal = abilityFutsalText(id, lang);
+    if (futsal) return futsal;
     const a = ABILITIES[id];
     if (!a) return '';
-    if (lang === 'en' && id === 'imposter')
-        return 'Transform: at kick-off, Ditto becomes a copy of the best Pokémon in its position on the court, from either team.';
     return lang === 'pt' ? (a.descPt ?? a.shortDesc) : a.shortDesc;
 }
 
