@@ -109,13 +109,28 @@ mostrada antes de agendar. Nada é agendado sem o ok do item.
 
 | # | Quando | Série | O quê | Status |
 |---|---|---|---|---|
-| 29 | qua 30/12 19h | Lance da semana #3 | gol nos últimos 5 segundos: bordas piscando em vermelho, a partida volta pra 1x e entra a faixa "No apagar das luzes!" (0.11.0), 10–12 s | aprovado 29/12 |
+| 29 | qua 30/12 19h | Lance da semana #3 | gol nos últimos 5 segundos: bordas piscando em vermelho, a partida volta pra 1x e entra a faixa "No apagar das luzes!" (0.11.0), 10–12 s | recusado 30/12: "priorizar a quantidade sobre a qualidade"; não foi agendado |
 | 30 | sex 01/01 19h | Aviso | Feliz 2027 + últimos dias do Natal: cartas Evento de Natal e o presente do Time Ultimate até 05/01, 10 s | aprovado 29/12 |
 | 31 | seg 04/01 19h | Soccermon News #5 | a atualização de 04/01 (frente 5 e consertos, se subirem); sem atualização, vira "O Natal acaba amanhã", 10 s | aprovado 29/12 |
 | 32 | qua 06/01 19h | Vestiário do Pallet FC ep. 4 | **Pré-temporada:** o Pallet FC se prepara pra Liga (roteiro v1 vai antes, 40–50 s) | proposta |
 | 33 | sex 08/01 19h | Teaser | "A Liga abre segunda" (12/01), 10–15 s | proposta |
 | 34 | seg 11/01 19h | Soccermon News #6 | a atualização de 11/01 + "a Liga abre à meia-noite" | proposta |
 | 35 | ter 12/01 12h | Aviso | "A Liga abriu", 10 s | proposta |
+
+### Ritmo novo (proposta de 30/12, esperando o ok): quantidade acima de qualidade
+
+Miguel, 30/12: "acho que deveriamos priorizar a quantidade sobre a qualidade". Um post por dia útil, 19h, nas duas contas,
+sem roteiro e com um render só:
+
+| Dia | Tipo | Como sai |
+|---|---|---|
+| seg | Soccermon News | o que já existe (10 s) |
+| ter e qui | Lance cru | 8–10 s de um gol ou defesa gravado direto de um demo, sem texto na tela, legenda de 1 linha |
+| qua | Carta do dia | 6 s da carta de um Pokémon girando na galeria (`?cards=1`) |
+| sex | Pergunta | clipe cru + uma pergunta na legenda ("Quem fica no gol: Snorlax ou Onix?") |
+
+A semana toda é gravada de uma vez na segunda e vai junta pro Miguel; ele responde com os números ("ok 36–40") e aí
+agenda. Alternativa menor: 3 por semana (seg, qua, sex).
 
 ## Registro (toda segunda)
 
